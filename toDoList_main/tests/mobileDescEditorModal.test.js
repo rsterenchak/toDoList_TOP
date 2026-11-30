@@ -356,6 +356,26 @@ describe('mobile desc editor modal — body scrolls instead of overflowing the a
     });
 });
 
+describe('mobile desc editor modal — dialog scrolls as a whole when its content outgrows the cap', () => {
+
+    const css = read('style.css');
+
+    it('the last overflow declaration in the #descEditorModal block is not hidden', () => {
+        // The bug: the block declared `overflow-y: auto` (the "dialog scrolls as a
+        // whole" last resort) and then `overflow: hidden` further down, which won
+        // the cascade — so on a phone the header, rail, body floor, actions,
+        // SCREENSHOT row and MANUAL STATUS overflowed the height cap and the status
+        // segments were clipped with no way to scroll to them.
+        const start = css.indexOf('#descEditorModal {');
+        expect(start).toBeGreaterThan(-1);
+        const block = css.slice(start, css.indexOf('}', start)).replace(/\/\*[\s\S]*?\*\//g, '');
+        const decls = [...block.matchAll(/(?:^|[;{\s])overflow(?:-y)?\s*:\s*([^;]+);/g)].map((m) => m[1].trim());
+        expect(decls.length).toBeGreaterThan(0);
+        expect(decls[decls.length - 1]).not.toBe('hidden');
+        expect(decls[decls.length - 1]).toBe('auto');
+    });
+});
+
 describe('mobile desc editor modal — iOS-safe input attributes', () => {
 
     const modals = read('modals.js');

@@ -23,9 +23,9 @@ function rule(selector) {
 }
 
 describe('mobile desc editor — dynamic-viewport height cap (CSS)', () => {
-    it('sizes the dialog with min(560px, 100dvh - 36px) instead of a vh max-height', () => {
+    it('sizes the dialog with min(680px, 100dvh - 36px) instead of a vh max-height', () => {
         const dialog = rule('#descEditorModal');
-        expect(dialog).toMatch(/height:\s*min\(560px,\s*calc\(100dvh - 36px\)\)/);
+        expect(dialog).toMatch(/height:\s*min\(680px,\s*calc\(100dvh - 36px\)\)/);
         expect(dialog).not.toMatch(/max-height:\s*86vh/);
     });
 
