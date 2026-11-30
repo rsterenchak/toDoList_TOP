@@ -8,6 +8,7 @@ export const changelog = [
         date: '2026-11-30',
         fixed: [
             'On phones, the todo editor no longer cuts off Manual Status: the editor is taller and scrolls when it still doesn\'t fit, so the status can always be changed.',
+            'On desktop, the open task\'s detail panel no longer empties when the app refreshes in the background — the same task stays open at the same scroll position.',
         ],
     },
     {
@@ -27,9 +28,6 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-11-20',
-        added: [
-            'The Understanding book\'s chapter on the Understanding tab now covers bookmarks, flags, notes and asking about a chapter, with a tour for each.',
-        ],
         fixed: [
             'The app lock no longer offers "Never" as an auto-lock time, and a lock saved with it is turned off, so an app lock that reads ON always locks after its idle time.',
         ],

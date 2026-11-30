@@ -95,7 +95,9 @@ import {
     addToDos_restore,
     focusBlankToDoInput,
     focusBlankToDoInputIfDesktop,
+    getOpenDetailTodoId,
     openDescEditorForTodoId,
+    reopenDetailForTodoId,
     reorderToDoDOM,
     setDiscussTaskHandler,
     setIterateTaskHandler,
@@ -3007,6 +3009,10 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
             const projInput = selectedRow.querySelector('#projInput');
             activeProject = projInput ? (projInput.value || '').trim() : '';
         }
+        // The rebuild clears the open task's panel; remember it to reopen.
+        const openTodoId = getOpenDetailTodoId();
+        const detailPane = document.getElementById('descDetailPane');
+        const detailScrollTop = detailPane ? detailPane.scrollTop : 0;
         if (sideMaDiv) {
             while (sideMaDiv.firstChild) sideMaDiv.removeChild(sideMaDiv.firstChild);
         }
@@ -3017,6 +3023,19 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
             restoreFromStorage({ fromSync: true, selectProject: activeProject || undefined });
         } catch (e) {
             console.warn('[listLogicHydrated] re-render failed:', e);
+        }
+        // Reopen the same task once its row is rebuilt — but only while its
+        // project survived the reconcile (otherwise the view fell back to a
+        // different project). reopenDetailForTodoId is a no-op when the task
+        // itself is gone, and never moves keyboard focus.
+        if (openTodoId && activeProject
+            && listLogic.listProjectsArray().indexOf(activeProject) !== -1) {
+            try {
+                reopenDetailForTodoId(openTodoId);
+                if (detailPane) detailPane.scrollTop = detailScrollTop;
+            } catch (e) {
+                console.warn('[listLogicHydrated] detail reopen failed:', e);
+            }
         }
         // Warm the inject_targets cache now that the user's session is
         // ready — without it the inject buttons can't tell "no target
