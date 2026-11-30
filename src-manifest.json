@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T10:43:58.492Z",
-  "sha": "4aeec2807fd7fb8934bb04e25d3c5e5cd25d690c",
+  "generatedAt": "2026-11-30T12:36:10.992Z",
+  "sha": "dcd1aecc84344d550d3f01235a1b6c55d36f4a49",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -118,11 +118,11 @@
       "selector": "#addGlyph",
       "label": "Add Glyph",
       "file": "toDoRow.js",
-      "line": 4155,
+      "line": 4198,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4155
+          "line": 4198
         },
         {
           "file": "style.css",
@@ -134,11 +134,11 @@
       "selector": "#addProj",
       "label": "Add Proj",
       "file": "main.js",
-      "line": 260,
+      "line": 262,
       "files": [
         {
           "file": "main.js",
-          "line": 260
+          "line": 262
         },
         {
           "file": "style.css",
@@ -178,11 +178,11 @@
       "selector": "#addTaskMic",
       "label": "Add Task Mic",
       "file": "toDoRow.js",
-      "line": 4206,
+      "line": 4249,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4206
+          "line": 4249
         }
       ]
     },
@@ -778,11 +778,11 @@
       "selector": "#bulkDescActions",
       "label": "Bulk Desc Actions",
       "file": "main.js",
-      "line": 1253,
+      "line": 1255,
       "files": [
         {
           "file": "main.js",
-          "line": 1253
+          "line": 1255
         },
         {
           "file": "style.css",
@@ -810,11 +810,11 @@
       "selector": "#changelogDot",
       "label": "Changelog Dot",
       "file": "main.js",
-      "line": 654,
+      "line": 656,
       "files": [
         {
           "file": "main.js",
-          "line": 654
+          "line": 656
         },
         {
           "file": "style.css",
@@ -1014,11 +1014,11 @@
       "selector": "#chatCollapseButton",
       "label": "Chat Collapse Button",
       "file": "main.js",
-      "line": 568,
+      "line": 570,
       "files": [
         {
           "file": "main.js",
-          "line": 568
+          "line": 570
         },
         {
           "file": "style.css",
@@ -1030,11 +1030,11 @@
       "selector": "#chatExpandButton",
       "label": "Chat Expand Button",
       "file": "main.js",
-      "line": 573,
+      "line": 575,
       "files": [
         {
           "file": "main.js",
-          "line": 573
+          "line": 575
         },
         {
           "file": "style.css",
@@ -1046,11 +1046,11 @@
       "selector": "#checkToDo",
       "label": "Check To Do",
       "file": "toDoRow.js",
-      "line": 3037,
+      "line": 3080,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 3037
+          "line": 3080
         },
         {
           "file": "style.css",
@@ -1722,11 +1722,11 @@
       "selector": "#closeButtonToDo",
       "label": "Close Button To Do",
       "file": "toDoRow.js",
-      "line": 4228,
+      "line": 4271,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4228
+          "line": 4271
         },
         {
           "file": "style.css",
@@ -1942,11 +1942,11 @@
       "selector": "#copyTitleBtn",
       "label": "Copy Title Btn",
       "file": "toDoRow.js",
-      "line": 4253,
+      "line": 4296,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4253
+          "line": 4296
         }
       ]
     },
@@ -2314,11 +2314,11 @@
       "selector": "#descDetailPane",
       "label": "Desc Detail Pane",
       "file": "main.js",
-      "line": 699,
+      "line": 701,
       "files": [
         {
           "file": "main.js",
-          "line": 699
+          "line": 701
         },
         {
           "file": "style.css",
@@ -2794,11 +2794,11 @@
       "selector": "#descIndicator",
       "label": "Desc Indicator",
       "file": "toDoRow.js",
-      "line": 4409,
+      "line": 4452,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4409
+          "line": 4452
         },
         {
           "file": "style.css",
@@ -2810,11 +2810,11 @@
       "selector": "#descInput",
       "label": "Desc Input",
       "file": "toDoRow.js",
-      "line": 4288,
+      "line": 4331,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4288
+          "line": 4331
         },
         {
           "file": "style.css",
@@ -2826,11 +2826,11 @@
       "selector": "#descSibling",
       "label": "Desc Sibling",
       "file": "toDoRow.js",
-      "line": 4287,
+      "line": 4330,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4287
+          "line": 4330
         },
         {
           "file": "style.css",
@@ -2850,7 +2850,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 4262
+          "line": 513
         },
         {
           "file": "style.css",
@@ -2862,11 +2862,11 @@
       "selector": "#desktopChatPane",
       "label": "Desktop Chat Pane",
       "file": "main.js",
-      "line": 557,
+      "line": 559,
       "files": [
         {
           "file": "main.js",
-          "line": 557
+          "line": 559
         },
         {
           "file": "style.css",
@@ -2878,11 +2878,11 @@
       "selector": "#drawerFooter",
       "label": "Drawer Footer",
       "file": "main.js",
-      "line": 1649,
+      "line": 1651,
       "files": [
         {
           "file": "main.js",
-          "line": 1649
+          "line": 1651
         },
         {
           "file": "style.css",
@@ -2894,11 +2894,11 @@
       "selector": "#drawerFooterCount",
       "label": "Drawer Footer Count",
       "file": "main.js",
-      "line": 1654,
+      "line": 1656,
       "files": [
         {
           "file": "main.js",
-          "line": 1654
+          "line": 1656
         },
         {
           "file": "style.css",
@@ -2910,11 +2910,11 @@
       "selector": "#drawerFooterVersion",
       "label": "Drawer Footer Version",
       "file": "main.js",
-      "line": 1651,
+      "line": 1653,
       "files": [
         {
           "file": "main.js",
-          "line": 1651
+          "line": 1653
         },
         {
           "file": "style.css",
@@ -2926,11 +2926,11 @@
       "selector": "#drawerSettingsBtn",
       "label": "Drawer Settings Btn",
       "file": "main.js",
-      "line": 1588,
+      "line": 1590,
       "files": [
         {
           "file": "main.js",
-          "line": 1588
+          "line": 1590
         },
         {
           "file": "style.css",
@@ -2942,11 +2942,11 @@
       "selector": "#drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1606,
+      "line": 1608,
       "files": [
         {
           "file": "main.js",
-          "line": 1606
+          "line": 1608
         }
       ]
     },
@@ -2954,11 +2954,11 @@
       "selector": "#drawerSettingsBtnWrap",
       "label": "Drawer Settings Btn Wrap",
       "file": "main.js",
-      "line": 1645,
+      "line": 1647,
       "files": [
         {
           "file": "main.js",
-          "line": 1645
+          "line": 1647
         },
         {
           "file": "style.css",
@@ -3006,7 +3006,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 4099
+          "line": 4142
         },
         {
           "file": "style.css",
@@ -3090,11 +3090,11 @@
       "selector": "#focusModeToggle",
       "label": "Focus Mode Toggle",
       "file": "main.js",
-      "line": 398,
+      "line": 400,
       "files": [
         {
           "file": "main.js",
-          "line": 398
+          "line": 400
         },
         {
           "file": "style.css",
@@ -3106,11 +3106,11 @@
       "selector": "#footBar",
       "label": "Foot Bar",
       "file": "main.js",
-      "line": 238,
+      "line": 240,
       "files": [
         {
           "file": "main.js",
-          "line": 238
+          "line": 240
         },
         {
           "file": "style.css",
@@ -3122,11 +3122,11 @@
       "selector": "#footCounts",
       "label": "Foot Counts",
       "file": "main.js",
-      "line": 672,
+      "line": 674,
       "files": [
         {
           "file": "main.js",
-          "line": 672
+          "line": 674
         },
         {
           "file": "style.css",
@@ -3138,11 +3138,11 @@
       "selector": "#footDone",
       "label": "Foot Done",
       "file": "main.js",
-      "line": 674,
+      "line": 676,
       "files": [
         {
           "file": "main.js",
-          "line": 674
+          "line": 676
         },
         {
           "file": "style.css",
@@ -3154,11 +3154,11 @@
       "selector": "#footOpen",
       "label": "Foot Open",
       "file": "main.js",
-      "line": 673,
+      "line": 675,
       "files": [
         {
           "file": "main.js",
-          "line": 673
+          "line": 675
         },
         {
           "file": "style.css",
@@ -3170,11 +3170,11 @@
       "selector": "#footVersion",
       "label": "Foot Version",
       "file": "main.js",
-      "line": 643,
+      "line": 645,
       "files": [
         {
           "file": "main.js",
-          "line": 643
+          "line": 645
         },
         {
           "file": "style.css",
@@ -3186,11 +3186,11 @@
       "selector": "#footVersionLabel",
       "label": "Foot Version Label",
       "file": "main.js",
-      "line": 650,
+      "line": 652,
       "files": [
         {
           "file": "main.js",
-          "line": 650
+          "line": 652
         },
         {
           "file": "style.css",
@@ -4258,11 +4258,11 @@
       "selector": "#mainBar",
       "label": "Main Bar",
       "file": "main.js",
-      "line": 241,
+      "line": 243,
       "files": [
         {
           "file": "main.js",
-          "line": 241
+          "line": 243
         },
         {
           "file": "style.css",
@@ -4274,11 +4274,11 @@
       "selector": "#mainList",
       "label": "Main List",
       "file": "main.js",
-      "line": 269,
+      "line": 271,
       "files": [
         {
           "file": "main.js",
-          "line": 269
+          "line": 271
         },
         {
           "file": "style.css",
@@ -4290,11 +4290,11 @@
       "selector": "#mainSec",
       "label": "Main Sec",
       "file": "main.js",
-      "line": 237,
+      "line": 239,
       "files": [
         {
           "file": "main.js",
-          "line": 237
+          "line": 239
         },
         {
           "file": "style.css",
@@ -4306,11 +4306,11 @@
       "selector": "#mainSplit",
       "label": "Main Split",
       "file": "main.js",
-      "line": 554,
+      "line": 556,
       "files": [
         {
           "file": "main.js",
-          "line": 554
+          "line": 556
         },
         {
           "file": "style.css",
@@ -4450,11 +4450,11 @@
       "selector": "#mobileProjChevCol",
       "label": "Mobile Proj Chev Col",
       "file": "main.js",
-      "line": 797,
+      "line": 799,
       "files": [
         {
           "file": "main.js",
-          "line": 797
+          "line": 799
         },
         {
           "file": "style.css",
@@ -4466,11 +4466,11 @@
       "selector": "#mobileProjChevron",
       "label": "Mobile Proj Chevron",
       "file": "main.js",
-      "line": 822,
+      "line": 824,
       "files": [
         {
           "file": "main.js",
-          "line": 822
+          "line": 824
         }
       ]
     },
@@ -4478,11 +4478,11 @@
       "selector": "#mobileProjCountBadge",
       "label": "Mobile Proj Count Badge",
       "file": "main.js",
-      "line": 843,
+      "line": 845,
       "files": [
         {
           "file": "main.js",
-          "line": 843
+          "line": 845
         }
       ]
     },
@@ -4490,11 +4490,11 @@
       "selector": "#mobileProjCounts",
       "label": "Mobile Proj Counts",
       "file": "main.js",
-      "line": 795,
+      "line": 797,
       "files": [
         {
           "file": "main.js",
-          "line": 795
+          "line": 797
         },
         {
           "file": "style.css",
@@ -4506,11 +4506,11 @@
       "selector": "#mobileProjHeader",
       "label": "Mobile Proj Header",
       "file": "main.js",
-      "line": 788,
+      "line": 790,
       "files": [
         {
           "file": "main.js",
-          "line": 788
+          "line": 790
         },
         {
           "file": "style.css",
@@ -4522,11 +4522,11 @@
       "selector": "#mobileProjLabel",
       "label": "Mobile Proj Label",
       "file": "main.js",
-      "line": 789,
+      "line": 791,
       "files": [
         {
           "file": "main.js",
-          "line": 789
+          "line": 791
         },
         {
           "file": "style.css",
@@ -4538,11 +4538,11 @@
       "selector": "#mobileProjMain",
       "label": "Mobile Proj Main",
       "file": "main.js",
-      "line": 796,
+      "line": 798,
       "files": [
         {
           "file": "main.js",
-          "line": 796
+          "line": 798
         },
         {
           "file": "style.css",
@@ -4554,11 +4554,11 @@
       "selector": "#mobileProjName",
       "label": "Mobile Proj Name",
       "file": "main.js",
-      "line": 792,
+      "line": 794,
       "files": [
         {
           "file": "main.js",
-          "line": 792
+          "line": 794
         },
         {
           "file": "style.css",
@@ -4570,11 +4570,11 @@
       "selector": "#mobileProjNext",
       "label": "Mobile Proj Next",
       "file": "main.js",
-      "line": 793,
+      "line": 795,
       "files": [
         {
           "file": "main.js",
-          "line": 793
+          "line": 795
         }
       ]
     },
@@ -4582,11 +4582,11 @@
       "selector": "#mobileProjPill",
       "label": "Mobile Proj Pill",
       "file": "main.js",
-      "line": 848,
+      "line": 850,
       "files": [
         {
           "file": "main.js",
-          "line": 848
+          "line": 850
         },
         {
           "file": "style.css",
@@ -4598,11 +4598,11 @@
       "selector": "#mobileProjPrev",
       "label": "Mobile Proj Prev",
       "file": "main.js",
-      "line": 791,
+      "line": 793,
       "files": [
         {
           "file": "main.js",
-          "line": 791
+          "line": 793
         }
       ]
     },
@@ -4610,11 +4610,11 @@
       "selector": "#mobileProjRunSpinner",
       "label": "Mobile Proj Run Spinner",
       "file": "main.js",
-      "line": 861,
+      "line": 863,
       "files": [
         {
           "file": "main.js",
-          "line": 861
+          "line": 863
         },
         {
           "file": "style.css",
@@ -4626,11 +4626,11 @@
       "selector": "#mobileProjStats",
       "label": "Mobile Proj Stats",
       "file": "main.js",
-      "line": 794,
+      "line": 796,
       "files": [
         {
           "file": "main.js",
-          "line": 794
+          "line": 796
         },
         {
           "file": "style.css",
@@ -4642,11 +4642,11 @@
       "selector": "#mobileProjTitleRow",
       "label": "Mobile Proj Title Row",
       "file": "main.js",
-      "line": 790,
+      "line": 792,
       "files": [
         {
           "file": "main.js",
-          "line": 790
+          "line": 792
         },
         {
           "file": "style.css",
@@ -4658,11 +4658,11 @@
       "selector": "#mobileSidebarClose",
       "label": "Mobile Sidebar Close",
       "file": "main.js",
-      "line": 1234,
+      "line": 1236,
       "files": [
         {
           "file": "main.js",
-          "line": 1234
+          "line": 1236
         },
         {
           "file": "style.css",
@@ -4970,11 +4970,11 @@
       "selector": "#musicToggle",
       "label": "Music Toggle",
       "file": "main.js",
-      "line": 348,
+      "line": 350,
       "files": [
         {
           "file": "main.js",
-          "line": 348
+          "line": 350
         },
         {
           "file": "style.css",
@@ -4986,11 +4986,11 @@
       "selector": "#navBar",
       "label": "Nav Bar",
       "file": "main.js",
-      "line": 236,
+      "line": 238,
       "files": [
         {
           "file": "main.js",
-          "line": 236
+          "line": 238
         },
         {
           "file": "style.css",
@@ -5030,11 +5030,11 @@
       "selector": "#outerContainer",
       "label": "Outer Container",
       "file": "main.js",
-      "line": 235,
+      "line": 237,
       "files": [
         {
           "file": "main.js",
-          "line": 235
+          "line": 237
         },
         {
           "file": "style.css",
@@ -5262,11 +5262,11 @@
       "selector": "#pomodoroToggle",
       "label": "Pomodoro Toggle",
       "file": "main.js",
-      "line": 312,
+      "line": 314,
       "files": [
         {
           "file": "main.js",
-          "line": 312
+          "line": 314
         },
         {
           "file": "style.css",
@@ -5278,11 +5278,11 @@
       "selector": "#projButton",
       "label": "Proj Button",
       "file": "main.js",
-      "line": 261,
+      "line": 263,
       "files": [
         {
           "file": "main.js",
-          "line": 261
+          "line": 263
         },
         {
           "file": "style.css",
@@ -5294,11 +5294,11 @@
       "selector": "#projChild",
       "label": "Proj Child",
       "file": "main.js",
-      "line": 2231,
+      "line": 2233,
       "files": [
         {
           "file": "main.js",
-          "line": 2231
+          "line": 2233
         },
         {
           "file": "style.css",
@@ -5326,11 +5326,11 @@
       "selector": "#projInput",
       "label": "Proj Input",
       "file": "main.js",
-      "line": 2239,
+      "line": 2241,
       "files": [
         {
           "file": "main.js",
-          "line": 2239
+          "line": 2241
         },
         {
           "file": "style.css",
@@ -5370,11 +5370,11 @@
       "selector": "#projectPickerDropdown",
       "label": "Project Picker Dropdown",
       "file": "main.js",
-      "line": 904,
+      "line": 906,
       "files": [
         {
           "file": "main.js",
-          "line": 904
+          "line": 906
         },
         {
           "file": "style.css",
@@ -5606,11 +5606,11 @@
       "selector": "#queueResizeHandle",
       "label": "Queue Resize Handle",
       "file": "main.js",
-      "line": 712,
+      "line": 714,
       "files": [
         {
           "file": "main.js",
-          "line": 712
+          "line": 714
         },
         {
           "file": "style.css",
@@ -6262,11 +6262,11 @@
       "selector": "#settingsToggle",
       "label": "Settings Toggle",
       "file": "main.js",
-      "line": 449,
+      "line": 451,
       "files": [
         {
           "file": "main.js",
-          "line": 449
+          "line": 451
         },
         {
           "file": "style.css",
@@ -6290,11 +6290,11 @@
       "selector": "#sideBar",
       "label": "Side Bar",
       "file": "main.js",
-      "line": 240,
+      "line": 242,
       "files": [
         {
           "file": "main.js",
-          "line": 240
+          "line": 242
         },
         {
           "file": "style.css",
@@ -6306,11 +6306,11 @@
       "selector": "#sideMa",
       "label": "Side Ma",
       "file": "main.js",
-      "line": 258,
+      "line": 260,
       "files": [
         {
           "file": "main.js",
-          "line": 258
+          "line": 260
         },
         {
           "file": "style.css",
@@ -6322,11 +6322,11 @@
       "selector": "#sideTit",
       "label": "Side Tit",
       "file": "main.js",
-      "line": 257,
+      "line": 259,
       "files": [
         {
           "file": "main.js",
-          "line": 257
+          "line": 259
         },
         {
           "file": "style.css",
@@ -6338,11 +6338,11 @@
       "selector": "#sidebarBottom",
       "label": "Sidebar Bottom",
       "file": "main.js",
-      "line": 753,
+      "line": 755,
       "files": [
         {
           "file": "main.js",
-          "line": 753
+          "line": 755
         },
         {
           "file": "style.css",
@@ -6354,11 +6354,11 @@
       "selector": "#sidebarOverlay",
       "label": "Sidebar Overlay",
       "file": "main.js",
-      "line": 285,
+      "line": 287,
       "files": [
         {
           "file": "main.js",
-          "line": 285
+          "line": 287
         },
         {
           "file": "style.css",
@@ -6370,11 +6370,11 @@
       "selector": "#sidebarToggle",
       "label": "Sidebar Toggle",
       "file": "main.js",
-      "line": 280,
+      "line": 282,
       "files": [
         {
           "file": "main.js",
-          "line": 280
+          "line": 282
         },
         {
           "file": "style.css",
@@ -6386,11 +6386,11 @@
       "selector": "#sidebarTop",
       "label": "Sidebar Top",
       "file": "main.js",
-      "line": 752,
+      "line": 754,
       "files": [
         {
           "file": "main.js",
-          "line": 752
+          "line": 754
         },
         {
           "file": "style.css",
@@ -6402,11 +6402,11 @@
       "selector": "#spacer",
       "label": "Spacer",
       "file": "toDoRow.js",
-      "line": 4104,
+      "line": 4147,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4104
+          "line": 4147
         },
         {
           "file": "style.css",
@@ -6574,11 +6574,11 @@
       "selector": "#statsToggle",
       "label": "Stats Toggle",
       "file": "toDoRow.js",
-      "line": 4278,
+      "line": 4321,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4278
+          "line": 4321
         },
         {
           "file": "style.css",
@@ -6602,11 +6602,11 @@
       "selector": "#structureView",
       "label": "Structure View",
       "file": "main.js",
-      "line": 1136,
+      "line": 1138,
       "files": [
         {
           "file": "main.js",
-          "line": 1136
+          "line": 1138
         },
         {
           "file": "style.css",
@@ -6646,11 +6646,11 @@
       "selector": "#taskRefreshBtn",
       "label": "Task Refresh Btn",
       "file": "main.js",
-      "line": 3916,
+      "line": 3935,
       "files": [
         {
           "file": "main.js",
-          "line": 3916
+          "line": 3935
         },
         {
           "file": "style.css",
@@ -6662,11 +6662,11 @@
       "selector": "#taskSortBtn",
       "label": "Task Sort Btn",
       "file": "main.js",
-      "line": 1271,
+      "line": 1273,
       "files": [
         {
           "file": "main.js",
-          "line": 1271
+          "line": 1273
         },
         {
           "file": "style.css",
@@ -6678,11 +6678,11 @@
       "selector": "#taskSortBtnMobile",
       "label": "Task Sort Btn Mobile",
       "file": "main.js",
-      "line": 1308,
+      "line": 1310,
       "files": [
         {
           "file": "main.js",
-          "line": 1308
+          "line": 1310
         },
         {
           "file": "style.css",
@@ -6770,11 +6770,11 @@
       "selector": "#toDoChild",
       "label": "To Do Child",
       "file": "toDoRow.js",
-      "line": 4083,
+      "line": 4126,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4083
+          "line": 4126
         },
         {
           "file": "style.css",
@@ -6786,11 +6786,11 @@
       "selector": "#toDoInput",
       "label": "To Do Input",
       "file": "toDoRow.js",
-      "line": 4119,
+      "line": 4162,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4119
+          "line": 4162
         },
         {
           "file": "style.css",
@@ -6802,11 +6802,11 @@
       "selector": "#toDoTitleDisplay",
       "label": "To Do Title Display",
       "file": "toDoRow.js",
-      "line": 4112,
+      "line": 4155,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4112
+          "line": 4155
         }
       ]
     },
@@ -7054,11 +7054,11 @@
       "selector": "#understandingView",
       "label": "Understanding View",
       "file": "main.js",
-      "line": 1142,
+      "line": 1144,
       "files": [
         {
           "file": "main.js",
-          "line": 1142
+          "line": 1144
         },
         {
           "file": "style.css",
@@ -7294,11 +7294,11 @@
       "selector": "#usageSpendToggle",
       "label": "Usage Spend Toggle",
       "file": "main.js",
-      "line": 429,
+      "line": 431,
       "files": [
         {
           "file": "main.js",
-          "line": 429
+          "line": 431
         },
         {
           "file": "style.css",
@@ -7310,11 +7310,11 @@
       "selector": "#viewPillProjects",
       "label": "View Pill Projects",
       "file": "main.js",
-      "line": 1024,
+      "line": 1026,
       "files": [
         {
           "file": "main.js",
-          "line": 1024
+          "line": 1026
         },
         {
           "file": "style.css",
@@ -7326,11 +7326,11 @@
       "selector": "#viewPillStructure",
       "label": "View Pill Structure",
       "file": "main.js",
-      "line": 1050,
+      "line": 1052,
       "files": [
         {
           "file": "main.js",
-          "line": 1050
+          "line": 1052
         },
         {
           "file": "style.css",
@@ -7342,11 +7342,11 @@
       "selector": "#viewPillUnderstanding",
       "label": "View Pill Understanding",
       "file": "main.js",
-      "line": 1067,
+      "line": 1069,
       "files": [
         {
           "file": "main.js",
-          "line": 1067
+          "line": 1069
         },
         {
           "file": "style.css",
@@ -7358,11 +7358,11 @@
       "selector": "#viewSwitcher",
       "label": "View Switcher",
       "file": "main.js",
-      "line": 1019,
+      "line": 1021,
       "files": [
         {
           "file": "main.js",
-          "line": 1019
+          "line": 1021
         },
         {
           "file": "style.css",
@@ -8638,11 +8638,11 @@
       "selector": ".agentNoRepoMarker",
       "label": "Agent No Repo Marker",
       "file": "main.js",
-      "line": 1059,
+      "line": 1061,
       "files": [
         {
           "file": "main.js",
-          "line": 1059
+          "line": 1061
         },
         {
           "file": "mobileUtilitySheet.js",
@@ -9094,11 +9094,11 @@
       "selector": ".agentWorkingMarker",
       "label": "Agent Working Marker",
       "file": "main.js",
-      "line": 1037,
+      "line": 1039,
       "files": [
         {
           "file": "main.js",
-          "line": 1037
+          "line": 1039
         },
         {
           "file": "mobileUtilitySheet.js",
@@ -9194,11 +9194,11 @@
       "selector": ".askingAnswerActions",
       "label": "Asking Answer Actions",
       "file": "toDoRow.js",
-      "line": 806,
+      "line": 849,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 806
+          "line": 849
         },
         {
           "file": "style.css",
@@ -9210,11 +9210,11 @@
       "selector": ".askingAnswerError",
       "label": "Asking Answer Error",
       "file": "toDoRow.js",
-      "line": 809,
+      "line": 852,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 809
+          "line": 852
         },
         {
           "file": "style.css",
@@ -9226,11 +9226,11 @@
       "selector": ".askingAnswerInput",
       "label": "Asking Answer Input",
       "file": "toDoRow.js",
-      "line": 792,
+      "line": 835,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 792
+          "line": 835
         },
         {
           "file": "style.css",
@@ -9242,11 +9242,11 @@
       "selector": ".askingAnswerSend",
       "label": "Asking Answer Send",
       "file": "toDoRow.js",
-      "line": 816,
+      "line": 859,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 816
+          "line": 859
         },
         {
           "file": "style.css",
@@ -9258,11 +9258,11 @@
       "selector": ".askingBlock",
       "label": "Asking Block",
       "file": "toDoRow.js",
-      "line": 780,
+      "line": 823,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 780
+          "line": 823
         },
         {
           "file": "style.css",
@@ -9274,11 +9274,11 @@
       "selector": ".askingQuestion",
       "label": "Asking Question",
       "file": "toDoRow.js",
-      "line": 786,
+      "line": 829,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 786
+          "line": 829
         },
         {
           "file": "style.css",
@@ -9682,11 +9682,11 @@
       "selector": ".bulkDescBtn",
       "label": "Bulk Desc Btn",
       "file": "main.js",
-      "line": 1272,
+      "line": 1274,
       "files": [
         {
           "file": "main.js",
-          "line": 1272
+          "line": 1274
         },
         {
           "file": "style.css",
@@ -9698,11 +9698,11 @@
       "selector": ".bulkDescCaret",
       "label": "Bulk Desc Caret",
       "file": "main.js",
-      "line": 1278,
+      "line": 1280,
       "files": [
         {
           "file": "main.js",
-          "line": 1278
+          "line": 1280
         },
         {
           "file": "style.css",
@@ -9714,11 +9714,11 @@
       "selector": ".bulkDescLabel",
       "label": "Bulk Desc Label",
       "file": "main.js",
-      "line": 1276,
+      "line": 1278,
       "files": [
         {
           "file": "main.js",
-          "line": 1276
+          "line": 1278
         }
       ]
     },
@@ -10178,11 +10178,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 86,
+      "line": 84,
       "files": [
         {
           "file": "changelog.js",
-          "line": 86
+          "line": 84
         },
         {
           "file": "style.css",
@@ -10194,11 +10194,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 55,
+      "line": 53,
       "files": [
         {
           "file": "changelog.js",
-          "line": 55
+          "line": 53
         },
         {
           "file": "style.css",
@@ -10210,11 +10210,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 65,
+      "line": 63,
       "files": [
         {
           "file": "changelog.js",
-          "line": 65
+          "line": 63
         },
         {
           "file": "style.css",
@@ -10226,11 +10226,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 58,
+      "line": 56,
       "files": [
         {
           "file": "changelog.js",
-          "line": 58
+          "line": 56
         },
         {
           "file": "style.css",
@@ -10242,11 +10242,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 61,
+      "line": 59,
       "files": [
         {
           "file": "changelog.js",
-          "line": 61
+          "line": 59
         },
         {
           "file": "style.css",
@@ -10258,11 +10258,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 82,
+      "line": 80,
       "files": [
         {
           "file": "changelog.js",
-          "line": 82
+          "line": 80
         },
         {
           "file": "style.css",
@@ -12774,11 +12774,11 @@
       "selector": ".clockIcon",
       "label": "Clock Icon",
       "file": "main.js",
-      "line": 322,
+      "line": 324,
       "files": [
         {
           "file": "main.js",
-          "line": 322
+          "line": 324
         }
       ]
     },
@@ -12786,11 +12786,11 @@
       "selector": ".clockIconHand",
       "label": "Clock Icon Hand",
       "file": "main.js",
-      "line": 327,
+      "line": 329,
       "files": [
         {
           "file": "main.js",
-          "line": 327
+          "line": 329
         },
         {
           "file": "style.css",
@@ -14498,11 +14498,11 @@
       "selector": ".copyTitleBtn",
       "label": "Copy Title Btn",
       "file": "toDoRow.js",
-      "line": 4255,
+      "line": 4298,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4255
+          "line": 4298
         },
         {
           "file": "style.css",
@@ -15170,11 +15170,11 @@
       "selector": ".descActionsRow",
       "label": "Desc Actions Row",
       "file": "toDoRow.js",
-      "line": 3852,
+      "line": 3895,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 3852
+          "line": 3895
         },
         {
           "file": "style.css",
@@ -15186,11 +15186,11 @@
       "selector": ".descDetailEmpty",
       "label": "Desc Detail Empty",
       "file": "main.js",
-      "line": 702,
+      "line": 704,
       "files": [
         {
           "file": "main.js",
-          "line": 702
+          "line": 704
         },
         {
           "file": "style.css",
@@ -15298,11 +15298,11 @@
       "selector": ".descDispatchActions",
       "label": "Desc Dispatch Actions",
       "file": "toDoRow.js",
-      "line": 994,
+      "line": 1037,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 994
+          "line": 1037
         },
         {
           "file": "style.css",
@@ -15314,11 +15314,11 @@
       "selector": ".descDispatchBlock",
       "label": "Desc Dispatch Block",
       "file": "toDoRow.js",
-      "line": 989,
+      "line": 1032,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 989
+          "line": 1032
         },
         {
           "file": "style.css",
@@ -15330,11 +15330,11 @@
       "selector": ".descDispatchButton",
       "label": "Desc Dispatch Button",
       "file": "toDoRow.js",
-      "line": 1004,
+      "line": 1047,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1004
+          "line": 1047
         },
         {
           "file": "style.css",
@@ -15346,11 +15346,11 @@
       "selector": ".descDispatchError",
       "label": "Desc Dispatch Error",
       "file": "toDoRow.js",
-      "line": 997,
+      "line": 1040,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 997
+          "line": 1040
         },
         {
           "file": "style.css",
@@ -15498,7 +15498,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 920
+          "line": 963
         },
         {
           "file": "style.css",
@@ -15518,7 +15518,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 924
+          "line": 967
         },
         {
           "file": "style.css",
@@ -15538,7 +15538,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 929
+          "line": 972
         },
         {
           "file": "style.css",
@@ -15582,11 +15582,11 @@
       "selector": ".descFileReadout",
       "label": "Desc File Readout",
       "file": "toDoRow.js",
-      "line": 2210,
+      "line": 2253,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2210
+          "line": 2253
         },
         {
           "file": "style.css",
@@ -15598,11 +15598,11 @@
       "selector": ".descFileReadoutEmpty",
       "label": "Desc File Readout Empty",
       "file": "toDoRow.js",
-      "line": 2241,
+      "line": 2284,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2241
+          "line": 2284
         },
         {
           "file": "style.css",
@@ -15622,7 +15622,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 2212
+          "line": 2255
         },
         {
           "file": "style.css",
@@ -15634,11 +15634,11 @@
       "selector": ".descFileReadoutPath",
       "label": "Desc File Readout Path",
       "file": "toDoRow.js",
-      "line": 2247,
+      "line": 2290,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2247
+          "line": 2290
         },
         {
           "file": "style.css",
@@ -15650,11 +15650,11 @@
       "selector": ".descFileReadoutPaths",
       "label": "Desc File Readout Paths",
       "file": "toDoRow.js",
-      "line": 2215,
+      "line": 2258,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2215
+          "line": 2258
         },
         {
           "file": "style.css",
@@ -15666,11 +15666,11 @@
       "selector": ".descGenerateAction",
       "label": "Desc Generate Action",
       "file": "toDoRow.js",
-      "line": 2442,
+      "line": 2485,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2442
+          "line": 2485
         },
         {
           "file": "style.css",
@@ -15682,11 +15682,11 @@
       "selector": ".descGenerateBody",
       "label": "Desc Generate Body",
       "file": "toDoRow.js",
-      "line": 2433,
+      "line": 2476,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2433
+          "line": 2476
         },
         {
           "file": "style.css",
@@ -15698,11 +15698,11 @@
       "selector": ".descGenerateState",
       "label": "Desc Generate State",
       "file": "toDoRow.js",
-      "line": 2437,
+      "line": 2480,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2437
+          "line": 2480
         },
         {
           "file": "style.css",
@@ -15714,11 +15714,11 @@
       "selector": ".descMockupBlock",
       "label": "Desc Mockup Block",
       "file": "toDoRow.js",
-      "line": 1897,
+      "line": 1940,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1897
+          "line": 1940
         },
         {
           "file": "style.css",
@@ -15730,11 +15730,11 @@
       "selector": ".descMockupIntro",
       "label": "Desc Mockup Intro",
       "file": "toDoRow.js",
-      "line": 1901,
+      "line": 1944,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1901
+          "line": 1944
         },
         {
           "file": "style.css",
@@ -15778,11 +15778,11 @@
       "selector": ".descPanelFooter",
       "label": "Desc Panel Footer",
       "file": "toDoRow.js",
-      "line": 3839,
+      "line": 3882,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 3839
+          "line": 3882
         },
         {
           "file": "style.css",
@@ -15794,11 +15794,11 @@
       "selector": ".descPasteActions",
       "label": "Desc Paste Actions",
       "file": "toDoRow.js",
-      "line": 2399,
+      "line": 2442,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2399
+          "line": 2442
         },
         {
           "file": "style.css",
@@ -15810,11 +15810,11 @@
       "selector": ".descPasteBody",
       "label": "Desc Paste Body",
       "file": "toDoRow.js",
-      "line": 2382,
+      "line": 2425,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2382
+          "line": 2425
         },
         {
           "file": "style.css",
@@ -15826,11 +15826,11 @@
       "selector": ".descPasteInput",
       "label": "Desc Paste Input",
       "file": "toDoRow.js",
-      "line": 2386,
+      "line": 2429,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2386
+          "line": 2429
         },
         {
           "file": "style.css",
@@ -15842,11 +15842,11 @@
       "selector": ".descPasteParse",
       "label": "Desc Paste Parse",
       "file": "toDoRow.js",
-      "line": 2409,
+      "line": 2452,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2409
+          "line": 2452
         },
         {
           "file": "style.css",
@@ -15858,11 +15858,11 @@
       "selector": ".descPasteReport",
       "label": "Desc Paste Report",
       "file": "toDoRow.js",
-      "line": 2402,
+      "line": 2445,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2402
+          "line": 2445
         },
         {
           "file": "style.css",
@@ -15874,11 +15874,11 @@
       "selector": ".descReviewActions",
       "label": "Desc Review Actions",
       "file": "toDoRow.js",
-      "line": 1384,
+      "line": 1427,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1384
+          "line": 1427
         },
         {
           "file": "style.css",
@@ -15890,11 +15890,11 @@
       "selector": ".descReviewActionsDivider",
       "label": "Desc Review Actions Divider",
       "file": "toDoRow.js",
-      "line": 1400,
+      "line": 1443,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1400
+          "line": 1443
         },
         {
           "file": "style.css",
@@ -15906,11 +15906,11 @@
       "selector": ".descReviewActionsPrimary",
       "label": "Desc Review Actions Primary",
       "file": "toDoRow.js",
-      "line": 1396,
+      "line": 1439,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1396
+          "line": 1439
         },
         {
           "file": "style.css",
@@ -15922,11 +15922,11 @@
       "selector": ".descReviewActionsTertiary",
       "label": "Desc Review Actions Tertiary",
       "file": "toDoRow.js",
-      "line": 1405,
+      "line": 1448,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1405
+          "line": 1448
         },
         {
           "file": "style.css",
@@ -15938,11 +15938,11 @@
       "selector": ".descReviewBlock",
       "label": "Desc Review Block",
       "file": "toDoRow.js",
-      "line": 1222,
+      "line": 1265,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1222
+          "line": 1265
         },
         {
           "file": "style.css",
@@ -15954,11 +15954,11 @@
       "selector": ".descReviewBtn",
       "label": "Desc Review Btn",
       "file": "toDoRow.js",
-      "line": 1410,
+      "line": 1453,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1410
+          "line": 1453
         },
         {
           "file": "style.css",
@@ -15970,11 +15970,11 @@
       "selector": ".descReviewEntryView",
       "label": "Desc Review Entry View",
       "file": "toDoRow.js",
-      "line": 1282,
+      "line": 1325,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1282
+          "line": 1325
         },
         {
           "file": "style.css",
@@ -15986,11 +15986,11 @@
       "selector": ".descReviewEntryViewEyebrow",
       "label": "Desc Review Entry View Eyebrow",
       "file": "toDoRow.js",
-      "line": 1285,
+      "line": 1328,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1285
+          "line": 1328
         },
         {
           "file": "style.css",
@@ -16002,11 +16002,11 @@
       "selector": ".descReviewEntryViewText",
       "label": "Desc Review Entry View Text",
       "file": "toDoRow.js",
-      "line": 1293,
+      "line": 1336,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1293
+          "line": 1336
         },
         {
           "file": "style.css",
@@ -16018,11 +16018,11 @@
       "selector": ".descReviewError",
       "label": "Desc Review Error",
       "file": "toDoRow.js",
-      "line": 1390,
+      "line": 1433,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1390
+          "line": 1433
         },
         {
           "file": "style.css",
@@ -16034,11 +16034,11 @@
       "selector": ".descReviewHeading",
       "label": "Desc Review Heading",
       "file": "toDoRow.js",
-      "line": 1225,
+      "line": 1268,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1225
+          "line": 1268
         },
         {
           "file": "style.css",
@@ -16050,11 +16050,11 @@
       "selector": ".descReviewNote",
       "label": "Desc Review Note",
       "file": "toDoRow.js",
-      "line": 1259,
+      "line": 1302,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1259
+          "line": 1302
         },
         {
           "file": "style.css",
@@ -16066,11 +16066,11 @@
       "selector": ".descReviewPr",
       "label": "Desc Review Pr",
       "file": "toDoRow.js",
-      "line": 1233,
+      "line": 1276,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1233
+          "line": 1276
         },
         {
           "file": "style.css",
@@ -16082,11 +16082,11 @@
       "selector": ".descReviewSummary",
       "label": "Desc Review Summary",
       "file": "toDoRow.js",
-      "line": 1253,
+      "line": 1296,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1253
+          "line": 1296
         },
         {
           "file": "style.css",
@@ -16098,11 +16098,11 @@
       "selector": ".descRunReportBlock",
       "label": "Desc Run Report Block",
       "file": "toDoRow.js",
-      "line": 1666,
+      "line": 1709,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1666
+          "line": 1709
         },
         {
           "file": "style.css",
@@ -16114,11 +16114,11 @@
       "selector": ".descRunReportBody",
       "label": "Desc Run Report Body",
       "file": "toDoRow.js",
-      "line": 1691,
+      "line": 1734,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1691
+          "line": 1734
         },
         {
           "file": "style.css",
@@ -16130,11 +16130,11 @@
       "selector": ".descRunReportDetail",
       "label": "Desc Run Report Detail",
       "file": "toDoRow.js",
-      "line": 1705,
+      "line": 1748,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1705
+          "line": 1748
         },
         {
           "file": "style.css",
@@ -16146,11 +16146,11 @@
       "selector": ".descRunReportFollowups",
       "label": "Desc Run Report Followups",
       "file": "toDoRow.js",
-      "line": 1696,
+      "line": 1739,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1696
+          "line": 1739
         },
         {
           "file": "style.css",
@@ -16162,11 +16162,11 @@
       "selector": ".descRunReportHeading",
       "label": "Desc Run Report Heading",
       "file": "toDoRow.js",
-      "line": 1669,
+      "line": 1712,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1669
+          "line": 1712
         },
         {
           "file": "style.css",
@@ -16178,11 +16178,11 @@
       "selector": ".descRunReportToggle",
       "label": "Desc Run Report Toggle",
       "file": "toDoRow.js",
-      "line": 1676,
+      "line": 1719,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 1676
+          "line": 1719
         },
         {
           "file": "style.css",
@@ -16218,7 +16218,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 2270
+          "line": 2313
         }
       ]
     },
@@ -16338,11 +16338,11 @@
       "selector": ".descSiblingEntryLabel",
       "label": "Desc Sibling Entry Label",
       "file": "toDoRow.js",
-      "line": 661,
+      "line": 704,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 661
+          "line": 704
         },
         {
           "file": "style.css",
@@ -16354,11 +16354,11 @@
       "selector": ".descTriageBar",
       "label": "Desc Triage Bar",
       "file": "toDoRow.js",
-      "line": 2062,
+      "line": 2105,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2062
+          "line": 2105
         },
         {
           "file": "style.css",
@@ -16370,11 +16370,11 @@
       "selector": ".descTriageBarFill",
       "label": "Desc Triage Bar Fill",
       "file": "toDoRow.js",
-      "line": 2065,
+      "line": 2108,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2065
+          "line": 2108
         },
         {
           "file": "style.css",
@@ -16386,11 +16386,11 @@
       "selector": ".descTriageBlock",
       "label": "Desc Triage Block",
       "file": "toDoRow.js",
-      "line": 2049,
+      "line": 2092,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2049
+          "line": 2092
         },
         {
           "file": "style.css",
@@ -16402,11 +16402,11 @@
       "selector": ".descTriageElapsed",
       "label": "Desc Triage Elapsed",
       "file": "toDoRow.js",
-      "line": 2070,
+      "line": 2113,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2070
+          "line": 2113
         },
         {
           "file": "style.css",
@@ -16418,11 +16418,11 @@
       "selector": ".descTriageHeading",
       "label": "Desc Triage Heading",
       "file": "toDoRow.js",
-      "line": 2054,
+      "line": 2097,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2054
+          "line": 2097
         },
         {
           "file": "style.css",
@@ -16434,11 +16434,11 @@
       "selector": ".descTriageMeta",
       "label": "Desc Triage Meta",
       "file": "toDoRow.js",
-      "line": 2059,
+      "line": 2102,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2059
+          "line": 2102
         },
         {
           "file": "style.css",
@@ -16450,11 +16450,11 @@
       "selector": ".descTriageSpend",
       "label": "Desc Triage Spend",
       "file": "toDoRow.js",
-      "line": 2078,
+      "line": 2121,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2078
+          "line": 2121
         },
         {
           "file": "style.css",
@@ -16562,11 +16562,11 @@
       "selector": ".discussBtn",
       "label": "Discuss Btn",
       "file": "toDoRow.js",
-      "line": 4346,
+      "line": 4389,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4346
+          "line": 4389
         },
         {
           "file": "style.css",
@@ -16578,11 +16578,11 @@
       "selector": ".discussBtnGlyph",
       "label": "Discuss Btn Glyph",
       "file": "toDoRow.js",
-      "line": 4349,
+      "line": 4392,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4349
+          "line": 4392
         }
       ]
     },
@@ -16590,11 +16590,11 @@
       "selector": ".discussBtnLabel",
       "label": "Discuss Btn Label",
       "file": "toDoRow.js",
-      "line": 4349,
+      "line": 4392,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4349
+          "line": 4392
         }
       ]
     },
@@ -16686,11 +16686,11 @@
       "selector": ".drawerSettingsBtnLabel",
       "label": "Drawer Settings Btn Label",
       "file": "main.js",
-      "line": 1594,
+      "line": 1596,
       "files": [
         {
           "file": "main.js",
-          "line": 1594
+          "line": 1596
         },
         {
           "file": "style.css",
@@ -16702,11 +16702,11 @@
       "selector": ".drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1607,
+      "line": 1609,
       "files": [
         {
           "file": "main.js",
-          "line": 1607
+          "line": 1609
         },
         {
           "file": "style.css",
@@ -17662,11 +17662,11 @@
       "selector": ".focusModeIcon",
       "label": "Focus Mode Icon",
       "file": "main.js",
-      "line": 406,
+      "line": 408,
       "files": [
         {
           "file": "main.js",
-          "line": 406
+          "line": 408
         }
       ]
     },
@@ -18474,11 +18474,11 @@
       "selector": ".gearIcon",
       "label": "Gear Icon",
       "file": "main.js",
-      "line": 461,
+      "line": 463,
       "files": [
         {
           "file": "main.js",
-          "line": 461
+          "line": 463
         },
         {
           "file": "style.css",
@@ -18490,11 +18490,11 @@
       "selector": ".generateBtn",
       "label": "Generate Btn",
       "file": "toDoRow.js",
-      "line": 2731,
+      "line": 2774,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2731
+          "line": 2774
         },
         {
           "file": "style.css",
@@ -18506,11 +18506,11 @@
       "selector": ".generateBtnIcon",
       "label": "Generate Btn Icon",
       "file": "toDoRow.js",
-      "line": 2544,
+      "line": 2587,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2544
+          "line": 2587
         },
         {
           "file": "style.css",
@@ -18522,11 +18522,11 @@
       "selector": ".generateBtnLabel",
       "label": "Generate Btn Label",
       "file": "toDoRow.js",
-      "line": 2572,
+      "line": 2615,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2572
+          "line": 2615
         },
         {
           "file": "style.css",
@@ -18538,11 +18538,11 @@
       "selector": ".generateBtnSpinner",
       "label": "Generate Btn Spinner",
       "file": "toDoRow.js",
-      "line": 2572,
+      "line": 2615,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2572
+          "line": 2615
         },
         {
           "file": "style.css",
@@ -18554,11 +18554,11 @@
       "selector": ".generateFailure",
       "label": "Generate Failure",
       "file": "toDoRow.js",
-      "line": 2615,
+      "line": 2658,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2615
+          "line": 2658
         },
         {
           "file": "style.css",
@@ -18570,11 +18570,11 @@
       "selector": ".generateFailureDismiss",
       "label": "Generate Failure Dismiss",
       "file": "toDoRow.js",
-      "line": 2626,
+      "line": 2669,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2626
+          "line": 2669
         },
         {
           "file": "style.css",
@@ -18586,11 +18586,11 @@
       "selector": ".generateFailureText",
       "label": "Generate Failure Text",
       "file": "toDoRow.js",
-      "line": 2620,
+      "line": 2663,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2620
+          "line": 2663
         },
         {
           "file": "style.css",
@@ -19794,11 +19794,11 @@
       "selector": ".mobileProjChev",
       "label": "Mobile Proj Chev",
       "file": "main.js",
-      "line": 801,
+      "line": 803,
       "files": [
         {
           "file": "main.js",
-          "line": 801
+          "line": 803
         },
         {
           "file": "style.css",
@@ -19810,11 +19810,11 @@
       "selector": ".mobileProjCountBadge",
       "label": "Mobile Proj Count Badge",
       "file": "main.js",
-      "line": 844,
+      "line": 846,
       "files": [
         {
           "file": "main.js",
-          "line": 844
+          "line": 846
         },
         {
           "file": "style.css",
@@ -19826,11 +19826,11 @@
       "selector": ".mobileProjDropdownChev",
       "label": "Mobile Proj Dropdown Chev",
       "file": "main.js",
-      "line": 823,
+      "line": 825,
       "files": [
         {
           "file": "main.js",
-          "line": 823
+          "line": 825
         },
         {
           "file": "style.css",
@@ -19842,11 +19842,11 @@
       "selector": ".mobileProjRunSpinner",
       "label": "Mobile Proj Run Spinner",
       "file": "main.js",
-      "line": 862,
+      "line": 864,
       "files": [
         {
           "file": "main.js",
-          "line": 862
+          "line": 864
         },
         {
           "file": "style.css",
@@ -20866,11 +20866,11 @@
       "selector": ".musicVizBars",
       "label": "Music Viz Bars",
       "file": "main.js",
-      "line": 359,
+      "line": 361,
       "files": [
         {
           "file": "main.js",
-          "line": 359
+          "line": 361
         },
         {
           "file": "style.css",
@@ -21562,11 +21562,11 @@
       "selector": ".pomodoroCountdownInline",
       "label": "Pomodoro Countdown Inline",
       "file": "main.js",
-      "line": 333,
+      "line": 335,
       "files": [
         {
           "file": "main.js",
-          "line": 333
+          "line": 335
         },
         {
           "file": "style.css",
@@ -21770,11 +21770,11 @@
       "selector": ".projBadge",
       "label": "Proj Badge",
       "file": "main.js",
-      "line": 2251,
+      "line": 2253,
       "files": [
         {
           "file": "main.js",
-          "line": 2251
+          "line": 2253
         },
         {
           "file": "style.css",
@@ -21902,11 +21902,11 @@
       "selector": ".projQuestionCount",
       "label": "Proj Question Count",
       "file": "main.js",
-      "line": 3349,
+      "line": 3368,
       "files": [
         {
           "file": "main.js",
-          "line": 3349
+          "line": 3368
         },
         {
           "file": "style.css",
@@ -22710,11 +22710,11 @@
       "selector": ".refreshSplashGlyph",
       "label": "Refresh Splash Glyph",
       "file": "main.js",
-      "line": 3818,
+      "line": 3837,
       "files": [
         {
           "file": "main.js",
-          "line": 3818
+          "line": 3837
         },
         {
           "file": "template.html",
@@ -24582,11 +24582,11 @@
       "selector": ".spendIcon",
       "label": "Spend Icon",
       "file": "main.js",
-      "line": 437,
+      "line": 439,
       "files": [
         {
           "file": "main.js",
-          "line": 437
+          "line": 439
         }
       ]
     },
@@ -24674,11 +24674,11 @@
       "selector": ".statsGridWrapper",
       "label": "Stats Grid Wrapper",
       "file": "toDoRow.js",
-      "line": 3553,
+      "line": 3596,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 3553
+          "line": 3596
         },
         {
           "file": "style.css",
@@ -24810,11 +24810,11 @@
       "selector": ".statsToggle",
       "label": "Stats Toggle",
       "file": "toDoRow.js",
-      "line": 4279,
+      "line": 4322,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4279
+          "line": 4322
         }
       ]
     },
@@ -27394,11 +27394,11 @@
       "selector": ".swipeActionGlyph",
       "label": "Swipe Action Glyph",
       "file": "toDoRow.js",
-      "line": 4421,
+      "line": 4464,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4421
+          "line": 4464
         },
         {
           "file": "style.css",
@@ -27410,11 +27410,11 @@
       "selector": ".swipeActionPane",
       "label": "Swipe Action Pane",
       "file": "toDoRow.js",
-      "line": 4418,
+      "line": 4461,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4418
+          "line": 4461
         },
         {
           "file": "style.css",
@@ -27426,11 +27426,11 @@
       "selector": ".swipeCompleteFlash",
       "label": "Swipe Complete Flash",
       "file": "main.js",
-      "line": 3063,
+      "line": 3082,
       "files": [
         {
           "file": "main.js",
-          "line": 3063
+          "line": 3082
         },
         {
           "file": "style.css",
@@ -27442,11 +27442,11 @@
       "selector": ".swipeCompleteFlashCheck",
       "label": "Swipe Complete Flash Check",
       "file": "main.js",
-      "line": 3068,
+      "line": 3087,
       "files": [
         {
           "file": "main.js",
-          "line": 3068
+          "line": 3087
         },
         {
           "file": "style.css",
@@ -27458,11 +27458,11 @@
       "selector": ".swipeCompleteFlashRipple",
       "label": "Swipe Complete Flash Ripple",
       "file": "main.js",
-      "line": 3066,
+      "line": 3085,
       "files": [
         {
           "file": "main.js",
-          "line": 3066
+          "line": 3085
         },
         {
           "file": "style.css",
@@ -27750,11 +27750,11 @@
       "selector": ".taskRefreshBtnGlyph",
       "label": "Task Refresh Btn Glyph",
       "file": "main.js",
-      "line": 3921,
+      "line": 3940,
       "files": [
         {
           "file": "main.js",
-          "line": 3921
+          "line": 3940
         },
         {
           "file": "style.css",
@@ -27766,11 +27766,11 @@
       "selector": ".taskSortBtnMobileGlyph",
       "label": "Task Sort Btn Mobile Glyph",
       "file": "main.js",
-      "line": 1319,
+      "line": 1321,
       "files": [
         {
           "file": "main.js",
-          "line": 1319
+          "line": 1321
         },
         {
           "file": "style.css",
@@ -27926,11 +27926,11 @@
       "selector": ".toDoTitleDisplay",
       "label": "To Do Title Display",
       "file": "toDoRow.js",
-      "line": 4113,
+      "line": 4156,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4113
+          "line": 4156
         },
         {
           "file": "style.css",
@@ -31458,11 +31458,11 @@
       "selector": ".viewPill",
       "label": "View Pill",
       "file": "main.js",
-      "line": 1026,
+      "line": 1028,
       "files": [
         {
           "file": "main.js",
-          "line": 1026
+          "line": 1028
         },
         {
           "file": "style.css",
@@ -31935,7 +31935,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 100,
+      "lines": 98,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -32260,7 +32260,7 @@
     },
     {
       "path": "main.js",
-      "lines": 4292,
+      "lines": 4311,
       "imports": [
         "aboutVersionCue.js",
         "accessMode.js",
@@ -32777,7 +32777,7 @@
     },
     {
       "path": "toDoRow.js",
-      "lines": 5381,
+      "lines": 5424,
       "imports": [
         "accessMode.js",
         "agentQueueStore.js",
