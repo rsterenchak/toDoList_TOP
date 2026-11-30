@@ -4780,7 +4780,7 @@
           "file": "claudeSheet.js",
           "symbol": "loadManifest",
           "match": [
-            "const res = await fetch(manifestUrlForRepo(repo));",
+            "const res = await fetch(base ? base + 'src-manifest.json' : manifestUrlForRepo(repo));",
             "srcManifestCache[repo] = result;"
           ],
           "title": "The manifest comes from the published site.",

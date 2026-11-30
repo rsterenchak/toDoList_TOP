@@ -3437,7 +3437,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/music.js`
   <!-- id: 2310630f-12ed-46dc-a47b-efce84c7e70b -->
 
-- [ ] **[MEDIUM]** Fix Void's own book, tours, symbols and manifest failing to load when the app is served from the Cloudflare origin
+- [x] **[MEDIUM]** Fix Void's own book, tours, symbols and manifest failing to load when the app is served from the Cloudflare origin — Completed: 2026-11-29
   - Type: bug
   - Description: The app is now also deployed at `https://void.rsterenchak.workers.dev` for networks that block `*.github.io`, but four loaders still build an absolute `https://<owner>.github.io/<name>/` URL for every repo, including this one: `loadManifest` via `manifestUrlForRepo` (`claudeSheet.js`), `loadBook` and `revalidateBook` (`codeBook.js`), `loadTours` (`codeTours.js`) and `loadSymbols` (`codeTrace.js`). On such a network those requests time out, so the Understanding book, tours, tap-to-trace, the Structure lenses and the file picker's browse list are empty even though the same `src-manifest.json`, `src-book.json`, `src-tours.json` and `src-symbols.json` sit beside `index.html` on the Cloudflare origin. Expected: for the self repo (`rsterenchak/toDoList_TOP`) these four files load from the app's own origin whenever that origin actually serves them, and fall back to the Pages URL otherwise; every other repo keeps the Pages URL exactly as today.
   - Acceptance criteria:

@@ -125,6 +125,7 @@
         "structureRemoteCapture.js",
         "codeViewer.js",
         "codeTrace.js",
+        "publishedBase.js",
         "complexityHotspots.js",
         "refactorCard.js",
         "captureCard.js",

@@ -2,7 +2,7 @@
 // it: how many chapters, how long a read, and how many chapters have gone stale.
 //
 // The generator compiles `codebook.json` into `src-book.json` beside the source
-// manifest on each deploy, so the file lives at the repo's Pages URL. It is
+// manifest on each deploy, so the file lives beside it (see publishedBase.js). It is
 // fetched once per repo per session; any failure (404, network, bad JSON)
 // resolves to null, and the Understanding view then shows its "No book yet"
 // state. revalidateBook re-checks the published copy cheaply (a conditional
@@ -10,10 +10,10 @@
 // cached book when it differs. Everything below the loaders is pure, mirroring
 // codeTours.js.
 
-import { pagesUrlFor } from './structureRemoteCapture.js';
+import { publishedBaseFor } from './publishedBase.js';
 
 const bookCache = new Map();
-// Per repo, what the cached book was built from: `{ book, etag, hash }`.
+// Per repo, what the cached book was built from: `{ book, etag, hash, base }`.
 const bookMeta = new Map();
 
 function normalizeBook(doc) {
@@ -46,15 +46,18 @@ function etagOf(res) {
 export function loadBook(repo, opts) {
     if (opts && opts.revalidate) return revalidateBook(repo);
     if (bookCache.has(repo)) return bookCache.get(repo);
-    const base = pagesUrlFor(repo);
     let p;
-    if (!base || typeof fetch !== 'function') {
+    if (typeof fetch !== 'function') {
         p = Promise.resolve(null);
     } else {
         let etag = null;
         let hash = null;
-        p = Promise.resolve()
-            .then(function () { return fetch(base + 'src-book.json', { cache: 'no-cache' }); })
+        let base = null;
+        p = publishedBaseFor(repo)
+            .then(function (resolved) {
+                base = resolved;
+                return base ? fetch(base + 'src-book.json', { cache: 'no-cache' }) : null;
+            })
             .then(function (res) {
                 if (!res || !res.ok) return null;
                 etag = etagOf(res);
@@ -66,7 +69,7 @@ export function loadBook(repo, opts) {
             })
             .catch(function () { return null; })
             .then(function (book) {
-                bookMeta.set(repo, { book: book, etag: etag, hash: hash });
+                bookMeta.set(repo, { book: book, etag: etag, hash: hash, base: base });
                 return book;
             });
     }
@@ -83,9 +86,10 @@ export function revalidateBook(repo) {
         return loadBook(repo).then(function (book) { return { book: book, changed: false }; });
     }
     return bookCache.get(repo).then(function (current) {
-        const base = pagesUrlFor(repo);
+        const meta = bookMeta.get(repo) || { book: current, etag: null, hash: null, base: null };
+        // The base loadBook used, so the conditional fetch hits the same copy.
+        const base = meta.base;
         if (!base || typeof fetch !== 'function') return { book: current, changed: false };
-        const meta = bookMeta.get(repo) || { book: current, etag: null, hash: null };
         const init = { cache: 'no-cache' };
         if (meta.etag) init.headers = { 'If-None-Match': meta.etag };
         const same = { book: current, changed: false };
@@ -102,11 +106,11 @@ export function revalidateBook(repo) {
                     const hash = hashDoc(doc);
                     const book = normalizeBook(doc);
                     if (hash === meta.hash || (!book && !current)) {
-                        if (etag) bookMeta.set(repo, { book: current, etag: etag, hash: meta.hash });
+                        if (etag) bookMeta.set(repo, { book: current, etag: etag, hash: meta.hash, base: base });
                         return same;
                     }
                     bookCache.set(repo, Promise.resolve(book));
-                    bookMeta.set(repo, { book: book, etag: etag, hash: hash });
+                    bookMeta.set(repo, { book: book, etag: etag, hash: hash, base: base });
                     return { book: book, changed: true };
                 });
             })
