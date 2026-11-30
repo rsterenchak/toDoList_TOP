@@ -3436,3 +3436,21 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Out of scope: Visual changes to the music popover; changing the station list.
   - File: `toDoList_main/src/music.js`
   <!-- id: 2310630f-12ed-46dc-a47b-efce84c7e70b -->
+
+- [ ] **[MEDIUM]** Fix Void's own book, tours, symbols and manifest failing to load when the app is served from the Cloudflare origin
+  - Type: bug
+  - Description: The app is now also deployed at `https://void.rsterenchak.workers.dev` for networks that block `*.github.io`, but four loaders still build an absolute `https://<owner>.github.io/<name>/` URL for every repo, including this one: `loadManifest` via `manifestUrlForRepo` (`claudeSheet.js`), `loadBook` and `revalidateBook` (`codeBook.js`), `loadTours` (`codeTours.js`) and `loadSymbols` (`codeTrace.js`). On such a network those requests time out, so the Understanding book, tours, tap-to-trace, the Structure lenses and the file picker's browse list are empty even though the same `src-manifest.json`, `src-book.json`, `src-tours.json` and `src-symbols.json` sit beside `index.html` on the Cloudflare origin. Expected: for the self repo (`rsterenchak/toDoList_TOP`) these four files load from the app's own origin whenever that origin actually serves them, and fall back to the Pages URL otherwise; every other repo keeps the Pages URL exactly as today.
+  - Acceptance criteria:
+    - Self repo, app served from an origin that has the published files (Cloudflare, or Pages itself): all four files are requested from `new URL('./', document.baseURI)`, and no request to `github.io` is made for the self repo.
+    - Self repo, origin without the files (local `webpack serve`, where they are not generated): the loaders fall back to the Pages URL, so dev behaviour is unchanged.
+    - Any other repo: the first and only request is the Pages URL, unchanged; the existing URL-pinning assertions for non-self repos (`tests/codeBook.test.js`, `tests/codeTours.test.js`, `tests/codeTrace.test.js`, `tests/claudeSheet.test.js`) pass without edits.
+    - The own-origin check runs at most once per page load and its result is shared by all four loaders; `revalidateBook` sends its `If-None-Match` request to the same base `loadBook` used.
+    - Regression test first: a self-repo load on a non-Pages origin whose probe succeeds must fetch `<own origin>/src-book.json` (and the other three) and must not fetch a `github.io` URL.
+  - Implementation notes:
+    - Put the base resolution in one new leaf module with no imports (e.g. `toDoList_main/src/publishedBase.js`), so `codeTrace.js` can use it without closing the import cycle its header comment describes. Suggested shape: a one-shot promise that GETs `src-manifest.json` from the app's own base with `cache: 'no-cache'` and resolves to that base only when the response is OK and parses as JSON (a dev server may answer an unknown path with HTML), otherwise to the Pages base.
+    - The new module needs the opening `//` purpose comment and an entry in the `structure` area of `toDoList_main/codemap.json`; `tests/genSrcManifest.test.js` enforces both.
+    - If any `toDoList_main/codetour.json` step anchors to text changed in the four loaders, update that step in the same PR.
+    - `tests/structureCodeViewer.test.js` pins `https://rsterenchak.github.io/toDoList_TOP/src-symbols.json` for the self repo; keep it passing through the fallback path or update it to the new rule.
+  - Out of scope: other repos' published files (still Pages-only); the live iframe and remote layout capture (`liveUrl` in `structureCanvas.js`, `structureRemoteCapture.js`) and the header's Pages link; any Worker, `webpack.config.js`, `package.json` or workflow change.
+  - File: `toDoList_main/src/publishedBase.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/codeBook.js`, `toDoList_main/src/codeTours.js`, `toDoList_main/src/codeTrace.js`, `toDoList_main/codemap.json`, `toDoList_main/tests/publishedBase.test.js`, `toDoList_main/tests/structureCodeViewer.test.js`
+  <!-- id: 55167691-053e-40df-bbb7-32c62ebf453e -->
