@@ -1,0 +1,17 @@
+// Second deploy target for the built PWA: an assets-only Cloudflare Worker.
+//
+// GitHub Pages stays the primary deploy. This publishes the same `dist/` to
+// `https://void.rsterenchak.workers.dev` for networks that cannot reach
+// `*.github.io`. There is no Worker script here — with only an `assets`
+// block, Cloudflare serves the files in `dist/` directly.
+//
+// Deployed by the "Deploy to Cloudflare Workers" step in
+// `.github/workflows/deploy.yml`, after the build and the manifest step, so
+// `src-manifest.json` and the other generated files are in `dist/` too.
+{
+	"name": "void",
+	"compatibility_date": "2026-11-29",
+	"assets": {
+		"directory": "./dist"
+	}
+}
