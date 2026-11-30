@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T07:13:03.546Z",
-  "sha": "e9fe97e8f09db16df2900fbc7890cbdd3d0b35bf",
+  "generatedAt": "2026-11-30T07:34:20.279Z",
+  "sha": "319ee31e0a6c268a7a39dfa6b1d3f0a5d58ab076",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -75,6 +75,7 @@
     "projectMenu.js",
     "projectPicker.js",
     "projectRow.js",
+    "publishedBase.js",
     "refactorCard.js",
     "repoSetup.js",
     "runState.js",
@@ -1061,11 +1062,11 @@
       "selector": "#claudeAttachChips",
       "label": "Claude Attach Chips",
       "file": "claudeSheet.js",
-      "line": 3130,
+      "line": 3131,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3130
+          "line": 3131
         }
       ]
     },
@@ -1073,11 +1074,11 @@
       "selector": "#claudeAttachIntro",
       "label": "Claude Attach Intro",
       "file": "claudeSheet.js",
-      "line": 3716,
+      "line": 3719,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3716
+          "line": 3719
         }
       ]
     },
@@ -1085,11 +1086,11 @@
       "selector": "#claudeAttachList",
       "label": "Claude Attach List",
       "file": "claudeSheet.js",
-      "line": 2745,
+      "line": 2746,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2745
+          "line": 2746
         }
       ]
     },
@@ -1097,11 +1098,11 @@
       "selector": "#claudeAttachNotice",
       "label": "Claude Attach Notice",
       "file": "claudeSheet.js",
-      "line": 2780,
+      "line": 2781,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2780
+          "line": 2781
         }
       ]
     },
@@ -1109,11 +1110,11 @@
       "selector": "#claudeAttachPanel",
       "label": "Claude Attach Panel",
       "file": "claudeSheet.js",
-      "line": 2727,
+      "line": 2728,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2727
+          "line": 2728
         }
       ]
     },
@@ -1121,11 +1122,11 @@
       "selector": "#claudeAttachPathAdd",
       "label": "Claude Attach Path Add",
       "file": "claudeSheet.js",
-      "line": 2763,
+      "line": 2764,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2763
+          "line": 2764
         }
       ]
     },
@@ -1133,11 +1134,11 @@
       "selector": "#claudeAttachPathInput",
       "label": "Claude Attach Path Input",
       "file": "claudeSheet.js",
-      "line": 2758,
+      "line": 2759,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2758
+          "line": 2759
         }
       ]
     },
@@ -1145,11 +1146,11 @@
       "selector": "#claudeAttachPathRow",
       "label": "Claude Attach Path Row",
       "file": "claudeSheet.js",
-      "line": 2754,
+      "line": 2755,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2754
+          "line": 2755
         }
       ]
     },
@@ -1157,11 +1158,11 @@
       "selector": "#claudeAttachSearch",
       "label": "Claude Attach Search",
       "file": "claudeSheet.js",
-      "line": 2740,
+      "line": 2741,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2740
+          "line": 2741
         }
       ]
     },
@@ -1169,11 +1170,11 @@
       "selector": "#claudeChatHeader",
       "label": "Claude Chat Header",
       "file": "claudeSheet.js",
-      "line": 3092,
+      "line": 3093,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3092
+          "line": 3093
         }
       ]
     },
@@ -1181,11 +1182,11 @@
       "selector": "#claudeChatIntro",
       "label": "Claude Chat Intro",
       "file": "claudeSheet.js",
-      "line": 1692,
+      "line": 1693,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1692
+          "line": 1693
         }
       ]
     },
@@ -1193,11 +1194,11 @@
       "selector": "#claudeChatSurface",
       "label": "Claude Chat Surface",
       "file": "claudeSheet.js",
-      "line": 3102,
+      "line": 3103,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3102
+          "line": 3103
         },
         {
           "file": "style.css",
@@ -1209,11 +1210,11 @@
       "selector": "#claudeChatView",
       "label": "Claude Chat View",
       "file": "claudeSheet.js",
-      "line": 3081,
+      "line": 3082,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3081
+          "line": 3082
         },
         {
           "file": "style.css",
@@ -1225,11 +1226,11 @@
       "selector": "#claudeClearChat",
       "label": "Claude Clear Chat",
       "file": "claudeSheet.js",
-      "line": 1829,
+      "line": 1830,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1829
+          "line": 1830
         }
       ]
     },
@@ -1237,11 +1238,11 @@
       "selector": "#claudeComposer",
       "label": "Claude Composer",
       "file": "claudeSheet.js",
-      "line": 3143,
+      "line": 3144,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3143
+          "line": 3144
         }
       ]
     },
@@ -1249,11 +1250,11 @@
       "selector": "#claudeComposerAttach",
       "label": "Claude Composer Attach",
       "file": "claudeSheet.js",
-      "line": 2712,
+      "line": 2713,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2712
+          "line": 2713
         }
       ]
     },
@@ -1261,11 +1262,11 @@
       "selector": "#claudeComposerImage",
       "label": "Claude Composer Image",
       "file": "claudeSheet.js",
-      "line": 2818,
+      "line": 2819,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2818
+          "line": 2819
         }
       ]
     },
@@ -1273,11 +1274,11 @@
       "selector": "#claudeComposerInput",
       "label": "Claude Composer Input",
       "file": "claudeSheet.js",
-      "line": 3146,
+      "line": 3147,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3146
+          "line": 3147
         },
         {
           "file": "style.css",
@@ -1289,11 +1290,11 @@
       "selector": "#claudeComposerMic",
       "label": "Claude Composer Mic",
       "file": "claudeSheet.js",
-      "line": 3353,
+      "line": 3354,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3353
+          "line": 3354
         },
         {
           "file": "style.css",
@@ -1305,11 +1306,11 @@
       "selector": "#claudeComposerModeMenu",
       "label": "Claude Composer Mode Menu",
       "file": "claudeSheet.js",
-      "line": 3190,
+      "line": 3191,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3190
+          "line": 3191
         }
       ]
     },
@@ -1317,11 +1318,11 @@
       "selector": "#claudeComposerModelToggle",
       "label": "Claude Composer Model Toggle",
       "file": "claudeSheet.js",
-      "line": 3169,
+      "line": 3170,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3169
+          "line": 3170
         }
       ]
     },
@@ -1329,11 +1330,11 @@
       "selector": "#claudeComposerModelToggleWrap",
       "label": "Claude Composer Model Toggle Wrap",
       "file": "claudeSheet.js",
-      "line": 3224,
+      "line": 3225,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3224
+          "line": 3225
         },
         {
           "file": "style.css",
@@ -1345,11 +1346,11 @@
       "selector": "#claudeComposerSend",
       "label": "Claude Composer Send",
       "file": "claudeSheet.js",
-      "line": 3156,
+      "line": 3157,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3156
+          "line": 3157
         },
         {
           "file": "style.css",
@@ -1361,11 +1362,11 @@
       "selector": "#claudeCoverageView",
       "label": "Claude Coverage View",
       "file": "claudeSheet.js",
-      "line": 5512,
+      "line": 5515,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5512
+          "line": 5515
         }
       ]
     },
@@ -1373,11 +1374,11 @@
       "selector": "#claudeGhostChip",
       "label": "Claude Ghost Chip",
       "file": "claudeSheet.js",
-      "line": 4010,
+      "line": 4013,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4010
+          "line": 4013
         }
       ]
     },
@@ -1385,11 +1386,11 @@
       "selector": "#claudeGhostListening",
       "label": "Claude Ghost Listening",
       "file": "claudeSheet.js",
-      "line": 4022,
+      "line": 4025,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4022
+          "line": 4025
         }
       ]
     },
@@ -1397,11 +1398,11 @@
       "selector": "#claudeGhostThread",
       "label": "Claude Ghost Thread",
       "file": "claudeSheet.js",
-      "line": 3110,
+      "line": 3111,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3110
+          "line": 3111
         }
       ]
     },
@@ -1409,11 +1410,11 @@
       "selector": "#claudeImageInput",
       "label": "Claude Image Input",
       "file": "claudeSheet.js",
-      "line": 2825,
+      "line": 2826,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2825
+          "line": 2826
         }
       ]
     },
@@ -1421,11 +1422,11 @@
       "selector": "#claudeImageRail",
       "label": "Claude Image Rail",
       "file": "claudeSheet.js",
-      "line": 3139,
+      "line": 3140,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3139
+          "line": 3140
         },
         {
           "file": "style.css",
@@ -1437,11 +1438,11 @@
       "selector": "#claudeLauncher",
       "label": "Claude Launcher",
       "file": "claudeSheet.js",
-      "line": 1762,
+      "line": 1763,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1762
+          "line": 1763
         },
         {
           "file": "style.css",
@@ -1453,11 +1454,11 @@
       "selector": "#claudeReaderSheet",
       "label": "Claude Reader Sheet",
       "file": "claudeSheet.js",
-      "line": 4328,
+      "line": 4331,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4328
+          "line": 4331
         }
       ]
     },
@@ -1465,11 +1466,11 @@
       "selector": "#claudeRunsClear",
       "label": "Claude Runs Clear",
       "file": "claudeSheet.js",
-      "line": 5927,
+      "line": 5930,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5927
+          "line": 5930
         }
       ]
     },
@@ -1477,11 +1478,11 @@
       "selector": "#claudeRunsEmpty",
       "label": "Claude Runs Empty",
       "file": "claudeSheet.js",
-      "line": 5901,
+      "line": 5904,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5901
+          "line": 5904
         }
       ]
     },
@@ -1489,11 +1490,11 @@
       "selector": "#claudeRunsList",
       "label": "Claude Runs List",
       "file": "claudeSheet.js",
-      "line": 5552,
+      "line": 5555,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5552
+          "line": 5555
         }
       ]
     },
@@ -1501,11 +1502,11 @@
       "selector": "#claudeRunsNew",
       "label": "Claude Runs New",
       "file": "claudeSheet.js",
-      "line": 5556,
+      "line": 5559,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5556
+          "line": 5559
         }
       ]
     },
@@ -1513,11 +1514,11 @@
       "selector": "#claudeRunsView",
       "label": "Claude Runs View",
       "file": "claudeSheet.js",
-      "line": 5521,
+      "line": 5524,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5521
+          "line": 5524
         }
       ]
     },
@@ -1525,11 +1526,11 @@
       "selector": "#claudeScopeChip",
       "label": "Claude Scope Chip",
       "file": "claudeSheet.js",
-      "line": 3121,
+      "line": 3122,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3121
+          "line": 3122
         },
         {
           "file": "style.css",
@@ -1541,11 +1542,11 @@
       "selector": "#claudeScrollDown",
       "label": "Claude Scroll Down",
       "file": "claudeSheet.js",
-      "line": 3307,
+      "line": 3308,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3307
+          "line": 3308
         }
       ]
     },
@@ -1553,11 +1554,11 @@
       "selector": "#claudeSheet",
       "label": "Claude Sheet",
       "file": "claudeSheet.js",
-      "line": 7115,
+      "line": 7118,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7115
+          "line": 7118
         },
         {
           "file": "style.css",
@@ -1569,11 +1570,11 @@
       "selector": "#claudeSheetBackdrop",
       "label": "Claude Sheet Backdrop",
       "file": "claudeSheet.js",
-      "line": 7286,
+      "line": 7289,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7286
+          "line": 7289
         },
         {
           "file": "style.css",
@@ -1585,11 +1586,11 @@
       "selector": "#claudeSheetBody",
       "label": "Claude Sheet Body",
       "file": "claudeSheet.js",
-      "line": 7190,
+      "line": 7193,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7190
+          "line": 7193
         },
         {
           "file": "style.css",
@@ -1601,11 +1602,11 @@
       "selector": "#claudeSheetClose",
       "label": "Claude Sheet Close",
       "file": "claudeSheet.js",
-      "line": 7134,
+      "line": 7137,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7134
+          "line": 7137
         },
         {
           "file": "style.css",
@@ -1617,11 +1618,11 @@
       "selector": "#claudeSheetCloseRow",
       "label": "Claude Sheet Close Row",
       "file": "claudeSheet.js",
-      "line": 7143,
+      "line": 7146,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7143
+          "line": 7146
         }
       ]
     },
@@ -1629,11 +1630,11 @@
       "selector": "#claudeSheetHandle",
       "label": "Claude Sheet Handle",
       "file": "claudeSheet.js",
-      "line": 7125,
+      "line": 7128,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7125
+          "line": 7128
         },
         {
           "file": "style.css",
@@ -1645,11 +1646,11 @@
       "selector": "#claudeSheetTabs",
       "label": "Claude Sheet Tabs",
       "file": "claudeSheet.js",
-      "line": 7148,
+      "line": 7151,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7148
+          "line": 7151
         },
         {
           "file": "style.css",
@@ -1661,11 +1662,11 @@
       "selector": "#claudeSpendControl",
       "label": "Claude Spend Control",
       "file": "claudeSheet.js",
-      "line": 1900,
+      "line": 1901,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1900
+          "line": 1901
         }
       ]
     },
@@ -1673,11 +1674,11 @@
       "selector": "#claudeTabCoverageBadge",
       "label": "Claude Tab Coverage Badge",
       "file": "claudeSheet.js",
-      "line": 7165,
+      "line": 7168,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7165
+          "line": 7168
         }
       ]
     },
@@ -1685,11 +1686,11 @@
       "selector": "#claudeUpdateNudge",
       "label": "Claude Update Nudge",
       "file": "claudeSheet.js",
-      "line": 5529,
+      "line": 5532,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5529
+          "line": 5532
         }
       ]
     },
@@ -1697,11 +1698,11 @@
       "selector": "#claudeUpdateReload",
       "label": "Claude Update Reload",
       "file": "claudeSheet.js",
-      "line": 5536,
+      "line": 5539,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5536
+          "line": 5539
         }
       ]
     },
@@ -1709,11 +1710,11 @@
       "selector": "#claudeWorkspacePill",
       "label": "Claude Workspace Pill",
       "file": "claudeSheet.js",
-      "line": 1806,
+      "line": 1807,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1806
+          "line": 1807
         }
       ]
     },
@@ -7069,11 +7070,11 @@
       "selector": "#usageSpendBackdrop",
       "label": "Usage Spend Backdrop",
       "file": "claudeSheet.js",
-      "line": 2524,
+      "line": 2525,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2524
+          "line": 2525
         },
         {
           "file": "style.css",
@@ -7085,11 +7086,11 @@
       "selector": "#usageSpendBody",
       "label": "Usage Spend Body",
       "file": "claudeSheet.js",
-      "line": 2596,
+      "line": 2597,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2596
+          "line": 2597
         },
         {
           "file": "style.css",
@@ -7101,11 +7102,11 @@
       "selector": "#usageSpendBudgetInput",
       "label": "Usage Spend Budget Input",
       "file": "claudeSheet.js",
-      "line": 2581,
+      "line": 2582,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2581
+          "line": 2582
         },
         {
           "file": "style.css",
@@ -7117,11 +7118,11 @@
       "selector": "#usageSpendBudgetLabel",
       "label": "Usage Spend Budget Label",
       "file": "claudeSheet.js",
-      "line": 2577,
+      "line": 2578,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2577
+          "line": 2578
         },
         {
           "file": "style.css",
@@ -7133,11 +7134,11 @@
       "selector": "#usageSpendBudgetRow",
       "label": "Usage Spend Budget Row",
       "file": "claudeSheet.js",
-      "line": 2575,
+      "line": 2576,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2575
+          "line": 2576
         },
         {
           "file": "style.css",
@@ -7149,11 +7150,11 @@
       "selector": "#usageSpendChart",
       "label": "Usage Spend Chart",
       "file": "claudeSheet.js",
-      "line": 2568,
+      "line": 2569,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2568
+          "line": 2569
         },
         {
           "file": "style.css",
@@ -7165,11 +7166,11 @@
       "selector": "#usageSpendClose",
       "label": "Usage Spend Close",
       "file": "claudeSheet.js",
-      "line": 2547,
+      "line": 2548,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2547
+          "line": 2548
         },
         {
           "file": "style.css",
@@ -7181,11 +7182,11 @@
       "selector": "#usageSpendEyebrow",
       "label": "Usage Spend Eyebrow",
       "file": "claudeSheet.js",
-      "line": 2538,
+      "line": 2539,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2538
+          "line": 2539
         },
         {
           "file": "style.css",
@@ -7197,11 +7198,11 @@
       "selector": "#usageSpendHeader",
       "label": "Usage Spend Header",
       "file": "claudeSheet.js",
-      "line": 2533,
+      "line": 2534,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2533
+          "line": 2534
         },
         {
           "file": "style.css",
@@ -7213,11 +7214,11 @@
       "selector": "#usageSpendModal",
       "label": "Usage Spend Modal",
       "file": "claudeSheet.js",
-      "line": 2527,
+      "line": 2528,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2527
+          "line": 2528
         },
         {
           "file": "style.css",
@@ -7229,11 +7230,11 @@
       "selector": "#usageSpendProviders",
       "label": "Usage Spend Providers",
       "file": "claudeSheet.js",
-      "line": 2562,
+      "line": 2563,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2562
+          "line": 2563
         },
         {
           "file": "style.css",
@@ -7245,11 +7246,11 @@
       "selector": "#usageSpendReadout",
       "label": "Usage Spend Readout",
       "file": "claudeSheet.js",
-      "line": 2556,
+      "line": 2557,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2556
+          "line": 2557
         },
         {
           "file": "style.css",
@@ -7261,11 +7262,11 @@
       "selector": "#usageSpendTitle",
       "label": "Usage Spend Title",
       "file": "claudeSheet.js",
-      "line": 2536,
+      "line": 2537,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2536
+          "line": 2537
         },
         {
           "file": "style.css",
@@ -7277,11 +7278,11 @@
       "selector": "#usageSpendTitleText",
       "label": "Usage Spend Title Text",
       "file": "claudeSheet.js",
-      "line": 2541,
+      "line": 2542,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2541
+          "line": 2542
         },
         {
           "file": "style.css",
@@ -9657,11 +9658,11 @@
       "selector": ".bookRef",
       "label": "Book Ref",
       "file": "claudeSheet.js",
-      "line": 1643,
+      "line": 1644,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1643
+          "line": 1644
         },
         {
           "file": "codeViewer.js",
@@ -10177,11 +10178,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 80,
+      "line": 87,
       "files": [
         {
           "file": "changelog.js",
-          "line": 80
+          "line": 87
         },
         {
           "file": "style.css",
@@ -10193,11 +10194,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 49,
+      "line": 56,
       "files": [
         {
           "file": "changelog.js",
-          "line": 49
+          "line": 56
         },
         {
           "file": "style.css",
@@ -10209,11 +10210,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 59,
+      "line": 66,
       "files": [
         {
           "file": "changelog.js",
-          "line": 59
+          "line": 66
         },
         {
           "file": "style.css",
@@ -10225,11 +10226,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 52,
+      "line": 59,
       "files": [
         {
           "file": "changelog.js",
-          "line": 52
+          "line": 59
         },
         {
           "file": "style.css",
@@ -10241,11 +10242,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 55,
+      "line": 62,
       "files": [
         {
           "file": "changelog.js",
-          "line": 55
+          "line": 62
         },
         {
           "file": "style.css",
@@ -10257,11 +10258,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 76,
+      "line": 83,
       "files": [
         {
           "file": "changelog.js",
-          "line": 76
+          "line": 83
         },
         {
           "file": "style.css",
@@ -10273,11 +10274,11 @@
       "selector": ".claudeAskChip",
       "label": "Claude Ask Chip",
       "file": "claudeSheet.js",
-      "line": 4866,
+      "line": 4869,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4866
+          "line": 4869
         },
         {
           "file": "style.css",
@@ -10289,11 +10290,11 @@
       "selector": ".claudeAskChips",
       "label": "Claude Ask Chips",
       "file": "claudeSheet.js",
-      "line": 4861,
+      "line": 4864,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4861
+          "line": 4864
         },
         {
           "file": "style.css",
@@ -10305,11 +10306,11 @@
       "selector": ".claudeAttach",
       "label": "Claude Attach",
       "file": "claudeSheet.js",
-      "line": 2706,
+      "line": 2707,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2706
+          "line": 2707
         },
         {
           "file": "style.css",
@@ -10321,11 +10322,11 @@
       "selector": ".claudeAttachChip",
       "label": "Claude Attach Chip",
       "file": "claudeSheet.js",
-      "line": 3662,
+      "line": 3665,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3662
+          "line": 3665
         },
         {
           "file": "style.css",
@@ -10337,11 +10338,11 @@
       "selector": ".claudeAttachChipLabel",
       "label": "Claude Attach Chip Label",
       "file": "claudeSheet.js",
-      "line": 3666,
+      "line": 3669,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3666
+          "line": 3669
         },
         {
           "file": "style.css",
@@ -10353,11 +10354,11 @@
       "selector": ".claudeAttachChipRemove",
       "label": "Claude Attach Chip Remove",
       "file": "claudeSheet.js",
-      "line": 3670,
+      "line": 3673,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3670
+          "line": 3673
         },
         {
           "file": "style.css",
@@ -10369,11 +10370,11 @@
       "selector": ".claudeAttachChips",
       "label": "Claude Attach Chips",
       "file": "claudeSheet.js",
-      "line": 3131,
+      "line": 3132,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3131
+          "line": 3132
         },
         {
           "file": "style.css",
@@ -10385,11 +10386,11 @@
       "selector": ".claudeAttachEmpty",
       "label": "Claude Attach Empty",
       "file": "claudeSheet.js",
-      "line": 3550,
+      "line": 3553,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3550
+          "line": 3553
         },
         {
           "file": "style.css",
@@ -10401,11 +10402,11 @@
       "selector": ".claudeAttachIntro",
       "label": "Claude Attach Intro",
       "file": "claudeSheet.js",
-      "line": 3717,
+      "line": 3720,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3717
+          "line": 3720
         },
         {
           "file": "style.css",
@@ -10417,11 +10418,11 @@
       "selector": ".claudeAttachItem",
       "label": "Claude Attach Item",
       "file": "claudeSheet.js",
-      "line": 3558,
+      "line": 3561,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3558
+          "line": 3561
         },
         {
           "file": "style.css",
@@ -10433,11 +10434,11 @@
       "selector": ".claudeAttachList",
       "label": "Claude Attach List",
       "file": "claudeSheet.js",
-      "line": 2746,
+      "line": 2747,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2746
+          "line": 2747
         },
         {
           "file": "style.css",
@@ -10449,11 +10450,11 @@
       "selector": ".claudeAttachNotice",
       "label": "Claude Attach Notice",
       "file": "claudeSheet.js",
-      "line": 2781,
+      "line": 2782,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2781
+          "line": 2782
         },
         {
           "file": "style.css",
@@ -10465,11 +10466,11 @@
       "selector": ".claudeAttachPanel",
       "label": "Claude Attach Panel",
       "file": "claudeSheet.js",
-      "line": 2728,
+      "line": 2729,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2728
+          "line": 2729
         },
         {
           "file": "style.css",
@@ -10481,11 +10482,11 @@
       "selector": ".claudeAttachPathAdd",
       "label": "Claude Attach Path Add",
       "file": "claudeSheet.js",
-      "line": 2765,
+      "line": 2766,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2765
+          "line": 2766
         },
         {
           "file": "style.css",
@@ -10497,11 +10498,11 @@
       "selector": ".claudeAttachPathInput",
       "label": "Claude Attach Path Input",
       "file": "claudeSheet.js",
-      "line": 2759,
+      "line": 2760,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2759
+          "line": 2760
         },
         {
           "file": "style.css",
@@ -10513,11 +10514,11 @@
       "selector": ".claudeAttachPathRow",
       "label": "Claude Attach Path Row",
       "file": "claudeSheet.js",
-      "line": 2755,
+      "line": 2756,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2755
+          "line": 2756
         },
         {
           "file": "style.css",
@@ -10529,11 +10530,11 @@
       "selector": ".claudeAttachSearch",
       "label": "Claude Attach Search",
       "file": "claudeSheet.js",
-      "line": 2741,
+      "line": 2742,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2741
+          "line": 2742
         },
         {
           "file": "style.css",
@@ -10545,11 +10546,11 @@
       "selector": ".claudeChatHeader",
       "label": "Claude Chat Header",
       "file": "claudeSheet.js",
-      "line": 3093,
+      "line": 3094,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3093
+          "line": 3094
         },
         {
           "file": "style.css",
@@ -10561,11 +10562,11 @@
       "selector": ".claudeChatSurface",
       "label": "Claude Chat Surface",
       "file": "claudeSheet.js",
-      "line": 3103,
+      "line": 3104,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3103
+          "line": 3104
         },
         {
           "file": "style.css",
@@ -10577,11 +10578,11 @@
       "selector": ".claudeClearChat",
       "label": "Claude Clear Chat",
       "file": "claudeSheet.js",
-      "line": 1831,
+      "line": 1832,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1831
+          "line": 1832
         },
         {
           "file": "style.css",
@@ -10593,11 +10594,11 @@
       "selector": ".claudeClearChatCancel",
       "label": "Claude Clear Chat Cancel",
       "file": "claudeSheet.js",
-      "line": 1864,
+      "line": 1865,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1864
+          "line": 1865
         },
         {
           "file": "style.css",
@@ -10609,11 +10610,11 @@
       "selector": ".claudeClearChatConfirm",
       "label": "Claude Clear Chat Confirm",
       "file": "claudeSheet.js",
-      "line": 1850,
+      "line": 1851,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1850
+          "line": 1851
         },
         {
           "file": "style.css",
@@ -10625,11 +10626,11 @@
       "selector": ".claudeClearChatConfirmWarn",
       "label": "Claude Clear Chat Confirm Warn",
       "file": "claudeSheet.js",
-      "line": 1854,
+      "line": 1855,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1854
+          "line": 1855
         },
         {
           "file": "style.css",
@@ -10641,11 +10642,11 @@
       "selector": ".claudeClearChatYes",
       "label": "Claude Clear Chat Yes",
       "file": "claudeSheet.js",
-      "line": 1859,
+      "line": 1860,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1859
+          "line": 1860
         },
         {
           "file": "style.css",
@@ -10657,11 +10658,11 @@
       "selector": ".claudeComposer",
       "label": "Claude Composer",
       "file": "claudeSheet.js",
-      "line": 3144,
+      "line": 3145,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3144
+          "line": 3145
         },
         {
           "file": "style.css",
@@ -10673,11 +10674,11 @@
       "selector": ".claudeComposerAttach",
       "label": "Claude Composer Attach",
       "file": "claudeSheet.js",
-      "line": 2714,
+      "line": 2715,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2714
+          "line": 2715
         },
         {
           "file": "style.css",
@@ -10689,11 +10690,11 @@
       "selector": ".claudeComposerControlRow",
       "label": "Claude Composer Control Row",
       "file": "claudeSheet.js",
-      "line": 3241,
+      "line": 3242,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3241
+          "line": 3242
         },
         {
           "file": "style.css",
@@ -10705,11 +10706,11 @@
       "selector": ".claudeComposerImage",
       "label": "Claude Composer Image",
       "file": "claudeSheet.js",
-      "line": 2820,
+      "line": 2821,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2820
+          "line": 2821
         },
         {
           "file": "style.css",
@@ -10721,11 +10722,11 @@
       "selector": ".claudeComposerInput",
       "label": "Claude Composer Input",
       "file": "claudeSheet.js",
-      "line": 3147,
+      "line": 3148,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3147
+          "line": 3148
         },
         {
           "file": "style.css",
@@ -10737,11 +10738,11 @@
       "selector": ".claudeComposerInputRow",
       "label": "Claude Composer Input Row",
       "file": "claudeSheet.js",
-      "line": 3237,
+      "line": 3238,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3237
+          "line": 3238
         },
         {
           "file": "style.css",
@@ -10753,11 +10754,11 @@
       "selector": ".claudeComposerSend",
       "label": "Claude Composer Send",
       "file": "claudeSheet.js",
-      "line": 3158,
+      "line": 3159,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3158
+          "line": 3159
         },
         {
           "file": "style.css",
@@ -10929,11 +10930,11 @@
       "selector": ".claudeDraftActionRow",
       "label": "Claude Draft Action Row",
       "file": "claudeSheet.js",
-      "line": 5311,
+      "line": 5314,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5311
+          "line": 5314
         },
         {
           "file": "style.css",
@@ -10945,11 +10946,11 @@
       "selector": ".claudeDraftActions",
       "label": "Claude Draft Actions",
       "file": "claudeSheet.js",
-      "line": 5115,
+      "line": 5118,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5115
+          "line": 5118
         },
         {
           "file": "style.css",
@@ -10961,11 +10962,11 @@
       "selector": ".claudeDraftCancel",
       "label": "Claude Draft Cancel",
       "file": "claudeSheet.js",
-      "line": 5191,
+      "line": 5194,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5191
+          "line": 5194
         },
         {
           "file": "style.css",
@@ -10977,11 +10978,11 @@
       "selector": ".claudeDraftCard",
       "label": "Claude Draft Card",
       "file": "claudeSheet.js",
-      "line": 5107,
+      "line": 5110,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5107
+          "line": 5110
         },
         {
           "file": "style.css",
@@ -10993,11 +10994,11 @@
       "selector": ".claudeDraftConfirm",
       "label": "Claude Draft Confirm",
       "file": "claudeSheet.js",
-      "line": 5178,
+      "line": 5181,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5178
+          "line": 5181
         }
       ]
     },
@@ -11005,11 +11006,11 @@
       "selector": ".claudeDraftConfirmRow",
       "label": "Claude Draft Confirm Row",
       "file": "claudeSheet.js",
-      "line": 5184,
+      "line": 5187,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5184
+          "line": 5187
         },
         {
           "file": "style.css",
@@ -11021,11 +11022,11 @@
       "selector": ".claudeDraftConfirmWarn",
       "label": "Claude Draft Confirm Warn",
       "file": "claudeSheet.js",
-      "line": 5181,
+      "line": 5184,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5181
+          "line": 5184
         },
         {
           "file": "style.css",
@@ -11037,11 +11038,11 @@
       "selector": ".claudeDraftEntry",
       "label": "Claude Draft Entry",
       "file": "claudeSheet.js",
-      "line": 5110,
+      "line": 5113,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5110
+          "line": 5113
         },
         {
           "file": "style.css",
@@ -11053,11 +11054,11 @@
       "selector": ".claudeDraftError",
       "label": "Claude Draft Error",
       "file": "claudeSheet.js",
-      "line": 5490,
+      "line": 5493,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5490
+          "line": 5493
         },
         {
           "file": "style.css",
@@ -11069,11 +11070,11 @@
       "selector": ".claudeDraftInject",
       "label": "Claude Draft Inject",
       "file": "claudeSheet.js",
-      "line": 5174,
+      "line": 5177,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5174
+          "line": 5177
         },
         {
           "file": "style.css",
@@ -11085,11 +11086,11 @@
       "selector": ".claudeDraftModel",
       "label": "Claude Draft Model",
       "file": "claudeSheet.js",
-      "line": 5126,
+      "line": 5129,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5126
+          "line": 5129
         },
         {
           "file": "style.css",
@@ -11101,11 +11102,11 @@
       "selector": ".claudeDraftModelChip",
       "label": "Claude Draft Model Chip",
       "file": "claudeSheet.js",
-      "line": 5133,
+      "line": 5136,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5133
+          "line": 5136
         },
         {
           "file": "style.css",
@@ -11117,11 +11118,11 @@
       "selector": ".claudeDraftModelClear",
       "label": "Claude Draft Model Clear",
       "file": "claudeSheet.js",
-      "line": 5148,
+      "line": 5151,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5148
+          "line": 5151
         },
         {
           "file": "style.css",
@@ -11133,11 +11134,11 @@
       "selector": ".claudeDraftModelMenu",
       "label": "Claude Draft Model Menu",
       "file": "claudeSheet.js",
-      "line": 5161,
+      "line": 5164,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5161
+          "line": 5164
         },
         {
           "file": "style.css",
@@ -11149,11 +11150,11 @@
       "selector": ".claudeDraftModelName",
       "label": "Claude Draft Model Name",
       "file": "claudeSheet.js",
-      "line": 5137,
+      "line": 5140,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5137
+          "line": 5140
         },
         {
           "file": "style.css",
@@ -11165,11 +11166,11 @@
       "selector": ".claudeDraftModelRow",
       "label": "Claude Draft Model Row",
       "file": "claudeSheet.js",
-      "line": 5129,
+      "line": 5132,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5129
+          "line": 5132
         },
         {
           "file": "style.css",
@@ -11181,11 +11182,11 @@
       "selector": ".claudeDraftModelSub",
       "label": "Claude Draft Model Sub",
       "file": "claudeSheet.js",
-      "line": 5157,
+      "line": 5160,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5157
+          "line": 5160
         },
         {
           "file": "style.css",
@@ -11197,11 +11198,11 @@
       "selector": ".claudeDraftModelTag",
       "label": "Claude Draft Model Tag",
       "file": "claudeSheet.js",
-      "line": 5139,
+      "line": 5142,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5139
+          "line": 5142
         },
         {
           "file": "style.css",
@@ -11213,11 +11214,11 @@
       "selector": ".claudeDraftShip",
       "label": "Claude Draft Ship",
       "file": "claudeSheet.js",
-      "line": 5187,
+      "line": 5190,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5187
+          "line": 5190
         },
         {
           "file": "style.css",
@@ -11229,11 +11230,11 @@
       "selector": ".claudeDraftShippedNote",
       "label": "Claude Draft Shipped Note",
       "file": "claudeSheet.js",
-      "line": 5501,
+      "line": 5504,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5501
+          "line": 5504
         },
         {
           "file": "style.css",
@@ -11245,11 +11246,11 @@
       "selector": ".claudeGhostChip",
       "label": "Claude Ghost Chip",
       "file": "claudeSheet.js",
-      "line": 4012,
+      "line": 4015,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4012
+          "line": 4015
         },
         {
           "file": "style.css",
@@ -11261,11 +11262,11 @@
       "selector": ".claudeGhostListening",
       "label": "Claude Ghost Listening",
       "file": "claudeSheet.js",
-      "line": 4023,
+      "line": 4026,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4023
+          "line": 4026
         },
         {
           "file": "style.css",
@@ -11277,11 +11278,11 @@
       "selector": ".claudeGhostRow",
       "label": "Claude Ghost Row",
       "file": "claudeSheet.js",
-      "line": 4053,
+      "line": 4056,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4053
+          "line": 4056
         },
         {
           "file": "style.css",
@@ -11293,11 +11294,11 @@
       "selector": ".claudeGhostThread",
       "label": "Claude Ghost Thread",
       "file": "claudeSheet.js",
-      "line": 3111,
+      "line": 3112,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3111
+          "line": 3112
         },
         {
           "file": "style.css",
@@ -11309,11 +11310,11 @@
       "selector": ".claudeImageAttach",
       "label": "Claude Image Attach",
       "file": "claudeSheet.js",
-      "line": 2815,
+      "line": 2816,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2815
+          "line": 2816
         },
         {
           "file": "style.css",
@@ -11325,11 +11326,11 @@
       "selector": ".claudeImageInput",
       "label": "Claude Image Input",
       "file": "claudeSheet.js",
-      "line": 2826,
+      "line": 2827,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2826
+          "line": 2827
         },
         {
           "file": "style.css",
@@ -11341,11 +11342,11 @@
       "selector": ".claudeImageRail",
       "label": "Claude Image Rail",
       "file": "claudeSheet.js",
-      "line": 3140,
+      "line": 3141,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3140
+          "line": 3141
         },
         {
           "file": "style.css",
@@ -11357,11 +11358,11 @@
       "selector": ".claudeImageTile",
       "label": "Claude Image Tile",
       "file": "claudeSheet.js",
-      "line": 2877,
+      "line": 2878,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2877
+          "line": 2878
         },
         {
           "file": "style.css",
@@ -11373,11 +11374,11 @@
       "selector": ".claudeImageTileRemove",
       "label": "Claude Image Tile Remove",
       "file": "claudeSheet.js",
-      "line": 2884,
+      "line": 2885,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2884
+          "line": 2885
         },
         {
           "file": "style.css",
@@ -11389,11 +11390,11 @@
       "selector": ".claudeImageTileThumb",
       "label": "Claude Image Tile Thumb",
       "file": "claudeSheet.js",
-      "line": 2879,
+      "line": 2880,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2879
+          "line": 2880
         },
         {
           "file": "style.css",
@@ -11405,11 +11406,11 @@
       "selector": ".claudeInspectAttach",
       "label": "Claude Inspect Attach",
       "file": "claudeSheet.js",
-      "line": 4783,
+      "line": 4786,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4783
+          "line": 4786
         },
         {
           "file": "style.css",
@@ -11421,11 +11422,11 @@
       "selector": ".claudeInspectBtn",
       "label": "Claude Inspect Btn",
       "file": "claudeSheet.js",
-      "line": 4787,
+      "line": 4790,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4787
+          "line": 4790
         },
         {
           "file": "style.css",
@@ -11437,11 +11438,11 @@
       "selector": ".claudeInspectNotice",
       "label": "Claude Inspect Notice",
       "file": "claudeSheet.js",
-      "line": 4791,
+      "line": 4794,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4791
+          "line": 4794
         },
         {
           "file": "style.css",
@@ -11453,11 +11454,11 @@
       "selector": ".claudeInspectReload",
       "label": "Claude Inspect Reload",
       "file": "claudeSheet.js",
-      "line": 4799,
+      "line": 4802,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4799
+          "line": 4802
         },
         {
           "file": "style.css",
@@ -11533,11 +11534,11 @@
       "selector": ".claudeModeMenu",
       "label": "Claude Mode Menu",
       "file": "claudeSheet.js",
-      "line": 3191,
+      "line": 3192,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3191
+          "line": 3192
         },
         {
           "file": "style.css",
@@ -11549,11 +11550,11 @@
       "selector": ".claudeModeName",
       "label": "Claude Mode Name",
       "file": "claudeSheet.js",
-      "line": 3207,
+      "line": 3208,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3207
+          "line": 3208
         },
         {
           "file": "style.css",
@@ -11565,11 +11566,11 @@
       "selector": ".claudeModeOption",
       "label": "Claude Mode Option",
       "file": "claudeSheet.js",
-      "line": 3200,
+      "line": 3201,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3200
+          "line": 3201
         },
         {
           "file": "style.css",
@@ -11581,11 +11582,11 @@
       "selector": ".claudeModeStar",
       "label": "Claude Mode Star",
       "file": "claudeSheet.js",
-      "line": 3204,
+      "line": 3205,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3204
+          "line": 3205
         },
         {
           "file": "style.css",
@@ -11597,11 +11598,11 @@
       "selector": ".claudeModelToggle",
       "label": "Claude Model Toggle",
       "file": "claudeSheet.js",
-      "line": 3171,
+      "line": 3172,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3171
+          "line": 3172
         },
         {
           "file": "style.css",
@@ -11613,11 +11614,11 @@
       "selector": ".claudeModelToggleCaret",
       "label": "Claude Model Toggle Caret",
       "file": "claudeSheet.js",
-      "line": 3179,
+      "line": 3180,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3179
+          "line": 3180
         },
         {
           "file": "style.css",
@@ -11629,11 +11630,11 @@
       "selector": ".claudeModelToggleTag",
       "label": "Claude Model Toggle Tag",
       "file": "claudeSheet.js",
-      "line": 3176,
+      "line": 3177,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3176
+          "line": 3177
         },
         {
           "file": "style.css",
@@ -11645,11 +11646,11 @@
       "selector": ".claudeModelToggleWrap",
       "label": "Claude Model Toggle Wrap",
       "file": "claudeSheet.js",
-      "line": 3225,
+      "line": 3226,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3225
+          "line": 3226
         },
         {
           "file": "style.css",
@@ -11661,11 +11662,11 @@
       "selector": ".claudeMsg",
       "label": "Claude Msg",
       "file": "claudeSheet.js",
-      "line": 4124,
+      "line": 4127,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4124
+          "line": 4127
         },
         {
           "file": "style.css",
@@ -11677,11 +11678,11 @@
       "selector": ".claudeMsgActions",
       "label": "Claude Msg Actions",
       "file": "claudeSheet.js",
-      "line": 4278,
+      "line": 4281,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4278
+          "line": 4281
         },
         {
           "file": "style.css",
@@ -11693,11 +11694,11 @@
       "selector": ".claudeMsgCreateTask",
       "label": "Claude Msg Create Task",
       "file": "claudeSheet.js",
-      "line": 4281,
+      "line": 4284,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4281
+          "line": 4284
         },
         {
           "file": "style.css",
@@ -11709,11 +11710,11 @@
       "selector": ".claudeMsgImageThumb",
       "label": "Claude Msg Image Thumb",
       "file": "claudeSheet.js",
-      "line": 4137,
+      "line": 4140,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4137
+          "line": 4140
         },
         {
           "file": "style.css",
@@ -11725,11 +11726,11 @@
       "selector": ".claudeMsgImages",
       "label": "Claude Msg Images",
       "file": "claudeSheet.js",
-      "line": 4133,
+      "line": 4136,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4133
+          "line": 4136
         },
         {
           "file": "style.css",
@@ -11741,11 +11742,11 @@
       "selector": ".claudeMsgKeepChip",
       "label": "Claude Msg Keep Chip",
       "file": "claudeSheet.js",
-      "line": 4569,
+      "line": 4572,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4569
+          "line": 4572
         },
         {
           "file": "style.css",
@@ -11757,11 +11758,11 @@
       "selector": ".claudeMsgReaderChip",
       "label": "Claude Msg Reader Chip",
       "file": "claudeSheet.js",
-      "line": 4441,
+      "line": 4444,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4441
+          "line": 4444
         },
         {
           "file": "style.css",
@@ -11773,11 +11774,11 @@
       "selector": ".claudeMsgRendered",
       "label": "Claude Msg Rendered",
       "file": "claudeSheet.js",
-      "line": 4241,
+      "line": 4244,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4241
+          "line": 4244
         },
         {
           "file": "style.css",
@@ -11789,11 +11790,11 @@
       "selector": ".claudeReader",
       "label": "Claude Reader",
       "file": "claudeSheet.js",
-      "line": 4343,
+      "line": 4346,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4343
+          "line": 4346
         },
         {
           "file": "style.css",
@@ -11805,11 +11806,11 @@
       "selector": ".claudeReaderBody",
       "label": "Claude Reader Body",
       "file": "claudeSheet.js",
-      "line": 4372,
+      "line": 4375,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4372
+          "line": 4375
         },
         {
           "file": "style.css",
@@ -11821,11 +11822,11 @@
       "selector": ".claudeReaderClose",
       "label": "Claude Reader Close",
       "file": "claudeSheet.js",
-      "line": 4363,
+      "line": 4366,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4363
+          "line": 4366
         },
         {
           "file": "style.css",
@@ -11837,11 +11838,11 @@
       "selector": ".claudeReaderCopy",
       "label": "Claude Reader Copy",
       "file": "claudeSheet.js",
-      "line": 4351,
+      "line": 4354,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4351
+          "line": 4354
         },
         {
           "file": "style.css",
@@ -11853,11 +11854,11 @@
       "selector": ".claudeReaderFoot",
       "label": "Claude Reader Foot",
       "file": "claudeSheet.js",
-      "line": 4375,
+      "line": 4378,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4375
+          "line": 4378
         },
         {
           "file": "style.css",
@@ -11869,11 +11870,11 @@
       "selector": ".claudeReaderHead",
       "label": "Claude Reader Head",
       "file": "claudeSheet.js",
-      "line": 4346,
+      "line": 4349,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4346
+          "line": 4349
         },
         {
           "file": "style.css",
@@ -11885,11 +11886,11 @@
       "selector": ".claudeReaderNext",
       "label": "Claude Reader Next",
       "file": "claudeSheet.js",
-      "line": 4384,
+      "line": 4387,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4384
+          "line": 4387
         },
         {
           "file": "style.css",
@@ -11901,11 +11902,11 @@
       "selector": ".claudeReaderPrev",
       "label": "Claude Reader Prev",
       "file": "claudeSheet.js",
-      "line": 4378,
+      "line": 4381,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4378
+          "line": 4381
         },
         {
           "file": "style.css",
@@ -11917,11 +11918,11 @@
       "selector": ".claudeReaderTitle",
       "label": "Claude Reader Title",
       "file": "claudeSheet.js",
-      "line": 4348,
+      "line": 4351,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4348
+          "line": 4351
         },
         {
           "file": "style.css",
@@ -11933,11 +11934,11 @@
       "selector": ".claudeRunAwaitingPrLink",
       "label": "Claude Run Awaiting Pr Link",
       "file": "claudeSheet.js",
-      "line": 6170,
+      "line": 6173,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6170
+          "line": 6173
         },
         {
           "file": "style.css",
@@ -11949,11 +11950,11 @@
       "selector": ".claudeRunBadge",
       "label": "Claude Run Badge",
       "file": "claudeSheet.js",
-      "line": 6105,
+      "line": 6108,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6105
+          "line": 6108
         },
         {
           "file": "style.css",
@@ -11965,11 +11966,11 @@
       "selector": ".claudeRunChevron",
       "label": "Claude Run Chevron",
       "file": "claudeSheet.js",
-      "line": 6194,
+      "line": 6197,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6194
+          "line": 6197
         },
         {
           "file": "style.css",
@@ -11981,11 +11982,11 @@
       "selector": ".claudeRunFollowUpBtn",
       "label": "Claude Run Follow Up Btn",
       "file": "claudeSheet.js",
-      "line": 6427,
+      "line": 6430,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6427
+          "line": 6430
         },
         {
           "file": "style.css",
@@ -11997,11 +11998,11 @@
       "selector": ".claudeRunModelTag",
       "label": "Claude Run Model Tag",
       "file": "claudeSheet.js",
-      "line": 6124,
+      "line": 6127,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6124
+          "line": 6127
         },
         {
           "file": "style.css",
@@ -12013,11 +12014,11 @@
       "selector": ".claudeRunResultActions",
       "label": "Claude Run Result Actions",
       "file": "claudeSheet.js",
-      "line": 6423,
+      "line": 6426,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6423
+          "line": 6426
         },
         {
           "file": "style.css",
@@ -12029,11 +12030,11 @@
       "selector": ".claudeRunResultLoading",
       "label": "Claude Run Result Loading",
       "file": "claudeSheet.js",
-      "line": 6392,
+      "line": 6395,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6392
+          "line": 6395
         },
         {
           "file": "style.css",
@@ -12045,11 +12046,11 @@
       "selector": ".claudeRunResultLogLink",
       "label": "Claude Run Result Log Link",
       "file": "claudeSheet.js",
-      "line": 6437,
+      "line": 6440,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6437
+          "line": 6440
         },
         {
           "file": "style.css",
@@ -12061,11 +12062,11 @@
       "selector": ".claudeRunResultPanel",
       "label": "Claude Run Result Panel",
       "file": "claudeSheet.js",
-      "line": 6200,
+      "line": 6203,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6200
+          "line": 6203
         },
         {
           "file": "style.css",
@@ -12077,11 +12078,11 @@
       "selector": ".claudeRunResultText",
       "label": "Claude Run Result Text",
       "file": "claudeSheet.js",
-      "line": 6413,
+      "line": 6416,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6413
+          "line": 6416
         },
         {
           "file": "style.css",
@@ -12101,7 +12102,7 @@
         },
         {
           "file": "claudeSheet.js",
-          "line": 5987
+          "line": 5990
         },
         {
           "file": "style.css",
@@ -12121,7 +12122,7 @@
         },
         {
           "file": "claudeSheet.js",
-          "line": 5993
+          "line": 5996
         },
         {
           "file": "style.css",
@@ -12133,11 +12134,11 @@
       "selector": ".claudeRunRow",
       "label": "Claude Run Row",
       "file": "claudeSheet.js",
-      "line": 6091,
+      "line": 6094,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6091
+          "line": 6094
         },
         {
           "file": "style.css",
@@ -12149,11 +12150,11 @@
       "selector": ".claudeRunTitle",
       "label": "Claude Run Title",
       "file": "claudeSheet.js",
-      "line": 6095,
+      "line": 6098,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6095
+          "line": 6098
         },
         {
           "file": "style.css",
@@ -12165,11 +12166,11 @@
       "selector": ".claudeRunVerifyActions",
       "label": "Claude Run Verify Actions",
       "file": "claudeSheet.js",
-      "line": 6361,
+      "line": 6364,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6361
+          "line": 6364
         },
         {
           "file": "style.css",
@@ -12181,11 +12182,11 @@
       "selector": ".claudeRunVerifyChip",
       "label": "Claude Run Verify Chip",
       "file": "claudeSheet.js",
-      "line": 6258,
+      "line": 6261,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6258
+          "line": 6261
         },
         {
           "file": "style.css",
@@ -12197,11 +12198,11 @@
       "selector": ".claudeRunVerifyFlag",
       "label": "Claude Run Verify Flag",
       "file": "claudeSheet.js",
-      "line": 6339,
+      "line": 6342,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6339
+          "line": 6342
         },
         {
           "file": "style.css",
@@ -12213,11 +12214,11 @@
       "selector": ".claudeRunVerifyGrid",
       "label": "Claude Run Verify Grid",
       "file": "claudeSheet.js",
-      "line": 6314,
+      "line": 6317,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6314
+          "line": 6317
         },
         {
           "file": "style.css",
@@ -12229,11 +12230,11 @@
       "selector": ".claudeRunVerifyIcon",
       "label": "Claude Run Verify Icon",
       "file": "claudeSheet.js",
-      "line": 6263,
+      "line": 6266,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6263
+          "line": 6266
         },
         {
           "file": "style.css",
@@ -12245,11 +12246,11 @@
       "selector": ".claudeRunVerifyLink",
       "label": "Claude Run Verify Link",
       "file": "claudeSheet.js",
-      "line": 6364,
+      "line": 6367,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6364
+          "line": 6367
         },
         {
           "file": "style.css",
@@ -12261,11 +12262,11 @@
       "selector": ".claudeRunVerifyMeta",
       "label": "Claude Run Verify Meta",
       "file": "claudeSheet.js",
-      "line": 6333,
+      "line": 6336,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6333
+          "line": 6336
         },
         {
           "file": "style.css",
@@ -12277,11 +12278,11 @@
       "selector": ".claudeRunVerifyMetaLabel",
       "label": "Claude Run Verify Meta Label",
       "file": "claudeSheet.js",
-      "line": 6335,
+      "line": 6338,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6335
+          "line": 6338
         },
         {
           "file": "style.css",
@@ -12293,11 +12294,11 @@
       "selector": ".claudeRunVerifyPanel",
       "label": "Claude Run Verify Panel",
       "file": "claudeSheet.js",
-      "line": 6273,
+      "line": 6276,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6273
+          "line": 6276
         },
         {
           "file": "style.css",
@@ -12309,11 +12310,11 @@
       "selector": ".claudeRunVerifyShot",
       "label": "Claude Run Verify Shot",
       "file": "claudeSheet.js",
-      "line": 6318,
+      "line": 6321,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6318
+          "line": 6321
         },
         {
           "file": "style.css",
@@ -12325,11 +12326,11 @@
       "selector": ".claudeRunVerifyText",
       "label": "Claude Run Verify Text",
       "file": "claudeSheet.js",
-      "line": 6352,
+      "line": 6355,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6352
+          "line": 6355
         },
         {
           "file": "style.css",
@@ -12341,11 +12342,11 @@
       "selector": ".claudeRunsClearBtn",
       "label": "Claude Runs Clear Btn",
       "file": "claudeSheet.js",
-      "line": 5929,
+      "line": 5932,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5929
+          "line": 5932
         },
         {
           "file": "style.css",
@@ -12357,11 +12358,11 @@
       "selector": ".claudeRunsClearCancel",
       "label": "Claude Runs Clear Cancel",
       "file": "claudeSheet.js",
-      "line": 5948,
+      "line": 5951,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5948
+          "line": 5951
         },
         {
           "file": "style.css",
@@ -12373,11 +12374,11 @@
       "selector": ".claudeRunsClearConfirm",
       "label": "Claude Runs Clear Confirm",
       "file": "claudeSheet.js",
-      "line": 5933,
+      "line": 5936,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5933
+          "line": 5936
         },
         {
           "file": "style.css",
@@ -12389,11 +12390,11 @@
       "selector": ".claudeRunsClearConfirmWarn",
       "label": "Claude Runs Clear Confirm Warn",
       "file": "claudeSheet.js",
-      "line": 5937,
+      "line": 5940,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5937
+          "line": 5940
         },
         {
           "file": "style.css",
@@ -12405,11 +12406,11 @@
       "selector": ".claudeRunsClearWrap",
       "label": "Claude Runs Clear Wrap",
       "file": "claudeSheet.js",
-      "line": 5924,
+      "line": 5927,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5924
+          "line": 5927
         },
         {
           "file": "style.css",
@@ -12421,11 +12422,11 @@
       "selector": ".claudeRunsClearYes",
       "label": "Claude Runs Clear Yes",
       "file": "claudeSheet.js",
-      "line": 5943,
+      "line": 5946,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5943
+          "line": 5946
         },
         {
           "file": "style.css",
@@ -12437,11 +12438,11 @@
       "selector": ".claudeRunsEmpty",
       "label": "Claude Runs Empty",
       "file": "claudeSheet.js",
-      "line": 5902,
+      "line": 5905,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5902
+          "line": 5905
         },
         {
           "file": "style.css",
@@ -12453,11 +12454,11 @@
       "selector": ".claudeRunsList",
       "label": "Claude Runs List",
       "file": "claudeSheet.js",
-      "line": 5553,
+      "line": 5556,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5553
+          "line": 5556
         },
         {
           "file": "style.css",
@@ -12469,11 +12470,11 @@
       "selector": ".claudeRunsNew",
       "label": "Claude Runs New",
       "file": "claudeSheet.js",
-      "line": 5558,
+      "line": 5561,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5558
+          "line": 5561
         },
         {
           "file": "style.css",
@@ -12485,11 +12486,11 @@
       "selector": ".claudeScopeChip",
       "label": "Claude Scope Chip",
       "file": "claudeSheet.js",
-      "line": 3122,
+      "line": 3123,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3122
+          "line": 3123
         },
         {
           "file": "style.css",
@@ -12501,11 +12502,11 @@
       "selector": ".claudeScopeChipLabel",
       "label": "Claude Scope Chip Label",
       "file": "claudeSheet.js",
-      "line": 1375,
+      "line": 1376,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1375
+          "line": 1376
         },
         {
           "file": "style.css",
@@ -12517,11 +12518,11 @@
       "selector": ".claudeScopeChipRemove",
       "label": "Claude Scope Chip Remove",
       "file": "claudeSheet.js",
-      "line": 1381,
+      "line": 1382,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1381
+          "line": 1382
         },
         {
           "file": "style.css",
@@ -12533,11 +12534,11 @@
       "selector": ".claudeScopeChipTag",
       "label": "Claude Scope Chip Tag",
       "file": "claudeSheet.js",
-      "line": 1368,
+      "line": 1369,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1368
+          "line": 1369
         },
         {
           "file": "style.css",
@@ -12549,11 +12550,11 @@
       "selector": ".claudeScrollDown",
       "label": "Claude Scroll Down",
       "file": "claudeSheet.js",
-      "line": 3309,
+      "line": 3310,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3309
+          "line": 3310
         },
         {
           "file": "style.css",
@@ -12565,11 +12566,11 @@
       "selector": ".claudeSheetCloseRow",
       "label": "Claude Sheet Close Row",
       "file": "claudeSheet.js",
-      "line": 7144,
+      "line": 7147,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7144
+          "line": 7147
         },
         {
           "file": "style.css",
@@ -12581,11 +12582,11 @@
       "selector": ".claudeSheetTabs",
       "label": "Claude Sheet Tabs",
       "file": "claudeSheet.js",
-      "line": 7149,
+      "line": 7152,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7149
+          "line": 7152
         },
         {
           "file": "style.css",
@@ -12597,11 +12598,11 @@
       "selector": ".claudeSpendControl",
       "label": "Claude Spend Control",
       "file": "claudeSheet.js",
-      "line": 1902,
+      "line": 1903,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1902
+          "line": 1903
         },
         {
           "file": "style.css",
@@ -12613,11 +12614,11 @@
       "selector": ".claudeTab",
       "label": "Claude Tab",
       "file": "claudeSheet.js",
-      "line": 1786,
+      "line": 1787,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1786
+          "line": 1787
         },
         {
           "file": "style.css",
@@ -12629,11 +12630,11 @@
       "selector": ".claudeTabBadge",
       "label": "Claude Tab Badge",
       "file": "claudeSheet.js",
-      "line": 7166,
+      "line": 7169,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7166
+          "line": 7169
         },
         {
           "file": "style.css",
@@ -12645,11 +12646,11 @@
       "selector": ".claudeTabGroup",
       "label": "Claude Tab Group",
       "file": "claudeSheet.js",
-      "line": 7177,
+      "line": 7180,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7177
+          "line": 7180
         },
         {
           "file": "style.css",
@@ -12661,11 +12662,11 @@
       "selector": ".claudeUnavailableTooltip",
       "label": "Claude Unavailable Tooltip",
       "file": "claudeSheet.js",
-      "line": 820,
+      "line": 821,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 820
+          "line": 821
         },
         {
           "file": "style.css",
@@ -12677,11 +12678,11 @@
       "selector": ".claudeUpdateNudge",
       "label": "Claude Update Nudge",
       "file": "claudeSheet.js",
-      "line": 5530,
+      "line": 5533,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5530
+          "line": 5533
         },
         {
           "file": "style.css",
@@ -12693,11 +12694,11 @@
       "selector": ".claudeUpdateNudgeText",
       "label": "Claude Update Nudge Text",
       "file": "claudeSheet.js",
-      "line": 5533,
+      "line": 5536,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5533
+          "line": 5536
         },
         {
           "file": "style.css",
@@ -12709,11 +12710,11 @@
       "selector": ".claudeUpdateReload",
       "label": "Claude Update Reload",
       "file": "claudeSheet.js",
-      "line": 5538,
+      "line": 5541,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5538
+          "line": 5541
         },
         {
           "file": "style.css",
@@ -12725,11 +12726,11 @@
       "selector": ".claudeView",
       "label": "Claude View",
       "file": "claudeSheet.js",
-      "line": 3082,
+      "line": 3083,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3082
+          "line": 3083
         },
         {
           "file": "style.css",
@@ -12741,11 +12742,11 @@
       "selector": ".claudeWorkspace",
       "label": "Claude Workspace",
       "file": "claudeSheet.js",
-      "line": 1802,
+      "line": 1803,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1802
+          "line": 1803
         },
         {
           "file": "style.css",
@@ -12757,11 +12758,11 @@
       "selector": ".claudeWorkspacePill",
       "label": "Claude Workspace Pill",
       "file": "claudeSheet.js",
-      "line": 1808,
+      "line": 1809,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1808
+          "line": 1809
         },
         {
           "file": "style.css",
@@ -21925,7 +21926,7 @@
         },
         {
           "file": "claudeSheet.js",
-          "line": 2490
+          "line": 2491
         },
         {
           "file": "modelsPanel.js",
@@ -31025,11 +31026,11 @@
       "selector": ".usageSpendAmount",
       "label": "Usage Spend Amount",
       "file": "claudeSheet.js",
-      "line": 2441,
+      "line": 2442,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2441
+          "line": 2442
         },
         {
           "file": "style.css",
@@ -31041,11 +31042,11 @@
       "selector": ".usageSpendBar",
       "label": "Usage Spend Bar",
       "file": "claudeSheet.js",
-      "line": 2449,
+      "line": 2450,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2449
+          "line": 2450
         },
         {
           "file": "style.css",
@@ -31057,11 +31058,11 @@
       "selector": ".usageSpendBarFill",
       "label": "Usage Spend Bar Fill",
       "file": "claudeSheet.js",
-      "line": 2452,
+      "line": 2453,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2452
+          "line": 2453
         },
         {
           "file": "style.css",
@@ -31073,11 +31074,11 @@
       "selector": ".usageSpendChartCaption",
       "label": "Usage Spend Chart Caption",
       "file": "claudeSheet.js",
-      "line": 2422,
+      "line": 2423,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2422
+          "line": 2423
         },
         {
           "file": "style.css",
@@ -31089,11 +31090,11 @@
       "selector": ".usageSpendChartHeading",
       "label": "Usage Spend Chart Heading",
       "file": "claudeSheet.js",
-      "line": 2327,
+      "line": 2328,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2327
+          "line": 2328
         },
         {
           "file": "style.css",
@@ -31105,11 +31106,11 @@
       "selector": ".usageSpendChartTip",
       "label": "Usage Spend Chart Tip",
       "file": "claudeSheet.js",
-      "line": 2376,
+      "line": 2377,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2376
+          "line": 2377
         },
         {
           "file": "style.css",
@@ -31121,11 +31122,11 @@
       "selector": ".usageSpendError",
       "label": "Usage Spend Error",
       "file": "claudeSheet.js",
-      "line": 2507,
+      "line": 2508,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2507
+          "line": 2508
         },
         {
           "file": "style.css",
@@ -31137,11 +31138,11 @@
       "selector": ".usageSpendGoNote",
       "label": "Usage Spend Go Note",
       "file": "claudeSheet.js",
-      "line": 2474,
+      "line": 2475,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2474
+          "line": 2475
         },
         {
           "file": "style.css",
@@ -31153,11 +31154,11 @@
       "selector": ".usageSpendLoading",
       "label": "Usage Spend Loading",
       "file": "claudeSheet.js",
-      "line": 2488,
+      "line": 2489,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2488
+          "line": 2489
         },
         {
           "file": "style.css",
@@ -31169,11 +31170,11 @@
       "selector": ".usageSpendLoadingLabel",
       "label": "Usage Spend Loading Label",
       "file": "claudeSheet.js",
-      "line": 2492,
+      "line": 2493,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2492
+          "line": 2493
         },
         {
           "file": "style.css",
@@ -31185,11 +31186,11 @@
       "selector": ".usageSpendNote",
       "label": "Usage Spend Note",
       "file": "claudeSheet.js",
-      "line": 2464,
+      "line": 2465,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2464
+          "line": 2465
         },
         {
           "file": "style.css",
@@ -31201,11 +31202,11 @@
       "selector": ".usageSpendPct",
       "label": "Usage Spend Pct",
       "file": "claudeSheet.js",
-      "line": 2458,
+      "line": 2459,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2458
+          "line": 2459
         },
         {
           "file": "style.css",
@@ -31217,11 +31218,11 @@
       "selector": ".usageSpendProviderBar",
       "label": "Usage Spend Provider Bar",
       "file": "claudeSheet.js",
-      "line": 2152,
+      "line": 2153,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2152
+          "line": 2153
         },
         {
           "file": "style.css",
@@ -31233,11 +31234,11 @@
       "selector": ".usageSpendProviderDot",
       "label": "Usage Spend Provider Dot",
       "file": "claudeSheet.js",
-      "line": 2168,
+      "line": 2169,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2168
+          "line": 2169
         },
         {
           "file": "style.css",
@@ -31249,11 +31250,11 @@
       "selector": ".usageSpendProviderLegend",
       "label": "Usage Spend Provider Legend",
       "file": "claudeSheet.js",
-      "line": 2154,
+      "line": 2155,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2154
+          "line": 2155
         },
         {
           "file": "style.css",
@@ -31265,11 +31266,11 @@
       "selector": ".usageSpendProviderLegendItem",
       "label": "Usage Spend Provider Legend Item",
       "file": "claudeSheet.js",
-      "line": 2166,
+      "line": 2167,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2166
+          "line": 2167
         },
         {
           "file": "style.css",
@@ -31281,11 +31282,11 @@
       "selector": ".usageSpendProviderLegendText",
       "label": "Usage Spend Provider Legend Text",
       "file": "claudeSheet.js",
-      "line": 2170,
+      "line": 2171,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2170
+          "line": 2171
         },
         {
           "file": "style.css",
@@ -31297,11 +31298,11 @@
       "selector": ".usageSpendProviderSeg",
       "label": "Usage Spend Provider Seg",
       "file": "claudeSheet.js",
-      "line": 2161,
+      "line": 2162,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2161
+          "line": 2162
         },
         {
           "file": "style.css",
@@ -31313,11 +31314,11 @@
       "selector": ".usageSpendRatio",
       "label": "Usage Spend Ratio",
       "file": "claudeSheet.js",
-      "line": 2282,
+      "line": 2283,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2282
+          "line": 2283
         },
         {
           "file": "style.css",
@@ -31329,11 +31330,11 @@
       "selector": ".usageSpendRatioLabel",
       "label": "Usage Spend Ratio Label",
       "file": "claudeSheet.js",
-      "line": 2287,
+      "line": 2288,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2287
+          "line": 2288
         },
         {
           "file": "style.css",
@@ -31345,11 +31346,11 @@
       "selector": ".usageSpendRatioSub",
       "label": "Usage Spend Ratio Sub",
       "file": "claudeSheet.js",
-      "line": 2290,
+      "line": 2291,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2290
+          "line": 2291
         },
         {
           "file": "style.css",
@@ -31361,11 +31362,11 @@
       "selector": ".usageSpendRatioValue",
       "label": "Usage Spend Ratio Value",
       "file": "claudeSheet.js",
-      "line": 2284,
+      "line": 2285,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2284
+          "line": 2285
         },
         {
           "file": "style.css",
@@ -31377,11 +31378,11 @@
       "selector": ".usageSpendRatios",
       "label": "Usage Spend Ratios",
       "file": "claudeSheet.js",
-      "line": 2278,
+      "line": 2279,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2278
+          "line": 2279
         },
         {
           "file": "style.css",
@@ -31393,11 +31394,11 @@
       "selector": ".usageSpendRatiosCaveat",
       "label": "Usage Spend Ratios Caveat",
       "file": "claudeSheet.js",
-      "line": 2303,
+      "line": 2304,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2303
+          "line": 2304
         },
         {
           "file": "style.css",
@@ -31934,7 +31935,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 94,
+      "lines": 101,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -31946,7 +31947,7 @@
     },
     {
       "path": "claudeSheet.js",
-      "lines": 7497,
+      "lines": 7500,
       "imports": [
         "agentQueueStore.js",
         "assignmentCoverage.js",
@@ -31965,6 +31966,7 @@
         "modals.js",
         "modelsPanel.js",
         "prefs.js",
+        "publishedBase.js",
         "runState.js",
         "storage.js",
         "voiceInput.js"
@@ -31981,9 +31983,9 @@
     },
     {
       "path": "codeBook.js",
-      "lines": 140,
+      "lines": 144,
       "imports": [
-        "structureRemoteCapture.js"
+        "publishedBase.js"
       ],
       "purpose": "Loads a repo's code book (src-book.json) and answers the shelf's questions of it: how many chapters, how long a read, and how many chapters…"
     },
@@ -32003,16 +32005,18 @@
     },
     {
       "path": "codeTours.js",
-      "lines": 113,
+      "lines": 112,
       "imports": [
-        "structureRemoteCapture.js"
+        "publishedBase.js"
       ],
       "purpose": "Loads a repo's guided code tours (src-tours.json) and answers the questions every tour surface asks of them: which area a tour belongs to…"
     },
     {
       "path": "codeTrace.js",
-      "lines": 257,
-      "imports": [],
+      "lines": 250,
+      "imports": [
+        "publishedBase.js"
+      ],
       "purpose": "CODE TRACE — resolves a tapped name in the code viewer to where it is defined."
     },
     {
@@ -32551,6 +32555,12 @@
       "purpose": "Project-row interaction wiring: drag-and-drop reordering, right-click / long-press context menu, and the delete-with-confirmation flow."
     },
     {
+      "path": "publishedBase.js",
+      "lines": 77,
+      "imports": [],
+      "purpose": "Resolves the base URL a repo's published files (src-manifest.json, src-book.json, src-tours.json, src-symbols.json) are fetched from."
+    },
+    {
       "path": "refactorCard.js",
       "lines": 750,
       "imports": [
@@ -33039,6 +33049,7 @@
         "structureRemoteCapture.js",
         "codeViewer.js",
         "codeTrace.js",
+        "publishedBase.js",
         "complexityHotspots.js",
         "refactorCard.js",
         "captureCard.js",
