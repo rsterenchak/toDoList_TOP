@@ -476,6 +476,49 @@ export function reconcileDetailPane() {
     }
 }
 
+// The todo id of the task whose description panel is currently open, or null
+// when none is. Pane mode reads the tracked openDetail; inline (below 1024px)
+// walks the open #descSibling in #mainList back to its owner row. Read by the
+// background re-hydrate in main.js BEFORE it wipes the list, so the same task
+// can be reopened once the rows are rebuilt.
+export function getOpenDetailTodoId() {
+    if (openDetail && openDetail.toDoChild && openDetail.toDoChild.__item) {
+        return openDetail.toDoChild.__item.id || null;
+    }
+    if (typeof document === 'undefined') return null;
+    const mainList = document.getElementById('mainList');
+    const inlinePanel = mainList ? mainList.querySelector('#descSibling') : null;
+    const owner = inlinePanel ? inlinePanel.__ownerRow : null;
+    return owner && owner.__item ? (owner.__item.id || null) : null;
+}
+
+// Reopen the description panel for the rebuilt row carrying todo id `id`,
+// through the same descToggle click path a user open takes — the pane opener
+// in pane mode, the chevron click inline. A no-op when no row matches (the
+// task was deleted elsewhere), leaving the pane on its empty state. Never
+// moves keyboard focus.
+export function reopenDetailForTodoId(id) {
+    if (!id || typeof document === 'undefined') return;
+    const mainList = document.getElementById('mainList');
+    if (!mainList) return;
+    const rows = mainList.querySelectorAll('#toDoChild');
+    let row = null;
+    for (let i = 0; i < rows.length; i++) {
+        if (rows[i].__item && rows[i].__item.id === id) { row = rows[i]; break; }
+    }
+    if (!row) return;
+    // Attribute form so the lookup stays scoped to this row even where an
+    // engine short-circuits a scoped `#id` query to the document-first match
+    // (every row's toggle shares the id).
+    const descToggle = row.querySelector('[id="descToggle"]');
+    if (!descToggle) return;
+    if (isDetailPaneMode()) {
+        openRowInDetailPane(row, descToggle);
+    } else if (!descToggle.classList.contains('open')) {
+        descToggle.click();
+    }
+}
+
 // Re-place the currently open panel into the host matching the current
 // breakpoint — the resize counterpart to placeChatContent()'s viewport handler.
 // Moves the panel between the inline slot and the detail pane and keeps the
