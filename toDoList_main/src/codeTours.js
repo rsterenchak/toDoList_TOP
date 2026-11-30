@@ -3,13 +3,13 @@
 // next, and how far through them the user is.
 //
 // The generator compiles `codetour.json` into `src-tours.json` beside the source
-// manifest on each deploy, so the file lives at the repo's Pages URL. It is
+// manifest on each deploy, so the file lives beside it (see publishedBase.js). It is
 // fetched once per repo per session; any failure (404, network, bad JSON)
 // resolves to null, and every tour surface then simply doesn't render.
 // Everything below the loader is pure, so the Structure view, the All tours
 // sheet and the player all agree on ordering and progress.
 
-import { pagesUrlFor } from './structureRemoteCapture.js';
+import { publishedBaseFor } from './publishedBase.js';
 
 // About one minute of reading per four steps.
 const STEPS_PER_MINUTE = 4;
@@ -30,13 +30,12 @@ function normalizeTours(doc) {
 // The repo's compiled tours `{ sections, tours }`, or null when it has none.
 export function loadTours(repo) {
     if (tourCache.has(repo)) return tourCache.get(repo);
-    const base = pagesUrlFor(repo);
     let p;
-    if (!base || typeof fetch !== 'function') {
+    if (typeof fetch !== 'function') {
         p = Promise.resolve(null);
     } else {
-        p = Promise.resolve()
-            .then(function () { return fetch(base + 'src-tours.json', { cache: 'no-cache' }); })
+        p = publishedBaseFor(repo)
+            .then(function (base) { return base ? fetch(base + 'src-tours.json', { cache: 'no-cache' }) : null; })
             .then(function (res) { return res && res.ok ? res.json() : null; })
             .then(normalizeTours)
             .catch(function () { return null; });

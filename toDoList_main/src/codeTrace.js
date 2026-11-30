@@ -12,17 +12,11 @@
 // the same way the manifest names them; callers convert to and from the
 // repo-relative paths the viewer reads with.
 
-// No imports: codeViewer.js loads this module, and structureRemoteCapture.js
-// (home of `pagesUrlFor`) imports structureView, which imports codeViewer — so
-// borrowing that helper here would close an import cycle. The Pages URL
-// convention is restated below instead.
-
-// `owner/name` → `https://owner.github.io/name/`, or null for anything else.
-function pagesUrlFor(repo) {
-    const parts = typeof repo === 'string' ? repo.trim().split('/') : [];
-    if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) return null;
-    return 'https://' + parts[0].trim() + '.github.io/' + parts[1].trim() + '/';
-}
+// The only import is publishedBase.js, a leaf: codeViewer.js loads this module,
+// and structureRemoteCapture.js (home of `pagesUrlFor`) imports structureView,
+// which imports codeViewer — so borrowing that helper here would close an
+// import cycle.
+import { publishedBaseFor } from './publishedBase.js';
 
 // repo → Promise<symbols | null>, once per repo per session.
 const symbolsCache = new Map();
@@ -50,13 +44,12 @@ function normalizeSymbols(data) {
 // nothing in the viewer is tappable. Never rejects.
 export function loadSymbols(repo) {
     if (symbolsCache.has(repo)) return symbolsCache.get(repo);
-    const base = pagesUrlFor(repo);
     let p;
-    if (!base || typeof fetch !== 'function') {
+    if (typeof fetch !== 'function') {
         p = Promise.resolve(null);
     } else {
-        p = Promise.resolve()
-            .then(function () { return fetch(base + 'src-symbols.json', { cache: 'no-cache' }); })
+        p = publishedBaseFor(repo)
+            .then(function (base) { return base ? fetch(base + 'src-symbols.json', { cache: 'no-cache' }) : null; })
             .then(function (res) { return res && res.ok ? res.json() : null; })
             .then(normalizeSymbols)
             .catch(function () { return null; });

@@ -5,6 +5,13 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-11-29',
+        fixed: [
+            'On networks that block GitHub Pages, the Understanding book, tours, tap-to-trace, the Structure view and the file picker\'s browse list now load from the app\'s own address instead of staying empty.',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-11-25',
         fixed: [
             'Focus music no longer gets stuck on "buffering": a stream that never starts falls back after a short wait, and tapping play again retries without refreshing the page.',
