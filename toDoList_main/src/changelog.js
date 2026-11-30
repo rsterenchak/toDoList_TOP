@@ -5,6 +5,13 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-11-30',
+        fixed: [
+            'On phones, the todo editor no longer cuts off Manual Status: the editor is taller and scrolls when it still doesn\'t fit, so the status can always be changed.',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-11-29',
         fixed: [
             'On networks that block GitHub Pages, the Understanding book, tours, tap-to-trace, the Structure view and the file picker\'s browse list now load from the app\'s own address instead of staying empty.',
@@ -25,14 +32,6 @@ export const changelog = [
         ],
         fixed: [
             'The app lock no longer offers "Never" as an auto-lock time, and a lock saved with it is turned off, so an app lock that reads ON always locks after its idle time.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-11-18',
-        added: [
-            'The Understanding book\'s chat chapter now walks a chat turn that fails, a reply that asks you to choose, shipping a drafted entry, iterating on a shipped change, and a conversation kept on two devices.',
-            'The Understanding book has a new chapter on the Understanding tab itself, with tours for opening the tab, reading a chapter, generating or regenerating the book, and following a tour.',
         ],
     },
 ];

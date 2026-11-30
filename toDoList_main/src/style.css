@@ -1295,11 +1295,13 @@ body {
      chrome. 36px = the backdrop's 18px padding on both edges. The `vh` line is
      the fallback for browsers without `dvh`. The body's Notes / Agent panes
      scroll inside this fixed height instead of growing the dialog. */
-  height: min(560px, calc(100vh - 36px));
-  height: min(560px, calc(100dvh - 36px));
+  height: min(680px, calc(100vh - 36px));
+  height: min(680px, calc(100dvh - 36px));
   /* Last resort: when the header, rail, actions, SCREENSHOT row and MANUAL
-     STATUS plus the body's 200px floor (below) exceed the cap on a very short
-     screen, the dialog scrolls as a whole rather than painting past its edge. */
+     STATUS plus the body's 200px floor (below) exceed the cap on a short
+     screen, the dialog scrolls as a whole rather than painting past its edge.
+     `overflow-y: auto` still clips to the border radius, so no trailing
+     `overflow: hidden` — that would override it and strand MANUAL STATUS. */
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -1312,7 +1314,6 @@ body {
   font-size: 13px;
   line-height: 1.5;
   animation: confirmSlideIn 0.14s ease-out;
-  overflow: hidden;
 }
 
 #descEditorModalHeader {
