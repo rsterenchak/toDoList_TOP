@@ -3461,3 +3461,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/style.css`, `toDoList_main/tests/mobileDescEditorAgentTabs.test.js`, `toDoList_main/tests/mobileDescEditorModal.test.js`
   - Verify: 390x844, 390x667 → /
   <!-- id: 8bd7935d-700d-43b6-969d-0507e6aa93ba -->
+
+- [ ] **[MEDIUM]** Keep the open task's detail pane open across a background re-hydrate
+  - Type: bug
+  - Description: On desktop the right-hand detail pane (`#descDetailPane`) occasionally empties while a task is open. Cause: `rehydrateUnlessEditing()` in `index.js` (window `focus`, `visibilitychange`, `online`, `appLockUnlocked`, and the 5-minute interval) calls `listLogic.hydrateFromSupabase()` whenever no input or textarea is focused; that dispatches `listLogicHydrated`, whose `onHydrate` listener in `main.js` wipes `#mainList` and replays `restoreFromStorage`, and `addToDos_restore` in `toDoRow.js` calls `clearDetailPane()`. Nothing reopens the task. Expected: a background re-hydrate leaves the same task open in the pane, at the same scroll position, without moving keyboard focus.
+  - Implementation notes:
+    - In `toDoRow.js`, export `getOpenDetailTodoId()`: the id of the task whose panel is open, read from `openDetail.toDoChild.__item.id` in pane mode, or from an inline-open `#mainList #descSibling`'s `__ownerRow.__item.id` below 1024px; null when nothing is open.
+    - In `toDoRow.js`, export `reopenDetailForTodoId(id)`: find the rebuilt row in `#mainList` by `__item.id` and open it through the existing `descToggle` click path (`openRowInDetailPane` in pane mode; `descToggle.click()` inline when the toggle is not already `open`). No-op when no row matches (the task was deleted on another device), leaving the pane on its empty state.
+    - In `onHydrate` (`main.js`), capture the id and `#descDetailPane`'s `scrollTop` BEFORE the list is cleared; after `restoreFromStorage` returns, call `reopenDetailForTodoId` and restore the scroll. Skip the reopen when the previously active project no longer exists after the reconcile. Do not call `.focus()` on anything.
+    - Hydrate path only: project switch, delete and sort keep clearing the pane exactly as now. Leave `clearDetailPane()` itself unchanged.
+    - `main.js` is over 25k tokens: grep `listLogicHydrated` and read that range with offset/limit.
+    - Tests: open a row in the pane, dispatch `listLogicHydrated`, assert the pane holds a `#descSibling` whose `__ownerRow.__item.id` is the original id and that row carries `todo-detail-open`; the same with the task removed from the data first leaves the pane's empty state and throws nothing; an inline-open panel below 1024px reopens after the event; a project switch still clears the pane.
+  - Out of scope: skipping the rebuild when a hydrate changed nothing; the mobile editor modal; the editable-focus guard in `index.js`.
+  - File: `toDoList_main/src/main.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/desktopDetailPane.test.js`
+  <!-- id: dd233845-9e7b-4554-8b0c-80e0c82b2ab8 -->
