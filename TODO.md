@@ -3462,7 +3462,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 390x844, 390x667 → /
   <!-- id: 8bd7935d-700d-43b6-969d-0507e6aa93ba -->
 
-- [ ] **[MEDIUM]** Keep the open task's detail pane open across a background re-hydrate
+- [x] **[MEDIUM]** Keep the open task's detail pane open across a background re-hydrate — Completed: 2026-11-30
   - Type: bug
   - Description: On desktop the right-hand detail pane (`#descDetailPane`) occasionally empties while a task is open. Cause: `rehydrateUnlessEditing()` in `index.js` (window `focus`, `visibilitychange`, `online`, `appLockUnlocked`, and the 5-minute interval) calls `listLogic.hydrateFromSupabase()` whenever no input or textarea is focused; that dispatches `listLogicHydrated`, whose `onHydrate` listener in `main.js` wipes `#mainList` and replays `restoreFromStorage`, and `addToDos_restore` in `toDoRow.js` calls `clearDetailPane()`. Nothing reopens the task. Expected: a background re-hydrate leaves the same task open in the pane, at the same scroll position, without moving keyboard focus.
   - Implementation notes:
