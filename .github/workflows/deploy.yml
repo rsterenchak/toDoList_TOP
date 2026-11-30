@@ -56,6 +56,11 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      # 'true' once the CLOUDFLARE_API_TOKEN repo secret exists. A step's
+      # `if:` cannot read `secrets` directly, so the Cloudflare step below
+      # checks this flag and is skipped until the secret is added.
+      HAS_CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
@@ -93,3 +98,15 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: toDoList_main/dist
+
+      - name: Deploy to Cloudflare Workers
+        # Second target: publishes the same dist/ as an assets-only Worker
+        # (toDoList_main/wrangler.jsonc) at void.rsterenchak.workers.dev.
+        # Runs after the Pages step so a Cloudflare failure never blocks the
+        # Pages deploy, and is skipped until the token secret exists.
+        if: env.HAS_CLOUDFLARE_TOKEN == 'true'
+        run: npx --yes wrangler@4 deploy
+        working-directory: toDoList_main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
