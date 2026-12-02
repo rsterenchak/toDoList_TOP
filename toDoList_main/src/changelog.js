@@ -5,6 +5,13 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-12-02',
+        fixed: [
+            'On networks that block GitHub Pages, other repos\' books, tours, tap-to-trace and file browse lists now load through the app\'s Worker instead of showing "No book yet" or staying empty.',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-11-30',
         fixed: [
             'On phones, the todo editor no longer cuts off Manual Status: the editor is taller and scrolls when it still doesn\'t fit, so the status can always be changed.',
@@ -23,13 +30,6 @@ export const changelog = [
         date: '2026-11-25',
         fixed: [
             'Focus music no longer gets stuck on "buffering": a stream that never starts falls back after a short wait, and tapping play again retries without refreshing the page.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-11-20',
-        fixed: [
-            'The app lock no longer offers "Never" as an auto-lock time, and a lock saved with it is turned off, so an app lock that reads ON always locks after its idle time.',
         ],
     },
 ];

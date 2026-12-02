@@ -12,6 +12,7 @@ import { listLogic } from './listLogic.js';
 import { supabase } from './supabaseClient.js';
 import { isMobileViewport } from './viewport.js';
 import { setShippedMarkerRefresher, setDispatchReconcilerDeps, setAgentAvailabilityDeps } from './agentQueueStore.js';
+import { setPublishedRelay } from './publishedBase.js';
 import { getEntryScreenshot, hasScreenshotLine, clearStagedScreenshot } from './entryScreenshot.js';
 
 const URL_KEY              = 'todoapp_injectWorkerUrl';
@@ -984,6 +985,11 @@ export function refreshShippedMarkersForProject(projectName, force) {
 // (see refreshMarkersForShippedTransitions). Done via a setter rather than the
 // store importing this module, which would form an init-time cycle.
 setShippedMarkerRefresher(refreshShippedMarkersForProject);
+
+// Register the Worker call publishedBase.js relays a repo's published files
+// through when GitHub Pages cannot be reached. A setter for the same reason:
+// publishedBase.js stays import-free.
+setPublishedRelay(postToWorker);
 
 // Register the Worker-call helpers the persistent dispatch reconciler (in the
 // agent-queue store) needs. Same setter idiom and TDZ-avoidance reason as the

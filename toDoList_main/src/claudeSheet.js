@@ -99,7 +99,7 @@ import { renderMarkdown } from './chatMarkdown.js';
 import { createCodeSheet } from './codeSheet.js';
 import { saveNote, openNoteSheet, noteSpanLabel, linesExcerpt } from './bookNotes.js';
 import { safeSetItem, keepNewest } from './storage.js';
-import { publishedBaseFor } from './publishedBase.js';
+import { fetchPublished, pagesBaseFor } from './publishedBase.js';
 
 const MOBILE_MAX_WIDTH = 1023;
 // Swipe-down-to-dismiss commit thresholds. A deliberate dismiss is either a
@@ -3388,9 +3388,8 @@ export async function loadManifest(repo) {
     if (srcManifestCache[repo]) return srcManifestCache[repo];
     let result;
     try {
-        // This app's own manifest may come from its own origin (publishedBase.js).
-        const base = await publishedBaseFor(repo);
-        const res = await fetch(base ? base + 'src-manifest.json' : manifestUrlForRepo(repo));
+        // Own origin, Pages or the Worker relay, whichever reaches (publishedBase.js).
+        const res = pagesBaseFor(repo) ? await fetchPublished(repo, 'src-manifest.json') : await fetch(manifestUrlForRepo(repo));
         if (!res || !res.ok) {
             result = { ok: false, files: [] };
         } else {

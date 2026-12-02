@@ -13,6 +13,7 @@ vi.mock('../src/structureRemoteCapture.js', () => ({
     }),
 }));
 
+import { resetPublishedBase } from '../src/publishedBase.js';
 import { loadTours, resetTourCache, tourArea, nextUnfinished, orderedTours, tourStats } from '../src/codeTours.js';
 import { getTourProgress, setTourProgress, TOUR_PROGRESS_KEY, isTourCardHidden, setTourCardHidden } from '../src/prefs.js';
 
@@ -29,6 +30,7 @@ const DATA = {
 
 afterEach(() => {
     resetTourCache();
+    resetPublishedBase();
     vi.unstubAllGlobals();
     localStorage.clear();
 });

@@ -13,6 +13,7 @@ import {
     tokenizeLine,
     isTraceable,
 } from '../src/codeTrace.js';
+import { resetPublishedBase } from '../src/publishedBase.js';
 
 const SYMBOLS = {
     version: 1,
@@ -136,6 +137,7 @@ describe('loadSymbols', () => {
     afterEach(() => {
         globalThis.fetch = realFetch;
         resetSymbolsCache();
+        resetPublishedBase();
     });
 
     it('fails soft to null on a network error, once per repo', async () => {

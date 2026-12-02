@@ -4780,7 +4780,7 @@
           "file": "claudeSheet.js",
           "symbol": "loadManifest",
           "match": [
-            "const res = await fetch(base ? base + 'src-manifest.json' : manifestUrlForRepo(repo));",
+            "const res = pagesBaseFor(repo) ? await fetchPublished(repo, 'src-manifest.json') : await fetch(manifestUrlForRepo(repo));",
             "srcManifestCache[repo] = result;"
           ],
           "title": "The manifest comes from the published site.",
@@ -6483,7 +6483,7 @@
           "symbol": "loadTours",
           "match": [
             "if (tourCache.has(repo)) return tourCache.get(repo);",
-            "fetch(base + 'src-tours.json', { cache: 'no-cache' })",
+            "fetchPublished(repo, 'src-tours.json', { cache: 'no-cache' })",
             ".catch(function () { return null; });"
           ],
           "title": "The compiled tours load once per repo.",

@@ -9,7 +9,7 @@
 // Everything below the loader is pure, so the Structure view, the All tours
 // sheet and the player all agree on ordering and progress.
 
-import { publishedBaseFor } from './publishedBase.js';
+import { fetchPublished } from './publishedBase.js';
 
 // About one minute of reading per four steps.
 const STEPS_PER_MINUTE = 4;
@@ -34,8 +34,7 @@ export function loadTours(repo) {
     if (typeof fetch !== 'function') {
         p = Promise.resolve(null);
     } else {
-        p = publishedBaseFor(repo)
-            .then(function (base) { return base ? fetch(base + 'src-tours.json', { cache: 'no-cache' }) : null; })
+        p = fetchPublished(repo, 'src-tours.json', { cache: 'no-cache' })
             .then(function (res) { return res && res.ok ? res.json() : null; })
             .then(normalizeTours)
             .catch(function () { return null; });

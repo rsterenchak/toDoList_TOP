@@ -10,10 +10,10 @@
 // cached book when it differs. Everything below the loaders is pure, mirroring
 // codeTours.js.
 
-import { publishedBaseFor } from './publishedBase.js';
+import { fetchPublished, pagesBaseFor } from './publishedBase.js';
 
 const bookCache = new Map();
-// Per repo, what the cached book was built from: `{ book, etag, hash, base }`.
+// Per repo, what the cached book was built from: `{ book, etag, hash }`.
 const bookMeta = new Map();
 
 function normalizeBook(doc) {
@@ -52,12 +52,7 @@ export function loadBook(repo, opts) {
     } else {
         let etag = null;
         let hash = null;
-        let base = null;
-        p = publishedBaseFor(repo)
-            .then(function (resolved) {
-                base = resolved;
-                return base ? fetch(base + 'src-book.json', { cache: 'no-cache' }) : null;
-            })
+        p = fetchPublished(repo, 'src-book.json', { cache: 'no-cache' })
             .then(function (res) {
                 if (!res || !res.ok) return null;
                 etag = etagOf(res);
@@ -69,7 +64,7 @@ export function loadBook(repo, opts) {
             })
             .catch(function () { return null; })
             .then(function (book) {
-                bookMeta.set(repo, { book: book, etag: etag, hash: hash, base: base });
+                bookMeta.set(repo, { book: book, etag: etag, hash: hash });
                 return book;
             });
     }
@@ -86,15 +81,15 @@ export function revalidateBook(repo) {
         return loadBook(repo).then(function (book) { return { book: book, changed: false }; });
     }
     return bookCache.get(repo).then(function (current) {
-        const meta = bookMeta.get(repo) || { book: current, etag: null, hash: null, base: null };
-        // The base loadBook used, so the conditional fetch hits the same copy.
-        const base = meta.base;
-        if (!base || typeof fetch !== 'function') return { book: current, changed: false };
+        const meta = bookMeta.get(repo) || { book: current, etag: null, hash: null };
+        // fetchPublished's per-page-load verdicts send this to the same copy
+        // loadBook read.
+        if (!pagesBaseFor(repo) || typeof fetch !== 'function') return { book: current, changed: false };
         const init = { cache: 'no-cache' };
         if (meta.etag) init.headers = { 'If-None-Match': meta.etag };
         const same = { book: current, changed: false };
         return Promise.resolve()
-            .then(function () { return fetch(base + 'src-book.json', init); })
+            .then(function () { return fetchPublished(repo, 'src-book.json', init); })
             .then(function (res) {
                 if (res && res.status === 304) return same;
                 if (!res || !res.ok) {
@@ -106,11 +101,11 @@ export function revalidateBook(repo) {
                     const hash = hashDoc(doc);
                     const book = normalizeBook(doc);
                     if (hash === meta.hash || (!book && !current)) {
-                        if (etag) bookMeta.set(repo, { book: current, etag: etag, hash: meta.hash, base: base });
+                        if (etag) bookMeta.set(repo, { book: current, etag: etag, hash: meta.hash });
                         return same;
                     }
                     bookCache.set(repo, Promise.resolve(book));
-                    bookMeta.set(repo, { book: book, etag: etag, hash: hash, base: base });
+                    bookMeta.set(repo, { book: book, etag: etag, hash: hash });
                     return { book: book, changed: true };
                 });
             })

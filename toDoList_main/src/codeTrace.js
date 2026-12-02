@@ -16,7 +16,7 @@
 // and structureRemoteCapture.js (home of `pagesUrlFor`) imports structureView,
 // which imports codeViewer — so borrowing that helper here would close an
 // import cycle.
-import { publishedBaseFor } from './publishedBase.js';
+import { fetchPublished } from './publishedBase.js';
 
 // repo → Promise<symbols | null>, once per repo per session.
 const symbolsCache = new Map();
@@ -48,8 +48,7 @@ export function loadSymbols(repo) {
     if (typeof fetch !== 'function') {
         p = Promise.resolve(null);
     } else {
-        p = publishedBaseFor(repo)
-            .then(function (base) { return base ? fetch(base + 'src-symbols.json', { cache: 'no-cache' }) : null; })
+        p = fetchPublished(repo, 'src-symbols.json', { cache: 'no-cache' })
             .then(function (res) { return res && res.ok ? res.json() : null; })
             .then(normalizeSymbols)
             .catch(function () { return null; });
