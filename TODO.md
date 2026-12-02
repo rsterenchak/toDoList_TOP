@@ -3476,7 +3476,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/desktopDetailPane.test.js`
   <!-- id: dd233845-9e7b-4554-8b0c-80e0c82b2ab8 -->
 
-- [ ] **[HIGH]** Fix other repos' books, tours, symbols and manifests not loading on networks that block GitHub Pages
+- [x] **[HIGH]** Fix other repos' books, tours, symbols and manifests not loading on networks that block GitHub Pages — Completed: 2026-12-02
   - Type: bug
   - Description: On a network that blocks `*.github.io`, every repo except this app's own shows "No book yet" in the Understanding tab after a long wait, and its tours, tap-to-trace and file browse list are empty too, including right after Generate. `publishedBase.js` only reroutes `rsterenchak/toDoList_TOP` to the app's own origin; every other repo resolves straight to its Pages URL, the fetch hangs until the browser gives up, and the loaders turn that into null. Expected: those files load through the Worker's `published` relay whenever Pages cannot be reached, and nothing changes on a network where Pages works.
   - Behavior:

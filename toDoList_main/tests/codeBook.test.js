@@ -12,6 +12,7 @@ vi.mock('../src/structureRemoteCapture.js', () => ({
     }),
 }));
 
+import { resetPublishedBase } from '../src/publishedBase.js';
 import { loadBook, revalidateBook, isBookCached, resetBookCache, bookStats } from '../src/codeBook.js';
 
 const BOOK = {
@@ -26,6 +27,7 @@ const BOOK = {
 
 afterEach(() => {
     resetBookCache();
+    resetPublishedBase();
     vi.unstubAllGlobals();
 });
 
