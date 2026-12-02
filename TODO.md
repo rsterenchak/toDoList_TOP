@@ -3475,3 +3475,24 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Out of scope: skipping the rebuild when a hydrate changed nothing; the mobile editor modal; the editable-focus guard in `index.js`.
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/desktopDetailPane.test.js`
   <!-- id: dd233845-9e7b-4554-8b0c-80e0c82b2ab8 -->
+
+- [ ] **[HIGH]** Fix other repos' books, tours, symbols and manifests not loading on networks that block GitHub Pages
+  - Type: bug
+  - Description: On a network that blocks `*.github.io`, every repo except this app's own shows "No book yet" in the Understanding tab after a long wait, and its tours, tap-to-trace and file browse list are empty too, including right after Generate. `publishedBase.js` only reroutes `rsterenchak/toDoList_TOP` to the app's own origin; every other repo resolves straight to its Pages URL, the fetch hangs until the browser gives up, and the loaders turn that into null. Expected: those files load through the Worker's `published` relay whenever Pages cannot be reached, and nothing changes on a network where Pages works.
+  - Behavior:
+    1. Add `fetchPublished(repo, file, init)` to `toDoList_main/src/publishedBase.js`. It resolves a Response, or an object exposing the same `ok`, `status`, `headers.get('ETag')` and `json()` the loaders read.
+    2. This app's own repo keeps today's behaviour: own origin when it serves the files, else Pages.
+    3. For any other repo, decide once per page load whether Pages is reachable: a direct fetch bounded at 3 seconds with an AbortController. Any HTTP response, including a 404, means reachable; a network error or the timeout means unreachable. Start that check on the first published-file request for any repo, this app's own included, so the verdict is usually in before another repo's tab is opened. Concurrent first requests share the one check.
+    4. Reachable: fetch from Pages exactly as today. Unreachable: call the relay for this and every later request in the page load.
+    5. The relay call is `postToWorker({ published: true, repo, file, if_none_match }, { timeoutMs: 12000 })`. `{ found: true, doc, etag }` becomes a 200 whose `json()` resolves `doc` and whose ETag is `etag`; `{ found: true, not_modified: true }` becomes a 304; `{ found: false }` becomes a 404. A thrown error (502, timeout, not configured, no session) rejects, so the loaders fall into their existing failure paths.
+    6. With no relay registered or inject not configured, an unreachable Pages resolves null, as it does today.
+  - Implementation notes:
+    - `publishedBase.js` must stay import-free (see its header and the cycle note in `codeTrace.js`). Add a `setPublishedRelay(fn)` setter and register it from `toDoList_main/src/inject.js`, the way `setShippedMarkerRefresher` is registered there.
+    - Route all five loaders through `fetchPublished`: `loadBook` and `revalidateBook` in `codeBook.js`, `loadTours` in `codeTours.js`, `loadSymbols` in `codeTrace.js`, `loadManifest` in `claudeSheet.js`. `revalidateBook` passes its `If-None-Match` header through as `if_none_match` and keeps treating 304 as unchanged and a 404 with no current book as up to date.
+    - `bookMeta.base` exists so a revalidation hits the same copy the load did; the per-page-load verdict now gives that guarantee, so drop or repurpose the field rather than keeping two sources of truth.
+    - `file` is one of `src-manifest.json`, `src-book.json`, `src-tours.json`, `src-symbols.json`; the Worker refuses anything else with a 400.
+    - Extend `toDoList_main/tests/publishedBase.test.js`: Pages reachable (no relay call), Pages timing out (relay used, one shared check for concurrent requests, later requests skip Pages), relay 304 and `found: false`, relay throwing, and no relay registered. Update the loader tests that stub `fetch` by URL if their stubs no longer match.
+    - If the map chapter's ranked set shifts, update `toDoList_main/codebook.json` roles and fingerprints the way PR #1227 did. Add one `fixed` line to `changelog.js`.
+  - Out of scope: the Structure tab's live view and remote capture (`pagesUrlFor` in `structureCanvas.js`, `structureView.js`, `structureRemoteCapture.js`), which embed the Pages site itself and cannot be relayed.
+  - File: `toDoList_main/src/publishedBase.js`, `toDoList_main/src/codeBook.js`, `toDoList_main/src/codeTours.js`, `toDoList_main/src/codeTrace.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/inject.js`, `toDoList_main/src/changelog.js`, `toDoList_main/tests/publishedBase.test.js`, `toDoList_main/tests/codeBook.test.js`, `toDoList_main/tests/codeTours.test.js`, `toDoList_main/tests/codeTrace.test.js`, `toDoList_main/tests/claudeSheet.test.js`
+  <!-- id: 01d3199a-190d-458e-894e-54b4e364eb0f -->
