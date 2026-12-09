@@ -5,6 +5,13 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-12-09',
+        added: [
+            'In focus mode, a small "Ready for review" notice now appears in the lower-right when a todo\'s run finishes and it moves to Review, fading after a few seconds or closing with ×.',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-12-08',
         fixed: [
             'Tapping Play on focus music now starts audio on the first tap, including on phones, and a play the browser blocks returns the button to Play instead of sitting on "buffering".',
@@ -23,13 +30,6 @@ export const changelog = [
         fixed: [
             'On phones, the todo editor no longer cuts off Manual Status: the editor is taller and scrolls when it still doesn\'t fit, so the status can always be changed.',
             'On desktop, the open task\'s detail panel no longer empties when the app refreshes in the background — the same task stays open at the same scroll position.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-11-29',
-        fixed: [
-            'On networks that block GitHub Pages, the Understanding book, tours, tap-to-trace, the Structure view and the file picker\'s browse list now load from the app\'s own address instead of staying empty.',
         ],
     },
 ];
