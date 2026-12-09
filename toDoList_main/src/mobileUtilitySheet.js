@@ -482,8 +482,8 @@ function buildBottomSheet(deps) {
 
     // Show-video toggle. The mobile player target lives below this control;
     // toggling adds/removes a `show-video` class on the picker view which
-    // flips the target's `display`. Playback is unaffected because the
-    // iframe stays attached either way.
+    // reveals the target. Hidden, the wrap is clipped to 1px rather than
+    // `display: none`, so the iframe is always rendered and can start.
     const sheetShowVideoRow = document.createElement('label');
     sheetShowVideoRow.className = 'sheetShowVideoRow';
     const sheetShowVideoCheck = document.createElement('input');
@@ -827,6 +827,14 @@ function buildBottomSheet(deps) {
         if (musicCtl) {
             musicCtl.subscribe(syncMusicSheet);
             syncMusicSheet(musicCtl.getState());
+            // Pre-warm the player into the sheet's (always-rendered) target so
+            // the first Play tap calls playVideo inside the gesture. Only on
+            // the stack layout the sheet serves — on desktop the popover's
+            // #musicPlayerTarget must own the one player focus mode reuses.
+            if (typeof musicCtl.prepare === 'function' && window.matchMedia &&
+                window.matchMedia('(max-width: 1023px)').matches) {
+                musicCtl.prepare(sheetPlayerTarget);
+            }
         }
         refreshAutoState();
     }, 0);
