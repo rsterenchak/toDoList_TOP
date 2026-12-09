@@ -181,3 +181,123 @@ describe('music — player error clears a pending play', () => {
         ctl.destroy();
     });
 });
+
+describe('music — pre-warmed player plays inside the tap gesture', () => {
+    beforeEach(cleanup);
+    afterEach(() => { vi.useRealTimers(); cleanup(); });
+
+    it('prepare() builds the player without playing it', async () => {
+        const created = installFakeYT();
+        const ctl = createMusic(document);
+        ctl.prepare(document.createElement('div'));
+        await flush();
+        expect(created.length).toBe(1);
+        created[0].events.onReady();
+        expect(created[0].playVideo).not.toHaveBeenCalled();
+        expect(ctl.getState().status).toBe('IDLE');
+        ctl.destroy();
+    });
+
+    it('play() on a pre-warmed, ready player calls playVideo synchronously', async () => {
+        const created = installFakeYT();
+        const ctl = createMusic(document);
+        const target = document.createElement('div');
+        ctl.prepare(target);
+        await flush();
+        created[0].events.onReady();
+
+        ctl.play(target);
+        // No await: the call must land inside the click handler's turn.
+        expect(created[0].loadVideoById).toHaveBeenCalled();
+        expect(created[0].playVideo).toHaveBeenCalledTimes(1);
+        expect(ctl.getState().status).toBe('BUFFERING');
+        expect(created.length).toBe(1);
+        ctl.destroy();
+    });
+
+    it('play() before the pre-warmed player is ready queues the play for onReady', async () => {
+        const created = installFakeYT();
+        const ctl = createMusic(document);
+        ctl.prepare(document.createElement('div'));
+        await flush();
+
+        ctl.play(document.createElement('div'));
+        expect(created[0].playVideo).not.toHaveBeenCalled();
+        expect(ctl.getState().status).toBe('BUFFERING');
+        created[0].events.onReady();
+        expect(created[0].playVideo).toHaveBeenCalledTimes(1);
+        expect(created.length).toBe(1);
+        ctl.destroy();
+    });
+
+    it('prepare() swallows a failed API load and the next play retries it', async () => {
+        const ctl = createMusic(document);
+        ctl.prepare(document.createElement('div'));
+        apiTag().onerror();
+        await flush();
+        expect(ctl.getState().status).toBe('IDLE');
+        expect(apiTag()).toBeNull();
+        ctl.play(document.createElement('div'));
+        expect(apiTag()).not.toBeNull();
+        ctl.destroy();
+    });
+});
+
+describe('music — a blocked play does not strand on buffering', () => {
+    beforeEach(cleanup);
+    afterEach(() => { vi.useRealTimers(); cleanup(); });
+
+    async function readyPlayer() {
+        const created = installFakeYT();
+        const ctl = createMusic(document);
+        ctl.prepare(document.createElement('div'));
+        await flush();
+        created[0].events.onReady();
+        return { ctl: ctl, p: created[0] };
+    }
+
+    it.each([-1, 5])('state %i while BUFFERING returns to IDLE', async (code) => {
+        const { ctl, p } = await readyPlayer();
+        ctl.play(document.createElement('div'));
+        expect(ctl.getState().status).toBe('BUFFERING');
+        p.events.onStateChange({ data: code });
+        expect(ctl.getState().status).toBe('IDLE');
+
+        // The second tap, now with a ready player, starts audio.
+        ctl.play(document.createElement('div'));
+        expect(p.playVideo).toHaveBeenCalledTimes(2);
+        p.events.onStateChange({ data: 1 });
+        expect(ctl.getState().status).toBe('PLAYING');
+        ctl.destroy();
+    });
+
+    it('ignores -1 / 5 while PLAYING or PAUSED', async () => {
+        const { ctl, p } = await readyPlayer();
+        ctl.play(document.createElement('div'));
+        p.events.onStateChange({ data: 1 });
+        p.events.onStateChange({ data: -1 });
+        expect(ctl.getState().status).toBe('PLAYING');
+        p.events.onStateChange({ data: 2 });
+        p.events.onStateChange({ data: 5 });
+        expect(ctl.getState().status).toBe('PAUSED');
+        ctl.destroy();
+    });
+
+    it('a load that reports -1 then buffers still reaches PLAYING, with the watchdog re-armed', async () => {
+        vi.useFakeTimers();
+        const { ctl, p } = await readyPlayer();
+        ctl.play(document.createElement('div'));
+        p.events.onStateChange({ data: -1 });
+        p.events.onStateChange({ data: 3 });
+        expect(ctl.getState().status).toBe('BUFFERING');
+        vi.advanceTimersByTime(BUFFERING_WATCHDOG_MS);
+        expect(ctl.getState().status).toBe('IDLE');
+
+        ctl.play(document.createElement('div'));
+        p.events.onStateChange({ data: -1 });
+        p.events.onStateChange({ data: 3 });
+        p.events.onStateChange({ data: 1 });
+        expect(ctl.getState().status).toBe('PLAYING');
+        ctl.destroy();
+    });
+});

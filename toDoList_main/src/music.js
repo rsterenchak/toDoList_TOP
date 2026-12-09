@@ -305,6 +305,10 @@ export function createMusic(doc) {
 
     let state = sanitizeRestoredState(readPersistedState());
     let player = null;
+    // Flips once the player's onReady fires. Until then the YT.Player's
+    // methods (playVideo, loadVideoById, ...) do not exist yet, so a play
+    // that lands on a pre-warmed but not-yet-ready player is queued instead.
+    let playerReady = false;
     let pendingPlayAfterReady = false;
     let bufferingWatchdog = null;
     // Bumped on every play() so a stale load failure from an earlier attempt
@@ -488,6 +492,7 @@ export function createMusic(doc) {
                 },
                 events: {
                     onReady: function() {
+                        playerReady = true;
                         try { player.setVolume(Math.round(state.volume * 100)); } catch (e) { /* defensive */ }
                         if (pendingPlayAfterReady) {
                             pendingPlayAfterReady = false;
@@ -511,7 +516,21 @@ export function createMusic(doc) {
                         } else if (event.data === 2) {
                             setStatus('PAUSED');
                         } else if (event.data === 3) {
+                            // Coming back from the blocked-play drop below
+                            // (the -1 a fresh load always reports first), so
+                            // re-arm the watchdog the drop cleared.
+                            const fromIdle = state.status === 'IDLE';
                             setStatus('BUFFERING');
+                            if (fromIdle) armBufferingWatchdog();
+                        } else if (event.data === -1 || event.data === 5) {
+                            // A play the browser refused (no user gesture,
+                            // unrendered container) sits unstarted or cued.
+                            // Return the button to Play so a second tap,
+                            // now inside a gesture with a ready player,
+                            // starts audio.
+                            if (state.status === 'BUFFERING' && !pendingPlayAfterReady) {
+                                setStatus('IDLE');
+                            }
                         } else if (event.data === 0) {
                             setStatus('IDLE');
                             setNowPlaying(null);
@@ -536,7 +555,7 @@ export function createMusic(doc) {
         const attempt = ++playAttempt;
         setStatus('BUFFERING');
         armBufferingWatchdog();
-        if (!player) {
+        if (!player || !playerReady) {
             pendingPlayAfterReady = true;
             ensurePlayer(targetEl).catch(function() {
                 if (attempt !== playAttempt) return;
@@ -558,6 +577,16 @@ export function createMusic(doc) {
         } catch (e) {
             setStatus('IDLE');
         }
+    }
+
+    // Pre-warms the player into a rendered container ahead of the first tap,
+    // so play() reaches player.playVideo() synchronously inside the click
+    // handler — mobile browsers refuse a playVideo that arrives after the
+    // gesture (an awaited API load + onReady) as unsolicited autoplay. A
+    // failed load is swallowed: the next play() retries it.
+    function prepare(targetEl) {
+        if (player || !targetEl) return;
+        ensurePlayer(targetEl).catch(function() { /* play() retries */ });
     }
 
     function pause() {
@@ -599,11 +628,13 @@ export function createMusic(doc) {
             try { player.destroy(); } catch (e) { /* defensive */ }
         }
         player = null;
+        playerReady = false;
         subscribers.length = 0;
     }
 
     return {
         play:                       play,
+        prepare:                    prepare,
         pause:                      pause,
         setStation:                 setStation,
         setVolume:                  setVolume,
@@ -858,6 +889,9 @@ export function createMusicUI(deps) {
         playerTarget.id = 'musicPlayerTarget';
         playerWrap.appendChild(playerTarget);
         pop.appendChild(playerWrap);
+        // Build the player now, while the popover is opening, so the first
+        // Play tap finds it ready and calls playVideo inside the gesture.
+        ctl.prepare(playerTarget);
 
         const nowPlaying = document.createElement('div');
         nowPlaying.className = 'musicNowPlaying';

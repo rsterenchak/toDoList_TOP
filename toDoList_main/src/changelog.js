@@ -5,6 +5,13 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-12-08',
+        fixed: [
+            'Tapping Play on focus music now starts audio on the first tap, including on phones, and a play the browser blocks returns the button to Play instead of sitting on "buffering".',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-12-02',
         fixed: [
             'On networks that block GitHub Pages, other repos\' books, tours, tap-to-trace and file browse lists now load through the app\'s Worker instead of showing "No book yet" or staying empty.',
@@ -23,13 +30,6 @@ export const changelog = [
         date: '2026-11-29',
         fixed: [
             'On networks that block GitHub Pages, the Understanding book, tours, tap-to-trace, the Structure view and the file picker\'s browse list now load from the app\'s own address instead of staying empty.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-11-25',
-        fixed: [
-            'Focus music no longer gets stuck on "buffering": a stream that never starts falls back after a short wait, and tapping play again retries without refreshing the page.',
         ],
     },
 ];
