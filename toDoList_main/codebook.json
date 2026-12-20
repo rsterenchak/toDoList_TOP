@@ -108,7 +108,7 @@
         "inject.js:mintEntryId": "05d62a790bad5969.8ea237c0943aec1a",
         "inject.js:showInjectToast": "dc3d7457dc9cd688.1c388701653267b3",
         "listLogic.js": "3da570150344d322.364fe8f0d99fa951",
-        "listLogic.js:listLogic": "9d7eb006d62db030.364fe8f0d99fa951",
+        "listLogic.js:listLogic": "efde7e292a6fbbda.364fe8f0d99fa951",
         "listLogic.js:sortItemsByDueForRender": "f9a073f9ed76ce3f.97cee0727a66f7ef",
         "listLogic.js:sortItemsByStatusForRender": "c9543c65468d1449.97cee0727a66f7ef",
         "modalDismiss.js": "72f8ba6b02de976f.c177cd554f608f40",
@@ -341,7 +341,7 @@
         "projectCreate.js:selectProjectRow": "efa5ed1ce7841131.c4a4248f7568c9e4",
         "projectRow.js:beginProjectRename": "f41d78f6e7e5f8f2.da39a3ee5e6b4b0d",
         "projectRow.js:deleteProjectFlow": "c3b8cecdd5c48d07.55ee126a14505b91",
-        "taskFilter.js:applyTaskFilter": "dc62012325b9e51a.32ca9191eedf53bc",
+        "taskFilter.js:applyTaskFilter": "5488a8016364cb9b.32ca9191eedf53bc",
         "taskSort.js:createTaskSort.showTaskSortMenu": "ee7396722ff20b66.c4a4248f7568c9e4",
         "toDoRow.js:renderOrderForSort": "2dcdbcb861d2b874.da39a3ee5e6b4b0d"
       }

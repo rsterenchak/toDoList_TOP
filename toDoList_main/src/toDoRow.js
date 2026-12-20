@@ -58,7 +58,7 @@ import {
     startAgentQueueSubscription,
     onQueueChange,
 } from './agentQueueStore.js';
-import { applyTaskFilter, setBlockedItemResolver, setItemPhaseResolver } from './taskFilter.js';
+import { applyTaskFilter, setBlockedItemResolver, setItemPhaseResolver, setAcceptAllHandler } from './taskFilter.js';
 import {
     dispatchDraft,
     resolveDispatchTarget,
@@ -131,6 +131,24 @@ setBlockedItemResolver(function (item) {
 // row's derived phase. taskFilter.js can't import phase.js (the same cycle the
 // blocked resolver dodges), so register derivePhase here as the phase seam.
 setItemPhaseResolver(derivePhase);
+
+// The filter bar's "Accept all" button hands over every Review item in the list;
+// taskFilter.js can't reach listLogic, so the bulk acknowledgement lives here.
+// One run-status event re-derives every row (they move to DONE), and the undo
+// clears only the review stamps it just wrote so those rows return to Review.
+setAcceptAllHandler(function (items) {
+    const ids = (items || []).map(function (it) { return it && it.id; }).filter(Boolean);
+    const stamped = listLogic.markEntriesReviewed(ids);
+    if (!stamped.length) return;
+    document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
+    showUndoToast({
+        label: 'Accepted ' + stamped.length + ' task' + (stamped.length === 1 ? '' : 's'),
+        onUndo: function () {
+            listLogic.clearEntriesReviewed(stamped);
+            document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
+        },
+    });
+});
 
 
 // Default due-date offset used when a row is committed without a user-chosen

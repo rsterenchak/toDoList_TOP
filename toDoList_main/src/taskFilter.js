@@ -88,6 +88,32 @@ function isBlockedItem(item) {
     }
 }
 
+// The "Accept all" button acknowledges every Review (phase `accept`) task in the
+// selected project at once. The write goes through listLogic, which this module
+// must not import (prefs stays its only hard dependency), so the action is
+// injected: toDoRow.js registers a handler that receives the matching ITEMS.
+// Until it does, a click is a no-op.
+let acceptAllHandler = null;
+
+export function setAcceptAllHandler(fn) {
+    acceptAllHandler = typeof fn === 'function' ? fn : null;
+}
+
+// Committed, non-completed rows in #mainList whose derived phase is `accept`,
+// regardless of the active filter — the same set the button's count shows.
+function reviewItemsInList() {
+    const mainList = document.getElementById('mainList');
+    if (!mainList) return [];
+    const items = [];
+    mainList.querySelectorAll('#toDoChild').forEach(function (row) {
+        if (!isCommittedRow(row)) return;
+        const item = row.__item;
+        if (item.completed) return;
+        if (phaseOf(item) === 'accept') items.push(item);
+    });
+    return items;
+}
+
 // Re-entrancy guard for the zero-count auto-release: flipping the pref repaints,
 // which recomputes the count and could re-enter applyTaskFilter. The guard makes
 // the release perform exactly one pass and stop rather than loop.
@@ -228,6 +254,9 @@ export function buildTaskFilterBar() {
     // the in-row Sort trigger directly after the chip, and that right-edge
     // cluster anchoring depends on the chip being last.
     bar.appendChild(buildPhaseFilterControl());
+    // "Accept all" sits after the phase filters and before the blocked chip,
+    // which must remain the bar's last child (see above).
+    bar.appendChild(buildAcceptAllButton());
     bar.appendChild(buildBlockedChip());
     paintCyclePill(bar);
     paintSegmented(bar);
@@ -235,6 +264,17 @@ export function buildTaskFilterBar() {
 
     bar.addEventListener('click', function (event) {
         if (!event.target.closest) return;
+
+        // Accept all — hand every Review item in the list to the registered
+        // handler. It is not a filter, so no repaint of the filter controls.
+        const acceptAll = event.target.closest('.taskAcceptAllBtn');
+        if (acceptAll && bar.contains(acceptAll)) {
+            if (acceptAll.hidden || !acceptAllHandler) return;
+            const items = reviewItemsInList();
+            if (!items.length) return;
+            acceptAllHandler(items);
+            return;
+        }
 
         // Blocked-on-you chip — toggles the derived-phase filter. Inert at a zero
         // count (the disabled attribute), so a click only lands when at least one
@@ -335,7 +375,7 @@ export function firstFocusableInTaskFilterBar() {
     const bar = document.getElementById('taskFilterBar');
     if (!bar) return null;
     const candidates = bar.querySelectorAll(
-        '.taskPhaseFilterPill, .taskCyclePill, .taskFilterSeg, #taskSortBtn, #taskSortBtnMobile'
+        '.taskPhaseFilterPill, .taskCyclePill, .taskFilterSeg, .taskAcceptAllBtn, #taskSortBtn, #taskSortBtnMobile'
     );
     for (let i = 0; i < candidates.length; i++) {
         if (isOnScreenFocusable(candidates[i])) return candidates[i];
@@ -370,6 +410,10 @@ function taskFilterArrowOrder() {
                 if (isOnScreenFocusable(seg)) order.push(seg);
             });
         }
+        // Accept all follows the filter group (its DOM position) when visible;
+        // the hidden attribute empties getClientRects, so at zero it is skipped.
+        const acceptAll = bar.querySelector('.taskAcceptAllBtn');
+        if (isOnScreenFocusable(acceptAll)) order.push(acceptAll);
     }
     const desktopSort = document.getElementById('taskSortBtn');
     const mobileSort = document.getElementById('taskSortBtnMobile');
@@ -467,6 +511,59 @@ function buildPhaseFilterControl() {
     });
 
     return group;
+}
+
+
+// Build the "Accept all · N" button. Hidden (the `hidden` attribute, backed by an
+// explicit CSS guard) until applyTaskFilter counts at least one Review task. The
+// word " all" sits in its own span so the mobile breakpoint can drop it and read
+// "Accept · N"; the count is painted by updateAcceptAllButton.
+function buildAcceptAllButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'taskAcceptAllBtn';
+    btn.hidden = true;
+    btn.setAttribute('aria-label', 'Accept all 0 Review tasks');
+
+    const word = document.createElement('span');
+    word.className = 'taskAcceptAllWord';
+    word.textContent = 'Accept';
+    btn.appendChild(word);
+
+    const all = document.createElement('span');
+    all.className = 'taskAcceptAllWordAll';
+    all.textContent = ' all';
+    btn.appendChild(all);
+
+    const sep = document.createElement('span');
+    sep.className = 'taskAcceptAllSep';
+    sep.setAttribute('aria-hidden', 'true');
+    sep.textContent = ' · ';
+    btn.appendChild(sep);
+
+    const count = document.createElement('span');
+    count.className = 'taskAcceptAllCount';
+    count.textContent = '0';
+    btn.appendChild(count);
+
+    return btn;
+}
+
+
+// Paint the Accept-all count and visibility. Guarded writes, like the chip, so a
+// no-op repaint performs no DOM writes.
+function updateAcceptAllButton(count) {
+    const bar = document.getElementById('taskFilterBar');
+    if (!bar) return;
+    const btn = bar.querySelector('.taskAcceptAllBtn');
+    if (!btn) return;
+    const countSpan = btn.querySelector('.taskAcceptAllCount');
+    const next = String(count);
+    if (countSpan && countSpan.textContent !== next) countSpan.textContent = next;
+    const hide = count === 0;
+    if (btn.hidden !== hide) btn.hidden = hide;
+    const label = 'Accept all ' + count + ' Review task' + (count === 1 ? '' : 's');
+    if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
 }
 
 
@@ -575,6 +672,7 @@ export function applyTaskFilter() {
     const inProgressPhase = phaseFilterFor('inprogress');
     const donePhase = phaseFilterFor('done');
     let blockedCount = 0;
+    let reviewCount = 0; // committed, non-completed rows in phase `accept`
     let total = 0;      // committed, non-completed rows (blocked gate)
     let totalAll = 0;   // committed rows including completed (empty-state gate)
     let shown = 0;      // non-completed rows shown by the active filter/overlay
@@ -597,6 +695,8 @@ export function applyTaskFilter() {
         if (!isCompleted) {
             total += 1;
             if (blocked) blockedCount += 1;
+            // Counted over every open row, independent of the active filter.
+            if (phaseOf(item) === 'accept') reviewCount += 1;
         }
         // Filter counts: each filter's own predicate over the item, so the counts
         // and the visibility decision below read from ONE definition
@@ -627,6 +727,7 @@ export function applyTaskFilter() {
     updateCounts(phaseCounts);
     updatePhaseCounts(phaseCounts);
     updateBlockedChip(blockedCount, blockedActive);
+    updateAcceptAllButton(reviewCount);
     const emptyKey = blockedActive ? 'blocked' : phaseKey;
     // The filter empty-state weighs the FULL committed set (completed rows
     // included) against the shown tally, so a project holding only checked-off
