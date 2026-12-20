@@ -5,6 +5,13 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-12-20',
+        changed: [
+            'In focus mode, "Ready for review" notices now stay until closed with ×, the newest three show at once, and any older ones wait behind a "+N more waiting" row with a Dismiss all button.',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-12-09',
         added: [
             'In focus mode, a small "Ready for review" notice now appears in the lower-right when a todo\'s run finishes and it moves to Review, fading after a few seconds or closing with ×.',
@@ -28,7 +35,6 @@ export const changelog = [
         version: '1.1',
         date: '2026-11-30',
         fixed: [
-            'On phones, the todo editor no longer cuts off Manual Status: the editor is taller and scrolls when it still doesn\'t fit, so the status can always be changed.',
             'On desktop, the open task\'s detail panel no longer empties when the app refreshes in the background — the same task stays open at the same scroll position.',
         ],
     },
