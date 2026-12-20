@@ -66,25 +66,20 @@ describe('desktop project-picker dropdown', () => {
         expect(body).toMatch(/closeProjectPicker\(\)/);
     });
 
-    it('stable-partitions routed (inject-target) projects to the top of the list', () => {
+    it('renders rows in the flat listLogic order (no routed-first hoist)', () => {
         const body = fnBody(picker, 'buildProjectPickerRows');
-        // Routed rows are gated by the SAME per-project check the ⚡ bolt uses:
-        // inject configured AND a resolvable target id.
-        expect(body).toMatch(/isInjectConfigured\(\)/);
-        expect(body).toMatch(/listLogic\.getProjectTargetId\(/);
-        // A display copy partitioned routed-first, unrouted-second, then
-        // concatenated — so relative order within each group is preserved.
-        expect(body).toMatch(/routed\s*\)\s*\.push\(|routed\s*:\s*unrouted/);
-        expect(body).toMatch(/routed\.concat\(unrouted\)/);
-        // Rows render from the sorted display copy, not the raw list.
-        expect(body).toMatch(/displayProjects\.forEach\(/);
+        // Folders are contiguous in the flat order, so display order must
+        // equal flat order — the old routed-first partition is gone.
+        expect(body).not.toMatch(/routed\.concat\(unrouted\)/);
+        expect(body).not.toMatch(/displayProjects/);
+        expect(body).toMatch(/projects\.forEach\(/);
     });
 
-    it('click handler resolves the row index against the UNSORTED array', () => {
+    it('click handler resolves the row index against the flat listLogic array', () => {
         const body = fnBody(picker, 'buildProjectPickerRows');
-        // Once rows are hoisted, the forEach position no longer matches
-        // navigateToProjectByIndex's unsorted listLogic order — the handler
-        // must look the name up in the original `projects` array instead.
+        // Collapsed folders skip rows, so the rendered position never matches
+        // navigateToProjectByIndex's listLogic order — the handler must look
+        // the name up in the original `projects` array instead.
         expect(body).toMatch(/navigateToProjectByIndex\(projects\.indexOf\(name\)\)/);
     });
 

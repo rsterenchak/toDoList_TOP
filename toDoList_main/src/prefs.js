@@ -27,6 +27,7 @@ export const TASK_SORT_KEY = 'todoapp_taskSort';
 export const CHAT_PANE_COLLAPSED_KEY = 'todoapp_chatPaneCollapsed';
 export const TODO_MD_SHOW_COMPLETED_KEY = 'todoapp_todoMdShowCompleted';
 export const STRUCTURE_LENS_KEY = 'todoapp_structureLens';
+export const COLLAPSED_FOLDERS_KEY = 'todoapp_collapsedFolders';
 
 // ── completed section open/closed ──
 export function isCompletedSectionOpen() {
@@ -337,6 +338,30 @@ export function setStructureLens(lens) {
     try {
         const stored = lens === 'code' || lens === 'map' ? lens : 'ui';
         localStorage.setItem(STRUCTURE_LENS_KEY, stored);
+    } catch (e) { /* ignore quota/private-mode */ }
+}
+
+// ── Project-picker collapsed folders ──
+// The desktop project dropdown groups projects under folder headers that can
+// be collapsed. Collapse state is per device (never synced), stored as a JSON
+// array of folder names. Folders default to expanded, so a missing, unparsable
+// or non-array value reads as "nothing collapsed".
+export function getCollapsedFolders() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(COLLAPSED_FOLDERS_KEY) || '[]');
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(function(n) { return typeof n === 'string' && n.length > 0; });
+    } catch (e) {
+        return [];
+    }
+}
+
+export function setFolderCollapsed(name, collapsed) {
+    if (typeof name !== 'string' || name.length === 0) return;
+    const current = getCollapsedFolders().filter(function(n) { return n !== name; });
+    if (collapsed) current.push(name);
+    try {
+        localStorage.setItem(COLLAPSED_FOLDERS_KEY, JSON.stringify(current));
     } catch (e) { /* ignore quota/private-mode */ }
 }
 

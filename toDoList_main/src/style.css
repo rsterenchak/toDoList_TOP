@@ -21326,6 +21326,68 @@ body.row-dragging * { cursor: grabbing !important; }
   color: var(--accent-soft);
 }
 
+/* Folder groups. A folder header shares the row geometry (32px, 16px side
+   padding, reserved 3px stripe) so headers and rows align; the chevron + name
+   read as one left-aligned unit and "N · T" stays pinned right like a count.
+   Member rows indent their content under the folder name. A collapsed folder
+   holding the active project takes the active stripe + tint. */
+.projectPickerFolder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 16px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  user-select: none;
+}
+
+.projectPickerFolder:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.projectPickerFolder:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: -2px;
+}
+
+.projectPickerFolderChevron {
+  flex: 0 0 auto;
+  width: 10px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.projectPickerFolderName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--accent-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projectPickerFolderCount {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.projectPickerFolder.active {
+  border-left-color: var(--accent-strong);
+  background: color-mix(in srgb, var(--accent-strong) 18%, transparent);
+}
+
+.projectPickerFolder.active .projectPickerFolderCount {
+  color: var(--accent-soft);
+}
+
+.projectPickerRow--inFolder {
+  padding-left: 34px;
+}
+
 /* Inline rename: the row swaps its name + count for a single text input that
    matches the row's 32px height and horizontal padding so the row geometry
    doesn't shift. SpaceMono 13px mirrors the .projectPickerName treatment; the

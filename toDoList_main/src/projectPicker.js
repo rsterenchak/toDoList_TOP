@@ -11,11 +11,13 @@
 // use (navigateToProjectByIndex → #projChild.click()). The drawer stays the
 // mobile (<1024px) trigger, untouched. The dropdown element is built in
 // component() and passed in; it lives on document.body and is positioned off the
-// pill's bounding rect each time it opens.
+// pill's bounding rect each time it opens. Projects that share a folder render
+// under a collapsible folder header; collapse state is a per-device pref.
 import { listLogic } from './listLogic.js';
 import { syncProjectRowInjectBolt, deleteProjectFlow, toggleProjectDates } from './projectRow.js';
 import { buildDatesToggleRow } from './projectMenu.js';
 import { isInjectConfigured, findTargetById, fetchActiveRuns } from './inject.js';
+import { getCollapsedFolders, setFolderCollapsed } from './prefs.js';
 
 export function createProjectPicker(deps) {
     const {
@@ -102,29 +104,39 @@ export function createProjectPicker(deps) {
         const projects = (listLogic.listProjectsArray && listLogic.listProjectsArray()) || [];
         const activeName = mobileProjName.textContent || '';
 
-        // Stable-partition routed (inject-target) projects ahead of unrouted
-        // ones so the amber ⚡ rows surface at the top of the dropdown; relative
-        // order within each group is preserved. Same per-project gate as the ⚡
-        // bolt (syncProjectRowInjectBolt): inject configured AND a resolvable
-        // target id. The row click handler below still resolves each row back to
-        // its slot in the ORIGINAL unsorted array (projects.indexOf(name)),
-        // because navigateToProjectByIndex indexes into that same unsorted
-        // listLogic order — indexing by the sorted position would navigate to
-        // the wrong project.
-        const injectConfigured = isInjectConfigured();
-        const isRouted = function(name) {
-            return injectConfigured && !!listLogic.getProjectTargetId(name);
+        // Rows render in the flat listLogic order, grouped by folder. Folder
+        // members are contiguous in that order (listLogic packs them), so a
+        // folder's header is emitted at its first member and its members
+        // follow it — display order equals flat order, and each row click
+        // resolves through projects.indexOf(name), the same unsorted order
+        // navigateToProjectByIndex indexes into. A collapsed folder (per-device
+        // pref) emits only its header; its members get no rows.
+        const collapsedFolders = getCollapsedFolders();
+        const folderOf = function(name) {
+            return (listLogic.getProjectFolder && listLogic.getProjectFolder(name)) || null;
         };
-        const routed = [];
-        const unrouted = [];
-        projects.forEach(function(name) {
-            (isRouted(name) ? routed : unrouted).push(name);
-        });
-        const displayProjects = routed.concat(unrouted);
 
-        displayProjects.forEach(function(name) {
+        projects.forEach(function(name, idx) {
+            const folder = folderOf(name);
+            if (!folder) {
+                appendProjectRow(name, false);
+                return;
+            }
+            const collapsed = collapsedFolders.indexOf(folder) !== -1;
+            if (idx === 0 || folderOf(projects[idx - 1]) !== folder) {
+                const members = [];
+                for (let j = idx; j < projects.length && folderOf(projects[j]) === folder; j++) {
+                    members.push(projects[j]);
+                }
+                list.appendChild(buildFolderHeader(folder, members, collapsed, activeName));
+            }
+            if (!collapsed) appendProjectRow(name, true);
+        });
+
+        function appendProjectRow(name, inFolder) {
             const row = document.createElement('div');
             row.className = 'projectPickerRow';
+            if (inFolder) row.classList.add('projectPickerRow--inFolder');
             row.setAttribute('role', 'menuitem');
             const isActive = name === activeName;
             if (isActive) row.classList.add('active');
@@ -164,10 +176,10 @@ export function createProjectPicker(deps) {
             row.addEventListener('click', function() {
                 // Active row: just dismiss (no project change). Otherwise
                 // route through the shared selection path, then dismiss.
-                // Resolve the row's index against the ORIGINAL unsorted array
-                // (not its position in the sorted display list) so the shared
-                // selection path lands on the right project after routed rows
-                // are hoisted to the top.
+                // Resolve the row's index against the flat listLogic array
+                // (projects.indexOf) — the same order navigateToProjectByIndex
+                // indexes into — never a position in the rendered list, which
+                // skips the members of collapsed folders.
                 if (!isActive) navigateToProjectByIndex(projects.indexOf(name));
                 closeProjectPicker();
             });
@@ -176,7 +188,86 @@ export function createProjectPicker(deps) {
             attachProjectPickerRowContextMenu(row, name);
 
             list.appendChild(row);
+        }
+    }
+
+    // Build a folder header row: chevron (▸ collapsed / ▾ expanded), the folder
+    // name, a rolled-up run spinner and "N · T" (member count · total open
+    // todos across members). Clicking (or Enter / Space) toggles the folder's
+    // per-device collapse state and rebuilds the list in place; the click is
+    // stopped so the dropdown's outside-click dismisser never sees it. A
+    // collapsed folder holding the active project carries the active stripe
+    // and a ✓ before its total, since the active row itself isn't rendered.
+    function buildFolderHeader(folder, members, collapsed, activeName) {
+        const header = document.createElement('div');
+        header.className = 'projectPickerFolder';
+        header.setAttribute('role', 'menuitem');
+        header.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        header.tabIndex = 0;
+        header.dataset.folder = folder;
+        header.dataset.members = JSON.stringify(members);
+        if (collapsed) header.classList.add('collapsed');
+        const holdsActive = collapsed && members.indexOf(activeName) !== -1;
+        if (holdsActive) header.classList.add('active');
+
+        const chevron = document.createElement('span');
+        chevron.className = 'projectPickerFolderChevron';
+        chevron.setAttribute('aria-hidden', 'true');
+        chevron.textContent = collapsed ? '▸' : '▾';
+
+        const label = document.createElement('span');
+        label.className = 'projectPickerFolderName';
+        label.textContent = folder;
+
+        // Rolled-up run spinner: lit by the poll only while the folder is
+        // collapsed and any member's routed repo has a run in flight.
+        const spinner = document.createElement('span');
+        spinner.className = 'projectPickerRunSpinner';
+        spinner.setAttribute('aria-hidden', 'true');
+
+        const total = members.reduce(function(sum, name) {
+            const n = listLogic.getProjectIncompleteCount
+                ? listLogic.getProjectIncompleteCount(name)
+                : 0;
+            return sum + (n || 0);
+        }, 0);
+        const countEl = document.createElement('span');
+        countEl.className = 'projectPickerFolderCount';
+        countEl.textContent = members.length + ' · ' + (holdsActive ? '✓ ' : '') + total;
+
+        header.appendChild(chevron);
+        header.appendChild(label);
+        header.appendChild(spinner);
+        header.appendChild(countEl);
+
+        function toggle(event) {
+            event.stopPropagation();
+            toggleFolderCollapsed(folder, !collapsed);
+        }
+        header.addEventListener('click', toggle);
+        header.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle(e);
+            }
         });
+        return header;
+    }
+
+    // Persist a folder's collapse state and rebuild the rows without closing
+    // the dropdown. A half-typed inline create name survives the rebuild; the
+    // run spinners are repainted against the new set of rows and headers.
+    function toggleFolderCollapsed(folder, collapsed) {
+        setFolderCollapsed(folder, collapsed);
+        const pendingName = inlineCreateInput ? inlineCreateInput.value : '';
+        buildProjectPickerRows();
+        if (inlineCreateOpen && inlineCreateInput) inlineCreateInput.value = pendingName;
+        const header = Array.prototype.find.call(
+            projectPickerDropdown.querySelectorAll('.projectPickerFolder'),
+            function(el) { return el.dataset.folder === folder; }
+        );
+        if (header) header.focus();
+        if (projectPickerIsOpen()) refreshPickerRunSpinners();
     }
 
     // Build the inline "create project" row that sits between the header and
@@ -459,7 +550,6 @@ export function createProjectPicker(deps) {
         const rows = Array.prototype.slice.call(
             projectPickerDropdown.querySelectorAll('.projectPickerRow')
         );
-        if (rows.length === 0) return;
         // Group rows by their resolved repo; unrouted rows clear immediately and
         // never contribute a probe.
         const rowsByRepo = new Map();
@@ -474,15 +564,19 @@ export function createProjectPicker(deps) {
             }
             let bucket = rowsByRepo.get(target.repo);
             if (!bucket) {
-                bucket = { target: target, spinners: [] };
+                bucket = { target: target, spinners: [], headers: [] };
                 rowsByRepo.set(target.repo, bucket);
             }
             bucket.spinners.push(spinner);
         });
+        // Collapsed folder headers join the same per-repo buckets.
+        collectFolderHeaderProbes(rowsByRepo);
         if (rowsByRepo.size === 0) return;
 
         const token = ++pickerSpinnerReqToken;
-        rowsByRepo.forEach(function(bucket) {
+        const activeRepos = new Set();
+        const answeredRepos = new Set();
+        rowsByRepo.forEach(function(bucket, repo) {
             fetchActiveRuns({ repo: bucket.target.repo, file_path: bucket.target.file_path })
                 .then(function(res) {
                     if (token !== pickerSpinnerReqToken) return; // superseded
@@ -490,8 +584,59 @@ export function createProjectPicker(deps) {
                     bucket.spinners.forEach(function(spinner) {
                         spinner.classList.toggle('projectPickerRunSpinner--active', active);
                     });
+                    answeredRepos.add(repo);
+                    if (active) activeRepos.add(repo);
+                    bucket.headers.forEach(function(state) {
+                        paintFolderHeaderSpinner(state, activeRepos, answeredRepos);
+                    });
                 });
         });
+    }
+
+    // Folder headers roll up their members' runs, but only while collapsed —
+    // an expanded folder's member rows carry their own spinners, so its header
+    // spinner stays off. A collapsed folder's members have no rows in the DOM,
+    // so their repos are resolved off the member list stamped on the header and
+    // added to the shared per-repo buckets (one probe per distinct repo).
+    function collectFolderHeaderProbes(rowsByRepo) {
+        const headers = projectPickerDropdown.querySelectorAll('.projectPickerFolder');
+        Array.prototype.forEach.call(headers, function(header) {
+            const spinner = header.querySelector('.projectPickerRunSpinner');
+            if (!spinner) return;
+            if (header.getAttribute('aria-expanded') !== 'false') {
+                spinner.classList.remove('projectPickerRunSpinner--active');
+                return;
+            }
+            let members = [];
+            try { members = JSON.parse(header.dataset.members || '[]'); } catch (e) { members = []; }
+            const state = { spinner: spinner, repos: new Set() };
+            members.forEach(function(name) {
+                const target = resolveRowTarget(name);
+                if (!target || state.repos.has(target.repo)) return;
+                state.repos.add(target.repo);
+                let bucket = rowsByRepo.get(target.repo);
+                if (!bucket) {
+                    bucket = { target: target, spinners: [], headers: [] };
+                    rowsByRepo.set(target.repo, bucket);
+                }
+                bucket.headers.push(state);
+            });
+            if (state.repos.size === 0) spinner.classList.remove('projectPickerRunSpinner--active');
+        });
+    }
+
+    // A header lights on the first active member repo and only goes dark once
+    // every member repo has answered inactive, so a slow probe never flickers it.
+    function paintFolderHeaderSpinner(state, activeRepos, answeredRepos) {
+        let any = false;
+        let allAnswered = true;
+        state.repos.forEach(function(r) {
+            if (activeRepos.has(r)) any = true;
+            if (!answeredRepos.has(r)) allAnswered = false;
+        });
+        if (any || allAnswered) {
+            state.spinner.classList.toggle('projectPickerRunSpinner--active', any);
+        }
     }
 
     function startPickerSpinnerPoll() {
