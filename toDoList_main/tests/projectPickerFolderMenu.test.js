@@ -281,6 +281,43 @@ describe('project row menu: folder section', () => {
         expect(picker.isOpen()).toBe(true);
     });
 
+    it('a scroll fired by the new-folder input itself keeps the menu and focus', () => {
+        mount();
+        const menu = openMenuFor('Solo');
+        menu.querySelector('.projContextFolderNew').click();
+        const input = menu.querySelector('input.projContextFolderInput');
+        input.value = 'A folder name long enough to scroll';
+        input.dispatchEvent(new Event('scroll'));
+        expect(document.getElementById('projRowContextMenu')).toBe(menu);
+        expect(menu.querySelector('input.projContextFolderInput')).toBe(input);
+        expect(document.activeElement).toBe(input);
+    });
+
+    it('a 40-character folder name commits on Enter', () => {
+        mount();
+        const menu = openMenuFor('Solo');
+        menu.querySelector('.projContextFolderNew').click();
+        const input = menu.querySelector('input.projContextFolderInput');
+        const name = 'abcdefghij'.repeat(4);
+        expect(name.length).toBe(40);
+        input.value = name;
+        input.dispatchEvent(new Event('scroll'));
+        expect(document.getElementById('projRowContextMenu')).toBe(menu);
+        expect(document.activeElement).toBe(input);
+        key(input, 'Enter');
+        expect(listLogic.setProjectFolder).toHaveBeenCalledWith('Solo', name);
+        expect(document.getElementById('projRowContextMenu')).toBeNull();
+        expect(picker.isOpen()).toBe(true);
+    });
+
+    it('scrolling the document still closes the menu', () => {
+        mount();
+        const menu = openMenuFor('Solo');
+        expect(menu).not.toBeNull();
+        document.dispatchEvent(new Event('scroll'));
+        expect(document.getElementById('projRowContextMenu')).toBeNull();
+    });
+
     it('drops collapsed entries for folders that no longer exist on rebuild', () => {
         setFolderCollapsed('Beta', true);
         setFolderCollapsed('Gone', true);

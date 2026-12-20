@@ -963,6 +963,7 @@ body {
 }
 .projContextFolderInputRow {
   display: flex;
+  min-width: 220px;
   padding: 4px 14px;
 }
 /* Fill the menu's existing width rather than letting the input's intrinsic

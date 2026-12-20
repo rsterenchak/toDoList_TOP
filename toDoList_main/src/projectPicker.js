@@ -730,6 +730,13 @@ export function createProjectPicker(deps) {
         if (projRowContextMenu && projRowContextMenu.contains(e.target)) return;
         hideProjectRowContextMenu();
     }
+    // Capture-phase scroll also sees the scroll a text input fires when its
+    // own content scrolls horizontally (a long "New folder…" name), so only
+    // scrolls from outside the menu dismiss it.
+    function onProjRowCtxScroll(e) {
+        if (projRowContextMenu && e.target instanceof Element && projRowContextMenu.contains(e.target)) return;
+        hideProjectRowContextMenu();
+    }
     function onProjRowCtxKeydown(e) {
         if (e.key !== 'Escape') return;
         // The "New folder…" input owns Escape while it is mounted: it restores
@@ -750,7 +757,7 @@ export function createProjectPicker(deps) {
         document.removeEventListener('contextmenu', onProjRowCtxOutsideCtx, true);
         document.removeEventListener('keydown', onProjRowCtxKeydown, true);
         window.removeEventListener('resize', hideProjectRowContextMenu);
-        window.removeEventListener('scroll', hideProjectRowContextMenu, true);
+        window.removeEventListener('scroll', onProjRowCtxScroll, true);
     }
 
     // Resolve a project name to its backing drawer row (#projChild). The
@@ -852,7 +859,7 @@ export function createProjectPicker(deps) {
         document.addEventListener('contextmenu', onProjRowCtxOutsideCtx, true);
         document.addEventListener('keydown', onProjRowCtxKeydown, true);
         window.addEventListener('resize', hideProjectRowContextMenu);
-        window.addEventListener('scroll', hideProjectRowContextMenu, true);
+        window.addEventListener('scroll', onProjRowCtxScroll, true);
     }
 
     // ── folder section of the row context menu ──
