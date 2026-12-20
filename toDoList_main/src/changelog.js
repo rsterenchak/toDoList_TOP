@@ -13,19 +13,15 @@ export const changelog = [
         changed: [
             'In focus mode, "Ready for review" notices now stay until closed with ×, the newest three show at once, and any older ones wait behind a "+N more waiting" row with a Dismiss all button.',
         ],
+        fixed: [
+            'Typing a long folder name into "New folder…" in the project dropdown\'s row menu no longer closes the menu, and the input is wider so the name stays readable while typing.',
+        ],
     },
     {
         version: '1.1',
         date: '2026-12-09',
         added: [
             'In focus mode, a small "Ready for review" notice now appears in the lower-right when a todo\'s run finishes and it moves to Review, fading after a few seconds or closing with ×.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-12-08',
-        fixed: [
-            'Tapping Play on focus music now starts audio on the first tap, including on phones, and a play the browser blocks returns the button to Play instead of sitting on "buffering".',
         ],
     },
 ];
