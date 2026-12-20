@@ -111,6 +111,7 @@ export function createProjectPicker(deps) {
         // resolves through projects.indexOf(name), the same unsorted order
         // navigateToProjectByIndex indexes into. A collapsed folder (per-device
         // pref) emits only its header; its members get no rows.
+        pruneCollapsedFolders();
         const collapsedFolders = getCollapsedFolders();
         const folderOf = function(name) {
             return (listLogic.getProjectFolder && listLogic.getProjectFolder(name)) || null;
@@ -252,6 +253,18 @@ export function createProjectPicker(deps) {
             }
         });
         return header;
+    }
+
+    // Drop collapse entries for folders that no longer exist (every member
+    // reassigned, renamed away or deleted), so todoapp_collapsedFolders never
+    // accumulates stale names and a re-created folder of the same name starts
+    // expanded.
+    function pruneCollapsedFolders() {
+        if (!listLogic.listFolders) return;
+        const live = listLogic.listFolders().map(function(f) { return f.name; });
+        getCollapsedFolders().forEach(function(name) {
+            if (live.indexOf(name) === -1) setFolderCollapsed(name, false);
+        });
     }
 
     // Persist a folder's collapse state and rebuild the rows without closing
@@ -697,9 +710,9 @@ export function createProjectPicker(deps) {
         projectPickerIsOpen() ? closeProjectPicker() : openProjectPicker();
     }
 
-    // ── desktop project-row context menu (Rename / Delete project…) ──
+    // ── desktop project-row context menu (Rename / Due dates / Folder / Delete project…) ──
     // The desktop dropdown rows mirror the drawer's right-click / long-press
-    // menu for the two project actions — Rename and Delete (the inline color
+    // menu for the project actions — Rename and Delete (the inline color
     // picker stays on the drawer's #projContextMenu, reserved for a follow-up
     // here). The delete flow reuses the drawer's tested deleteProjectFlow — same
     // confirmation copy (project name + exact todo count, count clause dropped
@@ -719,12 +732,16 @@ export function createProjectPicker(deps) {
     }
     function onProjRowCtxKeydown(e) {
         if (e.key !== 'Escape') return;
+        // The "New folder…" input owns Escape while it is mounted: it restores
+        // the item in place and the menu stays open.
+        if (folderInputActive) return;
         e.preventDefault();
         e.stopPropagation();
         hideProjectRowContextMenu();
     }
 
     function hideProjectRowContextMenu() {
+        setFolderInputEscapeOwner(null);
         if (projRowContextMenu && projRowContextMenu.parentNode) {
             projRowContextMenu.parentNode.removeChild(projRowContextMenu);
         }
@@ -793,6 +810,8 @@ export function createProjectPicker(deps) {
             }
         ));
 
+        appendFolderSection(menu, projectName);
+
         const del = document.createElement('div');
         del.className = 'projContextMenuItem danger';
         del.setAttribute('role', 'menuitem');
@@ -834,6 +853,155 @@ export function createProjectPicker(deps) {
         document.addEventListener('keydown', onProjRowCtxKeydown, true);
         window.addEventListener('resize', hideProjectRowContextMenu);
         window.addEventListener('scroll', hideProjectRowContextMenu, true);
+    }
+
+    // ── folder section of the row context menu ──
+    // A "FOLDER" label, one item per existing folder (✓ on the project's
+    // current one), "No folder" when the project is in one, and "New folder…",
+    // which swaps in place to a text input. Assignments route through
+    // listLogic.setProjectFolder, then the dropdown rows are rebuilt in place so
+    // the tree redraws with the dropdown still open. The menu is portaled
+    // outside the dropdown, so every click here stops propagation — otherwise
+    // the dropdown's document-level outside-click handler would close it.
+    let folderInputActive = false;
+    let folderInputEscapeHandler = null;
+
+    // The dropdown's own Escape dismisser is a document capture listener, so
+    // the folder input cannot intercept Escape from the input itself. While the
+    // input is mounted, a window capture listener (which runs before any
+    // document listener) claims Escape so neither the menu nor the dropdown
+    // closes. Passing null removes it.
+    function setFolderInputEscapeOwner(handler) {
+        if (folderInputEscapeHandler) {
+            window.removeEventListener('keydown', folderInputEscapeHandler, true);
+        }
+        folderInputEscapeHandler = handler;
+        folderInputActive = !!handler;
+        if (handler) window.addEventListener('keydown', handler, true);
+    }
+
+    // Rebuild the dropdown rows in place after a folder assignment, keeping a
+    // half-typed inline create name and repainting the run spinners.
+    function rebuildPickerRowsInPlace() {
+        const pendingName = inlineCreateInput ? inlineCreateInput.value : '';
+        buildProjectPickerRows();
+        if (inlineCreateOpen && inlineCreateInput) inlineCreateInput.value = pendingName;
+        if (projectPickerIsOpen()) refreshPickerRunSpinners();
+    }
+
+    function assignProjectFolder(projectName, folder) {
+        hideProjectRowContextMenu();
+        listLogic.setProjectFolder(projectName, folder);
+        rebuildPickerRowsInPlace();
+    }
+
+    function appendFolderSection(menu, projectName) {
+        const current = (listLogic.getProjectFolder && listLogic.getProjectFolder(projectName)) || null;
+        const folders = (listLogic.listFolders && listLogic.listFolders()) || [];
+
+        const label = document.createElement('div');
+        label.className = 'projContextMenuLabel';
+        label.setAttribute('aria-hidden', 'true');
+        label.textContent = 'FOLDER';
+        label.addEventListener('click', function(event) { event.stopPropagation(); });
+        menu.appendChild(label);
+
+        folders.forEach(function(folder) {
+            const isCurrent = folder.name === current;
+            const item = document.createElement('div');
+            item.className = 'projContextMenuItem projContextFolderItem';
+            item.setAttribute('role', 'menuitemradio');
+            item.setAttribute('aria-checked', isCurrent ? 'true' : 'false');
+            item.tabIndex = 0;
+            item.dataset.folder = folder.name;
+
+            const name = document.createElement('span');
+            name.className = 'projContextFolderName';
+            name.textContent = folder.name;
+            item.appendChild(name);
+
+            if (isCurrent) {
+                const check = document.createElement('span');
+                check.className = 'projContextFolderCheck';
+                check.setAttribute('aria-hidden', 'true');
+                check.textContent = '✓';
+                item.appendChild(check);
+            }
+
+            item.addEventListener('click', function(event) {
+                event.stopPropagation();
+                if (isCurrent) { hideProjectRowContextMenu(); return; }
+                assignProjectFolder(projectName, folder.name);
+            });
+            menu.appendChild(item);
+        });
+
+        if (current) {
+            const none = document.createElement('div');
+            none.className = 'projContextMenuItem projContextFolderNone';
+            none.setAttribute('role', 'menuitem');
+            none.tabIndex = 0;
+            none.textContent = 'No folder';
+            none.addEventListener('click', function(event) {
+                event.stopPropagation();
+                assignProjectFolder(projectName, null);
+            });
+            menu.appendChild(none);
+        }
+
+        const newItem = document.createElement('div');
+        newItem.className = 'projContextMenuItem projContextFolderNew';
+        newItem.setAttribute('role', 'menuitem');
+        newItem.tabIndex = 0;
+        newItem.textContent = 'New folder…';
+        newItem.addEventListener('click', function(event) {
+            event.stopPropagation();
+            openNewFolderInput(newItem, projectName);
+        });
+        menu.appendChild(newItem);
+    }
+
+    // Swap "New folder…" for a focused text input. Enter with a non-blank name
+    // assigns it (and makes sure that folder renders expanded); Enter on a
+    // blank value does nothing; Escape swaps the item back, menu still open.
+    function openNewFolderInput(newItem, projectName) {
+        const wrap = document.createElement('div');
+        wrap.className = 'projContextFolderInputRow';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'projectPickerRenameInput projContextFolderInput';
+        input.maxLength = 40;
+        input.placeholder = 'Folder name';
+        input.setAttribute('aria-label', 'New folder name');
+        wrap.appendChild(input);
+
+        wrap.addEventListener('click', function(event) { event.stopPropagation(); });
+
+        function restore() {
+            setFolderInputEscapeOwner(null);
+            if (wrap.parentNode) wrap.parentNode.replaceChild(newItem, wrap);
+            newItem.focus();
+        }
+
+        input.addEventListener('keydown', function(event) {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            event.stopPropagation();
+            const name = input.value.trim();
+            if (!name) return;
+            setFolderCollapsed(name, false);
+            assignProjectFolder(projectName, name);
+        });
+
+        newItem.parentNode.replaceChild(wrap, newItem);
+        setFolderInputEscapeOwner(function(event) {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            event.stopPropagation();
+            restore();
+        });
+        input.focus();
     }
 
     // Wire the delete context menu onto a dropdown row: desktop right-click
