@@ -44,8 +44,9 @@
 // `derivePhase` the row layer reads) and, for any todo that newly reached
 // Review (PHASE.ACCEPT), mounts a small "Ready for review" notice in the
 // overlay's lower-right — the dashboard's #injectToast sits beneath the
-// overlay, so it would never be seen. Notices auto-dismiss after ~4s, close
-// on ×, stack when several land at once, and are torn down on exit.
+// overlay, so it would never be seen. Notices stay until dismissed: each
+// leaves only via its ×, or when focus mode exits. The newest three show; any
+// older ones wait behind a "+N more waiting" row with a "Dismiss all" button.
 
 import { ensureMusic, getMusicPlayerFrame } from './music.js';
 import { ensurePomodoro, DEFAULT_DURATIONS, MODE_LABEL, POMODORO_MODES } from './pomodoro.js';
@@ -54,9 +55,8 @@ import { TODO_RUN_STATUS_EVENT } from './inject.js';
 import { derivePhase, PHASE } from './phase.js';
 import { listLogic } from './listLogic.js';
 
-// Review notice: lifetime before the fade starts, the fade itself, and how
-// many notices may stack before the oldest is dropped.
-export const REVIEW_NOTICE_MS = 4000;
+// Review notice: the dismiss fade, and how many notices show at once before
+// older ones collapse into the "+N more waiting" row.
 const REVIEW_NOTICE_FADE_MS = 250;
 const REVIEW_NOTICE_MAX = 3;
 
@@ -203,7 +203,7 @@ export function createFocusMode(doc) {
     let reviewStack  = null;   // lower-right container for review notices
     let reviewIds    = null;   // Set of todo ids already in Review (baseline)
     let onRunStatus  = null;   // TODO_RUN_STATUS_EVENT listener, bound while active
-    let reviewTimers = [];     // pending auto-dismiss / fade timers
+    let reviewTimers = [];     // pending dismiss-fade timers
 
     function build() {
         if (overlay) return;
@@ -955,6 +955,56 @@ export function createFocusMode(doc) {
         scheduleReview(function() {
             if (notice.parentNode) notice.parentNode.removeChild(notice);
         }, REVIEW_NOTICE_FADE_MS);
+        refreshReviewStack();
+    }
+
+    // Live (not fading) notices, oldest first — DOM order is arrival order.
+    function liveReviewNotices() {
+        if (!reviewStack) return [];
+        return Array.prototype.filter.call(reviewStack.children, function(el) {
+            return el.classList.contains('focusReviewNotice') && el.dataset.leaving !== 'true';
+        });
+    }
+
+    // Show only the newest REVIEW_NOTICE_MAX live notices; hide the older
+    // ones and summarize them in the overflow row above the stack.
+    function refreshReviewStack() {
+        if (!reviewStack) return;
+        const live = liveReviewNotices();
+        const overflow = Math.max(0, live.length - REVIEW_NOTICE_MAX);
+        live.forEach(function(el, i) { el.hidden = i < overflow; });
+        let more = reviewStack.querySelector('.focusReviewMore');
+        if (!overflow) {
+            if (more) more.hidden = true;
+            return;
+        }
+        if (!more) {
+            more = doc.createElement('div');
+            more.className = 'focusReviewMore';
+            const count = doc.createElement('span');
+            count.className = 'focusReviewMoreCount';
+            const all = doc.createElement('button');
+            all.type = 'button';
+            all.className = 'focusReviewMoreDismiss';
+            all.textContent = 'Dismiss all';
+            all.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dismissAllReviewNotices();
+            });
+            more.appendChild(count);
+            more.appendChild(all);
+            reviewStack.insertBefore(more, reviewStack.firstChild);
+        }
+        more.querySelector('.focusReviewMoreCount').textContent = '+' + overflow + ' more waiting';
+        more.hidden = false;
+    }
+
+    function dismissAllReviewNotices() {
+        liveReviewNotices().forEach(function(el) {
+            if (el.hidden) el.parentNode.removeChild(el);
+            else dismissReviewNotice(el);
+        });
+        refreshReviewStack();
     }
 
     function showReviewNotice(item) {
@@ -968,10 +1018,6 @@ export function createFocusMode(doc) {
         Array.prototype.slice.call(reviewStack.children).forEach(function(el) {
             if (el.dataset.todoId === String(item.id)) el.parentNode.removeChild(el);
         });
-        const live = Array.prototype.filter.call(reviewStack.children, function(el) {
-            return el.dataset.leaving !== 'true';
-        });
-        if (live.length >= REVIEW_NOTICE_MAX) dismissReviewNotice(live[0]);
 
         const notice = doc.createElement('div');
         notice.className = 'focusReviewNotice';
@@ -998,17 +1044,12 @@ export function createFocusMode(doc) {
             dismissReviewNotice(notice);
         });
 
-        const bar = doc.createElement('span');
-        bar.className = 'focusReviewNoticeBar';
-
         notice.appendChild(label);
         notice.appendChild(name);
         notice.appendChild(sub);
         notice.appendChild(close);
-        notice.appendChild(bar);
         reviewStack.appendChild(notice);
-
-        scheduleReview(function() { dismissReviewNotice(notice); }, REVIEW_NOTICE_MS);
+        refreshReviewStack();
     }
 
     function checkForNewReviews() {

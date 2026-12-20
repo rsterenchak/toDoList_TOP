@@ -29149,8 +29149,8 @@ body.focusVideoOn .musicViz {
 /* ── Review notice — a todo's run shipped and it moved to Review ──
    Modeled on #injectToast but mounted inside the overlay, lower-right, so it
    shows above the full-screen scene (#injectToast's z-index 250 sits beneath
-   it). Several notices stack upward; each fades out after ~4s. The progress
-   underline's 4s matches REVIEW_NOTICE_MS in focusMode.js. */
+   it). Several notices stack upward and stay until dismissed with ×; only the
+   newest three show, with a "+N more waiting" row above them for the rest. */
 .focusReviewStack {
   position: fixed;
   right: 18px;
@@ -29217,27 +29217,41 @@ body.focusVideoOn .musicViz {
 .focusReviewNoticeClose:hover { color: var(--text-primary); }
 .focusReviewNoticeClose:focus { outline: none; }
 .focusReviewNoticeClose:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-.focusReviewNoticeBar {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  width: 100%;
-  background: var(--type-feature);
-  transform-origin: left center;
-  animation: focusReviewNoticeBar 4s linear forwards;
+.focusReviewNotice[hidden] { display: none; }
+.focusReviewMore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: auto;
+  padding: 6px 8px 6px 14px;
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-bright);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  color: var(--text-secondary);
+  font-size: 12px;
 }
+.focusReviewMore[hidden] { display: none; }
+.focusReviewMoreDismiss {
+  padding: 3px 8px;
+  border: 0.5px solid var(--border-bright);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.focusReviewMoreDismiss:hover { border-color: var(--type-feature); }
+.focusReviewMoreDismiss:focus { outline: none; }
+.focusReviewMoreDismiss:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
 @keyframes focusReviewNoticeIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-@keyframes focusReviewNoticeBar {
-  from { transform: scaleX(1); }
-  to   { transform: scaleX(0); }
-}
 @media (prefers-reduced-motion: reduce) {
   .focusReviewNotice { animation: none; }
-  .focusReviewNoticeBar { animation: none; }
 }
 
 /* ── Completion cue — a brief ambient brighten/pulse ──
