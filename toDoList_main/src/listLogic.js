@@ -2642,6 +2642,63 @@ export const listLogic = (function () {
         });
     }
 
+    // Shared tail for the whole-folder edits: regroup once, save once, then
+    // persist every project whose folder changed (or every project, when
+    // the regroup moved positions) the way setProjectFolder does.
+    // @category: user-mutation-only
+    function persistFolderEdit(affected) {
+        const reordered = packProjectFolders();
+        saveToStorage();
+        Object.keys(allProjects).forEach(function(k, idx) {
+            if (!reordered && !affected[k]) return;
+            const e = allProjects[k];
+            if (!e || !e.id) return;
+            persistMutation({
+                op: 'update',
+                table: 'projects',
+                payload: toProjectRowPayload(e, k, idx),
+            });
+        });
+    }
+
+    // Rename a folder: every member of `oldName` moves to the normalised
+    // `newName` in one pass. A blank new name is ignored; a name matching
+    // another folder merges the two. Returns true when anything changed.
+    // @category: user-mutation-only
+    function renameProjectFolder(oldName, newName) {
+        const from = normalizeProjectFolder(oldName);
+        const to = normalizeProjectFolder(newName);
+        if (!from || !to || from === to) return false;
+        const affected = {};
+        Object.keys(allProjects).forEach(function(k) {
+            const e = allProjects[k];
+            if (!e || e.folder !== from) return;
+            e.folder = to;
+            affected[k] = true;
+        });
+        if (Object.keys(affected).length === 0) return false;
+        persistFolderEdit(affected);
+        return true;
+    }
+
+    // Dissolve a folder: its members return to the top level (folder null).
+    // No project or task is removed. Returns true when anything changed.
+    // @category: user-mutation-only
+    function clearProjectFolder(name) {
+        const target = normalizeProjectFolder(name);
+        if (!target) return false;
+        const affected = {};
+        Object.keys(allProjects).forEach(function(k) {
+            const e = allProjects[k];
+            if (!e || e.folder !== target) return;
+            e.folder = null;
+            affected[k] = true;
+        });
+        if (Object.keys(affected).length === 0) return false;
+        persistFolderEdit(affected);
+        return true;
+    }
+
     // Folders in flat-order sequence (ordered by first member), each with
     // its member project names in order: `[{ name, projects: [names] }]`.
     function listFolders() {
@@ -4741,6 +4798,8 @@ export const listLogic = (function () {
         setProjectHideDates,
         getProjectFolder,
         setProjectFolder,
+        renameProjectFolder,
+        clearProjectFolder,
         listFolders,
         getProjectStages,
         getProjectLifecycle,

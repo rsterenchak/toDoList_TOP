@@ -164,8 +164,18 @@ export function createProjectPicker(deps) {
             spinner.className = 'projectPickerRunSpinner';
             spinner.setAttribute('aria-hidden', 'true');
 
+            // ⋯ button before the count: a visible way into the same row menu
+            // right-click / long-press open, anchored under the button. Shown
+            // on hover / keyboard focus (always on touch, via CSS). The click
+            // is stopped so it never selects the project.
+            const more = buildMoreButton('Project actions', function(btn) {
+                const r = btn.getBoundingClientRect();
+                showProjectRowContextMenu(r.left, r.bottom + 2, name, row);
+            });
+
             row.appendChild(label);
             row.appendChild(spinner);
+            row.appendChild(more);
             row.appendChild(countEl);
 
             // Leading ⚡ when this project has a routed inject target — same
@@ -236,17 +246,35 @@ export function createProjectPicker(deps) {
         countEl.className = 'projectPickerFolderCount';
         countEl.textContent = members.length + ' · ' + (holdsActive ? '✓ ' : '') + total;
 
+        // Always-visible ⋯ after the count opens the folder menu (Rename /
+        // Delete) under the button; right-click and long-press on the header
+        // open the same menu at the pointer. The button's click is stopped
+        // so it never toggles collapse.
+        const more = buildMoreButton('Folder actions', function(btn) {
+            const r = btn.getBoundingClientRect();
+            showFolderContextMenu(r.left, r.bottom + 2, folder, header);
+        });
+
         header.appendChild(chevron);
         header.appendChild(label);
         header.appendChild(spinner);
         header.appendChild(countEl);
+        header.appendChild(more);
+
+        attachFolderHeaderContextMenu(header, folder);
 
         function toggle(event) {
             event.stopPropagation();
+            // Mid-rename the header hosts the inline input; clicks there edit,
+            // they don't collapse.
+            if (header.classList.contains('editing')) return;
             toggleFolderCollapsed(folder, !collapsed);
         }
         header.addEventListener('click', toggle);
         header.addEventListener('keydown', function(e) {
+            // Only keys on the header itself toggle — Enter / Space on the ⋯
+            // button or the rename input belong to those controls.
+            if (e.target !== header) return;
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 toggle(e);
@@ -1009,6 +1037,245 @@ export function createProjectPicker(deps) {
             restore();
         });
         input.focus();
+    }
+
+    // ── folder header menu (Rename folder / Delete folder) ──
+    // Built like the row menu and mounted through the same portal, clamp and
+    // four dismissers. Delete only clears the folder label from its members —
+    // no project or task is removed — so it needs no confirmation.
+    function showFolderContextMenu(x, y, folder, header) {
+        hideProjectRowContextMenu();
+
+        const menu = document.createElement('div');
+        menu.id = 'projRowContextMenu';
+        menu.className = 'projFolderContextMenu';
+        menu.setAttribute('role', 'menu');
+
+        const rename = document.createElement('div');
+        rename.className = 'projContextMenuItem projFolderRenameItem';
+        rename.setAttribute('role', 'menuitem');
+        rename.tabIndex = 0;
+        rename.textContent = 'Rename folder';
+        rename.addEventListener('click', function(event) {
+            // Portaled outside the dropdown: stop the click reaching the
+            // dropdown's outside-click dismisser.
+            event.stopPropagation();
+            hideProjectRowContextMenu();
+            enterFolderRenameMode(header, folder);
+        });
+        menu.appendChild(rename);
+
+        const del = document.createElement('div');
+        del.className = 'projContextMenuItem projFolderDeleteItem';
+        del.setAttribute('role', 'menuitem');
+        del.tabIndex = 0;
+        del.textContent = 'Delete folder (keeps projects)';
+        del.addEventListener('click', function(event) {
+            event.stopPropagation();
+            hideProjectRowContextMenu();
+            listLogic.clearProjectFolder(folder);
+            setFolderCollapsed(folder, false);
+            rebuildPickerRowsInPlace();
+        });
+        menu.appendChild(del);
+
+        menu.style.position = 'fixed';
+        menu.style.left = x + 'px';
+        menu.style.top  = y + 'px';
+        document.body.appendChild(menu);
+        projRowContextMenu = menu;
+
+        // Clamp into the viewport (mirrors #projContextMenu's edge handling).
+        const rect = menu.getBoundingClientRect();
+        if (rect.right > window.innerWidth) {
+            menu.style.left = Math.max(0, window.innerWidth - rect.width - 4) + 'px';
+        }
+        if (rect.bottom > window.innerHeight) {
+            menu.style.top = Math.max(0, window.innerHeight - rect.height - 4) + 'px';
+        }
+
+        // Same close vocabulary as the row menu: selecting an item, clicking
+        // outside, pressing Escape, or right-clicking elsewhere. Capture phase
+        // so the dismissers always see the event first; resize / scroll also
+        // dismiss so the menu can't strand off its anchor.
+        document.addEventListener('click', onProjRowCtxOutsideClick, true);
+        document.addEventListener('contextmenu', onProjRowCtxOutsideCtx, true);
+        document.addEventListener('keydown', onProjRowCtxKeydown, true);
+        window.addEventListener('resize', hideProjectRowContextMenu);
+        window.addEventListener('scroll', onProjRowCtxScroll, true);
+    }
+
+    // Swap a folder header's name into a focused inline input (prefilled and
+    // selected, like enterRowEditMode). Enter or blur commits through
+    // listLogic.renameProjectFolder, carrying the folder's collapse state to
+    // the new name; Escape cancels and keeps the dropdown open.
+    function enterFolderRenameMode(header, folder) {
+        if (!header || header.classList.contains('editing')) return;
+        cancelActiveRowEditor();
+
+        const hidden = Array.prototype.filter.call(header.children, function(el) {
+            return el.classList.contains('projectPickerFolderName')
+                || el.classList.contains('projectPickerFolderCount')
+                || el.classList.contains('projectPickerRowMore');
+        });
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'projectPickerRenameInput projectPickerFolderRenameInput';
+        input.value = folder;
+        input.maxLength = 40;
+        input.setAttribute('aria-label', 'Rename folder');
+        input.addEventListener('click', function(event) { event.stopPropagation(); });
+
+        header.classList.add('editing');
+        hidden.forEach(function(el) { el.style.display = 'none'; });
+        header.appendChild(input);
+        input.focus();
+        if (typeof input.select === 'function') input.select();
+
+        let settled = false;
+        const api = { cancel: cancel };
+        activeRowEditor = api;
+
+        // The dropdown's Escape dismisser is a document capture listener, so
+        // the input claims Escape from a window capture listener, which runs
+        // first — Escape cancels the rename and the dropdown stays open.
+        function onEscape(event) {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            event.stopPropagation();
+            cancel();
+        }
+        window.addEventListener('keydown', onEscape, true);
+
+        function teardown() {
+            window.removeEventListener('keydown', onEscape, true);
+            if (input.parentNode) input.parentNode.removeChild(input);
+            hidden.forEach(function(el) { el.style.display = ''; });
+            header.classList.remove('editing');
+            if (activeRowEditor === api) activeRowEditor = null;
+        }
+
+        function cancel() {
+            if (settled) return;
+            settled = true;
+            teardown();
+        }
+
+        function commit() {
+            if (settled) return;
+            const next = input.value.trim();
+            if (!next || next === folder) { cancel(); return; }
+            const wasCollapsed = getCollapsedFolders().indexOf(folder) !== -1;
+            let members = [];
+            try { members = JSON.parse(header.dataset.members || '[]'); } catch (e) { members = []; }
+            settled = true;
+            teardown();
+            listLogic.renameProjectFolder(folder, next);
+            const renamed = (members.length && listLogic.getProjectFolder(members[0])) || next;
+            setFolderCollapsed(folder, false);
+            if (wasCollapsed) setFolderCollapsed(renamed, true);
+            rebuildPickerRowsInPlace();
+            const newHeader = Array.prototype.find.call(
+                projectPickerDropdown.querySelectorAll('.projectPickerFolder'),
+                function(el) { return el.dataset.folder === renamed; }
+            );
+            if (newHeader) newHeader.focus();
+        }
+
+        input.addEventListener('keydown', function(event) {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            event.stopPropagation();
+            commit();
+        });
+        input.addEventListener('blur', function() {
+            // Deferred like the row editor, so a dropdown dismissal settles as
+            // a cancel before this would commit.
+            setTimeout(function() {
+                if (settled) return;
+                commit();
+            }, 0);
+        });
+    }
+
+    // A ⋯ menu button for a dropdown row or folder header. Its click (and
+    // Enter / Space, via the native button) is stopped so it neither selects
+    // the project nor toggles the folder; onOpen gets the button to anchor to.
+    function buildMoreButton(ariaLabel, onOpen) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'projectPickerRowMore';
+        btn.setAttribute('aria-label', ariaLabel);
+        btn.setAttribute('aria-haspopup', 'menu');
+        btn.textContent = '⋯';
+        btn.addEventListener('click', function(event) {
+            event.stopPropagation();
+            onOpen(btn);
+        });
+        btn.addEventListener('contextmenu', function(event) {
+            // Right-clicking the button opens the same menu under it.
+            event.preventDefault();
+            event.stopPropagation();
+            onOpen(btn);
+        });
+        return btn;
+    }
+
+    // Right-click plus a ~500ms touch long-press on a folder header open the
+    // folder menu — the same gesture pair (and 10px movement cancel) the
+    // project rows use below.
+    function attachFolderHeaderContextMenu(header, folder) {
+        header.addEventListener('contextmenu', function(event) {
+            event.preventDefault();
+            showFolderContextMenu(event.clientX, event.clientY, folder, header);
+        });
+
+        let lpTimer  = null;
+        let lpStartX = 0;
+        let lpStartY = 0;
+        let lpFired  = false;
+
+        header.addEventListener('touchstart', function(event) {
+            if (event.touches.length !== 1) return;
+            const t = event.touches[0];
+            lpStartX = t.clientX;
+            lpStartY = t.clientY;
+            lpFired  = false;
+            lpTimer  = setTimeout(function() {
+                lpFired = true;
+                showFolderContextMenu(lpStartX, lpStartY, folder, header);
+            }, 500);
+        }, { passive: true });
+
+        header.addEventListener('touchmove', function(event) {
+            if (!lpTimer) return;
+            const t = event.touches[0];
+            if (Math.abs(t.clientX - lpStartX) > 10 || Math.abs(t.clientY - lpStartY) > 10) {
+                clearTimeout(lpTimer);
+                lpTimer = null;
+            }
+        }, { passive: true });
+
+        header.addEventListener('touchend', function(event) {
+            if (lpTimer) {
+                clearTimeout(lpTimer);
+                lpTimer = null;
+            }
+            if (lpFired) {
+                // long-press already opened the menu — suppress the tap
+                // (collapse toggle) that would otherwise follow.
+                event.preventDefault();
+                lpFired = false;
+            }
+        });
+
+        header.addEventListener('touchcancel', function() {
+            if (lpTimer) {
+                clearTimeout(lpTimer);
+                lpTimer = null;
+            }
+        });
     }
 
     // Wire the delete context menu onto a dropdown row: desktop right-click

@@ -9,19 +9,13 @@ export const changelog = [
         added: [
             'The desktop project dropdown now groups foldered projects under collapsible folder headers showing each folder\'s project count and open todos, remembers which folders are collapsed on this device, and shows a running spinner on a collapsed folder when any of its projects has a run in flight.',
             'Right-clicking or long-pressing a project in the desktop project dropdown now offers a Folder section to move it into an existing folder, take it out of one, or create a new folder by name.',
+            'Folders in the desktop project dropdown can now be renamed or deleted (keeping their projects) from a ⋯ button, right-click or long-press on the folder header, project rows gain a ⋯ button that opens their menu, and folder arrows are easier to see.',
         ],
         changed: [
             'In focus mode, "Ready for review" notices now stay until closed with ×, the newest three show at once, and any older ones wait behind a "+N more waiting" row with a Dismiss all button.',
         ],
         fixed: [
             'Typing a long folder name into "New folder…" in the project dropdown\'s row menu no longer closes the menu, and the input is wider so the name stays readable while typing.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-12-09',
-        added: [
-            'In focus mode, a small "Ready for review" notice now appears in the lower-right when a todo\'s run finishes and it moves to Review, fading after a few seconds or closing with ×.',
         ],
     },
 ];
