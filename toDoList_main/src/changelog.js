@@ -6,6 +6,9 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-20',
+        added: [
+            'The desktop project dropdown now groups foldered projects under collapsible folder headers showing each folder\'s project count and open todos, remembers which folders are collapsed on this device, and shows a running spinner on a collapsed folder when any of its projects has a run in flight.',
+        ],
         changed: [
             'In focus mode, "Ready for review" notices now stay until closed with ×, the newest three show at once, and any older ones wait behind a "+N more waiting" row with a Dismiss all button.',
         ],
@@ -29,13 +32,6 @@ export const changelog = [
         date: '2026-12-02',
         fixed: [
             'On networks that block GitHub Pages, other repos\' books, tours, tap-to-trace and file browse lists now load through the app\'s Worker instead of showing "No book yet" or staying empty.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-11-30',
-        fixed: [
-            'On desktop, the open task\'s detail panel no longer empties when the app refreshes in the background — the same task stays open at the same scroll position.',
         ],
     },
 ];

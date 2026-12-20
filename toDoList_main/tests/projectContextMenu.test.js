@@ -234,7 +234,7 @@ describe('desktop project-picker inline rename — runtime behavior', () => {
         'mobileProjHeader', 'mobileProjChevron', 'sideMain', 'navigateToProjectByIndex',
         'deleteProjectFlow', 'updateFooterCounts', 'applyProjectInitial',
         'syncProjectRowInjectBolt', 'buildDatesToggleRow', 'toggleProjectDates',
-        'isInjectConfigured',
+        'isInjectConfigured', 'getCollapsedFolders', 'setFolderCollapsed',
         region +
         '\n; return { buildProjectPickerRows: buildProjectPickerRows,' +
         ' enterRowEditMode: enterRowEditMode,' +
@@ -325,10 +325,10 @@ describe('desktop project-picker inline rename — runtime behavior', () => {
                 return el;
             },
             (datesToggleSpy = vi.fn()),
-            // buildProjectPickerRows now partitions routed projects to the top;
-            // these rename tests don't route any project, so stub inject as
-            // unconfigured (every project unrouted → insertion order preserved).
-            function () { return false; }
+            // These rename tests don't route any project, so stub inject as
+            // unconfigured. No project carries a folder, so nothing collapses.
+            function () { return false; },
+            function () { return []; }, vi.fn()
         );
         api.buildProjectPickerRows();
     });
@@ -353,7 +353,7 @@ describe('desktop project-picker inline rename — runtime behavior', () => {
     // must be hoisted to the top of the list, and a hoisted row's click must
     // still resolve to the project's slot in the UNSORTED listLogic order (not
     // its display position), or navigation lands on the wrong project.
-    it('hoists routed projects to the top and navigates by unsorted index', () => {
+    it('keeps routed projects in flat order and navigates by flat index', () => {
         const dd = document.createElement('div');
         dd.id = 'projectPickerDropdown';
         document.body.appendChild(dd);
@@ -365,7 +365,7 @@ describe('desktop project-picker inline rename — runtime behavior', () => {
         document.body.append(header, chevron, side);
 
         const nav = vi.fn();
-        // Only Gamma (unsorted index 2) is routed.
+        // Only Gamma (flat index 2) is routed.
         const ll = {
             listProjectsArray: function () { return ['Alpha', 'Beta', 'Gamma']; },
             getProjectIncompleteCount: function () { return 0; },
@@ -376,7 +376,8 @@ describe('desktop project-picker inline rename — runtime behavior', () => {
             document, window, ll, dd, nameEl, header, chevron, side, nav,
             vi.fn(), vi.fn(), vi.fn(), vi.fn(),
             function () { return document.createElement('div'); }, vi.fn(),
-            function () { return true; } // inject configured
+            function () { return true; }, // inject configured
+            function () { return []; }, vi.fn()
         );
         localApi.buildProjectPickerRows();
 
@@ -384,11 +385,11 @@ describe('desktop project-picker inline rename — runtime behavior', () => {
         const names = Array.prototype.map.call(rows, function (r) {
             return r.querySelector('.projectPickerName').textContent;
         });
-        // Routed Gamma hoisted first; Alpha/Beta keep their relative order.
-        expect(names).toEqual(['Gamma', 'Alpha', 'Beta']);
+        // Folders must stay contiguous in the dropdown, so display order is the
+        // flat order — routed Gamma is no longer hoisted.
+        expect(names).toEqual(['Alpha', 'Beta', 'Gamma']);
 
-        // Clicking hoisted Gamma navigates to unsorted index 2, not display 0.
-        rows[0].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        rows[2].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
         expect(nav).toHaveBeenCalledWith(2);
     });
 
