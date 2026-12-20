@@ -2186,6 +2186,71 @@ export const listLogic = (function () {
     }
 
 
+    // Find each id's todo (and its project name) in one sweep. Shared by the bulk
+    // review writers below; ids that match nothing are simply absent from the map.
+    function findTodosByIds(ids) {
+        const wanted = {};
+        (Array.isArray(ids) ? ids : []).forEach(function (id) { if (id) wanted[id] = true; });
+        const hits = [];
+        Object.keys(allProjects).forEach(function (name) {
+            const entry = allProjects[name];
+            if (!entry || !entry.items) return;
+            entry.items.forEach(function (it) {
+                if (it && it.id && wanted[it.id]) {
+                    hits.push({ item: it, projectName: name });
+                    delete wanted[it.id];
+                }
+            });
+        });
+        return hits;
+    }
+
+
+    // Bulk form of markEntryReviewed for the filter bar's "Accept all": stamps
+    // `entryReviewedAt` on every todo the ids name, saves ONCE, then mirrors one
+    // todos update per row to Supabase. Returns the ids it stamped (unknown ids
+    // are skipped) so the caller can hand exactly those to the undo.
+    // @category: user-mutation-only
+    function markEntriesReviewed(ids) {
+        const hits = findTodosByIds(ids);
+        if (!hits.length) return [];
+        const now = new Date().toISOString();
+        hits.forEach(function (h) { h.item.entryReviewedAt = now; });
+        saveToStorage();
+        hits.forEach(function (h) {
+            if (h.item.tit && h.item.tit !== '') {
+                persistMutation({
+                    op: 'update',
+                    table: 'todos',
+                    payload: toTodoRowPayload(h.item, allProjects[h.projectName].id || null),
+                });
+            }
+        });
+        return hits.map(function (h) { return h.item.id; });
+    }
+
+
+    // Undo for markEntriesReviewed: nulls `entryReviewedAt` ONLY (the ship stamp
+    // stays, so the rows fall back to REVIEW), saves once, and mirrors each row
+    // with `clear_columns` so the null actually reaches Supabase — the same
+    // explicit-null channel clearEntryShipped uses. Returns the ids it cleared.
+    // @category: user-mutation-only
+    function clearEntriesReviewed(ids) {
+        const hits = findTodosByIds(ids);
+        if (!hits.length) return [];
+        hits.forEach(function (h) { h.item.entryReviewedAt = null; });
+        saveToStorage();
+        hits.forEach(function (h) {
+            if (h.item.tit && h.item.tit !== '') {
+                const payload = toTodoRowPayload(h.item, allProjects[h.projectName].id || null);
+                payload.clear_columns = ['entry_reviewed_at'];
+                persistMutation({ op: 'update', table: 'todos', payload: payload });
+            }
+        });
+        return hits.map(function (h) { return h.item.id; });
+    }
+
+
     // Mark a landed generate draft as looked-at by stamping `draft_seen_at` onto
     // its source todo, clearing the derived DRAFTED badge for that row. Mirrors
     // markEntryReviewed exactly — a single-field write on a todo keyed by id:
@@ -4783,6 +4848,8 @@ export const listLogic = (function () {
         markComplexityHotspotPushed,
         stampTodoEntryId,
         markEntryReviewed,
+        markEntriesReviewed,
+        clearEntriesReviewed,
         markDraftSeen,
         stampEntryShipped,
         stampEntryShippedByEntryId,

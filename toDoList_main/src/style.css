@@ -5140,6 +5140,53 @@ button.claudeAttachChipLabel { cursor: pointer; }
   background: transparent;
 }
 
+/* ── ACCEPT ALL (Review tasks) ──
+   Amber button between the phase filters and the blocked chip that
+   acknowledges every Review task in the project at once. Shares the chip's
+   #ffbd5e REVIEW amber; filled (not just tinted text) because it is an action,
+   not a filter. Hidden at a zero count through the `hidden` attribute — the
+   explicit guard below keeps the display:inline-flex rule from overriding it. */
+.taskAcceptAllBtn {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 9px;
+  border: 0.5px solid #ffbd5e;
+  background: rgba(255, 189, 94, 0.16);
+  color: #ffbd5e;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.taskAcceptAllBtn[hidden] {
+  display: none;
+}
+
+.taskAcceptAllBtn:hover {
+  background: rgba(255, 189, 94, 0.26);
+}
+
+.taskAcceptAllBtn:focus-visible {
+  outline: 2px solid #ffbd5e;
+  outline-offset: 2px;
+}
+
+/* Each word is a flex item, which would trim the leading spaces in " all" and
+   " · " — preserve them so the label reads "Accept all · N". */
+.taskAcceptAllBtn > span {
+  white-space: pre;
+}
+
 .taskFilterBlockedCount {
   font-size: 10px;
   font-weight: 700;
@@ -18978,6 +19025,10 @@ body.row-dragging * { cursor: grabbing !important; }
 ══════════════════════════════════════════ */
 @media (max-width: 1023px) {
 
+  /* The filter bar's Accept-all button reads "Accept · N" on mobile — drop the
+     word "all" so it fits beside the cycle pill and blocked chip. */
+  .taskAcceptAllWordAll { display: none; }
+
   /* Armed `+` on the blank placeholder row: once #toDoInput holds text (a
      dictated or typed title), the decorative glyph becomes a tappable accent
      circle that commits the todo without a keyboard. 28px visual, padded out
@@ -21716,6 +21767,15 @@ body.row-dragging * { cursor: grabbing !important; }
      explicitly (align-items: stretch on the bar would otherwise stretch it
      full-width). */
   .taskFilterBlockedChip { align-self: flex-end; }
+
+  /* Accept all shares that second row, left-aligned opposite the chip + Sort.
+     In the column bar it would otherwise take a row of its own (pushing the chip
+     below the Sort overlay's fixed top:40px), so a negative bottom margin equal
+     to its 28px height + the 6px row gap lets the chip start on the same line. */
+  .taskAcceptAllBtn {
+    align-self: flex-start;
+    margin-bottom: -34px;
+  }
 
   /* The chip cluster (pomodoro / music / settings) stays anchored at the right
      edge via the pre-existing `margin-left: auto` on the leftmost chip — it

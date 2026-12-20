@@ -7,9 +7,9 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-20',
         added: [
-            'The desktop project dropdown now groups foldered projects under collapsible folder headers showing each folder\'s project count and open todos, remembers which folders are collapsed on this device, and shows a running spinner on a collapsed folder when any of its projects has a run in flight.',
             'Right-clicking or long-pressing a project in the desktop project dropdown now offers a Folder section to move it into an existing folder, take it out of one, or create a new folder by name.',
             'Folders in the desktop project dropdown can now be renamed or deleted (keeping their projects) from a ⋯ button, right-click or long-press on the folder header, project rows gain a ⋯ button that opens their menu, and folder arrows are easier to see.',
+            'An "Accept all" button in the task filter bar accepts every task waiting in Review at once, with an undo toast to bring them back.',
         ],
         changed: [
             'In focus mode, "Ready for review" notices now stay until closed with ×, the newest three show at once, and any older ones wait behind a "+N more waiting" row with a Dismiss all button.',
