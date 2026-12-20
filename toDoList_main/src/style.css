@@ -931,6 +931,47 @@ body {
 .projContextMenuItem.danger:hover,
 .projContextMenuItem.danger:focus { background: rgba(224, 85, 85, 0.12); color: var(--text-danger); }
 
+/* Folder section of the desktop dropdown's row menu (#projRowContextMenu):
+   a non-interactive "FOLDER" label divides it from the items above, each
+   existing folder is an item with a trailing ✓ on the project's current one,
+   and "New folder…" swaps in place to a text input styled like the dropdown's
+   inline rename input. */
+.projContextMenuLabel {
+  padding: 8px 14px 4px;
+  margin-top: 4px;
+  border-top: 0.5px solid var(--border-dim);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  cursor: default;
+}
+.projContextFolderItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.projContextFolderName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.projContextFolderCheck {
+  flex: 0 0 auto;
+  color: var(--accent-soft);
+}
+.projContextFolderInputRow {
+  display: flex;
+  padding: 4px 14px;
+}
+/* Fill the menu's existing width rather than letting the input's intrinsic
+   size widen the menu when it swaps in. */
+.projContextFolderInputRow .projContextFolderInput {
+  flex: 1 1 0;
+  width: 0;
+}
+
 /* PROJECT COLOR PICKER — inline swatch strip sitting inside the context
    menu between Edit and Delete. Six filled circular swatches plus a
    ring-only reset slot. The active swatch gets a --text-primary ring to

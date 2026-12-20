@@ -466,7 +466,9 @@ describe('desktop project-picker inline rename — runtime behavior', () => {
         const labels = Array.prototype.slice
             .call(menu.querySelectorAll('.projContextMenuItem'))
             .map(function (it) { return it.textContent; });
-        expect(labels).toEqual(['Rename', 'Due dates', 'Delete project…']);
+        // The folder section (here just "New folder…" — no folders exist and the
+        // project is in none) sits between Due dates and Delete.
+        expect(labels).toEqual(['Rename', 'Due dates', 'New folder…', 'Delete project…']);
     });
 
     it('clicking Due dates flips the project and closes the menu but keeps the picker open', () => {
