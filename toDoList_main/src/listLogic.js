@@ -130,7 +130,19 @@ function toProjectRowPayload(entry, name, position) {
         stages: entry.stages || null,
         lifecycle: entry.lifecycle || DEFAULT_LIFECYCLE,
         hide_dates: !!entry.hideDates,
+        folder: entry.folder || null,
     };
+}
+
+// Max length of a project's folder label. Longer input is truncated.
+const PROJECT_FOLDER_MAX = 40;
+
+// Coerce an arbitrary folder value to a trimmed label of at most
+// PROJECT_FOLDER_MAX characters, or null when absent/blank/non-string.
+function normalizeProjectFolder(value) {
+    if (typeof value !== 'string') return null;
+    const trimmed = value.trim().slice(0, PROJECT_FOLDER_MAX).trim();
+    return trimmed.length > 0 ? trimmed : null;
 }
 
 
@@ -471,9 +483,9 @@ export const listLogic = (function () {
     Object.keys(allProjects).forEach(function(key) {
         const entry = allProjects[key];
         if (Array.isArray(entry)) {
-            allProjects[key] = { id: genId(), items: entry, color: null, sortByDue: false, hideDates: false, target_id: null, stages: seedStages(), lifecycle: DEFAULT_LIFECYCLE };
+            allProjects[key] = { id: genId(), items: entry, color: null, sortByDue: false, hideDates: false, folder: null, target_id: null, stages: seedStages(), lifecycle: DEFAULT_LIFECYCLE };
         } else if (!entry || typeof entry !== 'object') {
-            allProjects[key] = { id: genId(), items: [], color: null, sortByDue: false, hideDates: false, target_id: null, stages: seedStages(), lifecycle: DEFAULT_LIFECYCLE };
+            allProjects[key] = { id: genId(), items: [], color: null, sortByDue: false, hideDates: false, folder: null, target_id: null, stages: seedStages(), lifecycle: DEFAULT_LIFECYCLE };
         } else {
             if (!Array.isArray(entry.items)) entry.items = [];
             // Backfill the lifecycle shape + stages on projects saved before
@@ -523,6 +535,9 @@ export const listLogic = (function () {
             // Per-project display preference hiding due-date pills; legacy
             // installs predate it and default to off (dates shown).
             if (typeof entry.hideDates !== 'boolean') entry.hideDates = false;
+            // Optional folder label grouping projects; legacy installs
+            // predate it and default to unfoldered (null).
+            entry.folder = normalizeProjectFolder(entry.folder);
             // Default to null when the field is absent; legacy installs predate
             // the inject-routing feature and have no per-project target.
             if (typeof entry.target_id !== 'string') entry.target_id = null;
@@ -601,7 +616,7 @@ export const listLogic = (function () {
         }
 
         const projectId = genId();
-        allProjects[projectName] = { id: projectId, items: [listItem], color: null, sortByDue: false, hideDates: false, target_id: null, stages: seedStages(), lifecycle: DEFAULT_LIFECYCLE };
+        allProjects[projectName] = { id: projectId, items: [listItem], color: null, sortByDue: false, hideDates: false, folder: null, target_id: null, stages: seedStages(), lifecycle: DEFAULT_LIFECYCLE };
 
         allProjectsTotal = Object.keys(allProjects).length;
 
@@ -1123,12 +1138,15 @@ export const listLogic = (function () {
         Object.keys(allProjects).forEach(function(k) { delete allProjects[k]; });
         keys.forEach(function(k) { allProjects[k] = snapshot[k]; });
 
+        // A drag may have split a folder's members apart; regroup them.
+        packProjectFolders();
+
         saveToStorage();
         // Push the new ordering up so other devices see the same order.
         // One update per affected project — small N (project count), and
         // a single bulk-update isn't available on a per-row field through
         // the postgrest API without raw SQL.
-        keys.forEach(function(k, idx) {
+        Object.keys(allProjects).forEach(function(k, idx) {
             const entry = allProjects[k];
             if (!entry || !entry.id) return;
             persistMutation({
@@ -2555,6 +2573,93 @@ export const listLogic = (function () {
     }
 
 
+    // ── PROJECT FOLDERS ──
+    // A project may carry an optional `folder` label. Projects stay one flat
+    // ordered map (the picker, drawer and mobile swipe all walk it by
+    // index), so each folder's members are kept contiguous in that order:
+    // packProjectFolders moves every member up to sit with its folder's
+    // first member, keeping members in their existing relative order and
+    // leaving unfoldered projects in place. Returns true when the order
+    // changed.
+    function packProjectFolders() {
+        const keys = Object.keys(allProjects);
+        const membersByFolder = {};
+        keys.forEach(function(k) {
+            const folder = allProjects[k] && allProjects[k].folder;
+            if (!folder) return;
+            if (!membersByFolder[folder]) membersByFolder[folder] = [];
+            membersByFolder[folder].push(k);
+        });
+        const packed = [];
+        const emitted = {};
+        keys.forEach(function(k) {
+            const folder = allProjects[k] && allProjects[k].folder;
+            if (!folder) {
+                packed.push(k);
+                return;
+            }
+            if (emitted[folder]) return;
+            emitted[folder] = true;
+            membersByFolder[folder].forEach(function(m) { packed.push(m); });
+        });
+        const changed = packed.some(function(k, i) { return k !== keys[i]; });
+        if (!changed) return false;
+        const snapshot = {};
+        keys.forEach(function(k) { snapshot[k] = allProjects[k]; });
+        keys.forEach(function(k) { delete allProjects[k]; });
+        packed.forEach(function(k) { allProjects[k] = snapshot[k]; });
+        return true;
+    }
+
+    function getProjectFolder(projectName) {
+        const entry = allProjects[projectName];
+        if (!entry) return null;
+        return entry.folder || null;
+    }
+
+    // Assign (or clear, with an empty/blank value) a project's folder. The
+    // label is trimmed and capped at PROJECT_FOLDER_MAX characters. Mirrors
+    // to Supabase through the same toProjectRowPayload + persistMutation
+    // funnel setProjectHideDates uses; when the assignment regroups the
+    // order, every project's position is pushed the way reorderProject does.
+    // @category: user-mutation-only
+    function setProjectFolder(projectName, folder) {
+        const entry = allProjects[projectName];
+        if (!entry) return;
+        entry.folder = normalizeProjectFolder(folder);
+        const reordered = packProjectFolders();
+        saveToStorage();
+        const keys = Object.keys(allProjects);
+        keys.forEach(function(k, idx) {
+            if (!reordered && k !== projectName) return;
+            const e = allProjects[k];
+            if (!e || !e.id) return;
+            persistMutation({
+                op: 'update',
+                table: 'projects',
+                payload: toProjectRowPayload(e, k, idx),
+            });
+        });
+    }
+
+    // Folders in flat-order sequence (ordered by first member), each with
+    // its member project names in order: `[{ name, projects: [names] }]`.
+    function listFolders() {
+        const folders = [];
+        const byName = {};
+        Object.keys(allProjects).forEach(function(k) {
+            const folder = allProjects[k] && allProjects[k].folder;
+            if (!folder) return;
+            if (!byName[folder]) {
+                byName[folder] = { name: folder, projects: [] };
+                folders.push(byName[folder]);
+            }
+            byName[folder].projects.push(k);
+        });
+        return folders;
+    }
+
+
     // ── PER-PROJECT LIFECYCLE STAGES ──
     // The Conceive view renders the selected project's ordered `stages`
     // list (seeded with the SDLC set) and edits stage bodies. Reads return
@@ -3640,11 +3745,12 @@ export const listLogic = (function () {
 
             const sortByDue = typeof entry.sortByDue === 'boolean' ? entry.sortByDue : false;
             const hideDates = typeof entry.hideDates === 'boolean' ? entry.hideDates : false;
+            const folder = normalizeProjectFolder(entry.folder);
             const lifecycle = (typeof entry.lifecycle === 'string' && entry.lifecycle.length > 0)
                 ? entry.lifecycle
                 : DEFAULT_LIFECYCLE;
             const stages = normalizeStages(entry.stages, lifecycle);
-            allProjects[name] = { id: genId(), items: items, color: color, sortByDue: sortByDue, hideDates: hideDates, target_id: null, stages: stages, lifecycle: lifecycle };
+            allProjects[name] = { id: genId(), items: items, color: color, sortByDue: sortByDue, hideDates: hideDates, folder: folder, target_id: null, stages: stages, lifecycle: lifecycle };
             sortCompletedInPlace(allProjects[name].items);
         });
 
@@ -3703,7 +3809,7 @@ export const listLogic = (function () {
 
 
     // Snapshot the current project tree as a plain array of
-    // `{ name, items, color, sortByDue, hideDates, target_id, stages, lifecycle }`
+    // `{ name, items, color, sortByDue, hideDates, folder, target_id, stages, lifecycle }`
     // entries — the shape consumed by replaceAllProjects and the export
     // file. Iteration order matches Object.keys(allProjects), preserving
     // the user's project order.
@@ -3716,6 +3822,7 @@ export const listLogic = (function () {
                 color: entry.color || null,
                 sortByDue: !!entry.sortByDue,
                 hideDates: !!entry.hideDates,
+                folder: entry.folder || null,
                 target_id: entry.target_id || null,
                 stages: Array.isArray(entry.stages) ? entry.stages.slice() : [],
                 lifecycle: entry.lifecycle || DEFAULT_LIFECYCLE,
@@ -3850,6 +3957,7 @@ export const listLogic = (function () {
                         stages: payload.stages || null,
                         lifecycle: payload.lifecycle || DEFAULT_LIFECYCLE,
                         hide_dates: !!payload.hide_dates,
+                        folder: payload.folder || null,
                     };
                 } else if (table === 'todos') {
                     // DO NOT add user_id to todos queries or payloads —
@@ -3928,6 +4036,7 @@ export const listLogic = (function () {
                         stages: payload.stages || null,
                         lifecycle: payload.lifecycle || DEFAULT_LIFECYCLE,
                         hide_dates: !!payload.hide_dates,
+                        folder: payload.folder || null,
                     };
                 } else if (table === 'todos') {
                     // DO NOT add user_id to todos queries or payloads —
@@ -4194,6 +4303,8 @@ export const listLogic = (function () {
                 // remote value, but keep the local copy when the local entry
                 // is the newer write.
                 let chosenHideDates = !!p.hide_dates;
+                // folder rides the same whole-row LWW.
+                let chosenFolder = normalizeProjectFolder(p.folder);
                 if (localEntry && localUpdatedAt > remoteUpdatedAt) {
                     chosenColor = localEntry.color;
                     if (Array.isArray(localEntry.stages) && localEntry.stages.length > 0) {
@@ -4201,6 +4312,7 @@ export const listLogic = (function () {
                     }
                     if (localEntry.lifecycle) chosenLifecycle = localEntry.lifecycle;
                     chosenHideDates = !!localEntry.hideDates;
+                    chosenFolder = normalizeProjectFolder(localEntry.folder);
                 }
                 merged[p.name] = {
                     id: p.id,
@@ -4208,6 +4320,7 @@ export const listLogic = (function () {
                     color: chosenColor || null,
                     sortByDue: !!(localEntry && localEntry.sortByDue),
                     hideDates: chosenHideDates,
+                    folder: chosenFolder,
                     target_id: p.target_id || null,
                     stages: chosenStages,
                     lifecycle: chosenLifecycle,
@@ -4304,6 +4417,7 @@ export const listLogic = (function () {
                     color: local.color || null,
                     sortByDue: !!local.sortByDue,
                     hideDates: !!local.hideDates,
+                    folder: normalizeProjectFolder(local.folder),
                     target_id: local.target_id || null,
                     stages: stagesFromRow(local),
                     lifecycle: lifecycleFromRow(local),
@@ -4448,6 +4562,8 @@ export const listLogic = (function () {
                 // A hide-dates toggle made on another device arrives as a
                 // project UPDATE — apply it live so the pills appear/disappear.
                 existing.hideDates = !!evt.new.hide_dates;
+                // Likewise a folder change from another device.
+                existing.folder = normalizeProjectFolder(evt.new.folder);
                 // A stage edit made on another device arrives as a project
                 // UPDATE — apply it live (same null→SDLC backfill as hydrate).
                 existing.stages = stagesFromRow(evt.new);
@@ -4465,6 +4581,7 @@ export const listLogic = (function () {
                     color: evt.new.color || null,
                     sortByDue: false,
                     hideDates: !!evt.new.hide_dates,
+                    folder: normalizeProjectFolder(evt.new.folder),
                     target_id: evt.new.target_id || null,
                     stages: stagesFromRow(evt.new),
                     lifecycle: lifecycleFromRow(evt.new),
@@ -4622,6 +4739,9 @@ export const listLogic = (function () {
         setProjectSortByDue,
         getProjectHideDates,
         setProjectHideDates,
+        getProjectFolder,
+        setProjectFolder,
+        listFolders,
         getProjectStages,
         getProjectLifecycle,
         setProjectStageBody,
