@@ -21395,9 +21395,9 @@ body.row-dragging * { cursor: grabbing !important; }
 
 .projectPickerFolderChevron {
   flex: 0 0 auto;
-  width: 10px;
-  font-size: 10px;
-  color: var(--text-muted);
+  width: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
 .projectPickerFolderName {
@@ -21428,6 +21428,56 @@ body.row-dragging * { cursor: grabbing !important; }
 
 .projectPickerRow--inFolder {
   padding-left: 34px;
+}
+
+/* ⋯ menu button. Folder headers always show theirs (after the count); project
+   rows reserve the slot before the count but reveal the button only on hover
+   or keyboard focus, so revealing it never shifts the count. Touch devices
+   have no hover, so there it is always shown. */
+.projectPickerRowMore {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0 -4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  cursor: pointer;
+}
+.projectPickerRowMore:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.projectPickerRowMore:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: -2px;
+}
+.projectPickerRow .projectPickerRowMore {
+  opacity: 0;
+  pointer-events: none;
+}
+.projectPickerRow:hover .projectPickerRowMore,
+.projectPickerRow:focus-within .projectPickerRowMore {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .projectPickerRow .projectPickerRowMore {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.projectPickerRow.editing .projectPickerRowMore,
+.projectPickerFolder.editing .projectPickerRunSpinner {
+  display: none;
+}
+.projectPickerFolder.editing {
+  cursor: default;
 }
 
 /* Inline rename: the row swaps its name + count for a single text input that

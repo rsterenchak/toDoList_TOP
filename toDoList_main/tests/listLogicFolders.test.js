@@ -195,4 +195,67 @@ describe('listLogic — project folders', () => {
         expect(listLogic.getProjectFolder('A')).toBeNull();
         expect(listLogic.getProjectFolder('B')).toBe('Home');
     });
+
+    it('renames a folder for every member in one pass', async () => {
+        const writes = mockBackend();
+        ['A', 'B', 'C', 'D'].forEach(function(n) { listLogic.addProject(n); });
+        listLogic.setProjectFolder('A', 'Work');
+        listLogic.setProjectFolder('C', 'Work');
+        await flush();
+        writes.update.length = 0;
+
+        expect(listLogic.renameProjectFolder('Work', '  Job  ')).toBe(true);
+        expect(listLogic.getProjectFolder('A')).toBe('Job');
+        expect(listLogic.getProjectFolder('C')).toBe('Job');
+        expect(listLogic.listFolders()).toEqual([{ name: 'Job', projects: ['A', 'C'] }]);
+        expect(JSON.parse(localStorage.getItem('allProjects')).C.folder).toBe('Job');
+        await flush();
+        const renamed = writes.update.filter(function(w) { return w.table === 'projects'; });
+        expect(renamed.map(function(w) { return w.row.name; }).sort()).toEqual(['A', 'C']);
+        renamed.forEach(function(w) { expect(w.row.folder).toBe('Job'); });
+    });
+
+    it('ignores a blank new name and caps it at 40 characters', () => {
+        listLogic.addProject('A');
+        listLogic.setProjectFolder('A', 'Work');
+        expect(listLogic.renameProjectFolder('Work', '   ')).toBe(false);
+        expect(listLogic.getProjectFolder('A')).toBe('Work');
+        listLogic.renameProjectFolder('Work', 'y'.repeat(55));
+        expect(listLogic.getProjectFolder('A')).toBe('y'.repeat(40));
+    });
+
+    it('merges into an existing folder of the same name and regroups', () => {
+        ['A', 'B', 'C', 'D'].forEach(function(n) { listLogic.addProject(n); });
+        listLogic.setProjectFolder('A', 'Home');
+        listLogic.setProjectFolder('C', 'Work');
+        listLogic.setProjectFolder('D', 'Work');
+        expect(listLogic.listProjectsArray()).toEqual(['A', 'B', 'C', 'D']);
+
+        listLogic.renameProjectFolder('Work', 'Home');
+        expect(listLogic.listProjectsArray()).toEqual(['A', 'C', 'D', 'B']);
+        expect(listLogic.listFolders()).toEqual([{ name: 'Home', projects: ['A', 'C', 'D'] }]);
+    });
+
+    it('clearing a folder returns its members to the top level', async () => {
+        const writes = mockBackend();
+        ['A', 'B', 'C'].forEach(function(n) { listLogic.addProject(n); });
+        listLogic.setProjectFolder('A', 'Work');
+        listLogic.setProjectFolder('C', 'Work');
+        listLogic.setProjectFolder('B', 'Home');
+        await flush();
+        writes.update.length = 0;
+
+        expect(listLogic.clearProjectFolder('Work')).toBe(true);
+        expect(listLogic.getProjectFolder('A')).toBeNull();
+        expect(listLogic.getProjectFolder('C')).toBeNull();
+        expect(listLogic.getProjectFolder('B')).toBe('Home');
+        expect(listLogic.listProjectsArray()).toEqual(['A', 'C', 'B']);
+        expect(listLogic.listFolders()).toEqual([{ name: 'Home', projects: ['B'] }]);
+        await flush();
+        const cleared = writes.update.filter(function(w) { return w.table === 'projects'; });
+        expect(cleared.map(function(w) { return w.row.name; }).sort()).toEqual(['A', 'C']);
+        cleared.forEach(function(w) { expect(w.row).toHaveProperty('folder', null); });
+
+        expect(listLogic.clearProjectFolder('Nope')).toBe(false);
+    });
 });
