@@ -9,9 +9,13 @@
 // `querySelectorAll('#projChild')` keeps seeing project rows only. Collapse
 // state is the same per-device list the desktop dropdown uses (prefs.js), so
 // collapsing a folder on one surface shows it collapsed on the other.
+// Each header carries a ⋯ button (and a ~500ms long-press) opening a Rename /
+// Delete folder menu; folder names are typed into a small dialog.
 
 import { listLogic } from './listLogic.js';
 import { getCollapsedFolders, setFolderCollapsed } from './prefs.js';
+import { showFolderContextMenu } from './projectMenu.js';
+import { showTextPromptModal } from './modals.js';
 
 const HEADER_CLASS = 'sidebarFolderHeader';
 const IN_FOLDER_CLASS = 'projChild--inFolder';
@@ -69,14 +73,90 @@ function buildHeader(folder, members, collapsed, holdsActive) {
     count.className = 'sidebarFolderCount';
     count.textContent = members.length + ' · ' + folderTotal(members);
 
+    // ⋯ opens the folder menu. Positioned over the header's right gutter so
+    // the count stays aligned with the rows' badges; 44px touch target.
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'sidebarFolderMore';
+    more.setAttribute('aria-label', 'Folder actions');
+    more.setAttribute('aria-haspopup', 'menu');
+    more.textContent = '⋯';
+
     header.appendChild(chevron);
     header.appendChild(label);
     header.appendChild(spinner);
     header.appendChild(count);
+    header.appendChild(more);
+
+    function openMenu(x, y) {
+        showFolderContextMenu(x, y, function() {
+            renameFolderFlow(folder, members);
+        }, function() {
+            deleteFolderFlow(folder);
+        });
+    }
+
+    more.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const rect = more.getBoundingClientRect();
+        openMenu(rect.left, rect.bottom);
+    });
+    // Keep Enter/Space on the button from reaching the header's toggle; the
+    // button's own click activation opens the menu.
+    more.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+    });
+
+    // Touch long-press (~500ms) on the header opens the same menu; moving
+    // more than 10px cancels it, and the tap that follows must not toggle.
+    let lpTimer = null;
+    let lpStartX = 0;
+    let lpStartY = 0;
+    let lpFired = false;
+    function clearLongPress() {
+        if (lpTimer) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+        }
+    }
+    header.addEventListener('touchstart', function(event) {
+        if (event.touches.length !== 1) return;
+        if (event.target && event.target.closest && event.target.closest('.sidebarFolderMore')) return;
+        const t = event.touches[0];
+        lpStartX = t.clientX;
+        lpStartY = t.clientY;
+        lpFired = false;
+        clearLongPress();
+        lpTimer = setTimeout(function() {
+            lpTimer = null;
+            lpFired = true;
+            openMenu(lpStartX, lpStartY);
+        }, 500);
+    }, { passive: true });
+    header.addEventListener('touchmove', function(event) {
+        if (!lpTimer) return;
+        const t = event.touches[0];
+        if (Math.abs(t.clientX - lpStartX) > 10 || Math.abs(t.clientY - lpStartY) > 10) clearLongPress();
+    }, { passive: true });
+    let suppressClickUntil = 0;
+    header.addEventListener('touchend', function(event) {
+        clearLongPress();
+        if (lpFired) {
+            // Suppress the tap that follows a long-press; the time guard
+            // covers browsers that still synthesize the click.
+            event.preventDefault();
+            lpFired = false;
+            suppressClickUntil = Date.now() + 400;
+        }
+    });
+    header.addEventListener('touchcancel', clearLongPress);
 
     function toggle(event) {
         event.preventDefault();
         event.stopPropagation();
+        // The click synthesized after a long-press opened the menu.
+        if (Date.now() < suppressClickUntil) return;
         setFolderCollapsed(folder, !collapsed);
         syncSidebarFolders();
         const container = sideMa();
@@ -92,6 +172,37 @@ function buildHeader(folder, members, collapsed, holdsActive) {
         if (e.key === 'Enter' || e.key === ' ') toggle(e);
     });
     return header;
+}
+
+// Rename a folder from its header menu: prefill the dialog, rename every
+// member through listLogic, and carry the collapsed state to the new name
+// (a name matching another folder merges into it, so read the result back).
+export function renameFolderFlow(folder, members) {
+    return showTextPromptModal({
+        title: 'Rename folder',
+        label: 'Folder name',
+        value: folder,
+        placeholder: 'Folder name',
+        maxLength: 40,
+        confirmLabel: 'Rename',
+    }).then(function(next) {
+        if (!next || next === folder) return;
+        const wasCollapsed = getCollapsedFolders().indexOf(folder) !== -1;
+        if (!listLogic.renameProjectFolder(folder, next)) return;
+        const first = members && members[0];
+        const renamed = (first && listLogic.getProjectFolder(first)) || next;
+        setFolderCollapsed(folder, false);
+        if (wasCollapsed) setFolderCollapsed(renamed, true);
+        syncSidebarFolders();
+    });
+}
+
+// Dissolve a folder from its header menu: members return to the top level.
+// No project or task is removed, so there is no confirmation.
+export function deleteFolderFlow(folder) {
+    listLogic.clearProjectFolder(folder);
+    setFolderCollapsed(folder, false);
+    syncSidebarFolders();
 }
 
 // Arrange the drawer: reorder rows to listLogic order (unknown rows — the
