@@ -189,6 +189,18 @@ describe('project dropdown folder tree', () => {
         expect(layout(dd)).toEqual(['Solo', '[Alpha]', '>A1', '>A2', '[Beta]', '>B1', '>B2', 'Tail']);
     });
 
+    it('header click refreshes the mobile project header after saving the collapse', () => {
+        // updateFooterCounts is the #sideMa observer's writer; it rebuilds the
+        // "PROJECT n OF m" label and chevrons, whose order skips collapsed folders.
+        const dd = mount();
+        deps.updateFooterCounts.mockClear();
+        let seen = null;
+        deps.updateFooterCounts.mockImplementation(() => { seen = getCollapsedFolders().slice(); });
+        header(dd, 'Beta').click();
+        expect(deps.updateFooterCounts).toHaveBeenCalledTimes(1);
+        expect(seen).toEqual(['Beta']);
+    });
+
     it('header shows member count and the rolled-up open-todo total', () => {
         const dd = mount();
         expect(header(dd, 'Alpha').querySelector('.projectPickerFolderCount').textContent).toBe('2 · 5');

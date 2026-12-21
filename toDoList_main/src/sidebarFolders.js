@@ -159,6 +159,7 @@ function buildHeader(folder, members, collapsed, holdsActive) {
         if (Date.now() < suppressClickUntil) return;
         setFolderCollapsed(folder, !collapsed);
         syncSidebarFolders();
+        if (folderToggleHook) folderToggleHook();
         const container = sideMa();
         if (!container) return;
         const next = Array.prototype.find.call(
@@ -172,6 +173,15 @@ function buildHeader(folder, members, collapsed, holdsActive) {
         if (e.key === 'Enter' || e.key === ' ') toggle(e);
     });
     return header;
+}
+
+// Called after a header's collapse toggle so main.js can refresh the mobile
+// project header (its stepping order skips collapsed folders). Registered
+// through a setter, as setOnboardCreatedHook does, so this module never
+// imports main.js.
+let folderToggleHook = null;
+export function setFolderToggleHook(fn) {
+    folderToggleHook = typeof fn === 'function' ? fn : null;
 }
 
 // Rename a folder from its header menu: prefill the dialog, rename every

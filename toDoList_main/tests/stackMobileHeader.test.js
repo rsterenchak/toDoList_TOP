@@ -41,7 +41,10 @@ describe('STACK mobile project header', () => {
     });
 
     it('renders a PROJECT N OF M label and the project name', () => {
-        expect(main).toMatch(/mobileProjLabel\.textContent\s*=\s*['"]PROJECT\s*['"]\s*\+\s*\(activeIdx\s*\+\s*1\)\s*\+\s*['"]\s*OF\s*['"]\s*\+\s*total/);
+        // The label text is built by projectNavHeaderState (projectNav.js) from
+        // the visible, collapsed-folder-filtered order; projectNav.test.js pins
+        // its "PROJECT n OF m" format.
+        expect(main).toMatch(/mobileProjLabel\.textContent\s*=\s*nav\.label/);
         expect(main).toMatch(/mobileProjName\.textContent\s*=\s*activeName/);
     });
 

@@ -34,6 +34,7 @@ import {
     syncSidebarFolderSpinners,
     isRowFolderCollapsed,
     toFullReorderIndices,
+    setFolderToggleHook,
 } from '../src/sidebarFolders.js';
 import { getCollapsedFolders, setFolderCollapsed, COLLAPSED_FOLDERS_KEY } from '../src/prefs.js';
 
@@ -200,6 +201,22 @@ describe('syncSidebarFolders — collapse', () => {
         headers()[0].click();
         expect(getCollapsedFolders()).toEqual([]);
         expect(isRowFolderCollapsed(rowOf('W1'))).toBe(false);
+    });
+
+    it('a header toggle runs the registered refresh hook after the collapse is saved', () => {
+        // main.js registers the mobile header refresh here so the chevrons,
+        // swipe and "PROJECT n OF m" label pick up the new stepping order.
+        mount(['Loose', 'W1', 'W2']);
+        syncSidebarFolders();
+        const seen = [];
+        setFolderToggleHook(() => seen.push(getCollapsedFolders().slice()));
+        try {
+            headers()[0].click();
+            headers()[0].click();
+        } finally {
+            setFolderToggleHook(null);
+        }
+        expect(seen).toEqual([['Work'], []]);
     });
 
     it('Enter and Space toggle the header', () => {

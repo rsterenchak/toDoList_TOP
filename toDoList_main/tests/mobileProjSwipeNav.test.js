@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// navigateToProjectByIndex is a stable module import in the extracted module;
+// navigateToProjectByName is a stable module import in the extracted module;
 // mock it so we can assert the commit path without pulling in real project
-// state.
-const navigateToProjectByIndex = vi.fn();
+// state. Steps resolve by name because the visible (collapsed-folder-filtered)
+// order's indices don't match listLogic's flat order.
+const navigateToProjectByName = vi.fn();
 vi.mock('../src/projectBadges.js', () => ({
-    navigateToProjectByIndex: (...args) => navigateToProjectByIndex(...args),
+    navigateToProjectByName: (...args) => navigateToProjectByName(...args),
 }));
 
 import { createMobileProjSwipeNav } from '../src/mobileProjSwipeNav.js';
@@ -28,7 +29,7 @@ describe('createMobileProjSwipeNav — endSwipe', () => {
     }
 
     beforeEach(() => {
-        navigateToProjectByIndex.mockClear();
+        navigateToProjectByName.mockClear();
         clearSwipeTransform = vi.fn();
         // Middle of a 3-project list by default so both directions are open.
         activeProjectIndex = vi.fn(() => ({ projects: ['a', 'b', 'c'], idx: 1 }));
@@ -45,7 +46,7 @@ describe('createMobileProjSwipeNav — endSwipe', () => {
         swipeState.active = false;
         endSwipe(makeEndTouch(-100));
         expect(clearSwipeTransform).not.toHaveBeenCalled();
-        expect(navigateToProjectByIndex).not.toHaveBeenCalled();
+        expect(navigateToProjectByName).not.toHaveBeenCalled();
     });
 
     it('resets active/horizontal on the shared swipeState after handling', () => {
@@ -58,40 +59,40 @@ describe('createMobileProjSwipeNav — endSwipe', () => {
         swipeState.horizontal = false;
         endSwipe(makeEndTouch(-100));
         expect(clearSwipeTransform).toHaveBeenCalledTimes(1);
-        expect(navigateToProjectByIndex).not.toHaveBeenCalled();
+        expect(navigateToProjectByName).not.toHaveBeenCalled();
     });
 
     it('snaps back without navigating below the commit threshold', () => {
         endSwipe(makeEndTouch(-(SWIPE_COMMIT_PX - 1)));
         expect(clearSwipeTransform).toHaveBeenCalledTimes(1);
-        expect(navigateToProjectByIndex).not.toHaveBeenCalled();
+        expect(navigateToProjectByName).not.toHaveBeenCalled();
     });
 
     it('commits to the next project on a left swipe past the threshold', () => {
         endSwipe(makeEndTouch(-(SWIPE_COMMIT_PX + 1)));
-        expect(navigateToProjectByIndex).toHaveBeenCalledWith(2);
+        expect(navigateToProjectByName).toHaveBeenCalledWith('c');
     });
 
     it('commits to the previous project on a right swipe past the threshold', () => {
         endSwipe(makeEndTouch(SWIPE_COMMIT_PX + 1));
-        expect(navigateToProjectByIndex).toHaveBeenCalledWith(0);
+        expect(navigateToProjectByName).toHaveBeenCalledWith('a');
     });
 
     it('does not navigate past the last project (left swipe at the end)', () => {
         activeProjectIndex.mockReturnValue({ projects: ['a', 'b', 'c'], idx: 2 });
         endSwipe(makeEndTouch(-(SWIPE_COMMIT_PX + 1)));
-        expect(navigateToProjectByIndex).not.toHaveBeenCalled();
+        expect(navigateToProjectByName).not.toHaveBeenCalled();
     });
 
     it('does not navigate before the first project (right swipe at the start)', () => {
         activeProjectIndex.mockReturnValue({ projects: ['a', 'b', 'c'], idx: 0 });
         endSwipe(makeEndTouch(SWIPE_COMMIT_PX + 1));
-        expect(navigateToProjectByIndex).not.toHaveBeenCalled();
+        expect(navigateToProjectByName).not.toHaveBeenCalled();
     });
 
     it('does not navigate when there is no active project (idx < 0)', () => {
         activeProjectIndex.mockReturnValue({ projects: [], idx: -1 });
         endSwipe(makeEndTouch(-(SWIPE_COMMIT_PX + 1)));
-        expect(navigateToProjectByIndex).not.toHaveBeenCalled();
+        expect(navigateToProjectByName).not.toHaveBeenCalled();
     });
 });

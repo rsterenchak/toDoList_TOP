@@ -309,6 +309,9 @@ export function createProjectPicker(deps) {
         );
         if (header) header.focus();
         if (projectPickerIsOpen()) refreshPickerRunSpinners();
+        // The mobile header's stepping order skips collapsed folders, so
+        // refresh it (the #sideMa observer's writer) right away.
+        if (typeof updateFooterCounts === 'function') updateFooterCounts();
     }
 
     // Build the inline "create project" row that sits between the header and

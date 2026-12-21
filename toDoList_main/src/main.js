@@ -41,6 +41,7 @@ import {
     setTaskSort,
     readQueueWidthPref,
     writeQueueWidthPref,
+    getCollapsedFolders,
 } from './prefs.js';
 import {
     applyTheme,
@@ -81,7 +82,8 @@ import {
 import { createProjectPicker } from './projectPicker.js';
 import { createProjectByName, selectProjectRow, routeCreatedRepoProject } from './projectCreate.js';
 import { createProjRunSpinner } from './projRunSpinner.js';
-import { syncSidebarFolders, isRowFolderCollapsed } from './sidebarFolders.js';
+import { syncSidebarFolders, isRowFolderCollapsed, setFolderToggleHook } from './sidebarFolders.js';
+import { visibleProjectNames, projectNavHeaderState } from './projectNav.js';
 import { createViewSwitcher } from './viewSwitcher.js';
 import { createTaskSort } from './taskSort.js';
 import { createDesktopHeaderPlacement } from './desktopHeaderPlacement.js';
@@ -110,7 +112,7 @@ import { createMobileUpdatePill } from './mobileUpdatePill.js';
 import { wireStatusLabelDelegation, setReviewBadgeTapHandler, setAgentRouteBadgeTapHandler } from './todoStatus.js';
 import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget } from './taskFilter.js';
 import { dropFocusIntoMainView } from './viewFocusNav.js';
-import { updateAllProjectBadges, navigateToProjectByIndex } from './projectBadges.js';
+import { updateAllProjectBadges, navigateToProjectByIndex, navigateToProjectByName } from './projectBadges.js';
 import { prefersReducedMotion } from './dragDrop.js';
 import { applyDueUrgency, updateDuePillLabel } from './dueDate.js';
 import {
@@ -930,6 +932,10 @@ function component() {
         footDone,
         updateMobileProjHeader,
     });
+    // A drawer folder collapse toggle changes which projects the chevrons,
+    // swipe and "PROJECT n OF m" label step through, so refresh the header
+    // right away rather than waiting on a #sideMa mutation.
+    setFolderToggleHook(updateFooterCounts);
 
     // Construct the desktop project-picker dropdown subsystem. The picker's
     // DOM nodes are built above and injected here, along with the component()
@@ -2679,17 +2685,15 @@ function component() {
 
 
 
+    // The chevrons step through the visible order (collapsed folders'
+    // projects skipped — see activeProjectIndex) and select by name.
     mobileProjPrev.addEventListener('click', function() {
-        const projects = (listLogic.listProjectsArray && listLogic.listProjectsArray()) || [];
-        const activeName = mobileProjName.textContent || '';
-        const activeIdx  = activeName ? projects.indexOf(activeName) : -1;
-        if (activeIdx > 0) navigateToProjectByIndex(activeIdx - 1);
+        const { projects, idx: activeIdx } = activeProjectIndex();
+        if (activeIdx > 0) navigateToProjectByName(projects[activeIdx - 1]);
     });
     mobileProjNext.addEventListener('click', function() {
-        const projects = (listLogic.listProjectsArray && listLogic.listProjectsArray()) || [];
-        const activeName = mobileProjName.textContent || '';
-        const activeIdx  = activeName ? projects.indexOf(activeName) : -1;
-        if (activeIdx >= 0 && activeIdx < projects.length - 1) navigateToProjectByIndex(activeIdx + 1);
+        const { projects, idx: activeIdx } = activeProjectIndex();
+        if (activeIdx >= 0 && activeIdx < projects.length - 1) navigateToProjectByName(projects[activeIdx + 1]);
     });
 
     // ── swipe-on-title gesture (mobile only) ──
@@ -2718,9 +2722,17 @@ function component() {
         }, 200);
     }
 
-    function activeProjectIndex() {
+    // The stepping order shared by the chevrons, the title swipe and the
+    // header label: listLogic's flat order minus projects in a collapsed
+    // folder, with the active project always kept in place.
+    function visibleNavProjects(activeName) {
         const projects = (listLogic.listProjectsArray && listLogic.listProjectsArray()) || [];
+        return visibleProjectNames(projects, listLogic.getProjectFolder, getCollapsedFolders(), activeName);
+    }
+
+    function activeProjectIndex() {
         const activeName = mobileProjName.textContent || '';
+        const projects = visibleNavProjects(activeName);
         return { projects: projects, idx: activeName ? projects.indexOf(activeName) : -1 };
     }
 
@@ -2784,12 +2796,10 @@ function component() {
     // mutation on #sideMa alone — driving disabled off authoritative
     // state keeps the boundaries honest.
     function updateMobileProjHeader(activeName, open, done) {
-        const projects = (listLogic.listProjectsArray && listLogic.listProjectsArray()) || [];
-        const total = projects.length;
-        const activeIdx = activeName ? projects.indexOf(activeName) : -1;
+        const nav = projectNavHeaderState(visibleNavProjects(activeName), activeName);
 
-        if (total > 0 && activeIdx >= 0) {
-            mobileProjLabel.textContent = 'PROJECT ' + (activeIdx + 1) + ' OF ' + total;
+        if (nav.label) {
+            mobileProjLabel.textContent = nav.label;
             mobileProjName.textContent  = activeName;
             // Counts for both surfaces: mobile left-column line + desktop badge.
             mobileProjCounts.textContent = open + ' open · ' + done + ' done';
@@ -2808,8 +2818,8 @@ function component() {
             applyProjectAccent(mobileProjHeader, null);
         }
 
-        const atStart = activeIdx <= 0;
-        const atEnd   = activeIdx < 0 || activeIdx >= total - 1;
+        const atStart = nav.atStart;
+        const atEnd   = nav.atEnd;
         mobileProjPrev.disabled = atStart;
         mobileProjNext.disabled = atEnd;
         mobileProjPrev.setAttribute('aria-disabled', atStart ? 'true' : 'false');
