@@ -56,3 +56,25 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/todoMdViewer.js`, `toDoList_main/src/taskFilter.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/taskFilterAcceptAll.test.js`, `toDoList_main/tests/todoMdViewerStripAccept.test.js`
   - Verify: 1300x900, 390x844 → /
   <!-- id: 15f8d69a-5e63-4d42-b721-ec82b11225a9 -->
+
+- [ ] **[MEDIUM]** Add a "New repo" mode to the Onboard dialog that creates the repo and its project
+  - Type: feature
+  - Description: Onboarding only works on a repo that already exists. The Worker's onboard route now accepts `create_from` (owner/template-x) and `app_name`, and the onboard workflow creates the repo from that template, renames the app, then onboards it. Add the form for it to `showOnboardModal` in `toDoList_main/src/inject.js`, and have a finished create also make the Void project.
+  - Behavior:
+    1. Add a two-segment radiogroup `#injectOnboardModeControl` at the top of the dialog body, "Existing repo" (default) and "New repo", styled like `#injectOnboardPurposeControl`. Existing mode is the dialog exactly as it is today.
+    2. In New repo mode: the repository field's label reads "New repository (owner/name)"; a "Start from" select `#injectOnboardTemplateSelect` lists a constant `NEW_REPO_TEMPLATES` (iOS app → `template-ios`, needs an app name; Static site → `template-served-from-source`; Console (.NET) → `template-console`; Desktop (.NET) → `template-desktop`; SQL → `template-sql`; Docs only → `template-repo-only`), iOS first and selected; an "App name" input `#injectOnboardAppNameInput` shows only for a template that needs one, prefilled from the repo name with every character outside letters, digits and underscores replaced by `_` until the user edits it; Purpose stays. Hide the Shape select, the Refresh control, the Check button and the preflight verdict, since nothing exists to inspect. The primary button reads "Create & onboard".
+    3. Validate before sending: owner/name shape, the repo not already in `cachedTargets`, and the app name matching `^[A-Za-z][A-Za-z0-9_]*$`, with the message "Letters, digits and underscores, starting with a letter" in the existing inline error style. Inputs use a 16px font on mobile.
+    4. `onboardRepo` takes an optional fifth argument `{ createFrom, appName }` and adds `create_from` (the typed owner + `/` + the template name) and `app_name` to the payload only when creating; shape is sent as `auto` and refresh as `none`.
+    5. A create takes longer than an onboard, so `startOnboardPoll` accepts a max-attempts option and a create uses 45 attempts (about 3 minutes) instead of 15; the pending placeholder row reads "Creating…".
+    6. When the poll finds the new target row for a create, call a hook registered through a new `setOnboardCreatedHook(fn)` with the target. Register it in `main.js` (which can import `projectCreate.js` without a cycle): if no project has the repo's name, call `createProjectByName(name)`; then, when that project has no target, `listLogic.setProjectTargetId(name, target.id)`; a same-named project already routed elsewhere is left alone. Refresh the inject buttons afterwards.
+    7. Add `'ios'` to the Existing-mode shape array after `'maui'` (the Worker already accepts it).
+  - Acceptance criteria:
+    - Existing mode sends the same payload as before, with no `create_from` or `app_name` keys.
+    - New repo mode with `rsterenchak/TrailNotes` and the iOS template sends `create_from: 'rsterenchak/template-ios'`, `app_name: 'TrailNotes'`, `shape: 'auto'`, `refresh: 'none'`.
+    - Switching modes keeps the typed repository and purpose, and the dialog still closes by its close button, the backdrop and Escape.
+    - After the target row appears, a project named after the repo exists and is routed to it, and nothing is created for a plain onboard.
+    - Tests in `onboardCreateRepo.test.js` cover the payloads, each validation message, the app-name prefill, the longer poll, and the three hook cases (no project, unrouted project, project routed elsewhere).
+    - At 1300x900 and 390x844 with the dialog in New repo mode, the mode switch, three fields, Purpose and the button fit without overflow or a horizontal scrollbar.
+  - File: `toDoList_main/src/inject.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/onboardCreateRepo.test.js`
+  - Verify: 1300x900, 390x844 → /
+  <!-- id: 35a58bdc-2cb5-4886-a585-1e8b01625542 -->
