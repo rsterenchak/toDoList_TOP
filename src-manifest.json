@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T10:13:09.261Z",
-  "sha": "d1c1fcafd73de97b2dbbdaffc796ed2fca2e5628",
+  "generatedAt": "2026-12-21T10:40:37.924Z",
+  "sha": "a8376c94ad300aaa708720bebb911bc4e1fc2a60",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -73,6 +73,7 @@
     "projectBadges.js",
     "projectCreate.js",
     "projectMenu.js",
+    "projectNav.js",
     "projectPicker.js",
     "projectRow.js",
     "publishedBase.js",
@@ -135,11 +136,11 @@
       "selector": "#addProj",
       "label": "Add Proj",
       "file": "main.js",
-      "line": 270,
+      "line": 272,
       "files": [
         {
           "file": "main.js",
-          "line": 270
+          "line": 272
         },
         {
           "file": "style.css",
@@ -779,11 +780,11 @@
       "selector": "#bulkDescActions",
       "label": "Bulk Desc Actions",
       "file": "main.js",
-      "line": 1266,
+      "line": 1272,
       "files": [
         {
           "file": "main.js",
-          "line": 1266
+          "line": 1272
         },
         {
           "file": "style.css",
@@ -811,11 +812,11 @@
       "selector": "#changelogDot",
       "label": "Changelog Dot",
       "file": "main.js",
-      "line": 667,
+      "line": 669,
       "files": [
         {
           "file": "main.js",
-          "line": 667
+          "line": 669
         },
         {
           "file": "style.css",
@@ -1015,11 +1016,11 @@
       "selector": "#chatCollapseButton",
       "label": "Chat Collapse Button",
       "file": "main.js",
-      "line": 581,
+      "line": 583,
       "files": [
         {
           "file": "main.js",
-          "line": 581
+          "line": 583
         },
         {
           "file": "style.css",
@@ -1031,11 +1032,11 @@
       "selector": "#chatExpandButton",
       "label": "Chat Expand Button",
       "file": "main.js",
-      "line": 586,
+      "line": 588,
       "files": [
         {
           "file": "main.js",
-          "line": 586
+          "line": 588
         },
         {
           "file": "style.css",
@@ -2315,11 +2316,11 @@
       "selector": "#descDetailPane",
       "label": "Desc Detail Pane",
       "file": "main.js",
-      "line": 712,
+      "line": 714,
       "files": [
         {
           "file": "main.js",
-          "line": 712
+          "line": 714
         },
         {
           "file": "style.css",
@@ -2863,11 +2864,11 @@
       "selector": "#desktopChatPane",
       "label": "Desktop Chat Pane",
       "file": "main.js",
-      "line": 570,
+      "line": 572,
       "files": [
         {
           "file": "main.js",
-          "line": 570
+          "line": 572
         },
         {
           "file": "style.css",
@@ -2879,11 +2880,11 @@
       "selector": "#drawerFooter",
       "label": "Drawer Footer",
       "file": "main.js",
-      "line": 1662,
+      "line": 1668,
       "files": [
         {
           "file": "main.js",
-          "line": 1662
+          "line": 1668
         },
         {
           "file": "style.css",
@@ -2895,11 +2896,11 @@
       "selector": "#drawerFooterCount",
       "label": "Drawer Footer Count",
       "file": "main.js",
-      "line": 1667,
+      "line": 1673,
       "files": [
         {
           "file": "main.js",
-          "line": 1667
+          "line": 1673
         },
         {
           "file": "style.css",
@@ -2911,11 +2912,11 @@
       "selector": "#drawerFooterVersion",
       "label": "Drawer Footer Version",
       "file": "main.js",
-      "line": 1664,
+      "line": 1670,
       "files": [
         {
           "file": "main.js",
-          "line": 1664
+          "line": 1670
         },
         {
           "file": "style.css",
@@ -2927,11 +2928,11 @@
       "selector": "#drawerSettingsBtn",
       "label": "Drawer Settings Btn",
       "file": "main.js",
-      "line": 1601,
+      "line": 1607,
       "files": [
         {
           "file": "main.js",
-          "line": 1601
+          "line": 1607
         },
         {
           "file": "style.css",
@@ -2943,11 +2944,11 @@
       "selector": "#drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1619,
+      "line": 1625,
       "files": [
         {
           "file": "main.js",
-          "line": 1619
+          "line": 1625
         }
       ]
     },
@@ -2955,11 +2956,11 @@
       "selector": "#drawerSettingsBtnWrap",
       "label": "Drawer Settings Btn Wrap",
       "file": "main.js",
-      "line": 1658,
+      "line": 1664,
       "files": [
         {
           "file": "main.js",
-          "line": 1658
+          "line": 1664
         },
         {
           "file": "style.css",
@@ -3091,11 +3092,11 @@
       "selector": "#focusModeToggle",
       "label": "Focus Mode Toggle",
       "file": "main.js",
-      "line": 408,
+      "line": 410,
       "files": [
         {
           "file": "main.js",
-          "line": 408
+          "line": 410
         },
         {
           "file": "style.css",
@@ -3107,11 +3108,11 @@
       "selector": "#footBar",
       "label": "Foot Bar",
       "file": "main.js",
-      "line": 248,
+      "line": 250,
       "files": [
         {
           "file": "main.js",
-          "line": 248
+          "line": 250
         },
         {
           "file": "style.css",
@@ -3123,11 +3124,11 @@
       "selector": "#footCounts",
       "label": "Foot Counts",
       "file": "main.js",
-      "line": 685,
+      "line": 687,
       "files": [
         {
           "file": "main.js",
-          "line": 685
+          "line": 687
         },
         {
           "file": "style.css",
@@ -3139,11 +3140,11 @@
       "selector": "#footDone",
       "label": "Foot Done",
       "file": "main.js",
-      "line": 687,
+      "line": 689,
       "files": [
         {
           "file": "main.js",
-          "line": 687
+          "line": 689
         },
         {
           "file": "style.css",
@@ -3155,11 +3156,11 @@
       "selector": "#footOpen",
       "label": "Foot Open",
       "file": "main.js",
-      "line": 686,
+      "line": 688,
       "files": [
         {
           "file": "main.js",
-          "line": 686
+          "line": 688
         },
         {
           "file": "style.css",
@@ -3171,11 +3172,11 @@
       "selector": "#footVersion",
       "label": "Foot Version",
       "file": "main.js",
-      "line": 656,
+      "line": 658,
       "files": [
         {
           "file": "main.js",
-          "line": 656
+          "line": 658
         },
         {
           "file": "style.css",
@@ -3187,11 +3188,11 @@
       "selector": "#footVersionLabel",
       "label": "Foot Version Label",
       "file": "main.js",
-      "line": 663,
+      "line": 665,
       "files": [
         {
           "file": "main.js",
-          "line": 663
+          "line": 665
         },
         {
           "file": "style.css",
@@ -4311,11 +4312,11 @@
       "selector": "#mainBar",
       "label": "Main Bar",
       "file": "main.js",
-      "line": 251,
+      "line": 253,
       "files": [
         {
           "file": "main.js",
-          "line": 251
+          "line": 253
         },
         {
           "file": "style.css",
@@ -4327,11 +4328,11 @@
       "selector": "#mainList",
       "label": "Main List",
       "file": "main.js",
-      "line": 279,
+      "line": 281,
       "files": [
         {
           "file": "main.js",
-          "line": 279
+          "line": 281
         },
         {
           "file": "style.css",
@@ -4343,11 +4344,11 @@
       "selector": "#mainSec",
       "label": "Main Sec",
       "file": "main.js",
-      "line": 247,
+      "line": 249,
       "files": [
         {
           "file": "main.js",
-          "line": 247
+          "line": 249
         },
         {
           "file": "style.css",
@@ -4359,11 +4360,11 @@
       "selector": "#mainSplit",
       "label": "Main Split",
       "file": "main.js",
-      "line": 567,
+      "line": 569,
       "files": [
         {
           "file": "main.js",
-          "line": 567
+          "line": 569
         },
         {
           "file": "style.css",
@@ -4503,11 +4504,11 @@
       "selector": "#mobileProjChevCol",
       "label": "Mobile Proj Chev Col",
       "file": "main.js",
-      "line": 810,
+      "line": 812,
       "files": [
         {
           "file": "main.js",
-          "line": 810
+          "line": 812
         },
         {
           "file": "style.css",
@@ -4519,11 +4520,11 @@
       "selector": "#mobileProjChevron",
       "label": "Mobile Proj Chevron",
       "file": "main.js",
-      "line": 835,
+      "line": 837,
       "files": [
         {
           "file": "main.js",
-          "line": 835
+          "line": 837
         }
       ]
     },
@@ -4531,11 +4532,11 @@
       "selector": "#mobileProjCountBadge",
       "label": "Mobile Proj Count Badge",
       "file": "main.js",
-      "line": 856,
+      "line": 858,
       "files": [
         {
           "file": "main.js",
-          "line": 856
+          "line": 858
         }
       ]
     },
@@ -4543,11 +4544,11 @@
       "selector": "#mobileProjCounts",
       "label": "Mobile Proj Counts",
       "file": "main.js",
-      "line": 808,
+      "line": 810,
       "files": [
         {
           "file": "main.js",
-          "line": 808
+          "line": 810
         },
         {
           "file": "style.css",
@@ -4559,11 +4560,11 @@
       "selector": "#mobileProjHeader",
       "label": "Mobile Proj Header",
       "file": "main.js",
-      "line": 801,
+      "line": 803,
       "files": [
         {
           "file": "main.js",
-          "line": 801
+          "line": 803
         },
         {
           "file": "style.css",
@@ -4575,11 +4576,11 @@
       "selector": "#mobileProjLabel",
       "label": "Mobile Proj Label",
       "file": "main.js",
-      "line": 802,
+      "line": 804,
       "files": [
         {
           "file": "main.js",
-          "line": 802
+          "line": 804
         },
         {
           "file": "style.css",
@@ -4591,11 +4592,11 @@
       "selector": "#mobileProjMain",
       "label": "Mobile Proj Main",
       "file": "main.js",
-      "line": 809,
+      "line": 811,
       "files": [
         {
           "file": "main.js",
-          "line": 809
+          "line": 811
         },
         {
           "file": "style.css",
@@ -4607,11 +4608,11 @@
       "selector": "#mobileProjName",
       "label": "Mobile Proj Name",
       "file": "main.js",
-      "line": 805,
+      "line": 807,
       "files": [
         {
           "file": "main.js",
-          "line": 805
+          "line": 807
         },
         {
           "file": "style.css",
@@ -4623,11 +4624,11 @@
       "selector": "#mobileProjNext",
       "label": "Mobile Proj Next",
       "file": "main.js",
-      "line": 806,
+      "line": 808,
       "files": [
         {
           "file": "main.js",
-          "line": 806
+          "line": 808
         }
       ]
     },
@@ -4635,11 +4636,11 @@
       "selector": "#mobileProjPill",
       "label": "Mobile Proj Pill",
       "file": "main.js",
-      "line": 861,
+      "line": 863,
       "files": [
         {
           "file": "main.js",
-          "line": 861
+          "line": 863
         },
         {
           "file": "style.css",
@@ -4651,11 +4652,11 @@
       "selector": "#mobileProjPrev",
       "label": "Mobile Proj Prev",
       "file": "main.js",
-      "line": 804,
+      "line": 806,
       "files": [
         {
           "file": "main.js",
-          "line": 804
+          "line": 806
         }
       ]
     },
@@ -4663,11 +4664,11 @@
       "selector": "#mobileProjRunSpinner",
       "label": "Mobile Proj Run Spinner",
       "file": "main.js",
-      "line": 874,
+      "line": 876,
       "files": [
         {
           "file": "main.js",
-          "line": 874
+          "line": 876
         },
         {
           "file": "style.css",
@@ -4679,11 +4680,11 @@
       "selector": "#mobileProjStats",
       "label": "Mobile Proj Stats",
       "file": "main.js",
-      "line": 807,
+      "line": 809,
       "files": [
         {
           "file": "main.js",
-          "line": 807
+          "line": 809
         },
         {
           "file": "style.css",
@@ -4695,11 +4696,11 @@
       "selector": "#mobileProjTitleRow",
       "label": "Mobile Proj Title Row",
       "file": "main.js",
-      "line": 803,
+      "line": 805,
       "files": [
         {
           "file": "main.js",
-          "line": 803
+          "line": 805
         },
         {
           "file": "style.css",
@@ -4711,11 +4712,11 @@
       "selector": "#mobileSidebarClose",
       "label": "Mobile Sidebar Close",
       "file": "main.js",
-      "line": 1247,
+      "line": 1253,
       "files": [
         {
           "file": "main.js",
-          "line": 1247
+          "line": 1253
         },
         {
           "file": "style.css",
@@ -5023,11 +5024,11 @@
       "selector": "#musicToggle",
       "label": "Music Toggle",
       "file": "main.js",
-      "line": 358,
+      "line": 360,
       "files": [
         {
           "file": "main.js",
-          "line": 358
+          "line": 360
         },
         {
           "file": "style.css",
@@ -5039,11 +5040,11 @@
       "selector": "#navBar",
       "label": "Nav Bar",
       "file": "main.js",
-      "line": 246,
+      "line": 248,
       "files": [
         {
           "file": "main.js",
-          "line": 246
+          "line": 248
         },
         {
           "file": "style.css",
@@ -5083,11 +5084,11 @@
       "selector": "#outerContainer",
       "label": "Outer Container",
       "file": "main.js",
-      "line": 245,
+      "line": 247,
       "files": [
         {
           "file": "main.js",
-          "line": 245
+          "line": 247
         },
         {
           "file": "style.css",
@@ -5315,11 +5316,11 @@
       "selector": "#pomodoroToggle",
       "label": "Pomodoro Toggle",
       "file": "main.js",
-      "line": 322,
+      "line": 324,
       "files": [
         {
           "file": "main.js",
-          "line": 322
+          "line": 324
         },
         {
           "file": "style.css",
@@ -5331,11 +5332,11 @@
       "selector": "#projButton",
       "label": "Proj Button",
       "file": "main.js",
-      "line": 271,
+      "line": 273,
       "files": [
         {
           "file": "main.js",
-          "line": 271
+          "line": 273
         },
         {
           "file": "style.css",
@@ -5347,11 +5348,11 @@
       "selector": "#projChild",
       "label": "Proj Child",
       "file": "main.js",
-      "line": 2248,
+      "line": 2254,
       "files": [
         {
           "file": "main.js",
-          "line": 2248
+          "line": 2254
         },
         {
           "file": "sidebarFolders.js",
@@ -5383,11 +5384,11 @@
       "selector": "#projInput",
       "label": "Proj Input",
       "file": "main.js",
-      "line": 2256,
+      "line": 2262,
       "files": [
         {
           "file": "main.js",
-          "line": 2256
+          "line": 2262
         },
         {
           "file": "sidebarFolders.js",
@@ -5403,11 +5404,11 @@
       "selector": "#projRowContextMenu",
       "label": "Proj Row Context Menu",
       "file": "projectPicker.js",
-      "line": 808,
+      "line": 811,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 808
+          "line": 811
         },
         {
           "file": "style.css",
@@ -5431,11 +5432,11 @@
       "selector": "#projectPickerDropdown",
       "label": "Project Picker Dropdown",
       "file": "main.js",
-      "line": 917,
+      "line": 919,
       "files": [
         {
           "file": "main.js",
-          "line": 917
+          "line": 919
         },
         {
           "file": "style.css",
@@ -5667,11 +5668,11 @@
       "selector": "#queueResizeHandle",
       "label": "Queue Resize Handle",
       "file": "main.js",
-      "line": 725,
+      "line": 727,
       "files": [
         {
           "file": "main.js",
-          "line": 725
+          "line": 727
         },
         {
           "file": "style.css",
@@ -6323,11 +6324,11 @@
       "selector": "#settingsToggle",
       "label": "Settings Toggle",
       "file": "main.js",
-      "line": 459,
+      "line": 461,
       "files": [
         {
           "file": "main.js",
-          "line": 459
+          "line": 461
         },
         {
           "file": "style.css",
@@ -6351,11 +6352,11 @@
       "selector": "#sideBar",
       "label": "Side Bar",
       "file": "main.js",
-      "line": 250,
+      "line": 252,
       "files": [
         {
           "file": "main.js",
-          "line": 250
+          "line": 252
         },
         {
           "file": "style.css",
@@ -6367,11 +6368,11 @@
       "selector": "#sideMa",
       "label": "Side Ma",
       "file": "main.js",
-      "line": 268,
+      "line": 270,
       "files": [
         {
           "file": "main.js",
-          "line": 268
+          "line": 270
         },
         {
           "file": "style.css",
@@ -6383,11 +6384,11 @@
       "selector": "#sideTit",
       "label": "Side Tit",
       "file": "main.js",
-      "line": 267,
+      "line": 269,
       "files": [
         {
           "file": "main.js",
-          "line": 267
+          "line": 269
         },
         {
           "file": "style.css",
@@ -6399,11 +6400,11 @@
       "selector": "#sidebarBottom",
       "label": "Sidebar Bottom",
       "file": "main.js",
-      "line": 766,
+      "line": 768,
       "files": [
         {
           "file": "main.js",
-          "line": 766
+          "line": 768
         },
         {
           "file": "style.css",
@@ -6415,11 +6416,11 @@
       "selector": "#sidebarOverlay",
       "label": "Sidebar Overlay",
       "file": "main.js",
-      "line": 295,
+      "line": 297,
       "files": [
         {
           "file": "main.js",
-          "line": 295
+          "line": 297
         },
         {
           "file": "style.css",
@@ -6431,11 +6432,11 @@
       "selector": "#sidebarToggle",
       "label": "Sidebar Toggle",
       "file": "main.js",
-      "line": 290,
+      "line": 292,
       "files": [
         {
           "file": "main.js",
-          "line": 290
+          "line": 292
         },
         {
           "file": "style.css",
@@ -6447,11 +6448,11 @@
       "selector": "#sidebarTop",
       "label": "Sidebar Top",
       "file": "main.js",
-      "line": 765,
+      "line": 767,
       "files": [
         {
           "file": "main.js",
-          "line": 765
+          "line": 767
         },
         {
           "file": "style.css",
@@ -6663,11 +6664,11 @@
       "selector": "#structureView",
       "label": "Structure View",
       "file": "main.js",
-      "line": 1149,
+      "line": 1155,
       "files": [
         {
           "file": "main.js",
-          "line": 1149
+          "line": 1155
         },
         {
           "file": "style.css",
@@ -6707,11 +6708,11 @@
       "selector": "#taskRefreshBtn",
       "label": "Task Refresh Btn",
       "file": "main.js",
-      "line": 3958,
+      "line": 3968,
       "files": [
         {
           "file": "main.js",
-          "line": 3958
+          "line": 3968
         },
         {
           "file": "style.css",
@@ -6723,11 +6724,11 @@
       "selector": "#taskSortBtn",
       "label": "Task Sort Btn",
       "file": "main.js",
-      "line": 1284,
+      "line": 1290,
       "files": [
         {
           "file": "main.js",
-          "line": 1284
+          "line": 1290
         },
         {
           "file": "style.css",
@@ -6739,11 +6740,11 @@
       "selector": "#taskSortBtnMobile",
       "label": "Task Sort Btn Mobile",
       "file": "main.js",
-      "line": 1321,
+      "line": 1327,
       "files": [
         {
           "file": "main.js",
-          "line": 1321
+          "line": 1327
         },
         {
           "file": "style.css",
@@ -7159,11 +7160,11 @@
       "selector": "#understandingView",
       "label": "Understanding View",
       "file": "main.js",
-      "line": 1155,
+      "line": 1161,
       "files": [
         {
           "file": "main.js",
-          "line": 1155
+          "line": 1161
         },
         {
           "file": "style.css",
@@ -7399,11 +7400,11 @@
       "selector": "#usageSpendToggle",
       "label": "Usage Spend Toggle",
       "file": "main.js",
-      "line": 439,
+      "line": 441,
       "files": [
         {
           "file": "main.js",
-          "line": 439
+          "line": 441
         },
         {
           "file": "style.css",
@@ -7415,11 +7416,11 @@
       "selector": "#viewPillProjects",
       "label": "View Pill Projects",
       "file": "main.js",
-      "line": 1037,
+      "line": 1043,
       "files": [
         {
           "file": "main.js",
-          "line": 1037
+          "line": 1043
         },
         {
           "file": "style.css",
@@ -7431,11 +7432,11 @@
       "selector": "#viewPillStructure",
       "label": "View Pill Structure",
       "file": "main.js",
-      "line": 1063,
+      "line": 1069,
       "files": [
         {
           "file": "main.js",
-          "line": 1063
+          "line": 1069
         },
         {
           "file": "style.css",
@@ -7447,11 +7448,11 @@
       "selector": "#viewPillUnderstanding",
       "label": "View Pill Understanding",
       "file": "main.js",
-      "line": 1080,
+      "line": 1086,
       "files": [
         {
           "file": "main.js",
-          "line": 1080
+          "line": 1086
         },
         {
           "file": "style.css",
@@ -7463,11 +7464,11 @@
       "selector": "#viewSwitcher",
       "label": "View Switcher",
       "file": "main.js",
-      "line": 1032,
+      "line": 1038,
       "files": [
         {
           "file": "main.js",
-          "line": 1032
+          "line": 1038
         },
         {
           "file": "style.css",
@@ -8743,11 +8744,11 @@
       "selector": ".agentNoRepoMarker",
       "label": "Agent No Repo Marker",
       "file": "main.js",
-      "line": 1072,
+      "line": 1078,
       "files": [
         {
           "file": "main.js",
-          "line": 1072
+          "line": 1078
         },
         {
           "file": "mobileUtilitySheet.js",
@@ -9199,11 +9200,11 @@
       "selector": ".agentWorkingMarker",
       "label": "Agent Working Marker",
       "file": "main.js",
-      "line": 1050,
+      "line": 1056,
       "files": [
         {
           "file": "main.js",
-          "line": 1050
+          "line": 1056
         },
         {
           "file": "mobileUtilitySheet.js",
@@ -9787,11 +9788,11 @@
       "selector": ".bulkDescBtn",
       "label": "Bulk Desc Btn",
       "file": "main.js",
-      "line": 1285,
+      "line": 1291,
       "files": [
         {
           "file": "main.js",
-          "line": 1285
+          "line": 1291
         },
         {
           "file": "style.css",
@@ -9803,11 +9804,11 @@
       "selector": ".bulkDescCaret",
       "label": "Bulk Desc Caret",
       "file": "main.js",
-      "line": 1291,
+      "line": 1297,
       "files": [
         {
           "file": "main.js",
-          "line": 1291
+          "line": 1297
         },
         {
           "file": "style.css",
@@ -9819,11 +9820,11 @@
       "selector": ".bulkDescLabel",
       "label": "Bulk Desc Label",
       "file": "main.js",
-      "line": 1289,
+      "line": 1295,
       "files": [
         {
           "file": "main.js",
-          "line": 1289
+          "line": 1295
         }
       ]
     },
@@ -12879,11 +12880,11 @@
       "selector": ".clockIcon",
       "label": "Clock Icon",
       "file": "main.js",
-      "line": 332,
+      "line": 334,
       "files": [
         {
           "file": "main.js",
-          "line": 332
+          "line": 334
         }
       ]
     },
@@ -12891,11 +12892,11 @@
       "selector": ".clockIconHand",
       "label": "Clock Icon Hand",
       "file": "main.js",
-      "line": 337,
+      "line": 339,
       "files": [
         {
           "file": "main.js",
-          "line": 337
+          "line": 339
         },
         {
           "file": "style.css",
@@ -15291,11 +15292,11 @@
       "selector": ".descDetailEmpty",
       "label": "Desc Detail Empty",
       "file": "main.js",
-      "line": 715,
+      "line": 717,
       "files": [
         {
           "file": "main.js",
-          "line": 715
+          "line": 717
         },
         {
           "file": "style.css",
@@ -16791,11 +16792,11 @@
       "selector": ".drawerSettingsBtnLabel",
       "label": "Drawer Settings Btn Label",
       "file": "main.js",
-      "line": 1607,
+      "line": 1613,
       "files": [
         {
           "file": "main.js",
-          "line": 1607
+          "line": 1613
         },
         {
           "file": "style.css",
@@ -16807,11 +16808,11 @@
       "selector": ".drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1620,
+      "line": 1626,
       "files": [
         {
           "file": "main.js",
-          "line": 1620
+          "line": 1626
         },
         {
           "file": "style.css",
@@ -17767,11 +17768,11 @@
       "selector": ".focusModeIcon",
       "label": "Focus Mode Icon",
       "file": "main.js",
-      "line": 416,
+      "line": 418,
       "files": [
         {
           "file": "main.js",
-          "line": 416
+          "line": 418
         }
       ]
     },
@@ -18731,11 +18732,11 @@
       "selector": ".gearIcon",
       "label": "Gear Icon",
       "file": "main.js",
-      "line": 471,
+      "line": 473,
       "files": [
         {
           "file": "main.js",
-          "line": 471
+          "line": 473
         },
         {
           "file": "style.css",
@@ -20051,11 +20052,11 @@
       "selector": ".mobileProjChev",
       "label": "Mobile Proj Chev",
       "file": "main.js",
-      "line": 814,
+      "line": 816,
       "files": [
         {
           "file": "main.js",
-          "line": 814
+          "line": 816
         },
         {
           "file": "style.css",
@@ -20067,11 +20068,11 @@
       "selector": ".mobileProjCountBadge",
       "label": "Mobile Proj Count Badge",
       "file": "main.js",
-      "line": 857,
+      "line": 859,
       "files": [
         {
           "file": "main.js",
-          "line": 857
+          "line": 859
         },
         {
           "file": "style.css",
@@ -20083,11 +20084,11 @@
       "selector": ".mobileProjDropdownChev",
       "label": "Mobile Proj Dropdown Chev",
       "file": "main.js",
-      "line": 836,
+      "line": 838,
       "files": [
         {
           "file": "main.js",
-          "line": 836
+          "line": 838
         },
         {
           "file": "style.css",
@@ -20099,11 +20100,11 @@
       "selector": ".mobileProjRunSpinner",
       "label": "Mobile Proj Run Spinner",
       "file": "main.js",
-      "line": 875,
+      "line": 877,
       "files": [
         {
           "file": "main.js",
-          "line": 875
+          "line": 877
         },
         {
           "file": "style.css",
@@ -21123,11 +21124,11 @@
       "selector": ".musicVizBars",
       "label": "Music Viz Bars",
       "file": "main.js",
-      "line": 369,
+      "line": 371,
       "files": [
         {
           "file": "main.js",
-          "line": 369
+          "line": 371
         },
         {
           "file": "style.css",
@@ -21819,11 +21820,11 @@
       "selector": ".pomodoroCountdownInline",
       "label": "Pomodoro Countdown Inline",
       "file": "main.js",
-      "line": 343,
+      "line": 345,
       "files": [
         {
           "file": "main.js",
-          "line": 343
+          "line": 345
         },
         {
           "file": "style.css",
@@ -22027,11 +22028,11 @@
       "selector": ".projBadge",
       "label": "Proj Badge",
       "file": "main.js",
-      "line": 2268,
+      "line": 2274,
       "files": [
         {
           "file": "main.js",
-          "line": 2268
+          "line": 2274
         },
         {
           "file": "style.css",
@@ -22131,7 +22132,7 @@
         },
         {
           "file": "projectPicker.js",
-          "line": 960
+          "line": 963
         },
         {
           "file": "style.css",
@@ -22143,11 +22144,11 @@
       "selector": ".projContextFolderInputRow",
       "label": "Proj Context Folder Input Row",
       "file": "projectPicker.js",
-      "line": 1004,
+      "line": 1007,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 1004
+          "line": 1007
         },
         {
           "file": "style.css",
@@ -22167,7 +22168,7 @@
         },
         {
           "file": "projectPicker.js",
-          "line": 954
+          "line": 957
         },
         {
           "file": "style.css",
@@ -22187,7 +22188,7 @@
         },
         {
           "file": "projectPicker.js",
-          "line": 818
+          "line": 821
         },
         {
           "file": "style.css",
@@ -22207,7 +22208,7 @@
         },
         {
           "file": "projectPicker.js",
-          "line": 938
+          "line": 941
         },
         {
           "file": "style.css",
@@ -22219,11 +22220,11 @@
       "selector": ".projFolderContextMenu",
       "label": "Proj Folder Context Menu",
       "file": "projectPicker.js",
-      "line": 1051,
+      "line": 1054,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 1051
+          "line": 1054
         }
       ]
     },
@@ -22247,11 +22248,11 @@
       "selector": ".projQuestionCount",
       "label": "Proj Question Count",
       "file": "main.js",
-      "line": 3389,
+      "line": 3399,
       "files": [
         {
           "file": "main.js",
-          "line": 3389
+          "line": 3399
         },
         {
           "file": "style.css",
@@ -22323,11 +22324,11 @@
       "selector": ".projectPickerCreateAdorn",
       "label": "Project Picker Create Adorn",
       "file": "projectPicker.js",
-      "line": 335,
+      "line": 338,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 335
+          "line": 338
         },
         {
           "file": "style.css",
@@ -22339,11 +22340,11 @@
       "selector": ".projectPickerCreateCard",
       "label": "Project Picker Create Card",
       "file": "projectPicker.js",
-      "line": 332,
+      "line": 335,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 332
+          "line": 335
         },
         {
           "file": "style.css",
@@ -22355,11 +22356,11 @@
       "selector": ".projectPickerCreateConfirm",
       "label": "Project Picker Create Confirm",
       "file": "projectPicker.js",
-      "line": 347,
+      "line": 350,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 347
+          "line": 350
         },
         {
           "file": "style.css",
@@ -22371,11 +22372,11 @@
       "selector": ".projectPickerCreateInput",
       "label": "Project Picker Create Input",
       "file": "projectPicker.js",
-      "line": 341,
+      "line": 344,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 341
+          "line": 344
         },
         {
           "file": "style.css",
@@ -22387,11 +22388,11 @@
       "selector": ".projectPickerCreateRow",
       "label": "Project Picker Create Row",
       "file": "projectPicker.js",
-      "line": 324,
+      "line": 327,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 324
+          "line": 327
         },
         {
           "file": "style.css",
@@ -22527,11 +22528,11 @@
       "selector": ".projectPickerRenameInput",
       "label": "Project Picker Rename Input",
       "file": "projectPicker.js",
-      "line": 465,
+      "line": 468,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 465
+          "line": 468
         },
         {
           "file": "style.css",
@@ -22559,11 +22560,11 @@
       "selector": ".projectPickerRowMore",
       "label": "Project Picker Row More",
       "file": "projectPicker.js",
-      "line": 1208,
+      "line": 1211,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 1208
+          "line": 1211
         },
         {
           "file": "style.css",
@@ -23135,11 +23136,11 @@
       "selector": ".refreshSplashGlyph",
       "label": "Refresh Splash Glyph",
       "file": "main.js",
-      "line": 3860,
+      "line": 3870,
       "files": [
         {
           "file": "main.js",
-          "line": 3860
+          "line": 3870
         },
         {
           "file": "template.html",
@@ -25087,11 +25088,11 @@
       "selector": ".spendIcon",
       "label": "Spend Icon",
       "file": "main.js",
-      "line": 447,
+      "line": 449,
       "files": [
         {
           "file": "main.js",
-          "line": 447
+          "line": 449
         }
       ]
     },
@@ -27931,11 +27932,11 @@
       "selector": ".swipeCompleteFlash",
       "label": "Swipe Complete Flash",
       "file": "main.js",
-      "line": 3103,
+      "line": 3113,
       "files": [
         {
           "file": "main.js",
-          "line": 3103
+          "line": 3113
         },
         {
           "file": "style.css",
@@ -27947,11 +27948,11 @@
       "selector": ".swipeCompleteFlashCheck",
       "label": "Swipe Complete Flash Check",
       "file": "main.js",
-      "line": 3108,
+      "line": 3118,
       "files": [
         {
           "file": "main.js",
-          "line": 3108
+          "line": 3118
         },
         {
           "file": "style.css",
@@ -27963,11 +27964,11 @@
       "selector": ".swipeCompleteFlashRipple",
       "label": "Swipe Complete Flash Ripple",
       "file": "main.js",
-      "line": 3106,
+      "line": 3116,
       "files": [
         {
           "file": "main.js",
-          "line": 3106
+          "line": 3116
         },
         {
           "file": "style.css",
@@ -28323,11 +28324,11 @@
       "selector": ".taskRefreshBtnGlyph",
       "label": "Task Refresh Btn Glyph",
       "file": "main.js",
-      "line": 3963,
+      "line": 3973,
       "files": [
         {
           "file": "main.js",
-          "line": 3963
+          "line": 3973
         },
         {
           "file": "style.css",
@@ -28339,11 +28340,11 @@
       "selector": ".taskSortBtnMobileGlyph",
       "label": "Task Sort Btn Mobile Glyph",
       "file": "main.js",
-      "line": 1332,
+      "line": 1338,
       "files": [
         {
           "file": "main.js",
-          "line": 1332
+          "line": 1338
         },
         {
           "file": "style.css",
@@ -32159,11 +32160,11 @@
       "selector": ".viewPill",
       "label": "View Pill",
       "file": "main.js",
-      "line": 1039,
+      "line": 1045,
       "files": [
         {
           "file": "main.js",
-          "line": 1039
+          "line": 1045
         },
         {
           "file": "style.css",
@@ -32965,7 +32966,7 @@
     },
     {
       "path": "main.js",
-      "lines": 4334,
+      "lines": 4344,
       "imports": [
         "aboutVersionCue.js",
         "accessMode.js",
@@ -33000,6 +33001,7 @@
         "projectBadges.js",
         "projectCreate.js",
         "projectMenu.js",
+        "projectNav.js",
         "projectPicker.js",
         "projectRow.js",
         "settingsMenu.js",
@@ -33034,7 +33036,7 @@
     },
     {
       "path": "mobileProjSwipeNav.js",
-      "lines": 46,
+      "lines": 47,
       "imports": [
         "projectBadges.js"
       ],
@@ -33213,7 +33215,7 @@
     },
     {
       "path": "projectBadges.js",
-      "lines": 68,
+      "lines": 91,
       "imports": [
         "listLogic.js"
       ],
@@ -33237,8 +33239,14 @@
       "purpose": "Project context menu + per-project accent color."
     },
     {
+      "path": "projectNav.js",
+      "lines": 47,
+      "imports": [],
+      "purpose": "Project stepping order for the mobile title swipe, the prev/next chevrons and the \"PROJECT n OF m\" label: the flat project list minus…"
+    },
+    {
       "path": "projectPicker.js",
-      "lines": 1352,
+      "lines": 1355,
       "imports": [
         "inject.js",
         "listLogic.js",
@@ -33385,7 +33393,7 @@
     },
     {
       "path": "sidebarFolders.js",
-      "lines": 321,
+      "lines": 331,
       "imports": [
         "listLogic.js",
         "modals.js",
@@ -33704,6 +33712,7 @@
         "statsDrawerPanel.js",
         "mobileTaskCreate.js",
         "mobileProjSwipeNav.js",
+        "projectNav.js",
         "entryScreenshot.js",
         "imagePrep.js"
       ]
