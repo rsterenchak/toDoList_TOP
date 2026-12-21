@@ -78,3 +78,23 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/inject.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/onboardCreateRepo.test.js`
   - Verify: 1300x900, 390x844 → /
   <!-- id: 35a58bdc-2cb5-4886-a585-1e8b01625542 -->
+
+- [ ] **[MEDIUM]** Show project folders as a collapsible tree in the sidebar drawer
+  - Type: feature
+  - Description: Folders render in the desktop project dropdown but the sidebar drawer, which is the project list on mobile, still shows every project flat and in a stale order after a folder change. The drawer's `#projChild` rows are persistent, wired elements, so arrange them rather than rebuild them: add `toDoList_main/src/sidebarFolders.js` exporting `syncSidebarFolders()`, which works on `#sideMa`.
+  - Behavior:
+    1. Reorder the existing `#projChild` rows to match `listLogic.listProjectsArray()` by re-appending them in that order; a row whose name is not a project yet (the blank row being typed) stays last.
+    2. Remove any existing `.sidebarFolderHeader` elements, then insert one before each folder's first member, from `listLogic.listFolders()`. A header shows a chevron (right when collapsed, down when expanded, 12px in `--text-secondary`), the folder name in `--accent-soft`, and "N · T" (member count, total of `getProjectIncompleteCount`). It is a button-role element with `aria-expanded`, a 44px minimum height for touch, and toggles on tap, Enter or Space.
+    3. Collapse state is the same per-device list the dropdown uses (`getCollapsedFolders` / `setFolderCollapsed` in `prefs.js`); toggling re-runs the sync. Members get `.projChild--inFolder` (indented) and, when their folder is collapsed, `.projChild--folderCollapsed`, hidden with an explicit `display: none` rule because `#projChild` sets its own display.
+    4. A collapsed folder that holds the selected project shows the active accent stripe on its header. A collapsed folder's header shows the run spinner while any member row's spinner is active, checked on each tick of the drawer's existing spinner poll.
+    5. Call the sync from `refreshDrawerSections` (so every drawer open is current), after the initial restore creates the rows, after a project is created or deleted, and after the drag reorder in `attachProjectDrag` calls `listLogic.reorderProject` (the data layer may repack folders).
+    6. Headers are not `#projChild`, so every existing `querySelectorAll('#projChild')` keeps working; drag indices must be computed over `#projChild` rows only, and the arrow-key row navigation in `main.js` must skip rows hidden by a collapsed folder.
+  - Acceptance criteria:
+    - With no folders, the drawer's DOM and order are unchanged.
+    - Selecting, renaming, deleting, dragging and long-pressing a project row behave as before, inside and outside a folder.
+    - Collapsing a folder in the drawer shows it collapsed in the desktop dropdown, and the reverse.
+    - Tests in `sidebarFolders.test.js` cover ordering, header insertion and removal, collapse hiding, the active stripe on a collapsed folder, and a repeated sync leaving exactly one header per folder.
+    - At 390x844 with the drawer open, two folders (one expanded, one collapsed) and one loose project: headers and indented rows align, counts sit at the right edge, and nothing overflows the drawer.
+  - File: `toDoList_main/src/sidebarFolders.js`, `toDoList_main/src/main.js`, `toDoList_main/src/projectRow.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/sidebarFolders.test.js`
+  - Verify: 390x844 → /
+  <!-- id: 5318c26a-35d8-4b21-8d69-a1bd369c0f51 -->
