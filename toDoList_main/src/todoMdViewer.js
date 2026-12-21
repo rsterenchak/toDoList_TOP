@@ -41,6 +41,7 @@ import {
     TODO_RUN_STATUS_EVENT,
 } from './inject.js';
 import { hasAccount } from './accessMode.js';
+import { triggerAcceptAll } from './taskFilter.js';
 
 // Predicate shared by the viewer's completed-collapse, count, and amber-
 // treatment paths: a checked entry is "shipped but unreviewed" when its
@@ -278,7 +279,7 @@ let viewerActiveRunChangeHandler = null;
 // TODO_RUN_STATUS_EVENT). Bound to the mounted card; detached with it.
 let viewerReviewSyncHandler = null;
 // Unsubscribe thunk for the queue-change subscription that repaints the desktop
-// rail strip's "N to review" count when a realtime agent_queue push lands (e.g. a
+// rail strip's "✓ Accept N" count when a realtime agent_queue push lands (e.g. a
 // task ships from another device). Bound to the mounted card; dropped on teardown.
 let viewerQueueChangeUnsub = null;
 // Desktop-only: true while the TODO.md card is expanded into the detail pane
@@ -392,7 +393,7 @@ export function refreshViewerExpandedHeight() {
 // ── Desktop rail strip + detail-pane expansion ───────────────────────────────
 // At desktop widths the TODO.md viewer splits in two: a compact strip pinned at
 // the top of the queue rail (#mainBar, above #taskFilterBar) carrying the file
-// name, sync state, a "N to review" count, and the action controls; and the card
+// name, sync state, a "✓ Accept N" control, and the action controls; and the card
 // body, which renders in the detail pane (#descDetailPane) at full width when the
 // strip is expanded. Mobile (and any width with no detail pane) keeps the in-list
 // card and its bottom sheet exactly as before — every branch here is gated on
@@ -439,8 +440,8 @@ function paintViewerStripReview(strip, projectName) {
     const n = countTodoEntriesAwaitingReview(projectName);
     if (n > 0) {
         badge.hidden = false;
-        badge.textContent = n + ' to review';
-        badge.setAttribute('aria-label', n + ' shipped entries awaiting review');
+        badge.textContent = '✓ Accept ' + n;
+        badge.setAttribute('aria-label', 'Accept all ' + n + ' shipped tasks awaiting review');
     } else {
         badge.hidden = true;
         badge.textContent = '';
@@ -507,10 +508,17 @@ function buildViewerRailStrip() {
     nameBtn.title = 'Open TODO.md in the detail pane';
     nameBtn.textContent = 'TODO.md';
 
-    const review = document.createElement('span');
+    // The review count doubles as the accept control: it accepts every Review
+    // task in the project through the same handler the filter-bar button uses.
+    const review = document.createElement('button');
+    review.type = 'button';
     review.className = 'todoMdViewerStripReview';
     review.setAttribute('aria-live', 'polite');
     review.hidden = true;
+    review.addEventListener('click', function(event) {
+        event.stopPropagation();
+        triggerAcceptAll();
+    });
 
     const actions = document.createElement('div');
     actions.className = 'todoMdViewerStripActions';
@@ -2482,7 +2490,7 @@ function buildTodoMdViewerCard(projectName, target) {
             changed = true;
         });
         if (changed) applyShowCompletedState();
-        // Keep the rail strip's "N to review" count in step with acknowledgements,
+        // Keep the rail strip's "✓ Accept N" count in step with acknowledgements,
         // which move a task out of PHASE.ACCEPT.
         const strip = document.getElementById('todoMdViewerStrip');
         if (strip) paintViewerStripReview(strip, projectName);

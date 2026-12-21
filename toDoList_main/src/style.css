@@ -18685,7 +18685,7 @@ body.row-dragging * { cursor: grabbing !important; }
 
   /* ═══ TODO.md VIEWER — desktop rail strip + detail-pane body ═══
      The compact strip pins at the top of the queue rail, above #taskFilterBar:
-     the file name (which doubles as the expand toggle), a "N to review" count,
+     the file name (which doubles as the expand toggle), a "✓ Accept N" control,
      and the relocated action controls. The card body renders in the detail pane
      at full width when expanded. */
   .todoMdViewerStrip {
@@ -18733,14 +18733,37 @@ body.row-dragging * { cursor: grabbing !important; }
     outline-offset: 2px;
   }
   .todoMdViewerStrip--expanded .todoMdViewerStripName { color: var(--accent-soft); }
+  /* "✓ Accept N" — the review count doubles as the accept-all control, in the
+     filter bar's REVIEW amber. margin-left:auto right-aligns it on the strip's
+     first line opposite the file name; the actions take the line beneath. */
   .todoMdViewerStripReview {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    padding: 2px 7px;
-    border-radius: 999px;
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-left: auto;
+    height: 26px;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1;
     white-space: nowrap;
+    border-radius: 8px;
+    border: 0.5px solid #ffbd5e;
+    background: rgba(255, 189, 94, 0.16);
+    color: #ffbd5e;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+  }
+  .todoMdViewerStripReview:hover { background: rgba(255, 189, 94, 0.26); }
+  .todoMdViewerStripReview:focus-visible {
+    outline: 2px solid #ffbd5e;
+    outline-offset: 2px;
   }
   .todoMdViewerStripReview[hidden] { display: none; }
   /* The relocated action controls sit at the strip's right edge; margin-left:auto
@@ -18759,7 +18782,7 @@ body.row-dragging * { cursor: grabbing !important; }
   /* Narrow rail: shed the Redeploy text (its glyph + aria-label carry the action,
      matching the already icon-only Sync and overflow) to recover ~70px, and drop
      the auto margin so any wrapped row starts flush-left under the file name
-     rather than hanging right. The "N to review" pill and file name stay on the
+     rather than hanging right. The "✓ Accept N" control and file name stay on the
      first line — they are direct children of the strip, ahead of this group. */
   @container (max-width: 400px) {
     .todoMdViewerStripActions {
@@ -21768,14 +21791,13 @@ body.row-dragging * { cursor: grabbing !important; }
      full-width). */
   .taskFilterBlockedChip { align-self: flex-end; }
 
-  /* Accept all shares that second row, left-aligned opposite the chip + Sort.
-     In the column bar it would otherwise take a row of its own (pushing the chip
-     below the Sort overlay's fixed top:40px), so a negative bottom margin equal
-     to its 28px height + the 6px row gap lets the chip start on the same line. */
-  .taskAcceptAllBtn {
-    align-self: flex-start;
-    margin-bottom: -34px;
-  }
+  /* On desktop the TODO.md rail strip's "✓ Accept N" control carries accept-all,
+     so the filter-bar button only shows when no strip exists. */
+  #mainBar:has(#todoMdViewerStrip) .taskAcceptAllBtn { display: none; }
+
+  /* Each phase pill sizes to its own label so "IN PROGRESS 17" reads in full at
+     the default rail width rather than truncating in an even third. */
+  .taskPhaseFilterPill { flex: 1 1 auto; }
 
   /* The chip cluster (pomodoro / music / settings) stays anchored at the right
      edge via the pre-existing `margin-left: auto` on the leftmost chip — it
