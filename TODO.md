@@ -98,3 +98,23 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/sidebarFolders.js`, `toDoList_main/src/main.js`, `toDoList_main/src/projectRow.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/sidebarFolders.test.js`
   - Verify: 390x844 → /
   <!-- id: 5318c26a-35d8-4b21-8d69-a1bd369c0f51 -->
+
+- [ ] **[MEDIUM]** Add folder actions to the sidebar drawer: assign from the project menu, rename and delete from the folder header
+  - Type: feature
+  - Description: The sidebar drawer shows folders but cannot change them, so on mobile a folder can only be created, renamed or removed from the desktop dropdown. Add the same actions to the drawer. A text input inside `#projContextMenu` is not usable on a phone, because the menu closes on window resize and scroll and the keyboard triggers both, so folder names are entered in a small dialog.
+  - Behavior:
+    1. In `modals.js` add `showTextPromptModal({ title, label, value, placeholder, maxLength, confirmLabel })`, resolving to the trimmed text or null. It has one text input (16px font, focused and selected on open), Cancel and a confirm button, and closes by its close button, the backdrop and Escape; Enter confirms; a blank value keeps the dialog open.
+    2. `showProjectContextMenu` in `projectMenu.js` takes a seventh argument `folderContext` (`{ current, folders, onSelect, onNew }`). When present, render after the colour picker and before Delete: a non-interactive `.projContextMenuLabel` "FOLDER", one `.projContextMenuItem` per folder with a ✓ on the current one, "No folder" only when the project is in one, and "New folder…". Each item closes the menu and then calls back. The new items join the menu's existing arrow-key navigation.
+    3. `attachProjectContextMenu` in `projectRow.js` builds that context from `listLogic.getProjectFolder` and `listLogic.listFolders`. Selecting calls `listLogic.setProjectFolder(name, folderOrNull)` then `syncSidebarFolders()`; choosing the current folder does nothing. "New folder…" opens the dialog (title "New folder", maxlength 40) and on a value calls `setFolderCollapsed(value, false)`, `setProjectFolder`, then the sync.
+    4. In `sidebarFolders.js` add a `.sidebarFolderMore` ⋯ button to each header after the count, with `aria-label` "Folder actions" and a 44px touch target. Tapping it, or long-pressing the header for ~500ms with the usual 10px movement cancel, opens a two-item menu built by a new `showFolderContextMenu(x, y, onRename, onDelete)` in `projectMenu.js` that shares `#projContextMenu`'s styling, viewport clamp and four ways of closing: "Rename folder" and "Delete folder (keeps projects)". The ⋯ tap and the long-press must not toggle collapse.
+    5. Rename opens the dialog prefilled with the folder name, then calls `listLogic.renameProjectFolder(old, new)`, moves the folder's collapsed state to the new name in `todoapp_collapsedFolders`, and syncs. Delete calls `listLogic.clearProjectFolder(name)` and syncs, with no confirmation since no project or task is removed.
+    6. If importing `modals.js` or `projectMenu.js` into `sidebarFolders.js` would close an import cycle, pass the two openers in through a setter registered from `main.js`, as `setOnboardCreatedHook` does.
+  - Acceptance criteria:
+    - The desktop dropdown's folder menu and inline rename are unchanged.
+    - With no folders, the project menu shows the FOLDER label and only "New folder…".
+    - Creating, assigning, clearing, renaming and deleting a folder from the drawer each leave the drawer tree correct without a reload, and the desktop dropdown shows the same result when next opened.
+    - Tests in `sidebarFolderActions.test.js` cover the dialog (confirm, cancel, blank), each menu callback, rename carrying the collapsed state, delete returning members to the top level, and the ⋯ tap not toggling collapse.
+    - At 390x844: the project menu with two folders stays inside the viewport, the folder ⋯ sits at the right edge without pushing the count, and the dialog's input and buttons are fully visible above the fold.
+  - File: `toDoList_main/src/modals.js`, `toDoList_main/src/projectMenu.js`, `toDoList_main/src/projectRow.js`, `toDoList_main/src/sidebarFolders.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/sidebarFolderActions.test.js`
+  - Verify: 390x844 → /
+  <!-- id: f5715d80-5658-4a3d-96c2-4a12dcbc4c31 -->
