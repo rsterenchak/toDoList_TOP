@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T07:25:36.703Z",
-  "sha": "352f85d73eb7522763ad52663f7baf90ff2e00c0",
+  "generatedAt": "2026-12-21T08:55:43.181Z",
+  "sha": "f88ffb0560352ea9c7fda62658de60f0138e8fd9",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -134,11 +134,11 @@
       "selector": "#addProj",
       "label": "Add Proj",
       "file": "main.js",
-      "line": 262,
+      "line": 269,
       "files": [
         {
           "file": "main.js",
-          "line": 262
+          "line": 269
         },
         {
           "file": "style.css",
@@ -778,11 +778,11 @@
       "selector": "#bulkDescActions",
       "label": "Bulk Desc Actions",
       "file": "main.js",
-      "line": 1255,
+      "line": 1262,
       "files": [
         {
           "file": "main.js",
-          "line": 1255
+          "line": 1262
         },
         {
           "file": "style.css",
@@ -810,11 +810,11 @@
       "selector": "#changelogDot",
       "label": "Changelog Dot",
       "file": "main.js",
-      "line": 656,
+      "line": 663,
       "files": [
         {
           "file": "main.js",
-          "line": 656
+          "line": 663
         },
         {
           "file": "style.css",
@@ -1014,11 +1014,11 @@
       "selector": "#chatCollapseButton",
       "label": "Chat Collapse Button",
       "file": "main.js",
-      "line": 570,
+      "line": 577,
       "files": [
         {
           "file": "main.js",
-          "line": 570
+          "line": 577
         },
         {
           "file": "style.css",
@@ -1030,11 +1030,11 @@
       "selector": "#chatExpandButton",
       "label": "Chat Expand Button",
       "file": "main.js",
-      "line": 575,
+      "line": 582,
       "files": [
         {
           "file": "main.js",
-          "line": 575
+          "line": 582
         },
         {
           "file": "style.css",
@@ -2314,11 +2314,11 @@
       "selector": "#descDetailPane",
       "label": "Desc Detail Pane",
       "file": "main.js",
-      "line": 701,
+      "line": 708,
       "files": [
         {
           "file": "main.js",
-          "line": 701
+          "line": 708
         },
         {
           "file": "style.css",
@@ -2862,11 +2862,11 @@
       "selector": "#desktopChatPane",
       "label": "Desktop Chat Pane",
       "file": "main.js",
-      "line": 559,
+      "line": 566,
       "files": [
         {
           "file": "main.js",
-          "line": 559
+          "line": 566
         },
         {
           "file": "style.css",
@@ -2878,11 +2878,11 @@
       "selector": "#drawerFooter",
       "label": "Drawer Footer",
       "file": "main.js",
-      "line": 1651,
+      "line": 1658,
       "files": [
         {
           "file": "main.js",
-          "line": 1651
+          "line": 1658
         },
         {
           "file": "style.css",
@@ -2894,11 +2894,11 @@
       "selector": "#drawerFooterCount",
       "label": "Drawer Footer Count",
       "file": "main.js",
-      "line": 1656,
+      "line": 1663,
       "files": [
         {
           "file": "main.js",
-          "line": 1656
+          "line": 1663
         },
         {
           "file": "style.css",
@@ -2910,11 +2910,11 @@
       "selector": "#drawerFooterVersion",
       "label": "Drawer Footer Version",
       "file": "main.js",
-      "line": 1653,
+      "line": 1660,
       "files": [
         {
           "file": "main.js",
-          "line": 1653
+          "line": 1660
         },
         {
           "file": "style.css",
@@ -2926,11 +2926,11 @@
       "selector": "#drawerSettingsBtn",
       "label": "Drawer Settings Btn",
       "file": "main.js",
-      "line": 1590,
+      "line": 1597,
       "files": [
         {
           "file": "main.js",
-          "line": 1590
+          "line": 1597
         },
         {
           "file": "style.css",
@@ -2942,11 +2942,11 @@
       "selector": "#drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1608,
+      "line": 1615,
       "files": [
         {
           "file": "main.js",
-          "line": 1608
+          "line": 1615
         }
       ]
     },
@@ -2954,11 +2954,11 @@
       "selector": "#drawerSettingsBtnWrap",
       "label": "Drawer Settings Btn Wrap",
       "file": "main.js",
-      "line": 1647,
+      "line": 1654,
       "files": [
         {
           "file": "main.js",
-          "line": 1647
+          "line": 1654
         },
         {
           "file": "style.css",
@@ -3090,11 +3090,11 @@
       "selector": "#focusModeToggle",
       "label": "Focus Mode Toggle",
       "file": "main.js",
-      "line": 400,
+      "line": 407,
       "files": [
         {
           "file": "main.js",
-          "line": 400
+          "line": 407
         },
         {
           "file": "style.css",
@@ -3106,11 +3106,11 @@
       "selector": "#footBar",
       "label": "Foot Bar",
       "file": "main.js",
-      "line": 240,
+      "line": 247,
       "files": [
         {
           "file": "main.js",
-          "line": 240
+          "line": 247
         },
         {
           "file": "style.css",
@@ -3122,11 +3122,11 @@
       "selector": "#footCounts",
       "label": "Foot Counts",
       "file": "main.js",
-      "line": 674,
+      "line": 681,
       "files": [
         {
           "file": "main.js",
-          "line": 674
+          "line": 681
         },
         {
           "file": "style.css",
@@ -3138,11 +3138,11 @@
       "selector": "#footDone",
       "label": "Foot Done",
       "file": "main.js",
-      "line": 676,
+      "line": 683,
       "files": [
         {
           "file": "main.js",
-          "line": 676
+          "line": 683
         },
         {
           "file": "style.css",
@@ -3154,11 +3154,11 @@
       "selector": "#footOpen",
       "label": "Foot Open",
       "file": "main.js",
-      "line": 675,
+      "line": 682,
       "files": [
         {
           "file": "main.js",
-          "line": 675
+          "line": 682
         },
         {
           "file": "style.css",
@@ -3170,11 +3170,11 @@
       "selector": "#footVersion",
       "label": "Foot Version",
       "file": "main.js",
-      "line": 645,
+      "line": 652,
       "files": [
         {
           "file": "main.js",
-          "line": 645
+          "line": 652
         },
         {
           "file": "style.css",
@@ -3186,11 +3186,11 @@
       "selector": "#footVersionLabel",
       "label": "Foot Version Label",
       "file": "main.js",
-      "line": 652,
+      "line": 659,
       "files": [
         {
           "file": "main.js",
-          "line": 652
+          "line": 659
         },
         {
           "file": "style.css",
@@ -3438,11 +3438,11 @@
       "selector": "#injectAddTargetBtn",
       "label": "Inject Add Target Btn",
       "file": "inject.js",
-      "line": 3757,
+      "line": 3978,
       "files": [
         {
           "file": "inject.js",
-          "line": 3757
+          "line": 3978
         },
         {
           "file": "style.css",
@@ -3454,11 +3454,11 @@
       "selector": "#injectConnectionEditBtn",
       "label": "Inject Connection Edit Btn",
       "file": "inject.js",
-      "line": 3453,
+      "line": 3669,
       "files": [
         {
           "file": "inject.js",
-          "line": 3453
+          "line": 3669
         }
       ]
     },
@@ -3466,11 +3466,11 @@
       "selector": "#injectConnectionSection",
       "label": "Inject Connection Section",
       "file": "inject.js",
-      "line": 3439,
+      "line": 3655,
       "files": [
         {
           "file": "inject.js",
-          "line": 3439
+          "line": 3655
         }
       ]
     },
@@ -3478,15 +3478,39 @@
       "selector": "#injectOnboardActions",
       "label": "Inject Onboard Actions",
       "file": "inject.js",
-      "line": 2962,
+      "line": 3091,
       "files": [
         {
           "file": "inject.js",
-          "line": 2962
+          "line": 3091
         },
         {
           "file": "style.css",
-          "line": 27966
+          "line": 27967
+        }
+      ]
+    },
+    {
+      "selector": "#injectOnboardAppNameError",
+      "label": "Inject Onboard App Name Error",
+      "file": "inject.js",
+      "line": 2952,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2952
+        }
+      ]
+    },
+    {
+      "selector": "#injectOnboardAppNameInput",
+      "label": "Inject Onboard App Name Input",
+      "file": "inject.js",
+      "line": 2944,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2944
         }
       ]
     },
@@ -3494,11 +3518,11 @@
       "selector": "#injectOnboardBackdrop",
       "label": "Inject Onboard Backdrop",
       "file": "inject.js",
-      "line": 2795,
+      "line": 2855,
       "files": [
         {
           "file": "inject.js",
-          "line": 2795
+          "line": 2855
         },
         {
           "file": "style.css",
@@ -3510,11 +3534,11 @@
       "selector": "#injectOnboardBody",
       "label": "Inject Onboard Body",
       "file": "inject.js",
-      "line": 2817,
+      "line": 2877,
       "files": [
         {
           "file": "inject.js",
-          "line": 2817
+          "line": 2877
         },
         {
           "file": "style.css",
@@ -3526,11 +3550,11 @@
       "selector": "#injectOnboardCancel",
       "label": "Inject Onboard Cancel",
       "file": "inject.js",
-      "line": 2965,
+      "line": 3094,
       "files": [
         {
           "file": "inject.js",
-          "line": 2965
+          "line": 3094
         }
       ]
     },
@@ -3538,11 +3562,11 @@
       "selector": "#injectOnboardCard",
       "label": "Inject Onboard Card",
       "file": "inject.js",
-      "line": 3773,
+      "line": 3994,
       "files": [
         {
           "file": "inject.js",
-          "line": 3773
+          "line": 3994
         }
       ]
     },
@@ -3550,11 +3574,11 @@
       "selector": "#injectOnboardCheck",
       "label": "Inject Onboard Check",
       "file": "inject.js",
-      "line": 2974,
+      "line": 3103,
       "files": [
         {
           "file": "inject.js",
-          "line": 2974
+          "line": 3103
         }
       ]
     },
@@ -3562,11 +3586,11 @@
       "selector": "#injectOnboardClose",
       "label": "Inject Onboard Close",
       "file": "inject.js",
-      "line": 2809,
+      "line": 2869,
       "files": [
         {
           "file": "inject.js",
-          "line": 2809
+          "line": 2869
         },
         {
           "file": "style.css",
@@ -3578,11 +3602,11 @@
       "selector": "#injectOnboardHeader",
       "label": "Inject Onboard Header",
       "file": "inject.js",
-      "line": 2804,
+      "line": 2864,
       "files": [
         {
           "file": "inject.js",
-          "line": 2804
+          "line": 2864
         },
         {
           "file": "style.css",
@@ -3594,11 +3618,11 @@
       "selector": "#injectOnboardModal",
       "label": "Inject Onboard Modal",
       "file": "inject.js",
-      "line": 2798,
+      "line": 2858,
       "files": [
         {
           "file": "inject.js",
-          "line": 2798
+          "line": 2858
         },
         {
           "file": "style.css",
@@ -3607,14 +3631,30 @@
       ]
     },
     {
-      "selector": "#injectOnboardPurposeControl",
-      "label": "Inject Onboard Purpose Control",
+      "selector": "#injectOnboardModeControl",
+      "label": "Inject Onboard Mode Control",
       "file": "inject.js",
-      "line": 2848,
+      "line": 2884,
       "files": [
         {
           "file": "inject.js",
-          "line": 2848
+          "line": 2884
+        },
+        {
+          "file": "style.css",
+          "line": 27861
+        }
+      ]
+    },
+    {
+      "selector": "#injectOnboardPurposeControl",
+      "label": "Inject Onboard Purpose Control",
+      "file": "inject.js",
+      "line": 2981,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2981
         },
         {
           "file": "style.css",
@@ -3626,11 +3666,11 @@
       "selector": "#injectOnboardPurposeLabel",
       "label": "Inject Onboard Purpose Label",
       "file": "inject.js",
-      "line": 2845,
+      "line": 2978,
       "files": [
         {
           "file": "inject.js",
-          "line": 2845
+          "line": 2978
         }
       ]
     },
@@ -3638,15 +3678,15 @@
       "selector": "#injectOnboardRefreshControl",
       "label": "Inject Onboard Refresh Control",
       "file": "inject.js",
-      "line": 2912,
+      "line": 3045,
       "files": [
         {
           "file": "inject.js",
-          "line": 2912
+          "line": 3045
         },
         {
           "file": "style.css",
-          "line": 27898
+          "line": 27899
         }
       ]
     },
@@ -3654,11 +3694,11 @@
       "selector": "#injectOnboardRefreshHint",
       "label": "Inject Onboard Refresh Hint",
       "file": "inject.js",
-      "line": 2931,
+      "line": 3064,
       "files": [
         {
           "file": "inject.js",
-          "line": 2931
+          "line": 3064
         }
       ]
     },
@@ -3666,11 +3706,11 @@
       "selector": "#injectOnboardRefreshLabel",
       "label": "Inject Onboard Refresh Label",
       "file": "inject.js",
-      "line": 2909,
+      "line": 3042,
       "files": [
         {
           "file": "inject.js",
-          "line": 2909
+          "line": 3042
         }
       ]
     },
@@ -3678,11 +3718,11 @@
       "selector": "#injectOnboardRepoError",
       "label": "Inject Onboard Repo Error",
       "file": "inject.js",
-      "line": 2832,
+      "line": 2916,
       "files": [
         {
           "file": "inject.js",
-          "line": 2832
+          "line": 2916
         }
       ]
     },
@@ -3690,11 +3730,11 @@
       "selector": "#injectOnboardRepoInput",
       "label": "Inject Onboard Repo Input",
       "file": "inject.js",
-      "line": 2824,
+      "line": 2908,
       "files": [
         {
           "file": "inject.js",
-          "line": 2824
+          "line": 2908
         }
       ]
     },
@@ -3702,11 +3742,11 @@
       "selector": "#injectOnboardShapeSelect",
       "label": "Inject Onboard Shape Select",
       "file": "inject.js",
-      "line": 2887,
+      "line": 3020,
       "files": [
         {
           "file": "inject.js",
-          "line": 2887
+          "line": 3020
         }
       ]
     },
@@ -3714,15 +3754,27 @@
       "selector": "#injectOnboardSubmit",
       "label": "Inject Onboard Submit",
       "file": "inject.js",
-      "line": 2980,
+      "line": 3109,
       "files": [
         {
           "file": "inject.js",
-          "line": 2980
+          "line": 3109
         },
         {
           "file": "style.css",
-          "line": 27973
+          "line": 27974
+        }
+      ]
+    },
+    {
+      "selector": "#injectOnboardTemplateSelect",
+      "label": "Inject Onboard Template Select",
+      "file": "inject.js",
+      "line": 2928,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2928
         }
       ]
     },
@@ -3730,11 +3782,11 @@
       "selector": "#injectOnboardTitle",
       "label": "Inject Onboard Title",
       "file": "inject.js",
-      "line": 2806,
+      "line": 2866,
       "files": [
         {
           "file": "inject.js",
-          "line": 2806
+          "line": 2866
         },
         {
           "file": "style.css",
@@ -3746,15 +3798,15 @@
       "selector": "#injectOnboardVerdict",
       "label": "Inject Onboard Verdict",
       "file": "inject.js",
-      "line": 2953,
+      "line": 3086,
       "files": [
         {
           "file": "inject.js",
-          "line": 2953
+          "line": 3086
         },
         {
           "file": "style.css",
-          "line": 27985
+          "line": 27986
         }
       ]
     },
@@ -3762,15 +3814,15 @@
       "selector": "#injectProjectRoutingBody",
       "label": "Inject Project Routing Body",
       "file": "inject.js",
-      "line": 4233,
+      "line": 4454,
       "files": [
         {
           "file": "inject.js",
-          "line": 4233
+          "line": 4454
         },
         {
           "file": "style.css",
-          "line": 28191
+          "line": 28194
         }
       ]
     },
@@ -3778,11 +3830,11 @@
       "selector": "#injectProjectRoutingEmpty",
       "label": "Inject Project Routing Empty",
       "file": "inject.js",
-      "line": 4243,
+      "line": 4464,
       "files": [
         {
           "file": "inject.js",
-          "line": 4243
+          "line": 4464
         }
       ]
     },
@@ -3790,11 +3842,11 @@
       "selector": "#injectProjectRoutingSection",
       "label": "Inject Project Routing Section",
       "file": "inject.js",
-      "line": 4221,
+      "line": 4442,
       "files": [
         {
           "file": "inject.js",
-          "line": 4221
+          "line": 4442
         }
       ]
     },
@@ -3802,11 +3854,11 @@
       "selector": "#injectProjectRoutingTable",
       "label": "Inject Project Routing Table",
       "file": "inject.js",
-      "line": 4259,
+      "line": 4480,
       "files": [
         {
           "file": "inject.js",
-          "line": 4259
+          "line": 4480
         }
       ]
     },
@@ -3814,11 +3866,11 @@
       "selector": "#injectProjectRoutingTitle",
       "label": "Inject Project Routing Title",
       "file": "inject.js",
-      "line": 4227,
+      "line": 4448,
       "files": [
         {
           "file": "inject.js",
-          "line": 4227
+          "line": 4448
         }
       ]
     },
@@ -3826,11 +3878,11 @@
       "selector": "#injectSettingsActions",
       "label": "Inject Settings Actions",
       "file": "inject.js",
-      "line": 3543,
+      "line": 3759,
       "files": [
         {
           "file": "inject.js",
-          "line": 3543
+          "line": 3759
         },
         {
           "file": "style.css",
@@ -3842,11 +3894,11 @@
       "selector": "#injectSettingsBackdrop",
       "label": "Inject Settings Backdrop",
       "file": "inject.js",
-      "line": 3409,
+      "line": 3625,
       "files": [
         {
           "file": "inject.js",
-          "line": 3409
+          "line": 3625
         },
         {
           "file": "style.css",
@@ -3858,11 +3910,11 @@
       "selector": "#injectSettingsBody",
       "label": "Inject Settings Body",
       "file": "inject.js",
-      "line": 3492,
+      "line": 3708,
       "files": [
         {
           "file": "inject.js",
-          "line": 3492
+          "line": 3708
         },
         {
           "file": "style.css",
@@ -3874,11 +3926,11 @@
       "selector": "#injectSettingsClear",
       "label": "Inject Settings Clear",
       "file": "inject.js",
-      "line": 3561,
+      "line": 3777,
       "files": [
         {
           "file": "inject.js",
-          "line": 3561
+          "line": 3777
         }
       ]
     },
@@ -3886,11 +3938,11 @@
       "selector": "#injectSettingsClose",
       "label": "Inject Settings Close",
       "file": "inject.js",
-      "line": 3424,
+      "line": 3640,
       "files": [
         {
           "file": "inject.js",
-          "line": 3424
+          "line": 3640
         },
         {
           "file": "style.css",
@@ -3902,11 +3954,11 @@
       "selector": "#injectSettingsHeader",
       "label": "Inject Settings Header",
       "file": "inject.js",
-      "line": 3419,
+      "line": 3635,
       "files": [
         {
           "file": "inject.js",
-          "line": 3419
+          "line": 3635
         },
         {
           "file": "style.css",
@@ -3918,11 +3970,11 @@
       "selector": "#injectSettingsModal",
       "label": "Inject Settings Modal",
       "file": "inject.js",
-      "line": 3412,
+      "line": 3628,
       "files": [
         {
           "file": "inject.js",
-          "line": 3412
+          "line": 3628
         },
         {
           "file": "style.css",
@@ -3934,11 +3986,11 @@
       "selector": "#injectSettingsSave",
       "label": "Inject Settings Save",
       "file": "inject.js",
-      "line": 3546,
+      "line": 3762,
       "files": [
         {
           "file": "inject.js",
-          "line": 3546
+          "line": 3762
         }
       ]
     },
@@ -3946,11 +3998,11 @@
       "selector": "#injectSettingsScroll",
       "label": "Inject Settings Scroll",
       "file": "inject.js",
-      "line": 4330,
+      "line": 4551,
       "files": [
         {
           "file": "inject.js",
-          "line": 4330
+          "line": 4551
         },
         {
           "file": "style.css",
@@ -3962,11 +4014,11 @@
       "selector": "#injectSettingsStatusRow",
       "label": "Inject Settings Status Row",
       "file": "inject.js",
-      "line": 3450,
+      "line": 3666,
       "files": [
         {
           "file": "inject.js",
-          "line": 3450
+          "line": 3666
         },
         {
           "file": "style.css",
@@ -3978,11 +4030,11 @@
       "selector": "#injectSettingsTest",
       "label": "Inject Settings Test",
       "file": "inject.js",
-      "line": 3552,
+      "line": 3768,
       "files": [
         {
           "file": "inject.js",
-          "line": 3552
+          "line": 3768
         }
       ]
     },
@@ -3990,11 +4042,11 @@
       "selector": "#injectSettingsTitle",
       "label": "Inject Settings Title",
       "file": "inject.js",
-      "line": 3421,
+      "line": 3637,
       "files": [
         {
           "file": "inject.js",
-          "line": 3421
+          "line": 3637
         },
         {
           "file": "style.css",
@@ -4006,11 +4058,11 @@
       "selector": "#injectSharedSecretInput",
       "label": "Inject Shared Secret Input",
       "file": "inject.js",
-      "line": 3512,
+      "line": 3728,
       "files": [
         {
           "file": "inject.js",
-          "line": 3512
+          "line": 3728
         },
         {
           "file": "style.css",
@@ -4158,11 +4210,11 @@
       "selector": "#injectTargetsBody",
       "label": "Inject Targets Body",
       "file": "inject.js",
-      "line": 3616,
+      "line": 3832,
       "files": [
         {
           "file": "inject.js",
-          "line": 3616
+          "line": 3832
         },
         {
           "file": "style.css",
@@ -4174,11 +4226,11 @@
       "selector": "#injectTargetsEmpty",
       "label": "Inject Targets Empty",
       "file": "inject.js",
-      "line": 3732,
+      "line": 3953,
       "files": [
         {
           "file": "inject.js",
-          "line": 3732
+          "line": 3953
         }
       ]
     },
@@ -4186,11 +4238,11 @@
       "selector": "#injectTargetsList",
       "label": "Inject Targets List",
       "file": "inject.js",
-      "line": 3738,
+      "line": 3959,
       "files": [
         {
           "file": "inject.js",
-          "line": 3738
+          "line": 3959
         }
       ]
     },
@@ -4198,11 +4250,11 @@
       "selector": "#injectTargetsSection",
       "label": "Inject Targets Section",
       "file": "inject.js",
-      "line": 3605,
+      "line": 3821,
       "files": [
         {
           "file": "inject.js",
-          "line": 3605
+          "line": 3821
         }
       ]
     },
@@ -4218,7 +4270,7 @@
         },
         {
           "file": "style.css",
-          "line": 28256
+          "line": 28259
         }
       ]
     },
@@ -4226,11 +4278,11 @@
       "selector": "#injectWorkerUrlInput",
       "label": "Inject Worker Url Input",
       "file": "inject.js",
-      "line": 3498,
+      "line": 3714,
       "files": [
         {
           "file": "inject.js",
-          "line": 3498
+          "line": 3714
         },
         {
           "file": "style.css",
@@ -4258,11 +4310,11 @@
       "selector": "#mainBar",
       "label": "Main Bar",
       "file": "main.js",
-      "line": 243,
+      "line": 250,
       "files": [
         {
           "file": "main.js",
-          "line": 243
+          "line": 250
         },
         {
           "file": "style.css",
@@ -4274,11 +4326,11 @@
       "selector": "#mainList",
       "label": "Main List",
       "file": "main.js",
-      "line": 271,
+      "line": 278,
       "files": [
         {
           "file": "main.js",
-          "line": 271
+          "line": 278
         },
         {
           "file": "style.css",
@@ -4290,11 +4342,11 @@
       "selector": "#mainSec",
       "label": "Main Sec",
       "file": "main.js",
-      "line": 239,
+      "line": 246,
       "files": [
         {
           "file": "main.js",
-          "line": 239
+          "line": 246
         },
         {
           "file": "style.css",
@@ -4306,11 +4358,11 @@
       "selector": "#mainSplit",
       "label": "Main Split",
       "file": "main.js",
-      "line": 556,
+      "line": 563,
       "files": [
         {
           "file": "main.js",
-          "line": 556
+          "line": 563
         },
         {
           "file": "style.css",
@@ -4450,11 +4502,11 @@
       "selector": "#mobileProjChevCol",
       "label": "Mobile Proj Chev Col",
       "file": "main.js",
-      "line": 799,
+      "line": 806,
       "files": [
         {
           "file": "main.js",
-          "line": 799
+          "line": 806
         },
         {
           "file": "style.css",
@@ -4466,11 +4518,11 @@
       "selector": "#mobileProjChevron",
       "label": "Mobile Proj Chevron",
       "file": "main.js",
-      "line": 824,
+      "line": 831,
       "files": [
         {
           "file": "main.js",
-          "line": 824
+          "line": 831
         }
       ]
     },
@@ -4478,11 +4530,11 @@
       "selector": "#mobileProjCountBadge",
       "label": "Mobile Proj Count Badge",
       "file": "main.js",
-      "line": 845,
+      "line": 852,
       "files": [
         {
           "file": "main.js",
-          "line": 845
+          "line": 852
         }
       ]
     },
@@ -4490,11 +4542,11 @@
       "selector": "#mobileProjCounts",
       "label": "Mobile Proj Counts",
       "file": "main.js",
-      "line": 797,
+      "line": 804,
       "files": [
         {
           "file": "main.js",
-          "line": 797
+          "line": 804
         },
         {
           "file": "style.css",
@@ -4506,11 +4558,11 @@
       "selector": "#mobileProjHeader",
       "label": "Mobile Proj Header",
       "file": "main.js",
-      "line": 790,
+      "line": 797,
       "files": [
         {
           "file": "main.js",
-          "line": 790
+          "line": 797
         },
         {
           "file": "style.css",
@@ -4522,11 +4574,11 @@
       "selector": "#mobileProjLabel",
       "label": "Mobile Proj Label",
       "file": "main.js",
-      "line": 791,
+      "line": 798,
       "files": [
         {
           "file": "main.js",
-          "line": 791
+          "line": 798
         },
         {
           "file": "style.css",
@@ -4538,11 +4590,11 @@
       "selector": "#mobileProjMain",
       "label": "Mobile Proj Main",
       "file": "main.js",
-      "line": 798,
+      "line": 805,
       "files": [
         {
           "file": "main.js",
-          "line": 798
+          "line": 805
         },
         {
           "file": "style.css",
@@ -4554,11 +4606,11 @@
       "selector": "#mobileProjName",
       "label": "Mobile Proj Name",
       "file": "main.js",
-      "line": 794,
+      "line": 801,
       "files": [
         {
           "file": "main.js",
-          "line": 794
+          "line": 801
         },
         {
           "file": "style.css",
@@ -4570,11 +4622,11 @@
       "selector": "#mobileProjNext",
       "label": "Mobile Proj Next",
       "file": "main.js",
-      "line": 795,
+      "line": 802,
       "files": [
         {
           "file": "main.js",
-          "line": 795
+          "line": 802
         }
       ]
     },
@@ -4582,11 +4634,11 @@
       "selector": "#mobileProjPill",
       "label": "Mobile Proj Pill",
       "file": "main.js",
-      "line": 850,
+      "line": 857,
       "files": [
         {
           "file": "main.js",
-          "line": 850
+          "line": 857
         },
         {
           "file": "style.css",
@@ -4598,11 +4650,11 @@
       "selector": "#mobileProjPrev",
       "label": "Mobile Proj Prev",
       "file": "main.js",
-      "line": 793,
+      "line": 800,
       "files": [
         {
           "file": "main.js",
-          "line": 793
+          "line": 800
         }
       ]
     },
@@ -4610,11 +4662,11 @@
       "selector": "#mobileProjRunSpinner",
       "label": "Mobile Proj Run Spinner",
       "file": "main.js",
-      "line": 863,
+      "line": 870,
       "files": [
         {
           "file": "main.js",
-          "line": 863
+          "line": 870
         },
         {
           "file": "style.css",
@@ -4626,11 +4678,11 @@
       "selector": "#mobileProjStats",
       "label": "Mobile Proj Stats",
       "file": "main.js",
-      "line": 796,
+      "line": 803,
       "files": [
         {
           "file": "main.js",
-          "line": 796
+          "line": 803
         },
         {
           "file": "style.css",
@@ -4642,11 +4694,11 @@
       "selector": "#mobileProjTitleRow",
       "label": "Mobile Proj Title Row",
       "file": "main.js",
-      "line": 792,
+      "line": 799,
       "files": [
         {
           "file": "main.js",
-          "line": 792
+          "line": 799
         },
         {
           "file": "style.css",
@@ -4658,11 +4710,11 @@
       "selector": "#mobileSidebarClose",
       "label": "Mobile Sidebar Close",
       "file": "main.js",
-      "line": 1236,
+      "line": 1243,
       "files": [
         {
           "file": "main.js",
-          "line": 1236
+          "line": 1243
         },
         {
           "file": "style.css",
@@ -4970,11 +5022,11 @@
       "selector": "#musicToggle",
       "label": "Music Toggle",
       "file": "main.js",
-      "line": 350,
+      "line": 357,
       "files": [
         {
           "file": "main.js",
-          "line": 350
+          "line": 357
         },
         {
           "file": "style.css",
@@ -4986,11 +5038,11 @@
       "selector": "#navBar",
       "label": "Nav Bar",
       "file": "main.js",
-      "line": 238,
+      "line": 245,
       "files": [
         {
           "file": "main.js",
-          "line": 238
+          "line": 245
         },
         {
           "file": "style.css",
@@ -5030,11 +5082,11 @@
       "selector": "#outerContainer",
       "label": "Outer Container",
       "file": "main.js",
-      "line": 237,
+      "line": 244,
       "files": [
         {
           "file": "main.js",
-          "line": 237
+          "line": 244
         },
         {
           "file": "style.css",
@@ -5070,7 +5122,7 @@
         },
         {
           "file": "style.css",
-          "line": 30223
+          "line": 30226
         }
       ]
     },
@@ -5086,7 +5138,7 @@
         },
         {
           "file": "style.css",
-          "line": 30126
+          "line": 30129
         }
       ]
     },
@@ -5102,7 +5154,7 @@
         },
         {
           "file": "style.css",
-          "line": 30177
+          "line": 30180
         }
       ]
     },
@@ -5130,7 +5182,7 @@
         },
         {
           "file": "style.css",
-          "line": 30163
+          "line": 30166
         }
       ]
     },
@@ -5158,7 +5210,7 @@
         },
         {
           "file": "style.css",
-          "line": 30151
+          "line": 30154
         }
       ]
     },
@@ -5174,7 +5226,7 @@
         },
         {
           "file": "style.css",
-          "line": 30085
+          "line": 30088
         }
       ]
     },
@@ -5214,7 +5266,7 @@
         },
         {
           "file": "style.css",
-          "line": 30159
+          "line": 30162
         }
       ]
     },
@@ -5262,11 +5314,11 @@
       "selector": "#pomodoroToggle",
       "label": "Pomodoro Toggle",
       "file": "main.js",
-      "line": 314,
+      "line": 321,
       "files": [
         {
           "file": "main.js",
-          "line": 314
+          "line": 321
         },
         {
           "file": "style.css",
@@ -5278,11 +5330,11 @@
       "selector": "#projButton",
       "label": "Proj Button",
       "file": "main.js",
-      "line": 263,
+      "line": 270,
       "files": [
         {
           "file": "main.js",
-          "line": 263
+          "line": 270
         },
         {
           "file": "style.css",
@@ -5294,11 +5346,11 @@
       "selector": "#projChild",
       "label": "Proj Child",
       "file": "main.js",
-      "line": 2233,
+      "line": 2240,
       "files": [
         {
           "file": "main.js",
-          "line": 2233
+          "line": 2240
         },
         {
           "file": "style.css",
@@ -5326,11 +5378,11 @@
       "selector": "#projInput",
       "label": "Proj Input",
       "file": "main.js",
-      "line": 2241,
+      "line": 2248,
       "files": [
         {
           "file": "main.js",
-          "line": 2241
+          "line": 2248
         },
         {
           "file": "style.css",
@@ -5370,11 +5422,11 @@
       "selector": "#projectPickerDropdown",
       "label": "Project Picker Dropdown",
       "file": "main.js",
-      "line": 906,
+      "line": 913,
       "files": [
         {
           "file": "main.js",
-          "line": 906
+          "line": 913
         },
         {
           "file": "style.css",
@@ -5606,11 +5658,11 @@
       "selector": "#queueResizeHandle",
       "label": "Queue Resize Handle",
       "file": "main.js",
-      "line": 714,
+      "line": 721,
       "files": [
         {
           "file": "main.js",
-          "line": 714
+          "line": 721
         },
         {
           "file": "style.css",
@@ -5654,7 +5706,7 @@
         },
         {
           "file": "style.css",
-          "line": 29671
+          "line": 29674
         }
       ]
     },
@@ -5670,7 +5722,7 @@
         },
         {
           "file": "style.css",
-          "line": 29715
+          "line": 29718
         }
       ]
     },
@@ -5686,7 +5738,7 @@
         },
         {
           "file": "style.css",
-          "line": 29702
+          "line": 29705
         }
       ]
     },
@@ -5702,7 +5754,7 @@
         },
         {
           "file": "style.css",
-          "line": 29768
+          "line": 29771
         }
       ]
     },
@@ -5718,7 +5770,7 @@
         },
         {
           "file": "style.css",
-          "line": 29722
+          "line": 29725
         }
       ]
     },
@@ -5734,7 +5786,7 @@
         },
         {
           "file": "style.css",
-          "line": 29982
+          "line": 29985
         }
       ]
     },
@@ -5762,7 +5814,7 @@
         },
         {
           "file": "style.css",
-          "line": 29691
+          "line": 29694
         }
       ]
     },
@@ -5778,7 +5830,7 @@
         },
         {
           "file": "style.css",
-          "line": 29780
+          "line": 29783
         }
       ]
     },
@@ -5794,7 +5846,7 @@
         },
         {
           "file": "style.css",
-          "line": 29680
+          "line": 29683
         }
       ]
     },
@@ -5822,7 +5874,7 @@
         },
         {
           "file": "style.css",
-          "line": 29762
+          "line": 29765
         }
       ]
     },
@@ -5838,7 +5890,7 @@
         },
         {
           "file": "style.css",
-          "line": 29698
+          "line": 29701
         }
       ]
     },
@@ -6262,11 +6314,11 @@
       "selector": "#settingsToggle",
       "label": "Settings Toggle",
       "file": "main.js",
-      "line": 451,
+      "line": 458,
       "files": [
         {
           "file": "main.js",
-          "line": 451
+          "line": 458
         },
         {
           "file": "style.css",
@@ -6290,11 +6342,11 @@
       "selector": "#sideBar",
       "label": "Side Bar",
       "file": "main.js",
-      "line": 242,
+      "line": 249,
       "files": [
         {
           "file": "main.js",
-          "line": 242
+          "line": 249
         },
         {
           "file": "style.css",
@@ -6306,11 +6358,11 @@
       "selector": "#sideMa",
       "label": "Side Ma",
       "file": "main.js",
-      "line": 260,
+      "line": 267,
       "files": [
         {
           "file": "main.js",
-          "line": 260
+          "line": 267
         },
         {
           "file": "style.css",
@@ -6322,11 +6374,11 @@
       "selector": "#sideTit",
       "label": "Side Tit",
       "file": "main.js",
-      "line": 259,
+      "line": 266,
       "files": [
         {
           "file": "main.js",
-          "line": 259
+          "line": 266
         },
         {
           "file": "style.css",
@@ -6338,11 +6390,11 @@
       "selector": "#sidebarBottom",
       "label": "Sidebar Bottom",
       "file": "main.js",
-      "line": 755,
+      "line": 762,
       "files": [
         {
           "file": "main.js",
-          "line": 755
+          "line": 762
         },
         {
           "file": "style.css",
@@ -6354,11 +6406,11 @@
       "selector": "#sidebarOverlay",
       "label": "Sidebar Overlay",
       "file": "main.js",
-      "line": 287,
+      "line": 294,
       "files": [
         {
           "file": "main.js",
-          "line": 287
+          "line": 294
         },
         {
           "file": "style.css",
@@ -6370,11 +6422,11 @@
       "selector": "#sidebarToggle",
       "label": "Sidebar Toggle",
       "file": "main.js",
-      "line": 282,
+      "line": 289,
       "files": [
         {
           "file": "main.js",
-          "line": 282
+          "line": 289
         },
         {
           "file": "style.css",
@@ -6386,11 +6438,11 @@
       "selector": "#sidebarTop",
       "label": "Sidebar Top",
       "file": "main.js",
-      "line": 754,
+      "line": 761,
       "files": [
         {
           "file": "main.js",
-          "line": 754
+          "line": 761
         },
         {
           "file": "style.css",
@@ -6602,11 +6654,11 @@
       "selector": "#structureView",
       "label": "Structure View",
       "file": "main.js",
-      "line": 1138,
+      "line": 1145,
       "files": [
         {
           "file": "main.js",
-          "line": 1138
+          "line": 1145
         },
         {
           "file": "style.css",
@@ -6646,11 +6698,11 @@
       "selector": "#taskRefreshBtn",
       "label": "Task Refresh Btn",
       "file": "main.js",
-      "line": 3935,
+      "line": 3942,
       "files": [
         {
           "file": "main.js",
-          "line": 3935
+          "line": 3942
         },
         {
           "file": "style.css",
@@ -6662,11 +6714,11 @@
       "selector": "#taskSortBtn",
       "label": "Task Sort Btn",
       "file": "main.js",
-      "line": 1273,
+      "line": 1280,
       "files": [
         {
           "file": "main.js",
-          "line": 1273
+          "line": 1280
         },
         {
           "file": "style.css",
@@ -6678,11 +6730,11 @@
       "selector": "#taskSortBtnMobile",
       "label": "Task Sort Btn Mobile",
       "file": "main.js",
-      "line": 1310,
+      "line": 1317,
       "files": [
         {
           "file": "main.js",
-          "line": 1310
+          "line": 1317
         },
         {
           "file": "style.css",
@@ -7054,11 +7106,11 @@
       "selector": "#understandingView",
       "label": "Understanding View",
       "file": "main.js",
-      "line": 1144,
+      "line": 1151,
       "files": [
         {
           "file": "main.js",
-          "line": 1144
+          "line": 1151
         },
         {
           "file": "style.css",
@@ -7294,11 +7346,11 @@
       "selector": "#usageSpendToggle",
       "label": "Usage Spend Toggle",
       "file": "main.js",
-      "line": 431,
+      "line": 438,
       "files": [
         {
           "file": "main.js",
-          "line": 431
+          "line": 438
         },
         {
           "file": "style.css",
@@ -7310,11 +7362,11 @@
       "selector": "#viewPillProjects",
       "label": "View Pill Projects",
       "file": "main.js",
-      "line": 1026,
+      "line": 1033,
       "files": [
         {
           "file": "main.js",
-          "line": 1026
+          "line": 1033
         },
         {
           "file": "style.css",
@@ -7326,11 +7378,11 @@
       "selector": "#viewPillStructure",
       "label": "View Pill Structure",
       "file": "main.js",
-      "line": 1052,
+      "line": 1059,
       "files": [
         {
           "file": "main.js",
-          "line": 1052
+          "line": 1059
         },
         {
           "file": "style.css",
@@ -7342,11 +7394,11 @@
       "selector": "#viewPillUnderstanding",
       "label": "View Pill Understanding",
       "file": "main.js",
-      "line": 1069,
+      "line": 1076,
       "files": [
         {
           "file": "main.js",
-          "line": 1069
+          "line": 1076
         },
         {
           "file": "style.css",
@@ -7358,11 +7410,11 @@
       "selector": "#viewSwitcher",
       "label": "View Switcher",
       "file": "main.js",
-      "line": 1021,
+      "line": 1028,
       "files": [
         {
           "file": "main.js",
-          "line": 1021
+          "line": 1028
         },
         {
           "file": "style.css",
@@ -8638,11 +8690,11 @@
       "selector": ".agentNoRepoMarker",
       "label": "Agent No Repo Marker",
       "file": "main.js",
-      "line": 1061,
+      "line": 1068,
       "files": [
         {
           "file": "main.js",
-          "line": 1061
+          "line": 1068
         },
         {
           "file": "mobileUtilitySheet.js",
@@ -9094,11 +9146,11 @@
       "selector": ".agentWorkingMarker",
       "label": "Agent Working Marker",
       "file": "main.js",
-      "line": 1039,
+      "line": 1046,
       "files": [
         {
           "file": "main.js",
-          "line": 1039
+          "line": 1046
         },
         {
           "file": "mobileUtilitySheet.js",
@@ -9122,7 +9174,7 @@
         },
         {
           "file": "style.css",
-          "line": 30281
+          "line": 30284
         }
       ]
     },
@@ -9138,7 +9190,7 @@
         },
         {
           "file": "style.css",
-          "line": 30308
+          "line": 30311
         }
       ]
     },
@@ -9154,7 +9206,7 @@
         },
         {
           "file": "style.css",
-          "line": 30303
+          "line": 30306
         }
       ]
     },
@@ -9170,7 +9222,7 @@
         },
         {
           "file": "style.css",
-          "line": 30295
+          "line": 30298
         }
       ]
     },
@@ -9186,7 +9238,7 @@
         },
         {
           "file": "style.css",
-          "line": 30299
+          "line": 30302
         }
       ]
     },
@@ -9682,11 +9734,11 @@
       "selector": ".bulkDescBtn",
       "label": "Bulk Desc Btn",
       "file": "main.js",
-      "line": 1274,
+      "line": 1281,
       "files": [
         {
           "file": "main.js",
-          "line": 1274
+          "line": 1281
         },
         {
           "file": "style.css",
@@ -9698,11 +9750,11 @@
       "selector": ".bulkDescCaret",
       "label": "Bulk Desc Caret",
       "file": "main.js",
-      "line": 1280,
+      "line": 1287,
       "files": [
         {
           "file": "main.js",
-          "line": 1280
+          "line": 1287
         },
         {
           "file": "style.css",
@@ -9714,11 +9766,11 @@
       "selector": ".bulkDescLabel",
       "label": "Bulk Desc Label",
       "file": "main.js",
-      "line": 1278,
+      "line": 1285,
       "files": [
         {
           "file": "main.js",
-          "line": 1278
+          "line": 1285
         }
       ]
     },
@@ -10178,11 +10230,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 70,
+      "line": 76,
       "files": [
         {
           "file": "changelog.js",
-          "line": 70
+          "line": 76
         },
         {
           "file": "style.css",
@@ -10194,11 +10246,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 39,
+      "line": 45,
       "files": [
         {
           "file": "changelog.js",
-          "line": 39
+          "line": 45
         },
         {
           "file": "style.css",
@@ -10210,11 +10262,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 49,
+      "line": 55,
       "files": [
         {
           "file": "changelog.js",
-          "line": 49
+          "line": 55
         },
         {
           "file": "style.css",
@@ -10226,11 +10278,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 42,
+      "line": 48,
       "files": [
         {
           "file": "changelog.js",
-          "line": 42
+          "line": 48
         },
         {
           "file": "style.css",
@@ -10242,11 +10294,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 45,
+      "line": 51,
       "files": [
         {
           "file": "changelog.js",
-          "line": 45
+          "line": 51
         },
         {
           "file": "style.css",
@@ -10258,11 +10310,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 66,
+      "line": 72,
       "files": [
         {
           "file": "changelog.js",
-          "line": 66
+          "line": 72
         },
         {
           "file": "style.css",
@@ -11478,7 +11530,7 @@
         },
         {
           "file": "style.css",
-          "line": 30424
+          "line": 30427
         }
       ]
     },
@@ -11494,7 +11546,7 @@
         },
         {
           "file": "style.css",
-          "line": 30484
+          "line": 30487
         }
       ]
     },
@@ -11510,7 +11562,7 @@
         },
         {
           "file": "style.css",
-          "line": 30472
+          "line": 30475
         }
       ]
     },
@@ -11526,7 +11578,7 @@
         },
         {
           "file": "style.css",
-          "line": 30479
+          "line": 30482
         }
       ]
     },
@@ -11750,7 +11802,7 @@
         },
         {
           "file": "style.css",
-          "line": 30539
+          "line": 30542
         }
       ]
     },
@@ -11766,7 +11818,7 @@
         },
         {
           "file": "style.css",
-          "line": 30513
+          "line": 30516
         }
       ]
     },
@@ -11798,7 +11850,7 @@
         },
         {
           "file": "style.css",
-          "line": 30571
+          "line": 30574
         }
       ]
     },
@@ -11814,7 +11866,7 @@
         },
         {
           "file": "style.css",
-          "line": 30618
+          "line": 30621
         }
       ]
     },
@@ -11830,7 +11882,7 @@
         },
         {
           "file": "style.css",
-          "line": 30598
+          "line": 30601
         }
       ]
     },
@@ -11846,7 +11898,7 @@
         },
         {
           "file": "style.css",
-          "line": 30597
+          "line": 30600
         }
       ]
     },
@@ -11862,7 +11914,7 @@
         },
         {
           "file": "style.css",
-          "line": 30578
+          "line": 30581
         }
       ]
     },
@@ -11878,7 +11930,7 @@
         },
         {
           "file": "style.css",
-          "line": 30577
+          "line": 30580
         }
       ]
     },
@@ -11894,7 +11946,7 @@
         },
         {
           "file": "style.css",
-          "line": 30600
+          "line": 30603
         }
       ]
     },
@@ -11910,7 +11962,7 @@
         },
         {
           "file": "style.css",
-          "line": 30599
+          "line": 30602
         }
       ]
     },
@@ -11926,7 +11978,7 @@
         },
         {
           "file": "style.css",
-          "line": 30590
+          "line": 30593
         }
       ]
     },
@@ -12774,11 +12826,11 @@
       "selector": ".clockIcon",
       "label": "Clock Icon",
       "file": "main.js",
-      "line": 324,
+      "line": 331,
       "files": [
         {
           "file": "main.js",
-          "line": 324
+          "line": 331
         }
       ]
     },
@@ -12786,11 +12838,11 @@
       "selector": ".clockIconHand",
       "label": "Clock Icon Hand",
       "file": "main.js",
-      "line": 329,
+      "line": 336,
       "files": [
         {
           "file": "main.js",
-          "line": 329
+          "line": 336
         },
         {
           "file": "style.css",
@@ -15186,11 +15238,11 @@
       "selector": ".descDetailEmpty",
       "label": "Desc Detail Empty",
       "file": "main.js",
-      "line": 704,
+      "line": 711,
       "files": [
         {
           "file": "main.js",
-          "line": 704
+          "line": 711
         },
         {
           "file": "style.css",
@@ -16686,11 +16738,11 @@
       "selector": ".drawerSettingsBtnLabel",
       "label": "Drawer Settings Btn Label",
       "file": "main.js",
-      "line": 1596,
+      "line": 1603,
       "files": [
         {
           "file": "main.js",
-          "line": 1596
+          "line": 1603
         },
         {
           "file": "style.css",
@@ -16702,11 +16754,11 @@
       "selector": ".drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1609,
+      "line": 1616,
       "files": [
         {
           "file": "main.js",
-          "line": 1609
+          "line": 1616
         },
         {
           "file": "style.css",
@@ -17510,7 +17562,7 @@
         },
         {
           "file": "style.css",
-          "line": 28669
+          "line": 28672
         }
       ]
     },
@@ -17526,7 +17578,7 @@
         },
         {
           "file": "style.css",
-          "line": 28692
+          "line": 28695
         }
       ]
     },
@@ -17542,7 +17594,7 @@
         },
         {
           "file": "style.css",
-          "line": 28683
+          "line": 28686
         }
       ]
     },
@@ -17558,7 +17610,7 @@
         },
         {
           "file": "style.css",
-          "line": 28721
+          "line": 28724
         }
       ]
     },
@@ -17574,7 +17626,7 @@
         },
         {
           "file": "style.css",
-          "line": 28803
+          "line": 28806
         }
       ]
     },
@@ -17590,7 +17642,7 @@
         },
         {
           "file": "style.css",
-          "line": 28832
+          "line": 28835
         }
       ]
     },
@@ -17606,7 +17658,7 @@
         },
         {
           "file": "style.css",
-          "line": 29373
+          "line": 29376
         }
       ]
     },
@@ -17622,7 +17674,7 @@
         },
         {
           "file": "style.css",
-          "line": 29354
+          "line": 29357
         }
       ]
     },
@@ -17638,7 +17690,7 @@
         },
         {
           "file": "style.css",
-          "line": 28502
+          "line": 28505
         }
       ]
     },
@@ -17654,7 +17706,7 @@
         },
         {
           "file": "style.css",
-          "line": 28515
+          "line": 28518
         }
       ]
     },
@@ -17662,11 +17714,11 @@
       "selector": ".focusModeIcon",
       "label": "Focus Mode Icon",
       "file": "main.js",
-      "line": 408,
+      "line": 415,
       "files": [
         {
           "file": "main.js",
-          "line": 408
+          "line": 415
         }
       ]
     },
@@ -17682,7 +17734,7 @@
         },
         {
           "file": "style.css",
-          "line": 28345
+          "line": 28348
         }
       ]
     },
@@ -17698,7 +17750,7 @@
         },
         {
           "file": "style.css",
-          "line": 28945
+          "line": 28948
         }
       ]
     },
@@ -17714,7 +17766,7 @@
         },
         {
           "file": "style.css",
-          "line": 28962
+          "line": 28965
         }
       ]
     },
@@ -17730,7 +17782,7 @@
         },
         {
           "file": "style.css",
-          "line": 28963
+          "line": 28966
         }
       ]
     },
@@ -17746,7 +17798,7 @@
         },
         {
           "file": "style.css",
-          "line": 28426
+          "line": 28429
         }
       ]
     },
@@ -17762,7 +17814,7 @@
         },
         {
           "file": "style.css",
-          "line": 28812
+          "line": 28815
         }
       ]
     },
@@ -17778,7 +17830,7 @@
         },
         {
           "file": "style.css",
-          "line": 29312
+          "line": 29315
         }
       ]
     },
@@ -17794,7 +17846,7 @@
         },
         {
           "file": "style.css",
-          "line": 29351
+          "line": 29354
         }
       ]
     },
@@ -17810,7 +17862,7 @@
         },
         {
           "file": "style.css",
-          "line": 29350
+          "line": 29353
         }
       ]
     },
@@ -17826,7 +17878,7 @@
         },
         {
           "file": "style.css",
-          "line": 29026
+          "line": 29029
         }
       ]
     },
@@ -17842,7 +17894,7 @@
         },
         {
           "file": "style.css",
-          "line": 29140
+          "line": 29143
         }
       ]
     },
@@ -17858,7 +17910,7 @@
         },
         {
           "file": "style.css",
-          "line": 29135
+          "line": 29138
         }
       ]
     },
@@ -17874,7 +17926,7 @@
         },
         {
           "file": "style.css",
-          "line": 29130
+          "line": 29133
         }
       ]
     },
@@ -17890,7 +17942,7 @@
         },
         {
           "file": "style.css",
-          "line": 29117
+          "line": 29120
         }
       ]
     },
@@ -17906,7 +17958,7 @@
         },
         {
           "file": "style.css",
-          "line": 29125
+          "line": 29128
         }
       ]
     },
@@ -17922,7 +17974,7 @@
         },
         {
           "file": "style.css",
-          "line": 29086
+          "line": 29089
         }
       ]
     },
@@ -17938,7 +17990,7 @@
         },
         {
           "file": "style.css",
-          "line": 29093
+          "line": 29096
         }
       ]
     },
@@ -17954,7 +18006,7 @@
         },
         {
           "file": "style.css",
-          "line": 29071
+          "line": 29074
         }
       ]
     },
@@ -17970,7 +18022,7 @@
         },
         {
           "file": "style.css",
-          "line": 29008
+          "line": 29011
         }
       ]
     },
@@ -17986,7 +18038,7 @@
         },
         {
           "file": "style.css",
-          "line": 28548
+          "line": 28551
         }
       ]
     },
@@ -18002,7 +18054,7 @@
         },
         {
           "file": "style.css",
-          "line": 29457
+          "line": 29460
         }
       ]
     },
@@ -18030,7 +18082,7 @@
         },
         {
           "file": "style.css",
-          "line": 29472
+          "line": 29475
         }
       ]
     },
@@ -18046,7 +18098,7 @@
         },
         {
           "file": "style.css",
-          "line": 29401
+          "line": 29404
         }
       ]
     },
@@ -18062,7 +18114,7 @@
         },
         {
           "file": "style.css",
-          "line": 29438
+          "line": 29441
         }
       ]
     },
@@ -18078,7 +18130,7 @@
         },
         {
           "file": "style.css",
-          "line": 29419
+          "line": 29422
         }
       ]
     },
@@ -18094,7 +18146,7 @@
         },
         {
           "file": "style.css",
-          "line": 29426
+          "line": 29429
         }
       ]
     },
@@ -18110,7 +18162,7 @@
         },
         {
           "file": "style.css",
-          "line": 29433
+          "line": 29436
         }
       ]
     },
@@ -18126,7 +18178,7 @@
         },
         {
           "file": "style.css",
-          "line": 29390
+          "line": 29393
         }
       ]
     },
@@ -18142,7 +18194,7 @@
         },
         {
           "file": "style.css",
-          "line": 28583
+          "line": 28586
         }
       ]
     },
@@ -18158,7 +18210,7 @@
         },
         {
           "file": "style.css",
-          "line": 28610
+          "line": 28613
         }
       ]
     },
@@ -18174,7 +18226,7 @@
         },
         {
           "file": "style.css",
-          "line": 28635
+          "line": 28638
         }
       ]
     },
@@ -18190,7 +18242,7 @@
         },
         {
           "file": "style.css",
-          "line": 28593
+          "line": 28596
         }
       ]
     },
@@ -18206,7 +18258,7 @@
         },
         {
           "file": "style.css",
-          "line": 28620
+          "line": 28623
         }
       ]
     },
@@ -18222,7 +18274,7 @@
         },
         {
           "file": "style.css",
-          "line": 28562
+          "line": 28565
         }
       ]
     },
@@ -18238,7 +18290,7 @@
         },
         {
           "file": "style.css",
-          "line": 28567
+          "line": 28570
         }
       ]
     },
@@ -18254,7 +18306,7 @@
         },
         {
           "file": "style.css",
-          "line": 28386
+          "line": 28389
         }
       ]
     },
@@ -18270,7 +18322,7 @@
         },
         {
           "file": "style.css",
-          "line": 28972
+          "line": 28975
         }
       ]
     },
@@ -18286,7 +18338,7 @@
         },
         {
           "file": "style.css",
-          "line": 29000
+          "line": 29003
         }
       ]
     },
@@ -18302,7 +18354,7 @@
         },
         {
           "file": "style.css",
-          "line": 29001
+          "line": 29004
         }
       ]
     },
@@ -18318,7 +18370,7 @@
         },
         {
           "file": "style.css",
-          "line": 28471
+          "line": 28474
         }
       ]
     },
@@ -18334,7 +18386,7 @@
         },
         {
           "file": "style.css",
-          "line": 28398
+          "line": 28401
         }
       ]
     },
@@ -18350,7 +18402,7 @@
         },
         {
           "file": "style.css",
-          "line": 28825
+          "line": 28828
         }
       ]
     },
@@ -18366,7 +18418,7 @@
         },
         {
           "file": "style.css",
-          "line": 29195
+          "line": 29198
         }
       ]
     },
@@ -18382,7 +18434,7 @@
         },
         {
           "file": "style.css",
-          "line": 29232
+          "line": 29235
         }
       ]
     },
@@ -18398,7 +18450,7 @@
         },
         {
           "file": "style.css",
-          "line": 29300
+          "line": 29303
         }
       ]
     },
@@ -18414,7 +18466,7 @@
         },
         {
           "file": "style.css",
-          "line": 29219
+          "line": 29222
         }
       ]
     },
@@ -18430,7 +18482,7 @@
         },
         {
           "file": "style.css",
-          "line": 29252
+          "line": 29255
         }
       ]
     },
@@ -18446,7 +18498,7 @@
         },
         {
           "file": "style.css",
-          "line": 29190
+          "line": 29193
         }
       ]
     },
@@ -18462,7 +18514,7 @@
         },
         {
           "file": "style.css",
-          "line": 28453
+          "line": 28456
         }
       ]
     },
@@ -18478,7 +18530,7 @@
         },
         {
           "file": "style.css",
-          "line": 29154
+          "line": 29157
         }
       ]
     },
@@ -18494,7 +18546,7 @@
         },
         {
           "file": "style.css",
-          "line": 28487
+          "line": 28490
         }
       ]
     },
@@ -18510,7 +18562,7 @@
         },
         {
           "file": "style.css",
-          "line": 28927
+          "line": 28930
         }
       ]
     },
@@ -18526,7 +18578,7 @@
         },
         {
           "file": "style.css",
-          "line": 28902
+          "line": 28905
         }
       ]
     },
@@ -18542,7 +18594,7 @@
         },
         {
           "file": "style.css",
-          "line": 28874
+          "line": 28877
         }
       ]
     },
@@ -18558,7 +18610,7 @@
         },
         {
           "file": "style.css",
-          "line": 28919
+          "line": 28922
         }
       ]
     },
@@ -18574,7 +18626,7 @@
         },
         {
           "file": "style.css",
-          "line": 28935
+          "line": 28938
         }
       ]
     },
@@ -18590,7 +18642,7 @@
         },
         {
           "file": "style.css",
-          "line": 28908
+          "line": 28911
         }
       ]
     },
@@ -18606,7 +18658,7 @@
         },
         {
           "file": "style.css",
-          "line": 28862
+          "line": 28865
         }
       ]
     },
@@ -18614,11 +18666,11 @@
       "selector": ".gearIcon",
       "label": "Gear Icon",
       "file": "main.js",
-      "line": 463,
+      "line": 470,
       "files": [
         {
           "file": "main.js",
-          "line": 463
+          "line": 470
         },
         {
           "file": "style.css",
@@ -18870,11 +18922,11 @@
       "selector": ".injectEyeBtn",
       "label": "Inject Eye Btn",
       "file": "inject.js",
-      "line": 3520,
+      "line": 3736,
       "files": [
         {
           "file": "inject.js",
-          "line": 3520
+          "line": 3736
         },
         {
           "file": "style.css",
@@ -18906,11 +18958,11 @@
       "selector": ".injectOffboardConfirm",
       "label": "Inject Offboard Confirm",
       "file": "inject.js",
-      "line": 3345,
+      "line": 3561,
       "files": [
         {
           "file": "inject.js",
-          "line": 3345
+          "line": 3561
         },
         {
           "file": "projectRow.js",
@@ -18918,7 +18970,7 @@
         },
         {
           "file": "style.css",
-          "line": 27937
+          "line": 27938
         }
       ]
     },
@@ -18926,15 +18978,15 @@
       "selector": ".injectOffboardSubs",
       "label": "Inject Offboard Subs",
       "file": "inject.js",
-      "line": 3363,
+      "line": 3579,
       "files": [
         {
           "file": "inject.js",
-          "line": 3363
+          "line": 3579
         },
         {
           "file": "style.css",
-          "line": 27943
+          "line": 27944
         }
       ]
     },
@@ -18942,11 +18994,11 @@
       "selector": ".injectOnboardCard",
       "label": "Inject Onboard Card",
       "file": "inject.js",
-      "line": 3775,
+      "line": 3996,
       "files": [
         {
           "file": "inject.js",
-          "line": 3775
+          "line": 3996
         },
         {
           "file": "style.css",
@@ -18958,11 +19010,11 @@
       "selector": ".injectOnboardCardIcon",
       "label": "Inject Onboard Card Icon",
       "file": "inject.js",
-      "line": 3777,
+      "line": 3998,
       "files": [
         {
           "file": "inject.js",
-          "line": 3777
+          "line": 3998
         },
         {
           "file": "style.css",
@@ -18974,11 +19026,11 @@
       "selector": ".injectOnboardCardSub",
       "label": "Inject Onboard Card Sub",
       "file": "inject.js",
-      "line": 3786,
+      "line": 4007,
       "files": [
         {
           "file": "inject.js",
-          "line": 3786
+          "line": 4007
         },
         {
           "file": "style.css",
@@ -18990,11 +19042,11 @@
       "selector": ".injectOnboardCardText",
       "label": "Inject Onboard Card Text",
       "file": "inject.js",
-      "line": 3781,
+      "line": 4002,
       "files": [
         {
           "file": "inject.js",
-          "line": 3781
+          "line": 4002
         },
         {
           "file": "style.css",
@@ -19006,11 +19058,11 @@
       "selector": ".injectOnboardCardTitle",
       "label": "Inject Onboard Card Title",
       "file": "inject.js",
-      "line": 3783,
+      "line": 4004,
       "files": [
         {
           "file": "inject.js",
-          "line": 3783
+          "line": 4004
         },
         {
           "file": "style.css",
@@ -19022,11 +19074,11 @@
       "selector": ".injectOnboardFailGlyph",
       "label": "Inject Onboard Fail Glyph",
       "file": "inject.js",
-      "line": 3681,
+      "line": 3897,
       "files": [
         {
           "file": "inject.js",
-          "line": 3681
+          "line": 3897
         },
         {
           "file": "style.css",
@@ -19038,15 +19090,15 @@
       "selector": ".injectOnboardPurposeSeg",
       "label": "Inject Onboard Purpose Seg",
       "file": "inject.js",
-      "line": 2857,
+      "line": 2893,
       "files": [
         {
           "file": "inject.js",
-          "line": 2857
+          "line": 2893
         },
         {
           "file": "style.css",
-          "line": 27865
+          "line": 27866
         }
       ]
     },
@@ -19054,15 +19106,15 @@
       "selector": ".injectOnboardRefreshHint",
       "label": "Inject Onboard Refresh Hint",
       "file": "inject.js",
-      "line": 2932,
+      "line": 3065,
       "files": [
         {
           "file": "inject.js",
-          "line": 2932
+          "line": 3065
         },
         {
           "file": "style.css",
-          "line": 27929
+          "line": 27930
         }
       ]
     },
@@ -19070,15 +19122,15 @@
       "selector": ".injectOnboardRefreshSeg",
       "label": "Inject Onboard Refresh Seg",
       "file": "inject.js",
-      "line": 2923,
+      "line": 3056,
       "files": [
         {
           "file": "inject.js",
-          "line": 2923
+          "line": 3056
         },
         {
           "file": "style.css",
-          "line": 27902
+          "line": 27903
         }
       ]
     },
@@ -19086,11 +19138,11 @@
       "selector": ".injectOnboardShapeSelect",
       "label": "Inject Onboard Shape Select",
       "file": "inject.js",
-      "line": 2888,
+      "line": 2929,
       "files": [
         {
           "file": "inject.js",
-          "line": 2888
+          "line": 2929
         },
         {
           "file": "style.css",
@@ -19102,11 +19154,11 @@
       "selector": ".injectOnboardSpinner",
       "label": "Inject Onboard Spinner",
       "file": "inject.js",
-      "line": 3162,
+      "line": 3311,
       "files": [
         {
           "file": "inject.js",
-          "line": 3162
+          "line": 3311
         },
         {
           "file": "style.css",
@@ -19118,15 +19170,15 @@
       "selector": ".injectOnboardVerdictBack",
       "label": "Inject Onboard Verdict Back",
       "file": "inject.js",
-      "line": 2701,
+      "line": 2761,
       "files": [
         {
           "file": "inject.js",
-          "line": 2701
+          "line": 2761
         },
         {
           "file": "style.css",
-          "line": 28161
+          "line": 28164
         }
       ]
     },
@@ -19134,15 +19186,15 @@
       "selector": ".injectOnboardVerdictChip",
       "label": "Inject Onboard Verdict Chip",
       "file": "inject.js",
-      "line": 2752,
+      "line": 2812,
       "files": [
         {
           "file": "inject.js",
-          "line": 2752
+          "line": 2812
         },
         {
           "file": "style.css",
-          "line": 28139
+          "line": 28142
         }
       ]
     },
@@ -19150,15 +19202,15 @@
       "selector": ".injectOnboardVerdictChips",
       "label": "Inject Onboard Verdict Chips",
       "file": "inject.js",
-      "line": 2749,
+      "line": 2809,
       "files": [
         {
           "file": "inject.js",
-          "line": 2749
+          "line": 2809
         },
         {
           "file": "style.css",
-          "line": 28134
+          "line": 28137
         }
       ]
     },
@@ -19166,165 +19218,21 @@
       "selector": ".injectOnboardVerdictClean",
       "label": "Inject Onboard Verdict Clean",
       "file": "inject.js",
-      "line": 2760,
+      "line": 2820,
       "files": [
         {
           "file": "inject.js",
-          "line": 2760
+          "line": 2820
         },
         {
           "file": "style.css",
-          "line": 28149
+          "line": 28152
         }
       ]
     },
     {
       "selector": ".injectOnboardVerdictCount",
       "label": "Inject Onboard Verdict Count",
-      "file": "inject.js",
-      "line": 2672,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2672
-        },
-        {
-          "file": "style.css",
-          "line": 28065
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictExpanded",
-      "label": "Inject Onboard Verdict Expanded",
-      "file": "inject.js",
-      "line": 2692,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2692
-        },
-        {
-          "file": "style.css",
-          "line": 28080
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictGlyph",
-      "label": "Inject Onboard Verdict Glyph",
-      "file": "inject.js",
-      "line": 2525,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2525
-        },
-        {
-          "file": "style.css",
-          "line": 28019
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictNote",
-      "label": "Inject Onboard Verdict Note",
-      "file": "inject.js",
-      "line": 2709,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2709
-        },
-        {
-          "file": "style.css",
-          "line": 28156
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictPurpose",
-      "label": "Inject Onboard Verdict Purpose",
-      "file": "inject.js",
-      "line": 2666,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2666
-        },
-        {
-          "file": "style.css",
-          "line": 28060
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictRepo",
-      "label": "Inject Onboard Verdict Repo",
-      "file": "inject.js",
-      "line": 2554,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2554
-        },
-        {
-          "file": "style.css",
-          "line": 28026
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictRetry",
-      "label": "Inject Onboard Verdict Retry",
-      "file": "inject.js",
-      "line": 2573,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2573
-        },
-        {
-          "file": "style.css",
-          "line": 28032
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictShape",
-      "label": "Inject Onboard Verdict Shape",
-      "file": "inject.js",
-      "line": 2661,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2661
-        },
-        {
-          "file": "style.css",
-          "line": 28051
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictStale",
-      "label": "Inject Onboard Verdict Stale",
-      "file": "inject.js",
-      "line": 2725,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2725
-        },
-        {
-          "file": "style.css",
-          "line": 28098
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictStaleDirs",
-      "label": "Inject Onboard Verdict Stale Dirs",
       "file": "inject.js",
       "line": 2732,
       "files": [
@@ -19334,7 +19242,151 @@
         },
         {
           "file": "style.css",
-          "line": 28113
+          "line": 28068
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictExpanded",
+      "label": "Inject Onboard Verdict Expanded",
+      "file": "inject.js",
+      "line": 2752,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2752
+        },
+        {
+          "file": "style.css",
+          "line": 28083
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictGlyph",
+      "label": "Inject Onboard Verdict Glyph",
+      "file": "inject.js",
+      "line": 2585,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2585
+        },
+        {
+          "file": "style.css",
+          "line": 28022
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictNote",
+      "label": "Inject Onboard Verdict Note",
+      "file": "inject.js",
+      "line": 2769,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2769
+        },
+        {
+          "file": "style.css",
+          "line": 28159
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictPurpose",
+      "label": "Inject Onboard Verdict Purpose",
+      "file": "inject.js",
+      "line": 2726,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2726
+        },
+        {
+          "file": "style.css",
+          "line": 28063
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictRepo",
+      "label": "Inject Onboard Verdict Repo",
+      "file": "inject.js",
+      "line": 2614,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2614
+        },
+        {
+          "file": "style.css",
+          "line": 28029
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictRetry",
+      "label": "Inject Onboard Verdict Retry",
+      "file": "inject.js",
+      "line": 2633,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2633
+        },
+        {
+          "file": "style.css",
+          "line": 28035
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictShape",
+      "label": "Inject Onboard Verdict Shape",
+      "file": "inject.js",
+      "line": 2721,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2721
+        },
+        {
+          "file": "style.css",
+          "line": 28054
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictStale",
+      "label": "Inject Onboard Verdict Stale",
+      "file": "inject.js",
+      "line": 2785,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2785
+        },
+        {
+          "file": "style.css",
+          "line": 28101
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictStaleDirs",
+      "label": "Inject Onboard Verdict Stale Dirs",
+      "file": "inject.js",
+      "line": 2792,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2792
+        },
+        {
+          "file": "style.css",
+          "line": 28116
         }
       ]
     },
@@ -19342,15 +19394,15 @@
       "selector": ".injectOnboardVerdictStaleEdits",
       "label": "Inject Onboard Verdict Stale Edits",
       "file": "inject.js",
-      "line": 2741,
+      "line": 2801,
       "files": [
         {
           "file": "inject.js",
-          "line": 2741
+          "line": 2801
         },
         {
           "file": "style.css",
-          "line": 28125
+          "line": 28128
         }
       ]
     },
@@ -19358,15 +19410,15 @@
       "selector": ".injectOnboardVerdictStrip",
       "label": "Inject Onboard Verdict Strip",
       "file": "inject.js",
-      "line": 2551,
+      "line": 2611,
       "files": [
         {
           "file": "inject.js",
-          "line": 2551
+          "line": 2611
         },
         {
           "file": "style.css",
-          "line": 27995
+          "line": 27998
         }
       ]
     },
@@ -19374,15 +19426,15 @@
       "selector": ".injectOnboardVerdictWarning",
       "label": "Inject Onboard Verdict Warning",
       "file": "inject.js",
-      "line": 2716,
+      "line": 2776,
       "files": [
         {
           "file": "inject.js",
-          "line": 2716
+          "line": 2776
         },
         {
           "file": "style.css",
-          "line": 28086
+          "line": 28089
         }
       ]
     },
@@ -19390,15 +19442,15 @@
       "selector": ".injectProjectRoutingEmpty",
       "label": "Inject Project Routing Empty",
       "file": "inject.js",
-      "line": 4244,
+      "line": 4465,
       "files": [
         {
           "file": "inject.js",
-          "line": 4244
+          "line": 4465
         },
         {
           "file": "style.css",
-          "line": 28195
+          "line": 28198
         }
       ]
     },
@@ -19406,15 +19458,15 @@
       "selector": ".injectProjectRoutingName",
       "label": "Inject Project Routing Name",
       "file": "inject.js",
-      "line": 4273,
+      "line": 4494,
       "files": [
         {
           "file": "inject.js",
-          "line": 4273
+          "line": 4494
         },
         {
           "file": "style.css",
-          "line": 28216
+          "line": 28219
         }
       ]
     },
@@ -19422,15 +19474,15 @@
       "selector": ".injectProjectRoutingRow",
       "label": "Inject Project Routing Row",
       "file": "inject.js",
-      "line": 4269,
+      "line": 4490,
       "files": [
         {
           "file": "inject.js",
-          "line": 4269
+          "line": 4490
         },
         {
           "file": "style.css",
-          "line": 28206
+          "line": 28209
         }
       ]
     },
@@ -19438,15 +19490,15 @@
       "selector": ".injectProjectRoutingSaved",
       "label": "Inject Project Routing Saved",
       "file": "inject.js",
-      "line": 4295,
+      "line": 4516,
       "files": [
         {
           "file": "inject.js",
-          "line": 4295
+          "line": 4516
         },
         {
           "file": "style.css",
-          "line": 28239
+          "line": 28242
         }
       ]
     },
@@ -19454,15 +19506,15 @@
       "selector": ".injectProjectRoutingSelect",
       "label": "Inject Project Routing Select",
       "file": "inject.js",
-      "line": 4278,
+      "line": 4499,
       "files": [
         {
           "file": "inject.js",
-          "line": 4278
+          "line": 4499
         },
         {
           "file": "style.css",
-          "line": 28224
+          "line": 28227
         }
       ]
     },
@@ -19470,15 +19522,15 @@
       "selector": ".injectProjectRoutingTable",
       "label": "Inject Project Routing Table",
       "file": "inject.js",
-      "line": 4260,
+      "line": 4481,
       "files": [
         {
           "file": "inject.js",
-          "line": 4260
+          "line": 4481
         },
         {
           "file": "style.css",
-          "line": 28201
+          "line": 28204
         }
       ]
     },
@@ -19486,11 +19538,11 @@
       "selector": ".injectSecretWrap",
       "label": "Inject Secret Wrap",
       "file": "inject.js",
-      "line": 3510,
+      "line": 3726,
       "files": [
         {
           "file": "inject.js",
-          "line": 3510
+          "line": 3726
         },
         {
           "file": "style.css",
@@ -19502,11 +19554,11 @@
       "selector": ".injectSectionEditBtn",
       "label": "Inject Section Edit Btn",
       "file": "inject.js",
-      "line": 3455,
+      "line": 3671,
       "files": [
         {
           "file": "inject.js",
-          "line": 3455
+          "line": 3671
         },
         {
           "file": "style.css",
@@ -19518,11 +19570,11 @@
       "selector": ".injectSettingsActionsSpacer",
       "label": "Inject Settings Actions Spacer",
       "file": "inject.js",
-      "line": 3558,
+      "line": 3774,
       "files": [
         {
           "file": "inject.js",
-          "line": 3558
+          "line": 3774
         },
         {
           "file": "style.css",
@@ -19550,11 +19602,11 @@
       "selector": ".injectSettingsSection",
       "label": "Inject Settings Section",
       "file": "inject.js",
-      "line": 3440,
+      "line": 3656,
       "files": [
         {
           "file": "inject.js",
-          "line": 3440
+          "line": 3656
         },
         {
           "file": "style.css",
@@ -19566,11 +19618,11 @@
       "selector": ".injectSettingsSectionBody",
       "label": "Inject Settings Section Body",
       "file": "inject.js",
-      "line": 3573,
+      "line": 3789,
       "files": [
         {
           "file": "inject.js",
-          "line": 3573
+          "line": 3789
         },
         {
           "file": "style.css",
@@ -19582,11 +19634,11 @@
       "selector": ".injectSettingsSectionHeader",
       "label": "Inject Settings Section Header",
       "file": "inject.js",
-      "line": 3443,
+      "line": 3659,
       "files": [
         {
           "file": "inject.js",
-          "line": 3443
+          "line": 3659
         },
         {
           "file": "style.css",
@@ -19598,11 +19650,11 @@
       "selector": ".injectSettingsSectionTitle",
       "label": "Inject Settings Section Title",
       "file": "inject.js",
-      "line": 3446,
+      "line": 3662,
       "files": [
         {
           "file": "inject.js",
-          "line": 3446
+          "line": 3662
         },
         {
           "file": "style.css",
@@ -19614,11 +19666,11 @@
       "selector": ".injectStatusPill",
       "label": "Inject Status Pill",
       "file": "inject.js",
-      "line": 3467,
+      "line": 3683,
       "files": [
         {
           "file": "inject.js",
-          "line": 3467
+          "line": 3683
         },
         {
           "file": "style.css",
@@ -19630,11 +19682,11 @@
       "selector": ".injectTargetDetail",
       "label": "Inject Target Detail",
       "file": "inject.js",
-      "line": 3695,
+      "line": 3911,
       "files": [
         {
           "file": "inject.js",
-          "line": 3695
+          "line": 3911
         },
         {
           "file": "style.css",
@@ -19646,11 +19698,11 @@
       "selector": ".injectTargetIconBtn",
       "label": "Inject Target Icon Btn",
       "file": "inject.js",
-      "line": 3710,
+      "line": 3931,
       "files": [
         {
           "file": "inject.js",
-          "line": 3710
+          "line": 3931
         },
         {
           "file": "style.css",
@@ -19662,11 +19714,11 @@
       "selector": ".injectTargetInfo",
       "label": "Inject Target Info",
       "file": "inject.js",
-      "line": 3691,
+      "line": 3907,
       "files": [
         {
           "file": "inject.js",
-          "line": 3691
+          "line": 3907
         },
         {
           "file": "style.css",
@@ -19678,11 +19730,11 @@
       "selector": ".injectTargetNickname",
       "label": "Inject Target Nickname",
       "file": "inject.js",
-      "line": 3693,
+      "line": 3909,
       "files": [
         {
           "file": "inject.js",
-          "line": 3693
+          "line": 3909
         },
         {
           "file": "style.css",
@@ -19694,11 +19746,11 @@
       "selector": ".injectTargetRefreshActions",
       "label": "Inject Target Refresh Actions",
       "file": "inject.js",
-      "line": 3987,
+      "line": 4208,
       "files": [
         {
           "file": "inject.js",
-          "line": 3987
+          "line": 4208
         },
         {
           "file": "style.css",
@@ -19710,11 +19762,11 @@
       "selector": ".injectTargetRefreshStarted",
       "label": "Inject Target Refresh Started",
       "file": "inject.js",
-      "line": 4012,
+      "line": 4233,
       "files": [
         {
           "file": "inject.js",
-          "line": 4012
+          "line": 4233
         },
         {
           "file": "style.css",
@@ -19726,11 +19778,11 @@
       "selector": ".injectTargetRow",
       "label": "Inject Target Row",
       "file": "inject.js",
-      "line": 3675,
+      "line": 3891,
       "files": [
         {
           "file": "inject.js",
-          "line": 3675
+          "line": 3891
         },
         {
           "file": "style.css",
@@ -19774,11 +19826,11 @@
       "selector": ".injectTargetToggle",
       "label": "Inject Target Toggle",
       "file": "inject.js",
-      "line": 3809,
+      "line": 4030,
       "files": [
         {
           "file": "inject.js",
-          "line": 3809
+          "line": 4030
         },
         {
           "file": "style.css",
@@ -19790,11 +19842,11 @@
       "selector": ".injectTargetToggleKnob",
       "label": "Inject Target Toggle Knob",
       "file": "inject.js",
-      "line": 3812,
+      "line": 4033,
       "files": [
         {
           "file": "inject.js",
-          "line": 3812
+          "line": 4033
         },
         {
           "file": "style.css",
@@ -19806,11 +19858,11 @@
       "selector": ".injectTargetVerdict",
       "label": "Inject Target Verdict",
       "file": "inject.js",
-      "line": 3859,
+      "line": 4080,
       "files": [
         {
           "file": "inject.js",
-          "line": 3859
+          "line": 4080
         },
         {
           "file": "style.css",
@@ -19822,11 +19874,11 @@
       "selector": ".injectTargetVerdictDismiss",
       "label": "Inject Target Verdict Dismiss",
       "file": "inject.js",
-      "line": 3883,
+      "line": 4104,
       "files": [
         {
           "file": "inject.js",
-          "line": 3883
+          "line": 4104
         },
         {
           "file": "style.css",
@@ -19838,11 +19890,11 @@
       "selector": ".injectTargetsEmpty",
       "label": "Inject Targets Empty",
       "file": "inject.js",
-      "line": 3733,
+      "line": 3954,
       "files": [
         {
           "file": "inject.js",
-          "line": 3733
+          "line": 3954
         },
         {
           "file": "style.css",
@@ -19854,11 +19906,11 @@
       "selector": ".injectTargetsList",
       "label": "Inject Targets List",
       "file": "inject.js",
-      "line": 3739,
+      "line": 3960,
       "files": [
         {
           "file": "inject.js",
-          "line": 3739
+          "line": 3960
         },
         {
           "file": "style.css",
@@ -19934,11 +19986,11 @@
       "selector": ".mobileProjChev",
       "label": "Mobile Proj Chev",
       "file": "main.js",
-      "line": 803,
+      "line": 810,
       "files": [
         {
           "file": "main.js",
-          "line": 803
+          "line": 810
         },
         {
           "file": "style.css",
@@ -19950,11 +20002,11 @@
       "selector": ".mobileProjCountBadge",
       "label": "Mobile Proj Count Badge",
       "file": "main.js",
-      "line": 846,
+      "line": 853,
       "files": [
         {
           "file": "main.js",
-          "line": 846
+          "line": 853
         },
         {
           "file": "style.css",
@@ -19966,11 +20018,11 @@
       "selector": ".mobileProjDropdownChev",
       "label": "Mobile Proj Dropdown Chev",
       "file": "main.js",
-      "line": 825,
+      "line": 832,
       "files": [
         {
           "file": "main.js",
-          "line": 825
+          "line": 832
         },
         {
           "file": "style.css",
@@ -19982,11 +20034,11 @@
       "selector": ".mobileProjRunSpinner",
       "label": "Mobile Proj Run Spinner",
       "file": "main.js",
-      "line": 864,
+      "line": 871,
       "files": [
         {
           "file": "main.js",
-          "line": 864
+          "line": 871
         },
         {
           "file": "style.css",
@@ -21006,11 +21058,11 @@
       "selector": ".musicVizBars",
       "label": "Music Viz Bars",
       "file": "main.js",
-      "line": 361,
+      "line": 368,
       "files": [
         {
           "file": "main.js",
-          "line": 361
+          "line": 368
         },
         {
           "file": "style.css",
@@ -21550,7 +21602,7 @@
         },
         {
           "file": "style.css",
-          "line": 30103
+          "line": 30106
         }
       ]
     },
@@ -21566,7 +21618,7 @@
         },
         {
           "file": "style.css",
-          "line": 30098
+          "line": 30101
         }
       ]
     },
@@ -21582,7 +21634,7 @@
         },
         {
           "file": "style.css",
-          "line": 30231
+          "line": 30234
         }
       ]
     },
@@ -21598,7 +21650,7 @@
         },
         {
           "file": "style.css",
-          "line": 30186
+          "line": 30189
         }
       ]
     },
@@ -21614,7 +21666,7 @@
         },
         {
           "file": "style.css",
-          "line": 30232
+          "line": 30235
         }
       ]
     },
@@ -21630,7 +21682,7 @@
         },
         {
           "file": "style.css",
-          "line": 30216
+          "line": 30219
         }
       ]
     },
@@ -21646,7 +21698,7 @@
         },
         {
           "file": "style.css",
-          "line": 30192
+          "line": 30195
         }
       ]
     },
@@ -21662,7 +21714,7 @@
         },
         {
           "file": "style.css",
-          "line": 30201
+          "line": 30204
         }
       ]
     },
@@ -21702,11 +21754,11 @@
       "selector": ".pomodoroCountdownInline",
       "label": "Pomodoro Countdown Inline",
       "file": "main.js",
-      "line": 335,
+      "line": 342,
       "files": [
         {
           "file": "main.js",
-          "line": 335
+          "line": 342
         },
         {
           "file": "style.css",
@@ -21910,11 +21962,11 @@
       "selector": ".projBadge",
       "label": "Proj Badge",
       "file": "main.js",
-      "line": 2253,
+      "line": 2260,
       "files": [
         {
           "file": "main.js",
-          "line": 2253
+          "line": 2260
         },
         {
           "file": "style.css",
@@ -22118,11 +22170,11 @@
       "selector": ".projQuestionCount",
       "label": "Proj Question Count",
       "file": "main.js",
-      "line": 3368,
+      "line": 3375,
       "files": [
         {
           "file": "main.js",
-          "line": 3368
+          "line": 3375
         },
         {
           "file": "style.css",
@@ -23006,11 +23058,11 @@
       "selector": ".refreshSplashGlyph",
       "label": "Refresh Splash Glyph",
       "file": "main.js",
-      "line": 3837,
+      "line": 3844,
       "files": [
         {
           "file": "main.js",
-          "line": 3837
+          "line": 3844
         },
         {
           "file": "template.html",
@@ -23030,7 +23082,7 @@
         },
         {
           "file": "style.css",
-          "line": 29898
+          "line": 29901
         }
       ]
     },
@@ -23046,7 +23098,7 @@
         },
         {
           "file": "style.css",
-          "line": 29893
+          "line": 29896
         }
       ]
     },
@@ -23062,7 +23114,7 @@
         },
         {
           "file": "style.css",
-          "line": 29942
+          "line": 29945
         }
       ]
     },
@@ -23078,7 +23130,7 @@
         },
         {
           "file": "style.css",
-          "line": 29863
+          "line": 29866
         }
       ]
     },
@@ -23094,7 +23146,7 @@
         },
         {
           "file": "style.css",
-          "line": 29886
+          "line": 29889
         }
       ]
     },
@@ -23110,7 +23162,7 @@
         },
         {
           "file": "style.css",
-          "line": 29868
+          "line": 29871
         }
       ]
     },
@@ -23126,7 +23178,7 @@
         },
         {
           "file": "style.css",
-          "line": 29988
+          "line": 29991
         }
       ]
     },
@@ -23142,7 +23194,7 @@
         },
         {
           "file": "style.css",
-          "line": 29996
+          "line": 29999
         }
       ]
     },
@@ -23158,7 +23210,7 @@
         },
         {
           "file": "style.css",
-          "line": 30010
+          "line": 30013
         }
       ]
     },
@@ -23174,7 +23226,7 @@
         },
         {
           "file": "style.css",
-          "line": 30006
+          "line": 30009
         }
       ]
     },
@@ -23190,7 +23242,7 @@
         },
         {
           "file": "style.css",
-          "line": 30017
+          "line": 30020
         }
       ]
     },
@@ -23206,7 +23258,7 @@
         },
         {
           "file": "style.css",
-          "line": 30030
+          "line": 30033
         }
       ]
     },
@@ -23222,7 +23274,7 @@
         },
         {
           "file": "style.css",
-          "line": 29774
+          "line": 29777
         }
       ]
     },
@@ -23238,7 +23290,7 @@
         },
         {
           "file": "style.css",
-          "line": 29738
+          "line": 29741
         }
       ]
     },
@@ -23254,7 +23306,7 @@
         },
         {
           "file": "style.css",
-          "line": 29967
+          "line": 29970
         }
       ]
     },
@@ -23270,7 +23322,7 @@
         },
         {
           "file": "style.css",
-          "line": 29962
+          "line": 29965
         }
       ]
     },
@@ -23286,7 +23338,7 @@
         },
         {
           "file": "style.css",
-          "line": 29858
+          "line": 29861
         }
       ]
     },
@@ -23302,7 +23354,7 @@
         },
         {
           "file": "style.css",
-          "line": 29786
+          "line": 29789
         }
       ]
     },
@@ -23318,7 +23370,7 @@
         },
         {
           "file": "style.css",
-          "line": 29851
+          "line": 29854
         }
       ]
     },
@@ -23334,7 +23386,7 @@
         },
         {
           "file": "style.css",
-          "line": 29795
+          "line": 29798
         }
       ]
     },
@@ -23350,7 +23402,7 @@
         },
         {
           "file": "style.css",
-          "line": 29823
+          "line": 29826
         }
       ]
     },
@@ -23366,7 +23418,7 @@
         },
         {
           "file": "style.css",
-          "line": 29816
+          "line": 29819
         }
       ]
     },
@@ -23382,7 +23434,7 @@
         },
         {
           "file": "style.css",
-          "line": 29843
+          "line": 29846
         }
       ]
     },
@@ -23398,7 +23450,7 @@
         },
         {
           "file": "style.css",
-          "line": 29730
+          "line": 29733
         }
       ]
     },
@@ -23414,7 +23466,7 @@
         },
         {
           "file": "style.css",
-          "line": 29955
+          "line": 29958
         }
       ]
     },
@@ -23430,7 +23482,7 @@
         },
         {
           "file": "style.css",
-          "line": 29929
+          "line": 29932
         }
       ]
     },
@@ -23446,7 +23498,7 @@
         },
         {
           "file": "style.css",
-          "line": 29923
+          "line": 29926
         }
       ]
     },
@@ -23462,7 +23514,7 @@
         },
         {
           "file": "style.css",
-          "line": 27861
+          "line": 27862
         }
       ]
     },
@@ -23478,7 +23530,7 @@
         },
         {
           "file": "style.css",
-          "line": 29935
+          "line": 29938
         }
       ]
     },
@@ -23494,7 +23546,7 @@
         },
         {
           "file": "style.css",
-          "line": 29947
+          "line": 29950
         }
       ]
     },
@@ -23510,7 +23562,7 @@
         },
         {
           "file": "style.css",
-          "line": 27866
+          "line": 27867
         }
       ]
     },
@@ -23526,7 +23578,7 @@
         },
         {
           "file": "style.css",
-          "line": 29912
+          "line": 29915
         }
       ]
     },
@@ -24878,11 +24930,11 @@
       "selector": ".spendIcon",
       "label": "Spend Icon",
       "file": "main.js",
-      "line": 439,
+      "line": 446,
       "files": [
         {
           "file": "main.js",
-          "line": 439
+          "line": 446
         }
       ]
     },
@@ -27722,11 +27774,11 @@
       "selector": ".swipeCompleteFlash",
       "label": "Swipe Complete Flash",
       "file": "main.js",
-      "line": 3082,
+      "line": 3089,
       "files": [
         {
           "file": "main.js",
-          "line": 3082
+          "line": 3089
         },
         {
           "file": "style.css",
@@ -27738,11 +27790,11 @@
       "selector": ".swipeCompleteFlashCheck",
       "label": "Swipe Complete Flash Check",
       "file": "main.js",
-      "line": 3087,
+      "line": 3094,
       "files": [
         {
           "file": "main.js",
-          "line": 3087
+          "line": 3094
         },
         {
           "file": "style.css",
@@ -27754,11 +27806,11 @@
       "selector": ".swipeCompleteFlashRipple",
       "label": "Swipe Complete Flash Ripple",
       "file": "main.js",
-      "line": 3085,
+      "line": 3092,
       "files": [
         {
           "file": "main.js",
-          "line": 3085
+          "line": 3092
         },
         {
           "file": "style.css",
@@ -28114,11 +28166,11 @@
       "selector": ".taskRefreshBtnGlyph",
       "label": "Task Refresh Btn Glyph",
       "file": "main.js",
-      "line": 3940,
+      "line": 3947,
       "files": [
         {
           "file": "main.js",
-          "line": 3940
+          "line": 3947
         },
         {
           "file": "style.css",
@@ -28130,11 +28182,11 @@
       "selector": ".taskSortBtnMobileGlyph",
       "label": "Task Sort Btn Mobile Glyph",
       "file": "main.js",
-      "line": 1321,
+      "line": 1328,
       "files": [
         {
           "file": "main.js",
-          "line": 1321
+          "line": 1328
         },
         {
           "file": "style.css",
@@ -31822,11 +31874,11 @@
       "selector": ".viewPill",
       "label": "View Pill",
       "file": "main.js",
-      "line": 1028,
+      "line": 1035,
       "files": [
         {
           "file": "main.js",
-          "line": 1028
+          "line": 1035
         },
         {
           "file": "style.css",
@@ -32299,7 +32351,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 84,
+      "lines": 90,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -32585,7 +32637,7 @@
     },
     {
       "path": "inject.js",
-      "lines": 4462,
+      "lines": 4683,
       "imports": [
         "agentQueueStore.js",
         "entryScreenshot.js",
@@ -32628,7 +32680,7 @@
     },
     {
       "path": "main.js",
-      "lines": 4311,
+      "lines": 4318,
       "imports": [
         "aboutVersionCue.js",
         "accessMode.js",
@@ -32882,7 +32934,7 @@
     },
     {
       "path": "projectCreate.js",
-      "lines": 69,
+      "lines": 87,
       "imports": [
         "listLogic.js",
         "projectMenu.js"
