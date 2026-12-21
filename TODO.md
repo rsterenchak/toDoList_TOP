@@ -57,7 +57,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 390x844 → /
   <!-- id: 15f8d69a-5e63-4d42-b721-ec82b11225a9 -->
 
-- [ ] **[MEDIUM]** Add a "New repo" mode to the Onboard dialog that creates the repo and its project
+- [x] **[MEDIUM]** Add a "New repo" mode to the Onboard dialog that creates the repo and its project — Completed: 2026-12-21
   - Type: feature
   - Description: Onboarding only works on a repo that already exists. The Worker's onboard route now accepts `create_from` (owner/template-x) and `app_name`, and the onboard workflow creates the repo from that template, renames the app, then onboards it. Add the form for it to `showOnboardModal` in `toDoList_main/src/inject.js`, and have a finished create also make the Void project.
   - Behavior:

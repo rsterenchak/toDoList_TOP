@@ -412,7 +412,9 @@ describe('onboard sub-modal — expanded verdict layout', () => {
 
     function fieldWraps() {
         return Array.from(document.getElementById('injectOnboardBody').children)
-            .filter((el) => el.classList.contains('injectFieldLabel'));
+            .filter((el) => el.classList.contains('injectFieldLabel'))
+            // New repo mode's template fields stay hidden in Existing mode.
+            .filter((el) => !el.querySelector('#injectOnboardTemplateSelect, #injectOnboardAppNameInput'));
     }
 
     it('appends inline above the breakpoint, leaving the form in place', async () => {

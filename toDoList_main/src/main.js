@@ -79,7 +79,7 @@ import {
     deleteProjectFlow,
 } from './projectRow.js';
 import { createProjectPicker } from './projectPicker.js';
-import { createProjectByName, selectProjectRow } from './projectCreate.js';
+import { createProjectByName, selectProjectRow, routeCreatedRepoProject } from './projectCreate.js';
 import { createProjRunSpinner } from './projRunSpinner.js';
 import { createViewSwitcher } from './viewSwitcher.js';
 import { createTaskSort } from './taskSort.js';
@@ -137,6 +137,7 @@ import {
     initInjectConfig,
     initInjectTargets,
     showInjectToast,
+    setOnboardCreatedHook,
 } from './inject.js';
 import { appStorageSizes, formatBytes } from './storage.js';
 import { placeViewerCard, setViewerCardTapHandler, setOverflowSheetController, openViewerAnchoredToEntry } from './todoMdViewer.js';
@@ -149,6 +150,12 @@ import button from './addProj_button.svg';
 // button gets rendered — buildToDoRow / showDescEditorModal both call
 // isInjectConfigured() at render time, which reads the cached values.
 initInjectConfig();
+
+// When the Onboard dialog's "New repo" create lands its registry row, make
+// the project named after the repo and route it there. Registered here because
+// inject.js can't import projectCreate.js without a cycle; inject.js refreshes
+// the inject buttons after the hook runs.
+setOnboardCreatedHook(routeCreatedRepoProject);
 
 // Give the Structure canvas's "Locate" action a way back to Tasks View without
 // making that leaf module import this heavy entry (which would form a cycle).

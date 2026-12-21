@@ -5,9 +5,15 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-12-21',
+        added: [
+            'The Onboard dialog has a "New repo" mode that creates a repo from a template (iOS app, static site, .NET, SQL or docs only), onboards it, and makes a matching project routed to it.',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-12-20',
         added: [
-            'Folders in the desktop project dropdown can now be renamed or deleted (keeping their projects) from a ⋯ button, right-click or long-press on the folder header, project rows gain a ⋯ button that opens their menu, and folder arrows are easier to see.',
             'An "Accept all" button in the task filter bar accepts every task waiting in Review at once, with an undo toast to bring them back.',
         ],
         changed: [

@@ -2317,8 +2317,45 @@ const pendingOnboards = new Map();
 // without reaching into the modal closure.
 let onboardRefreshHook = null;
 
+// Registered by main.js through setOnboardCreatedHook. Called with the new
+// registry row once a "New repo" create's poll finds it, so the app can make
+// and route the matching project. main.js owns it because it can import
+// projectCreate.js without the cycle inject.js would form. A plain onboard
+// never calls it.
+let onboardCreatedHook = null;
+
+export function setOnboardCreatedHook(fn) {
+    onboardCreatedHook = typeof fn === 'function' ? fn : null;
+}
+
 const ONBOARD_POLL_INTERVAL_MS = 4000;
 const ONBOARD_POLL_MAX_ATTEMPTS = 15; // ~60s total
+// Creating the repo from a template, renaming the app and then onboarding it
+// takes several times longer than an onboard alone.
+const ONBOARD_CREATE_POLL_MAX_ATTEMPTS = 45; // ~3 min total
+
+// Templates the "New repo" mode can start from, iOS first (the default). The
+// Worker's create_from is the typed owner + '/' + `template`; a template with
+// `needsAppName` also sends the app name the workflow renames the app to.
+export const NEW_REPO_TEMPLATES = [
+    { template: 'template-ios', label: 'iOS app', needsAppName: true },
+    { template: 'template-served-from-source', label: 'Static site', needsAppName: false },
+    { template: 'template-console', label: 'Console (.NET)', needsAppName: false },
+    { template: 'template-desktop', label: 'Desktop (.NET)', needsAppName: false },
+    { template: 'template-sql', label: 'SQL', needsAppName: false },
+    { template: 'template-repo-only', label: 'Docs only', needsAppName: false },
+];
+
+// What the App name field starts as: the repo's name (the part after the
+// slash), every character outside letters, digits and underscores made `_`.
+export function appNameFromRepo(repo) {
+    const text = String(repo || '').trim().replace(/\.git$/i, '');
+    const name = text.indexOf('/') === -1 ? text : text.slice(text.lastIndexOf('/') + 1);
+    return name.replace(/[^A-Za-z0-9_]/g, '_');
+}
+
+const APP_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/;
+const APP_NAME_ERROR = 'Letters, digits and underscores, starting with a letter';
 
 // Rocket glyph reused by the onboard card and the Onboard button. Inline SVG
 // (no icon library, per CLAUDE.md) drawn to match the sub-modal's stroke look.
@@ -2343,15 +2380,25 @@ function normalizeOnboardRepo(repo) {
 // `refresh` is the sub-modal's refresh level, normalized to 'none' | 'stale' |
 // 'all' and defaulting to 'none' — anything else would leave the Worker to
 // guess, and the safe never-overwrite level is the only acceptable guess.
-export async function onboardRepo(targetRepo, shape, purpose, refresh) {
+// `create` (`{ createFrom, appName }`) turns the call into a create: the
+// Worker makes the repo from the `createFrom` template first, so there is no
+// shape to pick and nothing to refresh — shape goes as 'auto' and refresh as
+// 'none'. Without it the payload carries no create keys at all.
+export async function onboardRepo(targetRepo, shape, purpose, refresh, create) {
+    const creating = !!(create && create.createFrom);
+    const payload = {
+        onboard: true,
+        target_repo: targetRepo,
+        shape: creating ? 'auto' : (shape || 'auto'),
+        purpose: purpose === 'assignment' ? 'assignment' : 'personal',
+        refresh: creating ? 'none' : (refresh === 'stale' || refresh === 'all' ? refresh : 'none'),
+    };
+    if (creating) {
+        payload.create_from = create.createFrom;
+        if (create.appName) payload.app_name = create.appName;
+    }
     try {
-        const res = await postToWorker({
-            onboard: true,
-            target_repo: targetRepo,
-            shape: shape || 'auto',
-            purpose: purpose === 'assignment' ? 'assignment' : 'personal',
-            refresh: refresh === 'stale' || refresh === 'all' ? refresh : 'none',
-        });
+        const res = await postToWorker(payload);
         return Object.assign({ ok: true }, res || {});
     } catch (e) {
         return { ok: false, reason: describeError(e) };
@@ -2477,23 +2524,36 @@ function refreshOnboardPanel() {
 // timeout (~60s), flip the pending entry to a failed state. Updates module
 // state regardless of panel visibility; only touches the DOM through
 // refreshOnboardPanel when the targets body is still mounted.
-function startOnboardPoll(repo) {
+// `options.maxAttempts` overrides the attempt cap (a create waits longer);
+// `options.created` marks a "New repo" create, whose found row is handed to
+// the onboard-created hook before the inject buttons re-evaluate.
+export function startOnboardPoll(repo, options) {
+    const opts = options || {};
     const key = normalizeOnboardRepo(repo);
+    const maxAttempts = opts.maxAttempts > 0 ? opts.maxAttempts : ONBOARD_POLL_MAX_ATTEMPTS;
     let attempts = 0;
     async function tick() {
         // Stop if the pending entry was dismissed/cleared meanwhile.
         if (!pendingOnboards.has(key)) return;
         attempts += 1;
         const targets = await loadInjectTargets();
-        const present = Array.isArray(targets) && targets.some(function(t) {
+        const found = Array.isArray(targets) ? targets.find(function(t) {
             return t && normalizeOnboardRepo(t.repo) === key;
-        });
-        if (present) {
+        }) : null;
+        if (found) {
             pendingOnboards.delete(key);
+            if (opts.created && typeof onboardCreatedHook === 'function') {
+                try {
+                    await onboardCreatedHook(found);
+                } catch (e) {
+                    console.warn('[onboard] created hook failed:', e);
+                }
+                refreshAllInjectButtons();
+            }
             refreshOnboardPanel();
             return;
         }
-        if (attempts >= ONBOARD_POLL_MAX_ATTEMPTS) {
+        if (attempts >= maxAttempts) {
             const entry = pendingOnboards.get(key);
             if (entry) entry.failed = true;
             refreshOnboardPanel();
@@ -2816,10 +2876,34 @@ function showOnboardModal(options) {
     const body = document.createElement('div');
     body.id = 'injectOnboardBody';
 
+    // Mode switch: onboard a repo that exists, or create one from a template
+    // and onboard it. Built like Purpose; Existing is the dialog as it always
+    // was. Switching keeps the typed repository and the chosen purpose.
+    let creating = false;
+    const modeControl = document.createElement('div');
+    modeControl.id = 'injectOnboardModeControl';
+    modeControl.setAttribute('role', 'radiogroup');
+    modeControl.setAttribute('aria-label', 'Onboard mode');
+    const modeSegs = [
+        { value: 'existing', text: 'Existing repo' },
+        { value: 'new', text: 'New repo' },
+    ].map(function(spec) {
+        const seg = document.createElement('button');
+        seg.type = 'button';
+        seg.className = 'injectOnboardPurposeSeg';
+        seg.dataset.mode = spec.value;
+        seg.textContent = spec.text;
+        seg.setAttribute('role', 'radio');
+        modeControl.appendChild(seg);
+        return seg;
+    });
+    body.appendChild(modeControl);
+
     // Repo field (required).
     const repoWrap = document.createElement('label');
     repoWrap.className = 'injectFieldLabel';
-    repoWrap.textContent = 'Repository (owner/name)';
+    const repoLabelText = document.createTextNode('Repository (owner/name)');
+    repoWrap.appendChild(repoLabelText);
     const repoInput = document.createElement('input');
     repoInput.id = 'injectOnboardRepoInput';
     repoInput.className = 'injectTargetSubInput';
@@ -2834,6 +2918,55 @@ function showOnboardModal(options) {
     repoWrap.appendChild(repoInput);
     repoWrap.appendChild(repoErr);
     body.appendChild(repoWrap);
+
+    // New repo mode only: the template to start from, and — for a template
+    // that needs one — the app name the workflow renames the app to.
+    const templateWrap = document.createElement('label');
+    templateWrap.className = 'injectFieldLabel';
+    templateWrap.textContent = 'Start from';
+    const templateSelect = document.createElement('select');
+    templateSelect.id = 'injectOnboardTemplateSelect';
+    templateSelect.className = 'injectOnboardShapeSelect';
+    NEW_REPO_TEMPLATES.forEach(function(spec) {
+        const opt = document.createElement('option');
+        opt.value = spec.template;
+        opt.textContent = spec.label;
+        templateSelect.appendChild(opt);
+    });
+    templateSelect.value = NEW_REPO_TEMPLATES[0].template;
+    templateWrap.appendChild(templateSelect);
+    body.appendChild(templateWrap);
+
+    const appNameWrap = document.createElement('label');
+    appNameWrap.className = 'injectFieldLabel';
+    appNameWrap.textContent = 'App name';
+    const appNameInput = document.createElement('input');
+    appNameInput.id = 'injectOnboardAppNameInput';
+    appNameInput.className = 'injectTargetSubInput';
+    appNameInput.type = 'text';
+    appNameInput.autocomplete = 'off';
+    appNameInput.spellcheck = false;
+    appNameInput.placeholder = 'MyApp';
+    const appNameErr = document.createElement('div');
+    appNameErr.className = 'injectTargetSubError';
+    appNameErr.id = 'injectOnboardAppNameError';
+    appNameErr.setAttribute('aria-live', 'polite');
+    appNameWrap.appendChild(appNameInput);
+    appNameWrap.appendChild(appNameErr);
+    body.appendChild(appNameWrap);
+
+    // The App name follows the repo name until the user types in it.
+    let appNameEdited = false;
+    appNameInput.addEventListener('input', function() { appNameEdited = true; });
+    repoInput.addEventListener('input', function() {
+        if (!appNameEdited) appNameInput.value = appNameFromRepo(repoInput.value);
+    });
+
+    function selectedTemplateSpec() {
+        return NEW_REPO_TEMPLATES.find(function(spec) {
+            return spec.template === templateSelect.value;
+        }) || NEW_REPO_TEMPLATES[0];
+    }
 
     // Purpose field (declared — Personal by default). Unlike Shape, purpose
     // isn't inferable from the repo's files, so it's a segmented radio choice.
@@ -2886,7 +3019,7 @@ function showOnboardModal(options) {
     const shapeSelect = document.createElement('select');
     shapeSelect.id = 'injectOnboardShapeSelect';
     shapeSelect.className = 'injectOnboardShapeSelect';
-    ['auto', 'build', 'served', 'console', 'desktop', 'maui', 'sql', 'repo']
+    ['auto', 'build', 'served', 'console', 'desktop', 'maui', 'ios', 'sql', 'repo']
         .forEach(function(value) {
             const opt = document.createElement('option');
             opt.value = value;
@@ -2953,10 +3086,6 @@ function showOnboardModal(options) {
     verdict.id = 'injectOnboardVerdict';
     verdict.hidden = true;
     body.appendChild(verdict);
-
-    // The four field wrappers, hidden together when an expanded verdict takes
-    // the sub-modal over on a phone (see setMobileTakeover).
-    const fieldWraps = [repoWrap, purposeWrap, shapeWrap, backfillWrap];
 
     const actions = document.createElement('div');
     actions.id = 'injectOnboardActions';
@@ -3081,16 +3210,32 @@ function showOnboardModal(options) {
     // would push #injectOnboardActions below the fold, so it replaces the form
     // instead of appending to it. Above the breakpoint the form stays put and
     // the verdict expands inline.
+    let takeover = false;
     function setMobileTakeover(on) {
+        takeover = on;
         verdict.classList.toggle('injectOnboardVerdict--full', on);
-        fieldWraps.forEach(function(wrap) { wrap.hidden = on; });
+        syncFieldVisibility();
+    }
+
+    // Which fields show: the takeover hides the whole form; New repo mode
+    // hides what only makes sense for a repo that exists (Shape, Refresh)
+    // and shows the template fields, App name only for a template that needs
+    // one.
+    function syncFieldVisibility() {
+        repoWrap.hidden = takeover;
+        purposeWrap.hidden = takeover;
+        shapeWrap.hidden = takeover || creating;
+        backfillWrap.hidden = takeover || creating;
+        templateWrap.hidden = takeover || !creating;
+        appNameWrap.hidden = takeover || !creating || !selectedTemplateSpec().needsAppName;
     }
 
     // Empty the block, reveal it, and restore the form — every render path
-    // starts here so a re-run replaces the prior verdict outright.
+    // starts here so a re-run replaces the prior verdict outright. A Check
+    // that settles after a switch to New repo mode stays out of sight.
     function resetVerdict() {
         verdict.innerHTML = '';
-        verdict.hidden = false;
+        verdict.hidden = creating;
         setMobileTakeover(false);
     }
 
@@ -3128,6 +3273,10 @@ function showOnboardModal(options) {
     // level would overwrite — the provably-safe ones at `stale`, every stale
     // file at `all`; otherwise plain `Onboard`.
     function syncOnboardLabel() {
+        if (creating) {
+            onboardBtnText.textContent = 'Create & onboard';
+            return;
+        }
         let refreshable = 0;
         if (selectedRefresh === 'stale') {
             refreshable = preflightRefreshableCount(lastVerdictReport);
@@ -3302,26 +3451,93 @@ function showOnboardModal(options) {
 
     checkBtn.addEventListener('click', onCheck);
 
+    // Switch modes. Nothing typed is cleared — the repository, purpose, and
+    // any verdict from Existing mode come back as they were.
+    function applyMode(mode) {
+        creating = mode === 'new';
+        modeSegs.forEach(function(seg) {
+            const on = seg.dataset.mode === mode;
+            seg.classList.toggle('selected', on);
+            seg.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+        repoLabelText.textContent = creating
+            ? 'New repository (owner/name)'
+            : 'Repository (owner/name)';
+        repoErr.textContent = '';
+        appNameErr.textContent = '';
+        if (creating) {
+            setMobileTakeover(false);
+            if (!appNameEdited) appNameInput.value = appNameFromRepo(repoInput.value);
+        }
+        checkBtn.hidden = creating;
+        verdict.hidden = creating || verdict.childNodes.length === 0;
+        syncFieldVisibility();
+        syncOnboardLabel();
+    }
+    modeSegs.forEach(function(seg) {
+        seg.addEventListener('click', function() { applyMode(seg.dataset.mode); });
+    });
+    templateSelect.addEventListener('change', function() {
+        appNameErr.textContent = '';
+        syncFieldVisibility();
+    });
+    applyMode('existing');
+
+    // New repo mode's checks on top of the shared shape check: the repo must
+    // not already be a target, and a template that needs an app name needs a
+    // valid one. Returns the create options, or null with the error shown.
+    function readValidCreate(repo) {
+        appNameErr.textContent = '';
+        const key = normalizeOnboardRepo(repo);
+        const taken = (cachedTargets || []).some(function(t) {
+            return t && normalizeOnboardRepo(t.repo) === key;
+        });
+        if (taken) {
+            repoErr.textContent = 'That repo is already onboarded';
+            return null;
+        }
+        const spec = selectedTemplateSpec();
+        const create = { createFrom: repo.split('/')[0] + '/' + spec.template };
+        if (spec.needsAppName) {
+            const appName = appNameInput.value.trim();
+            if (!APP_NAME_PATTERN.test(appName)) {
+                appNameErr.textContent = APP_NAME_ERROR;
+                return null;
+            }
+            create.appName = appName;
+        }
+        return create;
+    }
+
     // Validate → dispatch. Trim, strip a trailing `.git`, require `owner/name`
     // (one slash, no spaces). On invalid, show the inline error and don't
     // dispatch.
     async function onSubmit() {
         const repo = readValidRepo();
         if (!repo) return;
+        const create = creating ? readValidCreate(repo) : null;
+        if (creating && !create) return;
         onboardBtn.disabled = true;
-        const res = await onboardRepo(
-            repo, shapeSelect.value, selectedPurpose, selectedRefresh);
+        const res = create
+            ? await onboardRepo(repo, 'auto', selectedPurpose, 'none', create)
+            : await onboardRepo(repo, shapeSelect.value, selectedPurpose, selectedRefresh);
         if (res && res.ok && res.dispatched) {
             close();
-            showInjectToast("Onboarding started — it'll appear here when ready (~30s).");
+            showInjectToast(create
+                ? "Creating the repo — it'll appear here when ready (~3 min)."
+                : "Onboarding started — it'll appear here when ready (~30s).");
             const key = normalizeOnboardRepo(repo);
-            pendingOnboards.set(key, { repo: repo, startedAt: Date.now(), failed: false });
-            startOnboardPoll(repo);
+            pendingOnboards.set(key, {
+                repo: repo, startedAt: Date.now(), failed: false, creating: !!create,
+            });
+            startOnboardPoll(repo, create
+                ? { maxAttempts: ONBOARD_CREATE_POLL_MAX_ATTEMPTS, created: true }
+                : undefined);
             if (typeof opts.onDispatched === 'function') opts.onDispatched();
             return;
         }
         onboardBtn.disabled = false;
-        showInjectToast((res && res.reason) || 'Onboarding failed', 'error');
+        showInjectToast((res && res.reason) || (create ? 'Create failed' : 'Onboarding failed'), 'error');
     }
 
     onboardBtn.addEventListener('click', onSubmit);
@@ -3694,8 +3910,13 @@ export function showInjectSettingsModal(options) {
         const detail = document.createElement('div');
         detail.className = 'injectTargetDetail';
         if (entry.failed) {
-            nick.textContent = 'Onboarding didn’t complete — check the Actions run';
+            nick.textContent = entry.creating
+                ? 'Creating didn’t complete — check the Actions run'
+                : 'Onboarding didn’t complete — check the Actions run';
             detail.textContent = entry.repo;
+        } else if (entry.creating) {
+            nick.textContent = 'Creating…';
+            detail.textContent = entry.repo + ' · from template + onboarding · ~3 min';
         } else {
             nick.textContent = 'Onboarding ' + entry.repo + '…';
             detail.textContent = 'scaffolding + configuring · ~30s';

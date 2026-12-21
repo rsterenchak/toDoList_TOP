@@ -34,6 +34,24 @@ export function createProjectByName(name) {
     return true;
 }
 
+// Make and route the project for a repo the Onboard dialog's "New repo" mode
+// just created, once its registry row (`target`) exists. A project named
+// after the repo is created when none exists; it is routed to the target only
+// when it has no target yet, so a same-named project already routed elsewhere
+// is left alone. `deps` lets tests stand in for the create path and the model.
+export function routeCreatedRepoProject(target, deps) {
+    const d = deps || {};
+    const logic = d.logic || listLogic;
+    const createProject = d.createProject || createProjectByName;
+    if (!target || !target.id || !target.repo) return;
+    const name = String(target.repo).trim().split('/').pop();
+    if (!name) return;
+    const names = function() { return (logic.listProjectsArray && logic.listProjectsArray()) || []; };
+    if (names().indexOf(name) === -1) createProject(name);
+    if (names().indexOf(name) === -1) return;
+    if (!logic.getProjectTargetId(name)) logic.setProjectTargetId(name, target.id);
+}
+
 // changes an element's selection — behaviour-preserving extraction of the
 // per-row selectProject helper from main.js's #projButton create/rename commit
 // path. The three DOM nodes it reads (the previously selected row, the row
