@@ -11,13 +11,13 @@ export const changelog = [
             'The project drawer groups projects under collapsible folder headers showing each folder\'s project and open-task counts, and a folder collapsed there stays collapsed in the desktop project dropdown too.',
             'Folders can be managed from the project drawer: a project\'s menu moves it into a folder, out of one, or into a new one, and each folder header\'s ⋯ button or long-press renames the folder or dissolves it while keeping its projects.',
         ],
+        changed: [
+            'Swiping the project title and the ‹ › arrows on mobile now skip projects inside a collapsed folder, and the "PROJECT n OF m" label counts only the projects you can step to.',
+        ],
     },
     {
         version: '1.1',
         date: '2026-12-20',
-        changed: [
-            'On desktop, accepting every Review task now lives in the TODO.md strip as an amber "✓ Accept N" button instead of a separate count, and the task filter pills no longer cut off "In progress".',
-        ],
         fixed: [
             'Typing a long folder name into "New folder…" in the project dropdown\'s row menu no longer closes the menu, and the input is wider so the name stays readable while typing.',
         ],

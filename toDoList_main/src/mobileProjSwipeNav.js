@@ -8,11 +8,12 @@
 // than copied by value — endSwipe's active/horizontal resets must stay visible
 // to those inline handlers. The commit threshold and the two main-local
 // helpers it calls (clearSwipeTransform to snap back, activeProjectIndex to
-// resolve position) arrive as factory deps; navigateToProjectByIndex is a
-// stable module import resolved directly, so the returned body is identical to
-// the inline original.
+// resolve position in the visible, collapsed-folder-filtered order) arrive as
+// factory deps; navigateToProjectByName is a stable module import resolved
+// directly. The step targets a name because the visible order's indices don't
+// match listLogic's flat order.
 
-import { navigateToProjectByIndex } from './projectBadges.js';
+import { navigateToProjectByName } from './projectBadges.js';
 
 export function createMobileProjSwipeNav({
     swipeState,
@@ -36,9 +37,9 @@ export function createMobileProjSwipeNav({
         const state = activeProjectIndex();
         if (state.idx < 0) return;
         if (dx < 0 && state.idx < state.projects.length - 1) {
-            navigateToProjectByIndex(state.idx + 1);
+            navigateToProjectByName(state.projects[state.idx + 1]);
         } else if (dx > 0 && state.idx > 0) {
-            navigateToProjectByIndex(state.idx - 1);
+            navigateToProjectByName(state.projects[state.idx - 1]);
         }
     }
 

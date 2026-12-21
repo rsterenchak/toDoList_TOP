@@ -98,16 +98,16 @@ describe('desktop project eyebrow — PROJECT n OF m two-line block', () => {
         );
     });
 
-    it('(g) the eyebrow text is n-of-m from the ordered project list', () => {
+    it('(g) the eyebrow text is n-of-m from the visible ordered project list', () => {
         // n is the active project's 1-based index in listLogic.listProjectsArray()
-        // (the same ordered list the sidebar renders), m the total. Reusing that
-        // single source keeps the eyebrow and the sidebar in agreement.
+        // (the same ordered list the sidebar renders) with collapsed folders'
+        // projects skipped, m that visible total. The filtering and the
+        // "PROJECT n OF m" text live in projectNav.js (pinned by
+        // projectNav.test.js); main.js feeds it the listLogic order.
         expect(main).toMatch(/const\s+projects\s*=\s*\(listLogic\.listProjectsArray[\s\S]{0,80}\)\s*\|\|\s*\[\]/);
-        expect(main).toMatch(/const\s+total\s*=\s*projects\.length/);
-        expect(main).toMatch(/const\s+activeIdx\s*=\s*activeName\s*\?\s*projects\.indexOf\(activeName\)/);
-        expect(main).toMatch(
-            /mobileProjLabel\.textContent\s*=\s*['"]PROJECT\s*['"]\s*\+\s*\(activeIdx\s*\+\s*1\)\s*\+\s*['"]\s*OF\s*['"]\s*\+\s*total/
-        );
+        expect(main).toMatch(/visibleProjectNames\(projects,\s*listLogic\.getProjectFolder,\s*getCollapsedFolders\(\),\s*activeName\)/);
+        expect(main).toMatch(/const\s+nav\s*=\s*projectNavHeaderState\(visibleNavProjects\(activeName\),\s*activeName\)/);
+        expect(main).toMatch(/mobileProjLabel\.textContent\s*=\s*nav\.label/);
     });
 
     it('(h) the eyebrow re-renders on add / delete / switch via the shared counts writer', () => {

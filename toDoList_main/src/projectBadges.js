@@ -66,3 +66,26 @@ export function navigateToProjectByIndex(targetIdx) {
     }
     return false;
 }
+
+// Select the project with the given name through its #projChild click — the
+// same path navigateToProjectByIndex resolves to. The chevrons and the title
+// swipe step by name because they walk the visible (collapsed-folder-filtered)
+// order, whose indices don't match listLogic's flat order. Returns true when a
+// matching row was clicked.
+export function navigateToProjectByName(targetName) {
+    if (!targetName) return false;
+    const sideMain = document.getElementById('sideMa');
+    if (!sideMain) return false;
+    const rows = sideMain.querySelectorAll('#projChild');
+    for (let i = 0; i < rows.length; i++) {
+        const inp = rows[i].querySelector('#projInput');
+        if (inp && inp.value.trim() === targetName) {
+            rows[i].click();
+            if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+                try { navigator.vibrate(10); } catch (_) { /* noop */ }
+            }
+            return true;
+        }
+    }
+    return false;
+}

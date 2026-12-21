@@ -58,6 +58,7 @@
         "statsDrawerPanel.js",
         "mobileTaskCreate.js",
         "mobileProjSwipeNav.js",
+        "projectNav.js",
         "entryScreenshot.js",
         "imagePrep.js"
       ]
