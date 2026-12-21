@@ -99,7 +99,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 390x844 → /
   <!-- id: 5318c26a-35d8-4b21-8d69-a1bd369c0f51 -->
 
-- [ ] **[MEDIUM]** Add folder actions to the sidebar drawer: assign from the project menu, rename and delete from the folder header
+- [x] **[MEDIUM]** Add folder actions to the sidebar drawer: assign from the project menu, rename and delete from the folder header — Completed: 2026-12-21
   - Type: feature
   - Description: The sidebar drawer shows folders but cannot change them, so on mobile a folder can only be created, renamed or removed from the desktop dropdown. Add the same actions to the drawer. A text input inside `#projContextMenu` is not usable on a phone, because the menu closes on window resize and scroll and the keyboard triggers both, so folder names are entered in a small dialog.
   - Behavior:
