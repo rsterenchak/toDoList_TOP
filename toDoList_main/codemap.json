@@ -50,6 +50,7 @@
         "projectCreate.js",
         "projectBadges.js",
         "projRunSpinner.js",
+        "sidebarFolders.js",
         "footerCounts.js",
         "emptyState.js",
         "completedClearAll.js",

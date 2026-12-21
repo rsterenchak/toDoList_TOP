@@ -27,6 +27,7 @@ import {
     addToDos_restore,
     focusBlankToDoInputIfDesktop,
 } from './toDoRow.js';
+import { syncSidebarFolders, toFullReorderIndices } from './sidebarFolders.js';
 
 
 // Amber ⚡ shown at the start of a project row's title while that specific
@@ -263,6 +264,7 @@ export function deleteProjectFlow(projChild, projectName) {
 
             listLogic.removeProject(projectName);
             listLogic.listProjects();
+            syncSidebarFolders();
             if (projButton) projButton.style.pointerEvents = 'auto';
 
             if (wasSelected) {
@@ -334,8 +336,13 @@ export function attachProjectDrag(projChild, titleInput) {
         itemSelector: '#projChild',
         isDraggable: isCommitted,
         onReorder: function(fromIdx, toIdx) {
-            listLogic.reorderProject(fromIdx, toIdx);
+            // The drag indexes visible rows; rows hidden in a collapsed
+            // folder are skipped there, so map onto the full project order.
+            const full = toFullReorderIndices(fromIdx, toIdx);
+            listLogic.reorderProject(full[0], full[1]);
             reorderProjectDOM();
+            // reorderProject may repack folders; re-arrange rows + headers.
+            syncSidebarFolders();
         }
     });
 

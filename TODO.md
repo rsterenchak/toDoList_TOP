@@ -79,7 +79,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 390x844 → /
   <!-- id: 35a58bdc-2cb5-4886-a585-1e8b01625542 -->
 
-- [ ] **[MEDIUM]** Show project folders as a collapsible tree in the sidebar drawer
+- [x] **[MEDIUM]** Show project folders as a collapsible tree in the sidebar drawer — Completed: 2026-12-21
   - Type: feature
   - Description: Folders render in the desktop project dropdown but the sidebar drawer, which is the project list on mobile, still shows every project flat and in a stale order after a folder change. The drawer's `#projChild` rows are persistent, wired elements, so arrange them rather than rebuild them: add `toDoList_main/src/sidebarFolders.js` exporting `syncSidebarFolders()`, which works on `#sideMa`.
   - Behavior:
