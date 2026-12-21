@@ -824,6 +824,82 @@ body {
   animation: spin 0.7s linear infinite;
 }
 
+/* Sidebar drawer folder tree. A header sits before each folder's first member
+   row: chevron + folder name on the left, "N · T" pinned right in line with
+   the rows' count pills (row padding 14px + 12px spacer + 8px gap). It shares
+   the rows' 4px left stripe slot so a collapsed folder holding the selected
+   project can carry the active stripe. Member rows indent their title under
+   the folder name; a collapsed folder's members are hidden outright (the
+   #projChild rule sets its own display, so this needs the id selector). */
+.sidebarFolderHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 34px 0 15px;
+  cursor: pointer;
+  border-left: 4px solid transparent;
+  border-bottom: 0.5px solid color-mix(in srgb, var(--accent-strong) 10%, transparent);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overflow: hidden;
+}
+.sidebarFolderHeader:hover { background: var(--bg-hover); }
+.sidebarFolderHeader:focus { outline: none; }
+.sidebarFolderHeader:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.sidebarFolderHeader.active {
+  border-left-color: var(--accent);
+  background: var(--bg-active);
+}
+.sidebarFolderChevron {
+  flex: 0 0 auto;
+  width: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.sidebarFolderName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--accent-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebarFolderSpinner {
+  display: none;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent-soft) 30%, transparent);
+  border-top-color: var(--accent-soft);
+  pointer-events: none;
+}
+.sidebarFolderHeader--running .sidebarFolderSpinner {
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
+.sidebarFolderCount {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.sidebarFolderHeader.active .sidebarFolderCount {
+  color: var(--accent-soft);
+}
+#projChild.projChild--inFolder {
+  padding-left: 35px;
+}
+#projChild.projChild--folderCollapsed {
+  display: none;
+}
+
 /* Per-project "triage question waiting" count in the sidebar drawer rows. An
    amber pill mirroring the purple .projBadge incomplete-count pill's shape,
    sitting just left of it. It counts the project's agent_queue rows parked in

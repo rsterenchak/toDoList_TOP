@@ -81,6 +81,7 @@ import {
 import { createProjectPicker } from './projectPicker.js';
 import { createProjectByName, selectProjectRow, routeCreatedRepoProject } from './projectCreate.js';
 import { createProjRunSpinner } from './projRunSpinner.js';
+import { syncSidebarFolders, isRowFolderCollapsed } from './sidebarFolders.js';
 import { createViewSwitcher } from './viewSwitcher.js';
 import { createTaskSort } from './taskSort.js';
 import { createDesktopHeaderPlacement } from './desktopHeaderPlacement.js';
@@ -549,7 +550,10 @@ function component() {
         if (isAnyModalOrPopoverOpen()) return;
         e.preventDefault();
         e.stopPropagation();
-        const first = sideMain.querySelector('#projChild');
+        const first = Array.prototype.find.call(
+            sideMain.querySelectorAll('#projChild'),
+            function(r) { return !isRowFolderCollapsed(r); }
+        );
         if (first) first.focus();
     });
 
@@ -1679,6 +1683,8 @@ function component() {
         // here would refresh detached buttons. The drawer footer's project
         // count is the only piece that still needs syncing on drawer open.
         refreshDrawerProjectCount();
+        // Re-arrange rows under their folder headers so every open is current.
+        syncSidebarFolders();
     }
     refreshDrawerProjectCount();
 
@@ -1949,7 +1955,9 @@ function component() {
             // we hand focus to the projButton (or to the next project row).
             // Mirrors the same guard the projButton's own keydown uses.
             e.stopPropagation();
-            const rows = Array.prototype.slice.call(sideMain.querySelectorAll('#projChild'));
+            // Rows hidden inside a collapsed folder are skipped.
+            const rows = Array.prototype.slice.call(sideMain.querySelectorAll('#projChild'))
+                .filter(function(r) { return r === row || !isRowFolderCollapsed(r); });
             const idx = rows.indexOf(row);
             const next = e.key === 'ArrowDown' ? rows[idx + 1] : rows[idx - 1];
             if (!next) {
@@ -2419,6 +2427,9 @@ function component() {
                 // committed name. Covers both first-time create and rename.
                 applyProjectInitial(projChild, trimmedText);
 
+                // Place the committed row (and any folder headers) in order.
+                syncSidebarFolders();
+
 
                 // Based on the designated allProjects array, take those items and add them to the DOM in
                 // the form of toDo items
@@ -2644,7 +2655,10 @@ function component() {
         if (e.key === 'ArrowUp') {
             e.preventDefault();
             e.stopPropagation();
-            const rows = sideMain.querySelectorAll('#projChild');
+            const rows = Array.prototype.filter.call(
+                sideMain.querySelectorAll('#projChild'),
+                function(r) { return !isRowFolderCollapsed(r); }
+            );
             const last = rows[rows.length - 1];
             if (last) last.focus();
             return;
@@ -3741,6 +3755,8 @@ function restoreFromStorage(opts) {
         targetChild.classList.add("selectedProject");
     }
     applyProjectAccent(document.getElementById('mainList'), listLogic.getProjectColor(targetProject));
+    // The rows now exist (and the selection is set): group them by folder.
+    syncSidebarFolders();
 
     const lastItems       = listLogic.listItems(targetProject);
     const lastHasReal     = lastItems && lastItems.some(function(i){ return i.tit !== ""; });

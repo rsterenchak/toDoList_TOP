@@ -11,6 +11,7 @@ import { listLogic } from './listLogic.js';
 import { isInjectConfigured, findTargetById, fetchActiveRuns } from './inject.js';
 import { setProjectRunSpinnerActive } from './projectRow.js';
 import { hasAccount } from './accessMode.js';
+import { syncSidebarFolderSpinners } from './sidebarFolders.js';
 
 const DRAWER_SPINNER_INTERVAL_MS = 10000;
 
@@ -79,6 +80,9 @@ export function createProjRunSpinner({ mobileProjName, mobileProjRunSpinner, sid
             }
             bucket.rows.push({ row: row, input: input });
         });
+        // Collapsed folder headers roll up their member rows' spinners; check
+        // them on every tick (and again as each probe paints below).
+        syncSidebarFolderSpinners();
         if (rowsByRepo.size === 0) return;
 
         const token = ++drawerSpinnerReqToken;
@@ -90,6 +94,7 @@ export function createProjRunSpinner({ mobileProjName, mobileProjRunSpinner, sid
                     bucket.rows.forEach(function(entry) {
                         setProjectRunSpinnerActive(entry.row, entry.input, active);
                     });
+                    syncSidebarFolderSpinners();
                 });
         });
     }
