@@ -1,10 +1,11 @@
 // Project context menu + per-project accent color.
 //
 // Right-click (or long-press on touch) a project row to open a custom menu
-// with Edit, an inline color picker, and Delete. The menu replaces the old
-// inline `×` delete button. Dismiss on: selection, Escape, outside click,
-// outside right-click, viewport resize, scroll. Mirrors the dismissal
-// affordances of the due-date popover.
+// with Edit, an inline color picker, a FOLDER section, and Delete. The menu
+// replaces the old inline `×` delete button. The drawer's folder headers open
+// a sibling Rename / Delete folder menu on the same element. Dismiss on:
+// selection, Escape, outside click, outside right-click, viewport resize,
+// scroll. Mirrors the dismissal affordances of the due-date popover.
 //
 // `applyProjectAccent` writes the chosen color through the `--proj-accent`
 // CSS custom property; `style.css` resolves it via `var(--proj-accent,
@@ -68,11 +69,11 @@ function onProjContextKeydown(event) {
 }
 
 // Collect the menu's interactive items (Edit, the Due-dates toggle, each color
-// swatch, Delete) in DOM order — the flat ring the roving tabindex + arrow keys
+// swatch, the folder items, Delete) in DOM order — the flat ring the roving tabindex + arrow keys
 // walk over. The Due-dates row is a menuitemcheckbox, so it's matched too.
 function getProjContextItems(menu) {
     return Array.prototype.slice.call(
-        menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]')
+        menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]')
     );
 }
 
@@ -191,7 +192,144 @@ export function buildDatesToggleRow(hidden, onToggle) {
 }
 
 
-export function showProjectContextMenu(x, y, onEdit, onDelete, colorContext, datesContext) {
+// Build the FOLDER section of the drawer's project menu: a non-interactive
+// label, one radio item per folder (✓ on the project's current one), "No
+// folder" only when the project is in one, and "New folder…". Each item
+// closes the menu, then calls back — `onSelect(folderOrNull)` or `onNew()`.
+function buildFolderSection(folderContext) {
+    const frag = document.createDocumentFragment();
+    const current = folderContext.current || null;
+
+    const label = document.createElement('div');
+    label.className = 'projContextMenuLabel';
+    label.textContent = 'FOLDER';
+    frag.appendChild(label);
+
+    (folderContext.folders || []).forEach(function(folder) {
+        const isCurrent = folder.name === current;
+        const item = document.createElement('div');
+        item.className = 'projContextMenuItem projContextFolderItem';
+        item.setAttribute('role', 'menuitemradio');
+        item.setAttribute('aria-checked', isCurrent ? 'true' : 'false');
+        item.setAttribute('tabindex', '-1');
+        item.dataset.folder = folder.name;
+
+        const name = document.createElement('span');
+        name.className = 'projContextFolderName';
+        name.textContent = folder.name;
+        item.appendChild(name);
+
+        if (isCurrent) {
+            const check = document.createElement('span');
+            check.className = 'projContextFolderCheck';
+            check.setAttribute('aria-hidden', 'true');
+            check.textContent = '✓';
+            item.appendChild(check);
+        }
+
+        item.addEventListener('click', function() {
+            hideProjectContextMenu();
+            if (typeof folderContext.onSelect === 'function') folderContext.onSelect(folder.name);
+        });
+        frag.appendChild(item);
+    });
+
+    if (current) {
+        const none = document.createElement('div');
+        none.className = 'projContextMenuItem projContextFolderNone';
+        none.setAttribute('role', 'menuitem');
+        none.setAttribute('tabindex', '-1');
+        none.textContent = 'No folder';
+        none.addEventListener('click', function() {
+            hideProjectContextMenu();
+            if (typeof folderContext.onSelect === 'function') folderContext.onSelect(null);
+        });
+        frag.appendChild(none);
+    }
+
+    const newItem = document.createElement('div');
+    newItem.className = 'projContextMenuItem projContextFolderNew';
+    newItem.setAttribute('role', 'menuitem');
+    newItem.setAttribute('tabindex', '-1');
+    newItem.textContent = 'New folder…';
+    newItem.addEventListener('click', function() {
+        hideProjectContextMenu();
+        if (typeof folderContext.onNew === 'function') folderContext.onNew();
+    });
+    frag.appendChild(newItem);
+
+    return frag;
+}
+
+
+// Shared tail for every #projContextMenu: mount, clamp to the viewport, wire
+// the four ways of closing (selection is per-item; outside click, outside
+// right-click, Escape here — plus resize/scroll), and focus the first item.
+function mountProjContextMenu(menu) {
+    document.body.appendChild(menu);
+
+    // clamp to viewport so the menu is fully visible
+    const rect = menu.getBoundingClientRect();
+    if (rect.right > window.innerWidth)  menu.style.left = Math.max(0, window.innerWidth  - rect.width  - 4) + 'px';
+    if (rect.bottom > window.innerHeight) menu.style.top  = Math.max(0, window.innerHeight - rect.height - 4) + 'px';
+
+    // capture-phase listeners so outside interactions always close the menu
+    document.addEventListener('click',      onProjContextOutsideClick, true);
+    document.addEventListener('contextmenu', onProjContextOutsideCtx,  true);
+    document.addEventListener('keydown',    onProjContextKeydown,      true);
+    window.addEventListener('resize', hideProjectContextMenu);
+    window.addEventListener('scroll', hideProjectContextMenu, true);
+
+    // Roving-tabindex keyboard nav across the menu items (Up/Down + Enter/Space).
+    // The listener lives on the menu node, so it's removed automatically when the
+    // menu is torn down. Focus the first item so arrow keys work immediately.
+    menu.addEventListener('keydown', onProjContextMenuKeydown);
+    focusProjContextItem(getProjContextItems(menu), 0);
+}
+
+
+// Folder-header menu for the sidebar drawer: "Rename folder" and "Delete
+// folder (keeps projects)". Shares #projContextMenu's element, styling,
+// viewport clamp and dismissal, so only one drawer menu is ever open.
+export function showFolderContextMenu(x, y, onRename, onDelete) {
+
+    hideProjectContextMenu();
+
+    const menu = document.createElement('div');
+    menu.id = 'projContextMenu';
+    menu.className = 'folderContextMenu';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', 'Folder actions');
+    menu.style.left = x + 'px';
+    menu.style.top  = y + 'px';
+
+    const renameOpt = document.createElement('div');
+    renameOpt.className = 'projContextMenuItem';
+    renameOpt.setAttribute('role', 'menuitem');
+    renameOpt.setAttribute('tabindex', '-1');
+    renameOpt.textContent = 'Rename folder';
+    renameOpt.addEventListener('click', function() {
+        hideProjectContextMenu();
+        onRename();
+    });
+
+    const delOpt = document.createElement('div');
+    delOpt.className = 'projContextMenuItem';
+    delOpt.setAttribute('role', 'menuitem');
+    delOpt.setAttribute('tabindex', '-1');
+    delOpt.textContent = 'Delete folder (keeps projects)';
+    delOpt.addEventListener('click', function() {
+        hideProjectContextMenu();
+        onDelete();
+    });
+
+    menu.appendChild(renameOpt);
+    menu.appendChild(delOpt);
+    mountProjContextMenu(menu);
+}
+
+
+export function showProjectContextMenu(x, y, onEdit, onDelete, colorContext, datesContext, folderContext) {
 
     hideProjectContextMenu();
 
@@ -232,24 +370,9 @@ export function showProjectContextMenu(x, y, onEdit, onDelete, colorContext, dat
     if (colorContext && typeof colorContext.onSelect === 'function') {
         menu.appendChild(buildColorPicker(colorContext.currentColor || null, colorContext.onSelect));
     }
+    if (folderContext) {
+        menu.appendChild(buildFolderSection(folderContext));
+    }
     menu.appendChild(delOpt);
-    document.body.appendChild(menu);
-
-    // clamp to viewport so the menu is fully visible
-    const rect = menu.getBoundingClientRect();
-    if (rect.right > window.innerWidth)  menu.style.left = Math.max(0, window.innerWidth  - rect.width  - 4) + 'px';
-    if (rect.bottom > window.innerHeight) menu.style.top  = Math.max(0, window.innerHeight - rect.height - 4) + 'px';
-
-    // capture-phase listeners so outside interactions always close the menu
-    document.addEventListener('click',      onProjContextOutsideClick, true);
-    document.addEventListener('contextmenu', onProjContextOutsideCtx,  true);
-    document.addEventListener('keydown',    onProjContextKeydown,      true);
-    window.addEventListener('resize', hideProjectContextMenu);
-    window.addEventListener('scroll', hideProjectContextMenu, true);
-
-    // Roving-tabindex keyboard nav across the menu items (Up/Down + Enter/Space).
-    // The listener lives on the menu node, so it's removed automatically when the
-    // menu is torn down. Focus the first item so arrow keys work immediately.
-    menu.addEventListener('keydown', onProjContextMenuKeydown);
-    focusProjContextItem(getProjContextItems(menu), 0);
+    mountProjContextMenu(menu);
 }

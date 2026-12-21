@@ -172,6 +172,111 @@ export function showConfirmModal(options) {
 }
 
 
+// ── TEXT PROMPT MODAL ──
+// Small one-field dialog for naming things (folder names from the sidebar
+// drawer, where an input inside a context menu is unusable on a phone — the
+// menu closes on the resize/scroll the keyboard triggers). Resolves to the
+// trimmed text on confirm, or null when dismissed by the close X, Cancel, the
+// backdrop or Escape. Enter confirms; a blank value keeps the dialog open.
+// The input is 16px so iOS Safari does not zoom on focus.
+export function showTextPromptModal(options) {
+    const opts = options || {};
+
+    const prior = document.getElementById('textPromptModalBackdrop');
+    if (prior && prior.parentNode) prior.parentNode.removeChild(prior);
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'textPromptModalBackdrop';
+
+    const dialog = document.createElement('div');
+    dialog.id = 'textPromptModal';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+
+    const header = document.createElement('div');
+    header.className = 'textPromptHeader';
+
+    const title = document.createElement('div');
+    title.className = 'textPromptTitle';
+    title.id = 'textPromptModalTitle';
+    title.textContent = opts.title || '';
+    dialog.setAttribute('aria-labelledby', title.id);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'textPromptClose';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '×';
+
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+
+    const label = document.createElement('label');
+    label.className = 'textPromptLabel';
+    label.textContent = opts.label || '';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'textPromptInput';
+    input.value = opts.value || '';
+    if (opts.placeholder) input.placeholder = opts.placeholder;
+    if (opts.maxLength) input.maxLength = opts.maxLength;
+    input.setAttribute('aria-label', opts.label || opts.title || 'Name');
+    label.appendChild(input);
+
+    const actions = document.createElement('div');
+    actions.className = 'textPromptActions';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'textPromptCancel';
+    cancelBtn.textContent = 'Cancel';
+
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.className = 'textPromptConfirm';
+    confirmBtn.textContent = opts.confirmLabel || 'Save';
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(confirmBtn);
+    dialog.appendChild(header);
+    dialog.appendChild(label);
+    dialog.appendChild(actions);
+    backdrop.appendChild(dialog);
+    document.body.appendChild(backdrop);
+
+    return new Promise(function(resolve) {
+        let result = null;
+        const close = wireModalDismiss({
+            backdrop: backdrop,
+            closeButtons: [closeBtn, cancelBtn],
+            onClose: function() { resolve(result); },
+        });
+
+        function confirm() {
+            const text = input.value.trim();
+            if (!text) {
+                input.focus();
+                return;
+            }
+            result = text;
+            close();
+        }
+
+        confirmBtn.addEventListener('click', confirm);
+        input.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                confirm();
+            }
+        });
+
+        input.focus();
+        if (typeof input.select === 'function') input.select();
+    });
+}
+
+
 // ── CLEAR CACHES CONFIRM ──
 // The Settings "Clear caches" action, shared by the desktop gear dropdown and
 // the mobile settings modal. Destructive, so it confirms first and names what
@@ -2142,6 +2247,7 @@ export function isAnyModalOrPopoverOpen() {
     // for the `.open` class instead of element presence.
     return !!(
         document.getElementById('confirmModalBackdrop')   ||
+        document.getElementById('textPromptModalBackdrop') ||
         document.getElementById('changelogModalBackdrop') ||
         document.getElementById('descEditorModalBackdrop') ||
         document.getElementById('helpModalBackdrop')      ||

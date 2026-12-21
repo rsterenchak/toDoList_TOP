@@ -13,7 +13,7 @@
 import { listLogic } from './listLogic.js';
 import { setupRowDrag } from './dragDrop.js';
 import { showProjectContextMenu, applyProjectAccent } from './projectMenu.js';
-import { showConfirmModal } from './modals.js';
+import { showConfirmModal, showTextPromptModal } from './modals.js';
 import { updateEmptyState } from './emptyState.js';
 import { isInjectConfigured } from './inject.js';
 import {
@@ -28,6 +28,7 @@ import {
     focusBlankToDoInputIfDesktop,
 } from './toDoRow.js';
 import { syncSidebarFolders, toFullReorderIndices } from './sidebarFolders.js';
+import { setFolderCollapsed } from './prefs.js';
 
 
 // Amber ⚡ shown at the start of a project row's title while that specific
@@ -449,10 +450,52 @@ export function attachProjectContextMenu(projChild, titleInput) {
         return { hidden: listLogic.getProjectHideDates(name), onToggle: onDatesToggle };
     }
 
+    // FOLDER section: assign to an existing folder, clear it, or name a new
+    // one in a dialog (an input inside the menu is unusable on a phone).
+    function onFolderSelect(folder) {
+        const name = titleInput.value;
+        if (!name || !listLogic.listProjectsArray().includes(name)) return;
+        if ((listLogic.getProjectFolder(name) || null) === (folder || null)) return;
+        listLogic.setProjectFolder(name, folder);
+        syncSidebarFolders();
+    }
+
+    function onFolderNew() {
+        const name = titleInput.value;
+        return showTextPromptModal({
+            title: 'New folder',
+            label: 'Folder name',
+            placeholder: 'Folder name',
+            maxLength: 40,
+            confirmLabel: 'Create',
+        }).then(function(value) {
+            if (!value) return;
+            if (!name || !listLogic.listProjectsArray().includes(name)) return;
+            setFolderCollapsed(value, false);
+            listLogic.setProjectFolder(name, value);
+            syncSidebarFolders();
+        });
+    }
+
+    function buildFolderContext() {
+        const name = titleInput.value;
+        if (!name || !listLogic.listProjectsArray().includes(name)) return null;
+        return {
+            current: listLogic.getProjectFolder(name),
+            folders: listLogic.listFolders(),
+            onSelect: onFolderSelect,
+            onNew: onFolderNew,
+        };
+    }
+
+    function openMenu(x, y) {
+        showProjectContextMenu(x, y, onEdit, onDelete, buildColorContext(), buildDatesContext(), buildFolderContext());
+    }
+
     // desktop right-click
     projChild.addEventListener('contextmenu', function(event) {
         event.preventDefault();
-        showProjectContextMenu(event.clientX, event.clientY, onEdit, onDelete, buildColorContext(), buildDatesContext());
+        openMenu(event.clientX, event.clientY);
     });
 
     // touch long-press (~500ms)
@@ -469,7 +512,7 @@ export function attachProjectContextMenu(projChild, titleInput) {
         lpFired  = false;
         lpTimer  = setTimeout(function() {
             lpFired = true;
-            showProjectContextMenu(lpStartX, lpStartY, onEdit, onDelete, buildColorContext(), buildDatesContext());
+            openMenu(lpStartX, lpStartY);
         }, 500);
     }, { passive: true });
 
