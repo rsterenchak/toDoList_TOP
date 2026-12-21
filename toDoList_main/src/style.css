@@ -27858,6 +27858,7 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
 /* Segmented control. Shared with the Repo setup picker's variant selector,
    which takes the same treatment at a smaller type scale. */
 #injectOnboardPurposeControl,
+#injectOnboardModeControl,
 .repoSetupVariantControl {
   display: flex;
   gap: 6px;
@@ -27989,6 +27990,8 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
 }
 #injectOnboardVerdict[hidden] { display: none !important; }
 #injectOnboardBody .injectFieldLabel[hidden] { display: none !important; }
+/* New repo mode hides Check — nothing exists yet to inspect. */
+#injectOnboardActions button[hidden] { display: none !important; }
 
 /* Collapsed strip. A button when there's a report to expand, a plain div for
    the running and failed states — both share the layout. */
