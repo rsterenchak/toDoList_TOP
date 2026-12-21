@@ -7,12 +7,12 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-20',
         added: [
-            'Right-clicking or long-pressing a project in the desktop project dropdown now offers a Folder section to move it into an existing folder, take it out of one, or create a new folder by name.',
             'Folders in the desktop project dropdown can now be renamed or deleted (keeping their projects) from a ⋯ button, right-click or long-press on the folder header, project rows gain a ⋯ button that opens their menu, and folder arrows are easier to see.',
             'An "Accept all" button in the task filter bar accepts every task waiting in Review at once, with an undo toast to bring them back.',
         ],
         changed: [
             'In focus mode, "Ready for review" notices now stay until closed with ×, the newest three show at once, and any older ones wait behind a "+N more waiting" row with a Dismiss all button.',
+            'On desktop, accepting every Review task now lives in the TODO.md strip as an amber "✓ Accept N" button instead of a separate count, and the task filter pills no longer cut off "In progress".',
         ],
         fixed: [
             'Typing a long folder name into "New folder…" in the project dropdown\'s row menu no longer closes the menu, and the input is wider so the name stays readable while typing.',

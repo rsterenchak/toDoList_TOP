@@ -114,6 +114,17 @@ function reviewItemsInList() {
     return items;
 }
 
+// Accept every Review item in the list through the registered handler — the
+// same path the filter-bar button takes, so callers outside the bar (the
+// TODO.md rail strip's accept control) share its undo toast. A no-op when no
+// handler is registered or nothing is in Review.
+export function triggerAcceptAll() {
+    if (!acceptAllHandler) return;
+    const items = reviewItemsInList();
+    if (!items.length) return;
+    acceptAllHandler(items);
+}
+
 // Re-entrancy guard for the zero-count auto-release: flipping the pref repaints,
 // which recomputes the count and could re-enter applyTaskFilter. The guard makes
 // the release perform exactly one pass and stop rather than loop.
@@ -269,10 +280,8 @@ export function buildTaskFilterBar() {
         // handler. It is not a filter, so no repaint of the filter controls.
         const acceptAll = event.target.closest('.taskAcceptAllBtn');
         if (acceptAll && bar.contains(acceptAll)) {
-            if (acceptAll.hidden || !acceptAllHandler) return;
-            const items = reviewItemsInList();
-            if (!items.length) return;
-            acceptAllHandler(items);
+            if (acceptAll.hidden) return;
+            triggerAcceptAll();
             return;
         }
 
