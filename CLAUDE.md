@@ -182,7 +182,7 @@ The Worker's `inject` route writes only `TODO.md`; the todo a user sees is a Sup
 - a push to `main` whose commit message carries the trailer `Todo-Sync: create` (optionally `Todo-Project: <project name>`). It creates a todo for each unchecked entry the push added, in the project routed to this repo through `inject_targets`. The PWA's own inject commits carry no trailer and are skipped, because the app stamps its own todo a moment after the Worker's commit.
 - **Run workflow** with an `entry_id` — the retry path, with a `dry_run` option.
 
-The row mirrors `listLogic.addEntryTodo` + `toTodoRowPayload`. An entry whose id is already on a todo is left alone, and the job fails when an entry could not be given a todo, so file-and-app drift shows in Actions. The script takes the repo from `GITHUB_REPOSITORY` and the backlog path from the registry, so the same two files work in any onboarded repo. Its pure functions are covered by `toDoList_main/tests/todoSync.test.js`.
+The row mirrors `listLogic.addEntryTodo` + `toTodoRowPayload`, except that its `status` starts `in_progress` (as a pasted entry's does) rather than `active`. An entry whose id is already on a todo is left alone, and the job fails when an entry could not be given a todo, so file-and-app drift shows in Actions. The script takes the repo from `GITHUB_REPOSITORY` and the backlog path from the registry, so the same two files work in any onboarded repo. Its pure functions are covered by `toDoList_main/tests/todoSync.test.js`.
 
 ## Instrumentation & operating lessons
 
