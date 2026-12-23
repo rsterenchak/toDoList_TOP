@@ -11,8 +11,8 @@ function read(relative) {
 }
 
 // Pins the contract that at desktop widths the filter pills (ALL / IN PROGRESS /
-// DONE) sit on their OWN full-width row, with the Sort dropdown overlay + blocked
-// chip dropped to the row beneath. Sharing one row with the Sort overlay squeezed
+// DONE) sit on their OWN full-width row, with the run-deck button, blocked chip and
+// Sort dropdown overlay dropped to the row beneath. Sharing one row with the Sort overlay squeezed
 // each pill too narrow in the ~308px queue rail, truncating the longest label and
 // pushing DONE out of view. The fix stacks #taskFilterBar into a column at desktop
 // only.
@@ -58,10 +58,37 @@ describe('desktop phase filters get their own full-width row', () => {
         expect(rule).not.toMatch(/top:\s*0\b/);
     });
 
-    it('(c) the blocked chip is right-anchored on the second row (align-self: flex-end)', () => {
+    it('(c) the blocked chip sits at the left end of the second row, after the run-deck button', () => {
         const block = consolidationBlock();
-        const rule = ruleBody(block, '.taskFilterBlockedChip');
-        expect(rule).toMatch(/align-self:\s*flex-end/);
+
+        const bar = ruleBody(block, '#taskFilterBar');
+        expect(bar).toMatch(/display:\s*grid/);
+        expect(bar).toMatch(/grid-template-columns:\s*auto\s+minmax\(0,\s*1fr\)/);
+
+        // Never right-anchored on this row: that corner belongs to the opaque Sort
+        // overlay, which would cover the chip and take its clicks.
+        const chip = ruleBody(block, '.taskFilterBlockedChip');
+        expect(chip).toMatch(/grid-row:\s*2/);
+        expect(chip).toMatch(/grid-column:\s*2/);
+        expect(chip).toMatch(/justify-self:\s*start/);
+        expect(chip).toMatch(/margin-left:\s*0/);
+        expect(chip).not.toMatch(/flex-end/);
+
+        // In the row's flow, so the chip follows the button's width at any count,
+        // and the space between them goes when the button is hidden.
+        const deck = ruleBody(block, '.taskRunDeckBtn');
+        expect(deck).toMatch(/grid-row:\s*2/);
+        expect(deck).toMatch(/grid-column:\s*1/);
+        expect(deck).toMatch(/margin-right:\s*8px/);
+        expect(deck).not.toMatch(/position:\s*absolute/);
+        expect(bar).toMatch(/gap:\s*6px\s+0/);
+
+        const pills = ruleBody(block, '.taskPhaseFilters');
+        expect(pills).toMatch(/grid-row:\s*1/);
+        expect(pills).toMatch(/grid-column:\s*1\s*\/\s*-1/);
+        const accept = ruleBody(block, '.taskAcceptAllBtn');
+        expect(accept).toMatch(/grid-row:\s*3/);
+        expect(accept).toMatch(/grid-column:\s*1\s*\/\s*-1/);
     });
 
     it('(d) the phase-pill labels keep the ellipsis + overflow safety nets', () => {
