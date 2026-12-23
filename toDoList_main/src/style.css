@@ -5280,10 +5280,10 @@ button.claudeAttachChipLabel { cursor: pointer; }
      it) to the bar's right edge: this margin absorbs the free space left of the
      right cluster, mirroring the leftmost-chip pattern used by the nav chip
      cluster. On mobile the in-row Sort trigger sits to the chip's right and
-     travels with it; on desktop that trigger is display:none and the chip
-     anchors right on its own. HARD DEPENDENCY: this only works while the chip is
-     always rendered — it dims to an inert --empty state at zero but is never
-     display:none. If the chip is ever hidden, Sort loses its right alignment. */
+     travels with it; on desktop the bar is a grid that seats the chip at the
+     left end of its second row and clears this margin. HARD DEPENDENCY: this
+     only works while the chip is always rendered — it dims to an inert --empty
+     state at zero but is never display:none. If the chip is ever hidden, Sort loses its right alignment. */
   margin-left: auto;
   font-family: inherit;
   font-size: 11px;
@@ -22010,41 +22010,54 @@ body.row-dragging * { cursor: grabbing !important; }
     /* Give the four phase pills their OWN full-width row: at the ~308px queue
        rail four pills sharing one row with the Sort overlay leaves each pill
        well under 60px, truncating "RUNNING" to "RU…" and pushing DONE out of
-       view. Stack the bar into two rows — phase pills on top, the Sort overlay +
-       blocked chip beneath — so every label reads in full. Desktop-only; mobile
-       keeps the base single row (flex-direction: row). */
+       view. Stack the bar into rows — phase pills on top; the run-deck button,
+       blocked chip and Sort overlay beneath — so every label reads in full.
+       A grid rather than a flex column, so the button and the chip can share the
+       second row (flex-direction is inert here and only states the stacking).
+       The first track is the button's own width and collapses to 0 while it is
+       hidden, so there is no column gap: the button carries that space itself.
+       Desktop-only; mobile keeps the base single flex row. */
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: 6px 0;
   }
 
   /* At desktop widths the four phase pills own the filter bar and the mobile
      cycle pill hides — the reverse of the max-width:1023px block, so exactly one
      status-vocabulary control is visible per breakpoint. The pills sit on their
-     own row (the first of the two-row bar): flex 0 0 auto so they don't grow
-     vertically, and a fixed row height so the Sort overlay below can be
-     positioned deterministically. */
+     own row (the first of the bar), with a fixed row height so the Sort overlay
+     below can be positioned deterministically. */
   .taskPhaseFilters {
     display: flex;
-    flex: 0 0 auto;
+    grid-row: 1;
+    grid-column: 1 / -1;
     height: 26px;
     align-items: center;
   }
   .taskCyclePill    { display: none; }
 
-  /* The blocked chip drops to the second row with the Sort overlay; its base
-     margin-left:auto is a no-op in a column, so pin its right alignment
-     explicitly (align-items: stretch on the bar would otherwise stretch it
-     full-width). */
-  .taskFilterBlockedChip { align-self: flex-end; }
-
-  /* The run-deck button takes the left end of the second row, opposite the
-     blocked chip and the Sort overlay. Anchored to #mainBar at the overlay's own
-     top (see #bulkDescActions below), so it adds no third row to the column. */
+  /* Second row, left to right: the run-deck button when it is showing, then the
+     blocked chip, with the Sort overlay (#bulkDescActions below) opposite them at
+     the right edge. The chip clears its base margin-left:auto, which would push it
+     back under Sort. */
   .taskRunDeckBtn {
-    position: absolute;
-    top: 40px;
-    left: 12px;
+    grid-row: 2;
+    grid-column: 1;
+    margin-right: 8px;
+  }
+  .taskFilterBlockedChip {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 0;
+  }
+
+  /* Accept all takes a full-width row of its own under those two. */
+  .taskAcceptAllBtn {
+    grid-row: 3;
+    grid-column: 1 / -1;
   }
 
   /* On desktop the TODO.md rail strip's "✓ Accept N" control carries accept-all,
@@ -22076,8 +22089,8 @@ body.row-dragging * { cursor: grabbing !important; }
   }
 
   /* The Sort dropdown shares the status-filter band. Now that the phase pills
-     own the first row, drop the overlay onto the SECOND row so it aligns with
-     the blocked chip rather than overlapping the pills:
+     own the first row, drop the overlay onto the SECOND row, opposite the
+     run-deck button and blocked chip, rather than overlapping the pills:
        8px bar padding-top + 26px phase-pill row + 6px inter-row gap = 40px.
      Its 28px height centres the Sort button on the 28px chip row's midline. */
   #bulkDescActions {

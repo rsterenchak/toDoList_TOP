@@ -9,12 +9,14 @@ export const changelog = [
         added: [
             'A "▶ N" button in the task filter bar opens a run deck of the entries waiting to run, one card at a time: swipe right (or press →) to run one after a five-second undo window, swipe left (or press ←) to leave it for later.',
         ],
+        fixed: [
+            'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',
+        ],
     },
     {
         version: '1.1',
         date: '2026-12-21',
         added: [
-            'The Onboard dialog has a "New repo" mode that creates a repo from a template (iOS app, static site, .NET, SQL or docs only), onboards it, and makes a matching project routed to it.',
             'The project drawer groups projects under collapsible folder headers showing each folder\'s project and open-task counts, and a folder collapsed there stays collapsed in the desktop project dropdown too.',
             'Folders can be managed from the project drawer: a project\'s menu moves it into a folder, out of one, or into a new one, and each folder header\'s ⋯ button or long-press renames the folder or dissolves it while keeping its projects.',
         ],
