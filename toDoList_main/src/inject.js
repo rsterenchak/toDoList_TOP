@@ -2009,17 +2009,24 @@ async function insertInjectTarget(values) {
     }
 }
 
+// `values.shape` is present only when the edit changes it. Row level security
+// turns a refused update into a success that touched nothing, so a shape write
+// reads the row back and counts only when the new shape is on it.
 async function updateInjectTarget(id, values) {
     try {
-        const res = await supabase
-            .from('inject_targets')
-            .update({
-                nickname: values.nickname,
-                repo: values.repo,
-                file_path: values.file_path,
-            })
-            .eq('id', id);
+        const row = {
+            nickname: values.nickname,
+            repo: values.repo,
+            file_path: values.file_path,
+        };
+        if (values.shape) row.shape = values.shape;
+        const write = supabase.from('inject_targets').update(row).eq('id', id);
+        const res = await (values.shape ? write.select() : write);
         if (res && res.error) return classifyTargetError(res.error);
+        if (values.shape) {
+            const saved = res && Array.isArray(res.data) ? res.data[0] : null;
+            if (!saved || saved.shape !== values.shape) return { ok: false, reason: 'Shape not saved' };
+        }
         notifyInjectTargetsChanged();
         return { ok: true };
     } catch (e) {
@@ -2116,6 +2123,13 @@ export function findDuplicateTarget(repo, targets, excludeId) {
 }
 
 
+// The shapes `inject_targets.shape` stores, under their long names. The Worker
+// maps them to the short ones the onboard workflow takes.
+const TARGET_SHAPES = [
+    'build-pipeline', 'served-from-source', 'console', 'desktop',
+    'maui', 'ios', 'sql', 'repo-only',
+];
+
 // ── TARGET SUB-MODAL ──
 // Add / edit sub-modal mounted on top of the settings modal. Escape only
 // closes this sub-modal — the parent settings modal stays open. Closes
@@ -2194,6 +2208,13 @@ function showInjectTargetSubModal(options) {
         existing ? existing.file_path : 'TODO.md'
     );
 
+    // Shape decides which template files the repo is measured against, so a
+    // change has to be previewed before it can be saved. The add flow has none
+    // (onboarding writes the first one) and the `*` defaults row has no repo.
+    const storedShape = (existing && existing.shape) || '';
+    const shapeField = isEdit && existing.repo !== '*' ? buildShapeField(storedShape) : null;
+    if (shapeField) body.appendChild(shapeField.node);
+
     const actions = document.createElement('div');
     actions.id = 'injectTargetSubActions';
 
@@ -2222,16 +2243,96 @@ function showInjectTargetSubModal(options) {
         nicknameField.err.textContent = '';
         repoField.err.textContent = '';
         filePathField.err.textContent = '';
+        if (shapeField) shapeField.err.textContent = '';
     }
 
     function setError(field, msg) {
         field.err.textContent = msg || '';
     }
 
+    let saving = false;
+    // Stops the preview in flight, or null when none is.
+    let stopPreview = null;
+    // True while the panel shows a report for the selected shape and repo.
+    let previewed = false;
+
+    function shapeChanged() {
+        return !!shapeField && shapeField.select.value !== storedShape;
+    }
+
+    function syncShapeControls() {
+        const changed = shapeChanged();
+        saveBtn.disabled = saving || (changed && !previewed);
+        saveBtn.textContent = changed && previewed ? 'Change shape' : 'Save';
+        if (!shapeField) return;
+        shapeField.previewBtn.hidden = !changed;
+        shapeField.previewBtn.disabled = !!stopPreview;
+        shapeField.spinner.hidden = !stopPreview;
+    }
+
+    // Drop the preview, in flight or on screen: it only holds for the shape and
+    // repo it was run with.
+    function clearPreview() {
+        if (stopPreview) stopPreview();
+        stopPreview = null;
+        previewed = false;
+        if (shapeField) {
+            shapeField.err.textContent = '';
+            shapeField.panel.innerHTML = '';
+            shapeField.panel.hidden = true;
+        }
+        syncShapeControls();
+    }
+
+    function onPreviewSettled(shape, result) {
+        stopPreview = null;
+        if (result.report) {
+            renderShapePreview(shapeField.panel, shape, result.report);
+            previewed = true;
+        } else {
+            renderPreflightVerdictError(shapeField.panel, result.reason, {
+                onRetry: function() {
+                    clearPreview();
+                    if (!result.reread) {
+                        startPreview();
+                        return;
+                    }
+                    stopPreview = result.reread();
+                    syncShapeControls();
+                },
+            });
+        }
+        syncShapeControls();
+        if (typeof shapeField.panel.scrollIntoView === 'function') {
+            shapeField.panel.scrollIntoView({ block: 'nearest' });
+        }
+    }
+
+    function startPreview() {
+        clearPreview();
+        const repo = canonicalizeTargetRepo(repoField.input.value);
+        const repoError = validateTargetForm({ repo: repo }).repo;
+        setError(repoField, repoError);
+        if (repoError) return;
+        const shape = shapeField.select.value;
+        stopPreview = watchPreflight(repo, shape, existing.purpose || 'personal', function(result) {
+            onPreviewSettled(shape, result);
+        });
+        syncShapeControls();
+    }
+
+    if (shapeField) {
+        shapeField.select.addEventListener('change', clearPreview);
+        repoField.input.addEventListener('input', clearPreview);
+        shapeField.previewBtn.addEventListener('click', startPreview);
+        syncShapeControls();
+    }
+
     let closed = false;
     function close() {
         if (closed) return;
         closed = true;
+        if (stopPreview) stopPreview();
         document.removeEventListener('keydown', onKeydown, true);
         if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
     }
@@ -2268,32 +2369,42 @@ function showInjectTargetSubModal(options) {
             if (errors.file_path) setError(filePathField, errors.file_path);
             return;
         }
+        if (shapeChanged()) values.shape = shapeField.select.value;
+        saving = true;
         saveBtn.disabled = true;
         // Same repo under another spelling would save as a second row —
         // check a fresh load, never the (possibly stale) module cache.
         const freshTargets = await loadInjectTargets();
         const dup = findDuplicateTarget(values.repo, freshTargets, existing ? existing.id : null);
         if (dup) {
+            saving = false;
             saveBtn.disabled = false;
+            syncShapeControls();
             setError(repoField, 'Already a target: ' + (dup.nickname || dup.repo));
             return;
         }
         const result = isEdit
             ? await updateInjectTarget(existing.id, values)
             : await insertInjectTarget(values);
+        saving = false;
         saveBtn.disabled = false;
+        syncShapeControls();
         if (!result.ok) {
+            if (values.shape) setError(shapeField, 'Shape not saved');
             if (result.reason === 'duplicate-repo') {
                 setError(repoField, 'Already a target under another spelling');
             } else if (result.reason === 'duplicate-nickname') {
                 setError(nicknameField, 'A target with this nickname already exists');
-            } else {
+            } else if (!values.shape) {
                 setError(nicknameField, result.reason || 'Save failed');
             }
             return;
         }
         close();
         if (typeof opts.onSaved === 'function') opts.onSaved();
+        if (values.shape) {
+            showInjectToast('Shape changed to ' + values.shape + '. Run Check to see what a refresh would do.');
+        }
     }
 
     saveBtn.addEventListener('click', onSave);
@@ -2301,6 +2412,127 @@ function showInjectTargetSubModal(options) {
     setTimeout(function() {
         try { nicknameField.input.focus(); } catch (e) { /* defensive */ }
     }, 0);
+}
+
+// The edit dialog's Shape controls: the select on `storedShape`, its helper
+// line, the preview button and the (hidden) panel its report renders into. The
+// dialog owns the behaviour.
+function buildShapeField(storedShape) {
+    const node = document.createElement('div');
+    node.className = 'injectShapeField';
+
+    const label = document.createElement('label');
+    label.className = 'injectFieldLabel';
+    label.textContent = 'Shape';
+    const select = document.createElement('select');
+    select.id = 'injectTargetShapeSelect';
+    select.className = 'injectOnboardShapeSelect';
+    select.setAttribute('aria-describedby', 'injectTargetShapeHint');
+    // A stored name outside the list is shown as it is, so the select never
+    // claims a shape the row doesn't have.
+    const names = !storedShape || TARGET_SHAPES.includes(storedShape)
+        ? TARGET_SHAPES
+        : [storedShape].concat(TARGET_SHAPES);
+    if (!storedShape) {
+        const unset = document.createElement('option');
+        unset.value = '';
+        unset.textContent = 'not set';
+        // Selected but disabled, so it can't be picked again once left.
+        unset.disabled = true;
+        select.appendChild(unset);
+    }
+    names.forEach(function(name) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        select.appendChild(opt);
+    });
+    select.value = storedShape;
+    label.appendChild(select);
+
+    const err = document.createElement('div');
+    err.className = 'injectTargetSubError';
+    err.id = 'injectTargetShapeError';
+    err.setAttribute('aria-live', 'polite');
+    label.appendChild(err);
+
+    const hint = document.createElement('div');
+    hint.id = 'injectTargetShapeHint';
+    hint.className = 'injectShapeHint';
+    hint.textContent = 'Changing the shape only updates this target. No file in the repo changes until you refresh.';
+
+    const previewBtn = document.createElement('button');
+    previewBtn.id = 'injectTargetShapePreview';
+    previewBtn.type = 'button';
+    previewBtn.className = 'injectSettingsBtn injectShapePreviewBtn';
+    const spinner = document.createElement('span');
+    spinner.className = 'injectOnboardSpinner';
+    spinner.setAttribute('aria-hidden', 'true');
+    previewBtn.appendChild(spinner);
+    previewBtn.appendChild(document.createTextNode('Preview changes'));
+
+    const panel = document.createElement('div');
+    panel.id = 'injectTargetShapePanel';
+    panel.className = 'injectShapePanel';
+    panel.setAttribute('aria-live', 'polite');
+    panel.hidden = true;
+
+    node.appendChild(label);
+    node.appendChild(hint);
+    node.appendChild(previewBtn);
+    node.appendChild(panel);
+    return { node: node, select: select, err: err, previewBtn: previewBtn, spinner: spinner, panel: panel };
+}
+
+// What a refresh would do to the repo if it were `shape`: the files it would
+// create, the edited files only "Refresh all" would replace, the ones it would
+// refresh safely, then the report's warnings. Empty parts are left out. An
+// unmeasured file counts as edited, as in preflightStaleEdits.
+function renderShapePreview(panel, shape, report) {
+    const create = report.create.filter(Boolean);
+    const stale = (Array.isArray(report.stale) ? report.stale : [])
+        .filter(function(s) { return s && s.file; });
+    const warnings = Array.isArray(report.warnings) ? report.warnings.filter(Boolean) : [];
+    const safe = stale.filter(function(s) { return s.local_edits === 'no'; });
+    const edited = stale.filter(function(s) { return s.local_edits !== 'no'; });
+    const files = function(n) { return n + (n === 1 ? ' file' : ' files'); };
+
+    panel.innerHTML = '';
+    panel.hidden = false;
+
+    function addLine(text) {
+        const line = document.createElement('div');
+        line.textContent = text;
+        panel.appendChild(line);
+    }
+
+    function addPart(text, paths, modifier) {
+        if (!paths.length) return;
+        addLine(text);
+        const list = document.createElement('ul');
+        list.className = 'injectShapePaths injectShapePaths--' + modifier;
+        paths.forEach(function(path) {
+            const item = document.createElement('li');
+            item.textContent = String(path);
+            list.appendChild(item);
+        });
+        panel.appendChild(list);
+    }
+
+    const fileOf = function(s) { return s.file; };
+    addPart('As ' + shape + ', a refresh would create ' + files(create.length), create, 'create');
+    addPart(edited.length === 1
+        ? '1 of this repo’s own files differs from the ' + shape + ' template and carries local edits. Only Refresh all would replace it'
+        : edited.length + ' of this repo’s own files differ from the ' + shape + ' template and carry local edits. Only Refresh all would replace them',
+    edited.map(fileOf), 'edited');
+    addPart(files(safe.length) + ' would be refreshed safely', safe.map(fileOf), 'safe');
+    if (!create.length && !stale.length) addLine('Nothing in the repo would change.');
+    warnings.forEach(function(text) {
+        const row = document.createElement('div');
+        row.className = 'injectOnboardVerdictWarning';
+        row.textContent = String(text);
+        panel.appendChild(row);
+    });
 }
 
 
@@ -2691,6 +2923,84 @@ function preflightGiveUpReason(row) {
     return row
         ? 'Check hasn’t reported back yet — the run may still be in flight'
         : 'Check didn’t report back — nothing was recorded for this run';
+}
+
+// Dispatch one report-only preflight and watch its `run_outputs` row the way a
+// target row's Check does: the realtime channel, a direct read after the
+// dispatch and whenever the tab comes back, and a give-up timer. Calls
+// `onSettled` once, with `{ report }` or `{ reason }`. A run that never reported
+// back adds `reread`, which looks for that same run's row again rather than
+// dispatching a second one. Returns a stop function that drops the channel, the
+// timer and the listener without settling; `reread` returns the same function.
+function watchPreflight(repo, shape, purpose, onSettled) {
+    const correlationId = mintEntryId();
+    let live = true;
+    let timer = null;
+    let channel = null;
+
+    function stop() {
+        live = false;
+        clearTimeout(timer);
+        document.removeEventListener('visibilitychange', onVisibility);
+        if (channel) {
+            try { supabase.removeChannel(channel); } catch (e) { /* best-effort teardown */ }
+        }
+        channel = null;
+    }
+
+    function settle(result) {
+        if (!live) return;
+        stop();
+        onSettled(result);
+    }
+
+    // The report decides whether a shape may be saved, so one that doesn't list
+    // what it would create is unreadable here, not "nothing to create".
+    function onRow(row) {
+        if (!isTerminalRunOutput(row)) return;
+        const report = parsePreflightReport(row.stdout);
+        settle(report && Array.isArray(report.create)
+            ? { report: report }
+            : { reason: 'Check didn’t return a readable report' });
+    }
+
+    async function read() {
+        const row = await readRunOutput(correlationId);
+        onRow(row);
+        return row;
+    }
+
+    async function giveUp() {
+        const row = await read();
+        settle({ reason: preflightGiveUpReason(row), reread: reread });
+    }
+
+    function reread() {
+        live = true;
+        giveUp();
+        return stop;
+    }
+
+    function onVisibility() {
+        if (document.visibilityState !== 'hidden') read();
+    }
+
+    async function start() {
+        const res = await preflightRepo(repo, shape, purpose, correlationId);
+        if (!res || res.ok === false) {
+            settle({ reason: (res && res.reason) || 'Check failed' });
+            return;
+        }
+        if (!live) return;
+        timer = setTimeout(giveUp, PREFLIGHT_GIVE_UP_MS);
+        read();
+    }
+
+    // Subscribe before dispatching, so the row can't land before we listen.
+    channel = subscribeRunOutputs(correlationId, onRow);
+    document.addEventListener('visibilitychange', onVisibility);
+    start();
+    return stop;
 }
 
 // Re-render the settings panel's target rows if it's still mounted, so a
@@ -4351,6 +4661,12 @@ export function showInjectSettingsModal(options) {
         const detail = document.createElement('div');
         detail.className = 'injectTargetDetail';
         detail.textContent = target.repo + ' · ' + target.file_path;
+        if (target.shape && target.repo !== '*') {
+            const shape = document.createElement('span');
+            shape.className = 'injectTargetShape';
+            shape.textContent = target.shape;
+            detail.append(' · ', shape);
+        }
         info.appendChild(nick);
         info.appendChild(detail);
 
