@@ -172,7 +172,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 390x844 → /
   <!-- id: 04a2a174-df22-46ec-b459-0148b0b63e38 -->
 
-- [ ] **[MEDIUM]** Add a Shape field with a preview to the Edit inject target dialog
+- [x] **[MEDIUM]** Add a Shape field with a preview to the Edit inject target dialog — Completed: 2026-12-23
   - Type: feature
   - Description: A target's shape (`inject_targets.shape`) is written once, when onboarding first registers the repo, and nothing in the app shows or changes it. A repo registered with the wrong shape can only be fixed in the database: Anchor_Habits is an iOS repo registered as `repo-only`. The shape matters because the row's Check and its refresh buttons pass `target.shape` to the Worker, and the shape decides which template files the repo is measured against. Files the repo lacks are created by every refresh level, and files that differ from that shape's template can be replaced by "Refresh all". So let the shape be edited in the app, and make the dialog show what the new shape would touch before it can be saved.
   - Behavior:
