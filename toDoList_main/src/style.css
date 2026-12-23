@@ -31236,16 +31236,25 @@ body:has(#runDeckBackdrop) #undoToast {
   .runDeckCard--leaving { transition: none; }
 }
 
-/* Phones: when Accept all and the run deck both show, the row would push the
-   Sort and refresh chips off the right edge. Accept all shortens to "✓ N" (its
-   aria-label still says it in full) and the cycle pill drops its position dots. */
+/* Phones: Accept all always reads "✓ N" (its aria-label still says it in full),
+   because the longer label pushes the Sort chip off the right edge beside an
+   IN PROGRESS cycle pill. The row's gaps halve with it, which two-digit counts
+   need at 375px. When the run deck shows as well, the cycle pill also drops its
+   position dots and the two buttons give up some side padding. */
 @media (max-width: 480px) {
-  .taskAcceptAllBtn:has(+ .taskRunDeckBtn:not([hidden])) .taskAcceptAllWord,
-  .taskAcceptAllBtn:has(+ .taskRunDeckBtn:not([hidden])) .taskAcceptAllSep {
+  .taskAcceptAllBtn .taskAcceptAllWord,
+  .taskAcceptAllBtn .taskAcceptAllSep {
     display: none;
   }
-  .taskAcceptAllBtn:has(+ .taskRunDeckBtn:not([hidden]))::before {
+  .taskAcceptAllBtn::before {
     content: '✓\00a0';
+  }
+  #taskFilterBar:has(.taskAcceptAllBtn:not([hidden])) {
+    gap: 4px;
+  }
+  .taskAcceptAllBtn:has(+ .taskRunDeckBtn:not([hidden])),
+  .taskAcceptAllBtn:not([hidden]) + .taskRunDeckBtn {
+    padding: 0 6px;
   }
   #taskFilterBar:has(.taskAcceptAllBtn:not([hidden]) + .taskRunDeckBtn:not([hidden])) .taskFilterDots {
     display: none;
