@@ -12,14 +12,12 @@ export const changelog = [
         fixed: [
             'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',
             'On desktop, the arrow keys work across the whole task filter row again: ← and → step through the filter pills, Accept all, the run deck button and Sort, ↑ goes to the view tabs and ↓ goes into the task list.',
+            'On phones, Accept all is now a short "✓ N" button and the task filter row fits the screen, so Sort is no longer cut off at the right edge.',
         ],
     },
     {
         version: '1.1',
         date: '2026-12-21',
-        added: [
-            'Folders can be managed from the project drawer: a project\'s menu moves it into a folder, out of one, or into a new one, and each folder header\'s ⋯ button or long-press renames the folder or dissolves it while keeping its projects.',
-        ],
         changed: [
             'Swiping the project title and the ‹ › arrows on mobile now skip projects inside a collapsed folder, and the "PROJECT n OF m" label counts only the projects you can step to.',
         ],

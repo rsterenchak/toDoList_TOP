@@ -1,4 +1,6 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 
 import {
     buildTaskFilterBar,
@@ -143,6 +145,67 @@ describe('Accept all button — arrow-key order', () => {
         expect(btn.hidden).toBe(true);
         expect(taskFilterArrowTarget(pills[pills.length - 1], 'ArrowRight')).toBe(null);
         expect(firstFocusableInTaskFilterBar()).toBe(pills[0]);
+    });
+});
+
+describe('Accept all button — phone label', () => {
+    // The bodies of every max-width: 480px block in style.css, comments removed.
+    function phoneBlocks() {
+        const css = readFileSync(resolve(process.cwd(), 'src/style.css'), 'utf8')
+            .replace(/\/\*[\s\S]*?\*\//g, '');
+        const blocks = [];
+        const open = /@media\s*\(max-width:\s*480px\)\s*\{/g;
+        let m;
+        while ((m = open.exec(css))) {
+            let depth = 1;
+            let i = open.lastIndex;
+            while (i < css.length && depth > 0) {
+                if (css[i] === '{') depth++;
+                else if (css[i] === '}') depth--;
+                i++;
+            }
+            blocks.push(css.slice(open.lastIndex, i - 1));
+        }
+        return blocks.join('\n');
+    }
+
+    // Selector list -> declarations, one entry per rule in the phone blocks.
+    function phoneRules() {
+        return Array.from(phoneBlocks().matchAll(/([^{}]+)\{([^{}]*)\}/g))
+            .map((r) => ({ selectors: r[1].split(',').map((s) => s.trim()), body: r[2] }));
+    }
+
+    it('shortens to "✓ N" at 480px and below without depending on the run deck button', () => {
+        const rules = phoneRules();
+        const hides = (sel) => rules.some((r) =>
+            r.selectors.includes(sel) && /display:\s*none/.test(r.body));
+        expect(hides('.taskAcceptAllBtn .taskAcceptAllWord')).toBe(true);
+        expect(hides('.taskAcceptAllBtn .taskAcceptAllSep')).toBe(true);
+        expect(rules.some((r) =>
+            r.selectors.includes('.taskAcceptAllBtn::before') && /content:\s*'✓/.test(r.body))).toBe(true);
+        // No label rule may be gated on the run deck button.
+        expect(phoneBlocks()).not.toMatch(
+            /\.taskRunDeckBtn[^{},]*(\.taskAcceptAllWord|\.taskAcceptAllSep|::before)/);
+    });
+
+    it('tightens the row gap whenever Accept all shows, so two-digit counts fit at 375px', () => {
+        const gap = phoneRules().find((r) =>
+            r.selectors.includes('#taskFilterBar:has(.taskAcceptAllBtn:not([hidden]))'));
+        expect(gap).toBeTruthy();
+        expect(gap.body).toMatch(/gap:\s*4px/);
+    });
+
+    it('still drops the cycle pill dots only when both buttons show', () => {
+        const dots = phoneRules().filter((r) => r.selectors.some((s) => s.includes('.taskFilterDots')));
+        expect(dots).toHaveLength(1);
+        expect(dots[0].selectors).toEqual([
+            '#taskFilterBar:has(.taskAcceptAllBtn:not([hidden]) + .taskRunDeckBtn:not([hidden])) .taskFilterDots',
+        ]);
+    });
+
+    it('keeps the full wording in the aria-label', () => {
+        const bar = mount([makeRow('a', 'accept'), makeRow('b', 'accept')]);
+        expect(acceptBtn(bar).getAttribute('aria-label')).toMatch(/^Accept all 2 /);
     });
 });
 
