@@ -152,7 +152,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 390x844, 375x812, 1300x900 → /
   <!-- id: 45a5d365-20d4-4cb8-9bf1-c1c6101aa8b4 -->
 
-- [ ] **[MEDIUM]** Show how a refresh or onboard run ended on its Inject settings row
+- [x] **[MEDIUM]** Show how a refresh or onboard run ended on its Inject settings row — Completed: 2026-12-23
   - Type: feature
   - Description: In Inject settings a target row's refresh buttons ("Create N missing", "Refresh N safe", "Refresh all N") only ever say "Refresh started — run Check again in about a minute to confirm", and a new repo's placeholder row gives up after 60 seconds with "Onboarding didn’t complete — check the Actions run", so a run that failed reads the same as one that worked. Both go through `onboardRepo` in `inject.js`, which dispatches `onboard.yml` and hears nothing back. The Worker now helps: its `onboard` route forwards an optional `correlation_id` to the workflow, and a new route answers how that run ended: POST `{ onboard_status: true, correlation_id }` returns `{ ok, found, status, conclusion, failed_step, runUrl }`, with `found: false` until GitHub lists the run, `status` one of queued, in_progress, completed, and `failed_step` naming the first failed step of a run that did not succeed. Use it to put the outcome on the row.
   - Behavior:
