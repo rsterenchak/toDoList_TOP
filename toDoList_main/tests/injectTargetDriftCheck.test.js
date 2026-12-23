@@ -531,9 +531,13 @@ describe('inject target drift check — style.css', () => {
         expect(css).toMatch(/\.injectOnboardVerdictCount--stale\[hidden\]\s*\{\s*display:\s*none\s*!important/);
     });
 
-    it('styles the row refresh actions, their buttons, and the started line', () => {
+    it('styles the row refresh actions, their buttons, and the run status line', () => {
         expect(css).toMatch(/\.injectTargetRefreshActions\s*\{[^}]*flex-wrap:\s*wrap/);
         expect(css).toMatch(/\.injectTargetRefreshBtn\s*\{[^}]*white-space:\s*nowrap/);
-        expect(css).toMatch(/\.injectTargetRefreshStarted\s*\{[^}]*color:\s*var\(--text-secondary\)/);
+        expect(css).toMatch(/\.injectTargetRunStatus\s*\{[^}]*color:\s*var\(--text-secondary\)/);
+        expect(css).toMatch(/\.injectTargetRunStatus--failed\s*\{[^}]*color:\s*var\(--text-danger\)/);
+        expect(css).toMatch(/\.injectTargetRunStatus\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+        // The line wraps on a phone.
+        expect(css).not.toMatch(/\.injectTargetRun(Status|Text)\s*\{[^}]*nowrap/);
     });
 });

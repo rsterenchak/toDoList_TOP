@@ -27813,13 +27813,56 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
   font-size: 13px;
   white-space: nowrap;
 }
-.injectTargetRefreshStarted {
-  margin: 4px 0 0;
+/* How a row's last dispatched refresh or onboard run went. Full width between
+   the row's controls and its verdict; the text wraps on a phone. */
+.injectTargetRunStatus {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
   font-size: 12px;
-  font-style: italic;
+  line-height: 16px;
   color: var(--text-secondary);
 }
-.injectTargetRefreshStarted[hidden] { display: none !important; }
+.injectTargetRunStatus[hidden] { display: none !important; }
+.injectTargetRunStatus--failed { color: var(--text-danger); }
+.injectTargetRunText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.injectTargetRunLink {
+  align-self: flex-start;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.injectTargetRunLink:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+.injectTargetRunDismiss {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  margin: -4px 0;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 16px;
+  cursor: pointer;
+}
+.injectTargetRunDismiss:hover { color: var(--text-primary); }
+.injectTargetRunDismiss:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
 /* Body of the "Refresh all" confirm: the files whose edits would be lost, then
    a line for everything else the run touches. The list scrolls on its own so a
    long one never pushes the buttons off a phone screen. */
@@ -28067,6 +28110,11 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
 .injectTargetRow--onboard-failed {
   border-color: var(--text-danger);
   background: rgba(255, 90, 90, 0.06);
+}
+/* The failed step's name decides the length, so let it wrap. */
+.injectTargetRow--onboard-failed .injectTargetNickname {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .injectOnboardSpinner {
   flex-shrink: 0;

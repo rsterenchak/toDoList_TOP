@@ -94,6 +94,15 @@ let fetchSpy;
 let realFetch;
 // How the fetch spy answers an onboard dispatch: 'ok' or 'fail'.
 let onboardOutcome;
+// How it answers an `onboard_status` poll: an answer object, or an Error-shaped
+// `{ httpStatus, error }` / `{ offline: true }` for a failed one.
+let statusAnswer;
+
+function statusBodies() {
+    return fetchSpy.mock.calls
+        .map((c) => { try { return JSON.parse(c[1].body); } catch (e) { return null; } })
+        .filter((b) => b && b.onboard_status);
+}
 
 function onboardBodies() {
     return fetchSpy.mock.calls
@@ -107,12 +116,24 @@ beforeEach(() => {
     initInjectConfig();
 
     onboardOutcome = 'ok';
+    statusAnswer = { found: false };
     realFetch = globalThis.fetch;
     fetchSpy = vi.fn((url, init) => {
         let body = null;
         try { body = JSON.parse(init.body); } catch (e) { /* not JSON */ }
         if (body && body.onboard && onboardOutcome === 'fail') {
             return Promise.reject(new Error('offline'));
+        }
+        if (body && body.onboard_status) {
+            if (statusAnswer.offline) return Promise.reject(new Error('offline'));
+            if (statusAnswer.httpStatus) {
+                return Promise.resolve({
+                    ok: false,
+                    status: statusAnswer.httpStatus,
+                    json: () => Promise.resolve({ error: statusAnswer.error }),
+                });
+            }
+            return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, ...statusAnswer }) });
         }
         return Promise.resolve({
             ok: true,
@@ -127,6 +148,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    vi.useRealTimers();
+    const close = document.getElementById('injectSettingsClose');
+    if (close) close.click();
     globalThis.fetch = realFetch;
     localStorage.clear();
     initInjectConfig();
@@ -234,6 +258,9 @@ describe('inject target row — refresh actions', () => {
         for (const [label, level] of [['Refresh 1 safe', 'stale'], ['Refresh all 2', 'all'], ['Create 1 missing', 'none']]) {
             document.body.innerHTML = '';
             fetchSpy.mockClear();
+            // A run still in flight for the repo would hold the buttons back.
+            localStorage.removeItem('todoapp_injectOnboardRuns');
+            initInjectConfig();
             await openSettings();
             const host = await checkRow(rowFor('rsterenchak/wgu-dsa-prep'), JSON.stringify(MIXED));
             buttons(host).find((b) => b.textContent === label).click();
@@ -264,16 +291,18 @@ describe('inject target row — refresh actions', () => {
         expect(sent[0].purpose).toBe('personal');
     });
 
-    it('replaces the actions with the started line and toasts, without polling the registry', async () => {
+    it('replaces the actions with the in-flight line and toasts, without polling the registry', async () => {
         await openSettings();
-        const host = await checkRow(rowFor('rsterenchak/wgu-dsa-prep'), JSON.stringify(MIXED));
+        const row = rowFor('rsterenchak/wgu-dsa-prep');
+        const host = await checkRow(row, JSON.stringify(MIXED));
         const readsBefore = targetsReads.mock.calls.length;
         buttons(host)[1].click();
         await flush(8);
         expect(host.querySelector('.injectTargetRefreshActions')).toBeNull();
-        const started = host.querySelector('.injectTargetRefreshStarted');
-        expect(started).toBeTruthy();
-        expect(started.textContent).toBe('Refresh started — run Check again in about a minute to confirm.');
+        const line = row.querySelector('.injectTargetRunStatus');
+        expect(line.hidden).toBe(false);
+        expect(line.textContent).toBe('Refreshing…');
+        expect(line.querySelector('.injectOnboardSpinner')).toBeTruthy();
         const toast = document.getElementById('injectToast');
         expect(toast.textContent).toBe('Refresh started for wgu-dsa-prep');
         expect(toast.classList.contains('injectToast--error')).toBe(false);
@@ -292,7 +321,8 @@ describe('inject target row — refresh actions', () => {
         expect(btns.every((b) => b.disabled)).toBe(true);
         await flush();
         expect(btns.every((b) => b.disabled === false)).toBe(true);
-        expect(host.querySelector('.injectTargetRefreshStarted')).toBeNull();
+        expect(rowFor('rsterenchak/wgu-dsa-prep').querySelector('.injectTargetRunStatus').hidden).toBe(true);
+        expect(localStorage.getItem('todoapp_injectOnboardRuns')).toBeNull();
         const toast = document.getElementById('injectToast');
         expect(toast.classList.contains('injectToast--error')).toBe(true);
         expect(toast.textContent).toBeTruthy();
@@ -398,5 +428,245 @@ describe('inject target row — Refresh all confirm', () => {
             expect(buttons(host).every((b) => b.disabled === false)).toBe(true);
             document.getElementById('injectSettingsClose').click();
         }
+    });
+});
+
+describe('inject target row — how the refresh run ended', () => {
+    const REPO = 'rsterenchak/wgu-dsa-prep';
+    const RUN_URL = 'https://github.com/rsterenchak/pipeline/actions/runs/42';
+    const STARTED = 'Refresh started — run Check again in about a minute to confirm.';
+    const DONE = { found: true, status: 'completed', runUrl: RUN_URL };
+
+    const line = () => rowFor(REPO).querySelector('.injectTargetRunStatus');
+    const lineText = () => line().querySelector('.injectTargetRunText').textContent;
+    const openRun = () => line().querySelector('a.injectTargetRunLink');
+    const dismiss = () => line().querySelector('.injectTargetRunDismiss');
+    const stored = () => JSON.parse(localStorage.getItem('todoapp_injectOnboardRuns'));
+    const preflights = () => fetchSpy.mock.calls.filter((c) => JSON.parse(c[1].body).preflight);
+    const poll = (n = 1) => vi.advanceTimersByTimeAsync(5000 * n);
+
+    // Check the row, then press "Refresh 1 safe" with the clock under control.
+    async function startRefresh() {
+        await openSettings();
+        const host = await checkRow(rowFor(REPO), JSON.stringify(MIXED));
+        vi.useFakeTimers();
+        buttons(host)[1].click();
+        await vi.advanceTimersByTimeAsync(0);
+        return host;
+    }
+
+    it('sends a correlation id with the refresh and polls with the same one', async () => {
+        await startRefresh();
+        const id = onboardBodies()[0].correlation_id;
+        expect(id).toBeTruthy();
+        await poll();
+        expect(statusBodies()).toEqual([{ onboard_status: true, correlation_id: id }]);
+        expect(stored()[REPO]).toMatchObject({ repo: REPO, correlationId: id, kind: 'refresh', level: 'stale', state: 'running' });
+        expect(document.body.textContent).not.toContain(id);
+    });
+
+    it('stays in flight, with no dismiss, link or refresh buttons, until the run completes', async () => {
+        const host = await startRefresh();
+        for (const answer of [{ found: false }, { found: true, status: 'queued', runUrl: RUN_URL }, { found: true, status: 'in_progress', runUrl: RUN_URL }]) {
+            statusAnswer = answer;
+            await poll();
+            expect(lineText()).toBe('Refreshing…');
+            expect(dismiss()).toBeNull();
+            expect(openRun()).toBeNull();
+        }
+        // A Check pressed mid-run doesn't bring the buttons back either.
+        rowFor(REPO).querySelector('[aria-label^="Check "]').click();
+        await vi.advanceTimersByTimeAsync(0);
+        capturedOnRow({ new: { status: 'done', stdout: JSON.stringify(MIXED) } });
+        expect(host.querySelector('.injectOnboardVerdictChip')).toBeTruthy();
+        expect(buttons(host)).toEqual([]);
+    });
+
+    it('reports a success, stops polling and re-checks the row once', async () => {
+        await startRefresh();
+        expect(preflights().length).toBe(1);
+        statusAnswer = { ...DONE, conclusion: 'success' };
+        await poll();
+        expect(lineText()).toBe('Refreshed 0s ago');
+        expect(openRun()).toBeNull();
+        expect(line().classList.contains('injectTargetRunStatus--failed')).toBe(false);
+        expect(preflights().length).toBe(2);
+        const polls = statusBodies().length;
+        await poll(5);
+        expect(statusBodies().length).toBe(polls);
+        expect(preflights().length).toBe(2);
+        // The fresh report offers its own buttons again.
+        capturedOnRow({ new: { status: 'done', stdout: JSON.stringify({ ...MIXED, create: [] }) } });
+        expect(buttons(rowFor(REPO)).map((b) => b.textContent)).toEqual(['Refresh 1 safe', 'Refresh all 2']);
+    });
+
+    it('names the failed step, links the run and offers the buttons again', async () => {
+        const host = await startRefresh();
+        statusAnswer = { ...DONE, conclusion: 'failure', failed_step: 'Onboard (non-interactive)' };
+        await poll();
+        expect(lineText()).toBe('Refresh failed at Onboard (non-interactive) Open run');
+        expect(line().classList.contains('injectTargetRunStatus--failed')).toBe(true);
+        expect(openRun().href).toBe(RUN_URL);
+        expect(openRun().target).toBe('_blank');
+        expect(openRun().rel).toBe('noopener');
+        expect(preflights().length).toBe(1);
+        expect(buttons(host).length).toBe(3);
+        expect(buttons(host).every((b) => b.disabled === false)).toBe(true);
+    });
+
+    it('reads plainly without a failed step, and when cancelled', async () => {
+        for (const [conclusion, text] of [['failure', 'Refresh failed'], ['cancelled', 'Refresh cancelled']]) {
+            vi.useRealTimers();
+            document.body.innerHTML = '';
+            localStorage.removeItem('todoapp_injectOnboardRuns');
+            initInjectConfig();
+            await startRefresh();
+            statusAnswer = { ...DONE, conclusion, failed_step: '' };
+            await poll();
+            expect(lineText()).toBe(text + ' Open run');
+            document.getElementById('injectSettingsClose').click();
+        }
+    });
+
+    it('gives up after ten minutes, linking the run only when one was found', async () => {
+        for (const [answer, text] of [[{ found: false }, 'No result yet'], [{ found: true, status: 'in_progress', runUrl: RUN_URL }, 'No result yet Open run']]) {
+            vi.useRealTimers();
+            document.body.innerHTML = '';
+            localStorage.removeItem('todoapp_injectOnboardRuns');
+            initInjectConfig();
+            statusAnswer = answer;
+            await startRefresh();
+            await poll(119);
+            expect(lineText()).toBe('Refreshing…');
+            await poll();
+            expect(lineText()).toBe(text);
+            const polls = statusBodies().length;
+            await poll(5);
+            expect(statusBodies().length).toBe(polls);
+            document.getElementById('injectSettingsClose').click();
+        }
+    });
+
+    it('never links a run url that is not https', async () => {
+        await startRefresh();
+        statusAnswer = { ...DONE, conclusion: 'failure', runUrl: 'javascript:alert(1)' };
+        await poll();
+        expect(lineText()).toBe('Refresh failed');
+        expect(openRun()).toBeNull();
+    });
+
+    it('clears the line and the stored run on ×', async () => {
+        await startRefresh();
+        statusAnswer = { ...DONE, conclusion: 'failure' };
+        await poll();
+        expect(dismiss().tagName).toBe('BUTTON');
+        expect(dismiss().getAttribute('aria-label')).toBe('Dismiss run status for wgu-dsa-prep');
+        dismiss().click();
+        expect(line().hidden).toBe(true);
+        expect(stored()).toBeNull();
+    });
+
+    it('keeps polling with the modal closed and shows the outcome on reopening', async () => {
+        await startRefresh();
+        document.getElementById('injectSettingsClose').click();
+        statusAnswer = { ...DONE, conclusion: 'success' };
+        await poll();
+        expect(preflights().length).toBe(1);
+        showInjectSettingsModal();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(lineText()).toBe('Refreshed 0s ago');
+        expect(preflights().length).toBe(1);
+    });
+
+    it('picks a stored run back up after a reload and resumes polling', async () => {
+        localStorage.setItem('todoapp_injectOnboardRuns', JSON.stringify({
+            [REPO]: { repo: REPO, correlationId: 'stored-id', kind: 'refresh', level: 'all', startedAt: Date.now() - 60000, state: 'running' },
+        }));
+        vi.useFakeTimers();
+        initInjectConfig();
+        showInjectSettingsModal();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(lineText()).toBe('Refreshing…');
+        statusAnswer = { ...DONE, conclusion: 'failure', failed_step: 'Clone' };
+        await poll();
+        expect(statusBodies()[0].correlation_id).toBe('stored-id');
+        expect(lineText()).toBe('Refresh failed at Clone Open run');
+    });
+
+    it('asks once more about a stored run already past the limit', async () => {
+        localStorage.setItem('todoapp_injectOnboardRuns', JSON.stringify({
+            [REPO]: { repo: REPO, correlationId: 'old-id', kind: 'refresh', level: 'all', startedAt: Date.now() - 3600000, state: 'running' },
+        }));
+        statusAnswer = { ...DONE, conclusion: 'cancelled' };
+        vi.useFakeTimers();
+        initInjectConfig();
+        showInjectSettingsModal();
+        await poll();
+        expect(lineText()).toBe('Refresh cancelled Open run');
+    });
+
+    it('survives a corrupt stored value', () => {
+        localStorage.setItem('todoapp_injectOnboardRuns', '{nope');
+        expect(() => initInjectConfig()).not.toThrow();
+    });
+
+    it('leaves another row\'s open Check result and in-flight Check alone', async () => {
+        await openSettings();
+        const other = rowFor('rsterenchak/test-repo-only');
+        const otherHost = await checkRow(other, JSON.stringify({ ...MIXED, repo: 'rsterenchak/test-repo-only' }));
+        const chip = otherHost.querySelector('.injectOnboardVerdictChip');
+        const host = await checkRow(rowFor(REPO), JSON.stringify(MIXED));
+        vi.useFakeTimers();
+        buttons(host)[1].click();
+        await poll();
+        expect(document.body.contains(chip)).toBe(true);
+        // A Check now running on the other row survives the run finishing, and
+        // the finished row doesn't start one of its own beside it.
+        const otherCheck = other.querySelector('[aria-label^="Check "]');
+        otherCheck.click();
+        await vi.advanceTimersByTimeAsync(0);
+        const sent = preflights().length;
+        statusAnswer = { ...DONE, conclusion: 'success' };
+        await poll();
+        expect(lineText()).toContain('Refreshed ');
+        expect(document.body.contains(other)).toBe(true);
+        expect(otherCheck.querySelector('.injectOnboardSpinner')).toBeTruthy();
+        expect(preflights().length).toBe(sent);
+        // The report on show predates the refresh, so it offers nothing.
+        expect(buttons(host)).toEqual([]);
+    });
+
+    it('falls back to the started sentence, untracked and with no error toast, on an older Worker', async () => {
+        for (const answer of [{ httpStatus: 400, error: 'Missing entry' }, { found: undefined, dispatched: true }]) {
+            vi.useRealTimers();
+            document.body.innerHTML = '';
+            localStorage.removeItem('todoapp_injectOnboardRuns');
+            initInjectConfig();
+            statusAnswer = answer;
+            await startRefresh();
+            await poll();
+            expect(lineText()).toBe(STARTED);
+            expect(stored()).toBeNull();
+            const toast = document.getElementById('injectToast');
+            expect(!!toast && toast.classList.contains('injectToast--error')).toBe(false);
+            const polls = statusBodies().length;
+            await poll(3);
+            expect(statusBodies().length).toBe(polls);
+            // Running the Check it asks for clears it.
+            rowFor(REPO).querySelector('[aria-label^="Check "]').click();
+            expect(line().hidden).toBe(true);
+            await vi.advanceTimersByTimeAsync(0);
+            document.getElementById('injectSettingsClose').click();
+        }
+    });
+
+    it('keeps polling through a dropped connection', async () => {
+        await startRefresh();
+        statusAnswer = { offline: true };
+        await poll(3);
+        expect(lineText()).toBe('Refreshing…');
+        statusAnswer = { ...DONE, conclusion: 'failure' };
+        await poll();
+        expect(lineText()).toBe('Refresh failed Open run');
     });
 });

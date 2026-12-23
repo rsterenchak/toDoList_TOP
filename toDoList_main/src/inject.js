@@ -20,6 +20,7 @@ const SECRET_KEY           = 'todoapp_injectSharedSecret';
 const LAST_TESTED_KEY      = 'todoapp_injectLastTestedAt';
 const LAST_RESULT_KEY      = 'todoapp_injectLastTestResult';
 const LAST_TESTED_NICK_KEY = 'todoapp_injectLastTestedNickname';
+const ONBOARD_RUNS_KEY     = 'todoapp_injectOnboardRuns';
 
 // Module-level cache populated on app boot via initInjectConfig.
 let cachedUrl = '';
@@ -47,6 +48,7 @@ export function initInjectConfig() {
         cachedUrl    = localStorage.getItem(URL_KEY)    || '';
         cachedSecret = localStorage.getItem(SECRET_KEY) || '';
     } catch (e) { /* private mode */ }
+    loadOnboardRuns();
 }
 
 export function isInjectConfigured() {
@@ -2334,6 +2336,170 @@ const ONBOARD_POLL_MAX_ATTEMPTS = 15; // ~60s total
 // takes several times longer than an onboard alone.
 const ONBOARD_CREATE_POLL_MAX_ATTEMPTS = 45; // ~3 min total
 
+// ── ONBOARD RUN TRACKING ──
+// Every dispatched onboard.yml run whose outcome is still wanted, keyed by
+// normalizeOnboardRepo(repo), one per repo. Each value is `{ repo,
+// correlationId, kind: 'refresh' | 'onboard', creating, level, startedAt,
+// state, conclusion, failedStep, runUrl, finishedAt }`, where `state` is:
+//   running    — still being polled
+//   completed  — the Worker reported how it ended (`conclusion`)
+//   expired    — nothing completed within ONBOARD_RUN_LIMIT_MS
+//   untracked  — a refresh the Worker can't report on; memory only
+// Mirrored to localStorage, so a closed modal or a reload picks the run back
+// up. The poll is module-level for the same reason: it runs with the settings
+// modal open or not.
+const onboardRuns = new Map();
+const ONBOARD_RUN_POLL_MS = 5000;
+const ONBOARD_RUN_LIMIT_MS = 10 * 60 * 1000;
+const ONBOARD_RUN_REQUEST_TIMEOUT_MS = 20000;
+let onboardRunTimer = null;
+
+// Set by showInjectSettingsModal while it is mounted, cleared on close. Called
+// with a tracked run whenever its state changes so the row's status line
+// updates in place — a repaint would throw away the other rows' Check results.
+let onboardRunHook = null;
+
+function isOnboardRunActive(run) {
+    return !!run && run.state === 'running';
+}
+
+function onboardRunSucceeded(run) {
+    return !!run && run.state === 'completed' && run.conclusion === 'success';
+}
+
+function saveOnboardRuns() {
+    const stored = {};
+    onboardRuns.forEach(function(run, key) {
+        if (run.state !== 'untracked') stored[key] = run;
+    });
+    try {
+        if (Object.keys(stored).length) localStorage.setItem(ONBOARD_RUNS_KEY, JSON.stringify(stored));
+        else                            localStorage.removeItem(ONBOARD_RUNS_KEY);
+    } catch (e) { /* private mode */ }
+}
+
+// Replace the map with what localStorage holds and resume polling whatever was
+// still in flight. A new-repo run that hasn't succeeded gets its placeholder
+// row back too: still pending, or failed until it is dismissed.
+function loadOnboardRuns() {
+    if (onboardRunTimer) clearTimeout(onboardRunTimer);
+    onboardRunTimer = null;
+    onboardRuns.clear();
+    let stored = null;
+    try {
+        stored = JSON.parse(localStorage.getItem(ONBOARD_RUNS_KEY) || 'null');
+    } catch (e) { /* private mode or a corrupt value */ }
+    if (!stored || typeof stored !== 'object') return;
+    Object.values(stored).forEach(function(run) {
+        if (!run || !run.repo || !run.correlationId) return;
+        const key = normalizeOnboardRepo(run.repo);
+        onboardRuns.set(key, run);
+        if (run.kind !== 'onboard' || onboardRunSucceeded(run)) return;
+        pendingOnboards.set(key, {
+            repo: run.repo,
+            startedAt: run.startedAt,
+            failed: !isOnboardRunActive(run),
+            creating: !!run.creating,
+        });
+        if (isOnboardRunActive(run)) {
+            startOnboardPoll(run.repo, run.creating
+                ? { maxAttempts: ONBOARD_CREATE_POLL_MAX_ATTEMPTS }
+                : undefined);
+        }
+    });
+    scheduleOnboardRunPoll();
+}
+
+function trackOnboardRun(details) {
+    const run = Object.assign({
+        creating: false,
+        level: 'none',
+        startedAt: Date.now(),
+        state: 'running',
+        conclusion: '',
+        failedStep: '',
+        runUrl: '',
+        finishedAt: 0,
+    }, details);
+    onboardRuns.set(normalizeOnboardRepo(run.repo), run);
+    saveOnboardRuns();
+    scheduleOnboardRunPoll();
+    if (onboardRunHook) onboardRunHook(run);
+}
+
+// Drop a repo's tracked run along with any placeholder row built from it.
+function forgetOnboardRun(repo) {
+    const key = normalizeOnboardRepo(repo);
+    pendingOnboards.delete(key);
+    if (onboardRuns.delete(key)) saveOnboardRuns();
+}
+
+function scheduleOnboardRunPoll() {
+    if (onboardRunTimer) return;
+    if (!Array.from(onboardRuns.values()).some(isOnboardRunActive)) return;
+    onboardRunTimer = setTimeout(async function() {
+        onboardRunTimer = null;
+        await Promise.all(Array.from(onboardRuns.values()).filter(isOnboardRunActive).map(pollOnboardRun));
+        scheduleOnboardRunPoll();
+    }, ONBOARD_RUN_POLL_MS);
+}
+
+// One poll of one run. The limit is checked after the answer, so a run picked
+// back up long after it started still gets asked about once.
+async function pollOnboardRun(run) {
+    const key = normalizeOnboardRepo(run.repo);
+    const res = await pollOnboardStatus(run.correlationId);
+    // Dismissed, replaced by a newer dispatch, or settled meanwhile.
+    if (onboardRuns.get(key) !== run || !isOnboardRunActive(run)) return;
+    // An unreachable Worker is only a gap in the polling. Any other failure, or
+    // an answer that isn't this route's, comes from a Worker without the route.
+    if (!res.unreachable && (!res.ok || typeof res.found !== 'boolean')) {
+        run.state = 'untracked';
+        // A new repo's placeholder has its own timed rule to fall back to.
+        if (run.kind === 'onboard') onboardRuns.delete(key);
+        saveOnboardRuns();
+        if (onboardRunHook) onboardRunHook(run);
+        return;
+    }
+    if (res.found && res.runUrl) run.runUrl = String(res.runUrl);
+    if (res.found && res.status === 'completed') {
+        run.state = 'completed';
+        run.conclusion = res.conclusion || '';
+        run.failedStep = res.failed_step || '';
+        run.finishedAt = Date.now();
+    } else if (Date.now() - run.startedAt >= ONBOARD_RUN_LIMIT_MS) {
+        run.state = 'expired';
+        run.finishedAt = Date.now();
+    }
+    saveOnboardRuns();
+    if (!isOnboardRunActive(run) && onboardRunHook) onboardRunHook(run);
+}
+
+// What a tracked run's status line says.
+function onboardRunText(run) {
+    const words = run.kind === 'refresh' ? ['Refreshing…', 'Refreshed', 'Refresh']
+        : run.creating ? ['Creating…', 'Created', 'Creating']
+            : ['Onboarding…', 'Onboarded', 'Onboarding'];
+    if (run.state === 'untracked') return 'Refresh started — run Check again in about a minute to confirm.';
+    if (run.state === 'expired') return 'No result yet';
+    if (run.state !== 'completed') return words[0];
+    if (run.conclusion === 'success') return words[1] + ' ' + relativeTime(run.finishedAt);
+    if (run.conclusion === 'cancelled') return words[2] + ' cancelled';
+    return words[2] + ' failed' + (run.failedStep ? ' at ' + run.failedStep : '');
+}
+
+// "Open run" link to the run's page, or null when the Worker never named one.
+function buildOnboardRunLink(run) {
+    if (!run || !/^https:\/\//i.test(run.runUrl || '')) return null;
+    const link = document.createElement('a');
+    link.className = 'injectTargetRunLink';
+    link.href = run.runUrl;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Open run';
+    return link;
+}
+
 // Templates the "New repo" mode can start from, iOS first (the default). The
 // Worker's create_from is the typed owner + '/' + `template`; a template with
 // `needsAppName` also sends the app name the workflow renames the app to.
@@ -2384,7 +2550,9 @@ function normalizeOnboardRepo(repo) {
 // Worker makes the repo from the `createFrom` template first, so there is no
 // shape to pick and nothing to refresh — shape goes as 'auto' and refresh as
 // 'none'. Without it the payload carries no create keys at all.
-export async function onboardRepo(targetRepo, shape, purpose, refresh, create) {
+// `correlationId` is forwarded to the workflow so pollOnboardStatus can find
+// the run later.
+export async function onboardRepo(targetRepo, shape, purpose, refresh, create, correlationId) {
     const creating = !!(create && create.createFrom);
     const payload = {
         onboard: true,
@@ -2397,11 +2565,29 @@ export async function onboardRepo(targetRepo, shape, purpose, refresh, create) {
         payload.create_from = create.createFrom;
         if (create.appName) payload.app_name = create.appName;
     }
+    if (correlationId) payload.correlation_id = correlationId;
     try {
         const res = await postToWorker(payload);
         return Object.assign({ ok: true }, res || {});
     } catch (e) {
         return { ok: false, reason: describeError(e) };
+    }
+}
+
+// Ask the Worker how a dispatched onboard.yml run is doing. Mirrors
+// pollRunStatus; the answer is `{ found, status, conclusion, failed_step,
+// runUrl }`, with `found: false` until GitHub lists the run. A failure carries
+// `unreachable: true` when no response came back at all (offline, timed out,
+// not configured), so the caller can tell that from a Worker that answered
+// with an error. The correlation id is never shown in the UI.
+export async function pollOnboardStatus(correlationId) {
+    try {
+        const res = await postToWorker(
+            { onboard_status: true, correlation_id: correlationId },
+            { timeoutMs: ONBOARD_RUN_REQUEST_TIMEOUT_MS });
+        return Object.assign({ ok: true }, res || {});
+    } catch (e) {
+        return { ok: false, reason: describeError(e), unreachable: !(e && e.status) };
     }
 }
 
@@ -2438,6 +2624,7 @@ export async function offboardAndDeleteTarget(target, purge, force) {
     if (!o.ok) return { ok: false, reason: o.reason || 'Offboard failed' };
     const r = await deleteInjectTarget(target.id);
     if (!r.ok) return { ok: false, reason: r.reason || 'Delete failed' };
+    forgetOnboardRun(target.repo);
     listLogic.clearProjectTargetId(target.id, { fromSync: true });
     if (typeof onboardRefreshHook === 'function') await onboardRefreshHook();
     else await loadInjectTargets();
@@ -2520,8 +2707,10 @@ function refreshOnboardPanel() {
 // the server-side row for `repo` appears. onboard.sh inserts that row in CI
 // (Supabase), so the client's injectTargetsChanged event never fires and the
 // row won't show on its own — hence the poll. On appearance, drop the pending
-// entry and refresh the panel so the real row replaces the placeholder; on
-// timeout (~60s), flip the pending entry to a failed state. Updates module
+// entry and refresh the panel so the real row replaces the placeholder. The
+// entry flips to a failed state when its tracked run ends without succeeding
+// or expires. The attempt cap (~60s) only decides once the run has succeeded
+// without a row appearing, or when no run is tracked. Updates module
 // state regardless of panel visibility; only touches the DOM through
 // refreshOnboardPanel when the targets body is still mounted.
 // `options.maxAttempts` overrides the attempt cap (a create waits longer);
@@ -2536,6 +2725,9 @@ export function startOnboardPoll(repo, options) {
         // Stop if the pending entry was dismissed/cleared meanwhile.
         if (!pendingOnboards.has(key)) return;
         attempts += 1;
+        // Read before the registry: a run that succeeds during the read may have
+        // added the row just after it, so it is worth one more look.
+        const succeeded = onboardRunSucceeded(onboardRuns.get(key));
         const targets = await loadInjectTargets();
         const found = Array.isArray(targets) ? targets.find(function(t) {
             return t && normalizeOnboardRepo(t.repo) === key;
@@ -2553,7 +2745,10 @@ export function startOnboardPoll(repo, options) {
             refreshOnboardPanel();
             return;
         }
-        if (attempts >= maxAttempts) {
+        const run = onboardRuns.get(key);
+        const waiting = isOnboardRunActive(run) || (onboardRunSucceeded(run) && !succeeded);
+        const ended = !!run && !waiting && !onboardRunSucceeded(run);
+        if (ended || (attempts >= maxAttempts && !waiting)) {
             const entry = pendingOnboards.get(key);
             if (entry) entry.failed = true;
             refreshOnboardPanel();
@@ -3568,9 +3763,10 @@ function showOnboardModal(options) {
         const create = creating ? readValidCreate(repo) : null;
         if (creating && !create) return;
         onboardBtn.disabled = true;
+        const correlationId = mintEntryId();
         const res = create
-            ? await onboardRepo(repo, 'auto', selectedPurpose, 'none', create)
-            : await onboardRepo(repo, shapeSelect.value, selectedPurpose, selectedRefresh);
+            ? await onboardRepo(repo, 'auto', selectedPurpose, 'none', create, correlationId)
+            : await onboardRepo(repo, shapeSelect.value, selectedPurpose, selectedRefresh, null, correlationId);
         if (res && res.ok && res.dispatched) {
             close();
             showInjectToast(create
@@ -3579,6 +3775,13 @@ function showOnboardModal(options) {
             const key = normalizeOnboardRepo(repo);
             pendingOnboards.set(key, {
                 repo: repo, startedAt: Date.now(), failed: false, creating: !!create,
+            });
+            trackOnboardRun({
+                repo: repo,
+                correlationId: correlationId,
+                kind: 'onboard',
+                creating: !!create,
+                level: create ? 'none' : selectedRefresh,
             });
             startOnboardPoll(repo, create
                 ? { maxAttempts: ONBOARD_CREATE_POLL_MAX_ATTEMPTS, created: true }
@@ -3901,6 +4104,10 @@ export function showInjectSettingsModal(options) {
     const rowCheckButtons = new Set();
     let rowCheckInFlight = false;
 
+    // Each mounted row's `{ reflectRun, startCheck }`, keyed by target id, so a
+    // tracked run can update its own row without a repaint.
+    const rowHandles = new Map();
+
     // A row's check owns more than its channel: a give-up timer and a
     // visibilitychange re-read, both per row. A repaint destroys the row those
     // belong to, and the channel set can't reach them, so each row registers a
@@ -3932,10 +4139,24 @@ export function showInjectSettingsModal(options) {
         rowCheckButtons.forEach(function(btn) { btn.disabled = rowCheckInFlight; });
     }
 
+    // A tracked run changed state: update its row's status line where it stands.
+    // A refresh that succeeded also re-checks the row, so the result under the
+    // line shows what is left.
+    function reflectOnboardRun(run) {
+        const key = normalizeOnboardRepo(run.repo);
+        const target = (cachedTargets || []).find(function(t) {
+            return t && normalizeOnboardRepo(t.repo) === key;
+        });
+        const handle = target && rowHandles.get(target.id);
+        if (!handle) return;
+        handle.reflectRun();
+        if (run.kind === 'refresh' && onboardRunSucceeded(run) && !rowCheckInFlight) handle.startCheck();
+    }
+
     // Transient pending / failed onboard placeholder row, built from a
     // pendingOnboards entry. Rendered only for repos not yet in the registry
     // (a real row always wins). Failed rows carry a dismiss (×) that clears
-    // the entry from pendingOnboards.
+    // the entry from pendingOnboards and its tracked run.
     function buildOnboardPlaceholderRow(entry, key) {
         const row = document.createElement('div');
         row.className = 'injectTargetRow injectTargetRow--pending';
@@ -3959,10 +4180,18 @@ export function showInjectSettingsModal(options) {
         nick.className = 'injectTargetNickname';
         const detail = document.createElement('div');
         detail.className = 'injectTargetDetail';
+        const run = onboardRuns.get(key);
+        const runLink = entry.failed ? buildOnboardRunLink(run) : null;
         if (entry.failed) {
-            nick.textContent = entry.creating
-                ? 'Creating didn’t complete — check the Actions run'
-                : 'Onboarding didn’t complete — check the Actions run';
+            // A run that ended badly names its step. One that succeeded without
+            // its row appearing, or never reported, only "didn't complete".
+            if (run && run.state === 'completed' && !onboardRunSucceeded(run)) {
+                nick.textContent = onboardRunText(run);
+            } else {
+                nick.textContent = entry.creating
+                    ? 'Creating didn’t complete — check the Actions run'
+                    : 'Onboarding didn’t complete — check the Actions run';
+            }
             detail.textContent = entry.repo;
         } else if (entry.creating) {
             nick.textContent = 'Creating…';
@@ -3973,6 +4202,7 @@ export function showInjectSettingsModal(options) {
         }
         info.appendChild(nick);
         info.appendChild(detail);
+        if (runLink) info.appendChild(runLink);
         row.appendChild(info);
 
         if (entry.failed) {
@@ -3983,7 +4213,7 @@ export function showInjectSettingsModal(options) {
             dismiss.title = 'Dismiss';
             dismiss.textContent = '×';
             dismiss.addEventListener('click', function() {
-                pendingOnboards.delete(key);
+                forgetOnboardRun(entry.repo);
                 renderTargets();
             });
             row.appendChild(dismiss);
@@ -3997,6 +4227,7 @@ export function showInjectSettingsModal(options) {
         // host and the button set holds detached nodes.
         disposeAllRowCheckChannels();
         rowCheckButtons.clear();
+        rowHandles.clear();
         targetsBody.innerHTML = '';
         if (!cachedTargets || cachedTargets.length === 0) {
             const empty = document.createElement('div');
@@ -4123,6 +4354,50 @@ export function showInjectSettingsModal(options) {
         info.appendChild(nick);
         info.appendChild(detail);
 
+        // How the repo's last dispatched onboard.yml run went, on its own line
+        // between the row's controls and the verdict strip.
+        const runStatus = document.createElement('div');
+        runStatus.className = 'injectTargetRunStatus';
+        runStatus.setAttribute('role', 'status');
+
+        function renderRunStatus() {
+            const run = onboardRuns.get(normalizeOnboardRepo(target.repo));
+            runStatus.innerHTML = '';
+            runStatus.hidden = !run;
+            runStatus.classList.toggle('injectTargetRunStatus--failed',
+                !!run && run.state === 'completed' && !onboardRunSucceeded(run));
+            if (!run) return;
+            const active = isOnboardRunActive(run);
+            if (active) {
+                const spinner = document.createElement('span');
+                spinner.className = 'injectOnboardSpinner';
+                spinner.setAttribute('aria-hidden', 'true');
+                runStatus.appendChild(spinner);
+            }
+            const text = document.createElement('span');
+            text.className = 'injectTargetRunText';
+            text.textContent = onboardRunText(run);
+            runStatus.appendChild(text);
+            if (active) return;
+            const link = onboardRunSucceeded(run) ? null : buildOnboardRunLink(run);
+            if (link) {
+                text.appendChild(document.createTextNode(' '));
+                text.appendChild(link);
+            }
+            const dismiss = document.createElement('button');
+            dismiss.type = 'button';
+            dismiss.className = 'injectTargetRunDismiss';
+            dismiss.setAttribute('aria-label', 'Dismiss run status for ' + target.nickname);
+            dismiss.title = 'Dismiss';
+            dismiss.textContent = '×';
+            dismiss.addEventListener('click', function() {
+                forgetOnboardRun(target.repo);
+                renderRunStatus();
+            });
+            runStatus.appendChild(dismiss);
+        }
+        renderRunStatus();
+
         // Drift check. The verdict renders into a full-width strip beneath the
         // row's controls but inside the row itself, so it reads as belonging to
         // that repo and can't be mistaken for the next one's.
@@ -4145,6 +4420,15 @@ export function showInjectSettingsModal(options) {
         let rowSettled = false;
         let rowTimer = null;
         let rowVisibilityBound = false;
+        // The report the verdict strip shows, while its refresh buttons still
+        // apply. Null once a refresh has made it out of date.
+        let rowReport = null;
+
+        function clearVerdict() {
+            verdictHost.innerHTML = '';
+            verdictHost.hidden = true;
+            rowReport = null;
+        }
 
         // A dismiss on the verdict, so a read report can be cleared without
         // re-running the check.
@@ -4155,10 +4439,7 @@ export function showInjectSettingsModal(options) {
             dismiss.setAttribute('aria-label', 'Dismiss check result for ' + target.nickname);
             dismiss.title = 'Dismiss';
             dismiss.textContent = '×';
-            dismiss.addEventListener('click', function() {
-                verdictHost.innerHTML = '';
-                verdictHost.hidden = true;
-            });
+            dismiss.addEventListener('click', clearVerdict);
             verdictHost.appendChild(dismiss);
         }
 
@@ -4208,19 +4489,40 @@ export function showInjectSettingsModal(options) {
                 fallbackRepo: target.repo,
                 cleanText: 'Up to date — nothing missing, nothing behind.',
             });
-            appendRefreshActions(report);
             appendVerdictDismiss();
+            rowReport = report;
+            syncRefreshActions();
+        }
+
+        // The refresh buttons for the report on show, offered only while no run
+        // is in flight for the repo: gone while one is, back if it fails.
+        function syncRefreshActions() {
+            const prior = verdictHost.querySelector('.injectTargetRefreshActions');
+            if (prior) prior.remove();
+            if (!rowReport || isOnboardRunActive(onboardRuns.get(normalizeOnboardRepo(target.repo)))) return;
+            const actions = buildRefreshActions(rowReport);
+            if (actions) verdictHost.insertBefore(actions, verdictHost.querySelector('.injectTargetVerdictDismiss'));
+        }
+
+        // The tracked run for this repo changed. One that succeeded, or that
+        // can't be followed, leaves the report on show out of date.
+        function reflectRun() {
+            const run = onboardRuns.get(normalizeOnboardRepo(target.repo));
+            if (run && (onboardRunSucceeded(run) || run.state === 'untracked')) rowReport = null;
+            renderRunStatus();
+            syncRefreshActions();
         }
 
         // Act on the verdict in place: one button per onboard refresh level,
         // each labelled by what it would do to this report. Same dispatch the
-        // onboard sub-modal sends — no poll, since the registry row already
-        // exists and a new-row watch would resolve at once. Every level also
+        // onboard sub-modal sends. The run is tracked for the row's status line,
+        // with no registry poll, since the row already exists. Every level also
         // creates whatever is missing, so the titles say so where it applies.
+        // Returns null when the report leaves nothing to refresh.
         // "Refresh all" is the one level that overwrites edited files, so it
         // alone confirms first; the other two dispatch on the press.
-        function appendRefreshActions(report) {
-            if (target.repo === '*') return;
+        function buildRefreshActions(report) {
+            if (target.repo === '*') return null;
             const create = Array.isArray(report.create) ? report.create.filter(Boolean) : [];
             const stale = Array.isArray(report.stale)
                 ? report.stale.filter(function(s) { return s && s.file; })
@@ -4254,7 +4556,7 @@ export function showInjectSettingsModal(options) {
                     variant: 'injectSettingsBtn--danger',
                 });
             }
-            if (!specs.length) return;
+            if (!specs.length) return null;
 
             const actions = document.createElement('div');
             actions.className = 'injectTargetRefreshActions';
@@ -4283,16 +4585,21 @@ export function showInjectSettingsModal(options) {
                 buttons.forEach(function(b) { b.disabled = true; });
                 // Same shape/purpose fallbacks as the row's Check — see the
                 // preflightRepo call below for why a defaulted purpose is wrong.
+                const correlationId = mintEntryId();
                 const res = await onboardRepo(
                     target.repo,
                     target.shape || 'auto',
                     target.purpose || 'personal',
-                    level);
+                    level,
+                    null,
+                    correlationId);
                 if (res && res.ok && res.dispatched) {
-                    const started = document.createElement('p');
-                    started.className = 'injectTargetRefreshStarted';
-                    started.textContent = 'Refresh started — run Check again in about a minute to confirm.';
-                    if (actions.parentNode) actions.parentNode.replaceChild(started, actions);
+                    trackOnboardRun({
+                        repo: target.repo,
+                        correlationId: correlationId,
+                        kind: 'refresh',
+                        level: level,
+                    });
                     showInjectToast('Refresh started for ' + target.nickname);
                     return;
                 }
@@ -4300,7 +4607,7 @@ export function showInjectSettingsModal(options) {
                 buttons.forEach(function(b) { b.disabled = false; });
             }
 
-            verdictHost.appendChild(actions);
+            return actions;
         }
 
         function renderRowError(reason, onRetry) {
@@ -4369,11 +4676,16 @@ export function showInjectSettingsModal(options) {
             });
         }
 
-        checkIcon.addEventListener('click', async function() {
+        async function startRowCheck() {
             if (checkIcon.disabled || rowCheckInFlight) return;
-            // A re-run replaces the prior verdict on this row outright.
-            verdictHost.innerHTML = '';
-            verdictHost.hidden = true;
+            // A re-run replaces the prior verdict on this row outright, and is
+            // what the line for a refresh that can't be followed asked for.
+            clearVerdict();
+            const run = onboardRuns.get(normalizeOnboardRepo(target.repo));
+            if (run && run.state === 'untracked') {
+                forgetOnboardRun(target.repo);
+                renderRunStatus();
+            }
             setRowChecking(true);
             const correlationId = mintEntryId();
             rowCorrelationId = correlationId;
@@ -4407,7 +4719,9 @@ export function showInjectSettingsModal(options) {
             rowTimer = setTimeout(function() { onRowGiveUp(correlationId); }, PREFLIGHT_GIVE_UP_MS);
             rowCheckWatchTeardowns.add(disposeRowWatch);
             await rereadRowCheck(correlationId);
-        });
+        }
+        checkIcon.addEventListener('click', startRowCheck);
+        rowHandles.set(target.id, { reflectRun: reflectRun, startCheck: startRowCheck });
 
         const editIcon = document.createElement('button');
         editIcon.type = 'button';
@@ -4462,6 +4776,7 @@ export function showInjectSettingsModal(options) {
                     // also fire a redundant per-project Supabase update —
                     // the FK ON DELETE SET NULL has already nulled the
                     // target_id on the server side.
+                    forgetOnboardRun(target.repo);
                     listLogic.clearProjectTargetId(target.id, { fromSync: true });
                     showInjectToast(choice.offboard ? 'Target deleted · offboard dispatched' : 'Target deleted');
                     refreshTargets();
@@ -4476,6 +4791,7 @@ export function showInjectSettingsModal(options) {
         row.appendChild(checkIcon);
         row.appendChild(editIcon);
         row.appendChild(trashIcon);
+        row.appendChild(runStatus);
         row.appendChild(verdictHost);
         return row;
     }
@@ -4490,6 +4806,7 @@ export function showInjectSettingsModal(options) {
     // while the modal is mounted; cleared in close() so a late poll tick after
     // the panel closes only updates module state, never a stale DOM.
     onboardRefreshHook = refreshTargets;
+    onboardRunHook = reflectOnboardRun;
 
     // ── Project routing section ──
     // One row per project the user owns; each row shows the project name
@@ -4641,6 +4958,7 @@ export function showInjectSettingsModal(options) {
         if (closed) return;
         closed = true;
         onboardRefreshHook = null;
+        onboardRunHook = null;
         disposeAllRowCheckChannels();
         document.removeEventListener('keydown', onKeydown, true);
         if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
