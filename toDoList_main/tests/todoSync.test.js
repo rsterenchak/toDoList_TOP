@@ -112,7 +112,7 @@ describe('todo-sync project choice and row shape', () => {
         expect(pickProject(projects, 'Missing')).toBe(null);
     });
 
-    test('the row matches what the app writes for a fresh entry todo', () => {
+    test('the row matches what the app writes for a fresh entry todo, but starts in progress', () => {
         const entry = parseEntries(file(HEADER, OPEN))[0];
         expect(buildTodoRow(entry, 'p1', 'fixed-id')).toEqual({
             id: 'fixed-id',
@@ -123,7 +123,7 @@ describe('todo-sync project choice and row shape', () => {
             priority: '1',
             position: 0,
             completed: false,
-            status: 'active',
+            status: 'in_progress',
             recurrence: null,
             entry_id: 'bbbbbbbb-0000-4000-8000-000000000002',
         });
