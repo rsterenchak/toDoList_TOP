@@ -174,6 +174,15 @@ To designate admins, set the secret on the Worker as a comma-separated list of e
 
 Note that `SYSTEM_PROMPT` and `ITERATE_PREAMBLE` live in the Worker, NOT in this repo — so changes to chat behavior (the conversational planner's instructions, the iterate framing) require editing and redeploying the Worker, not the app.
 
+## Entries committed outside the PWA (todo sync)
+
+The Worker's `inject` route writes only `TODO.md`; the todo a user sees is a Supabase `todos` row the PWA creates itself, linked to the entry by `entry_id` (the uuid in the entry's `<!-- id: <uuid> -->` marker). An entry committed to `TODO.md` by anything other than the PWA therefore has no todo unless `.github/workflows/claude-todo-sync.yml` creates one. That workflow runs `.github/scripts/todo-sync.cjs` with the repo's existing `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` secrets, and only when asked:
+
+- a push to `main` whose commit message carries the trailer `Todo-Sync: create` (optionally `Todo-Project: <project name>`). It creates a todo for each unchecked entry the push added, in the project routed to this repo through `inject_targets`. The PWA's own inject commits carry no trailer and are skipped, because the app stamps its own todo a moment after the Worker's commit.
+- **Run workflow** with an `entry_id` — the retry path, with a `dry_run` option.
+
+The row mirrors `listLogic.addEntryTodo` + `toTodoRowPayload`. An entry whose id is already on a todo is left alone, and the job fails when an entry could not be given a todo, so file-and-app drift shows in Actions. The script takes the repo from `GITHUB_REPOSITORY` and the backlog path from the registry, so the same two files work in any onboarded repo. Its pure functions are covered by `toDoList_main/tests/todoSync.test.js`.
+
 ## Instrumentation & operating lessons
 
 The pipeline looks deceptively simple from the outside — a green "Shipped" badge and a fresh changelog bullet suggest the work landed and works. It doesn't suggest that, and treating it as proof is how regressions slip through. The governing principle: **a green Shipped status plus a changelog entry is NOT proof a fix worked — only behavior on real data is. Always instrument, never trust the surface.** Every operating habit below exists because the surface lied at least once.
