@@ -2678,6 +2678,56 @@ function preflightRefreshableCount(report) {
     return stale.filter(function(s) { return s && s.local_edits === 'no'; }).length;
 }
 
+// What the row's "Refresh all" confirm says: the files whose local edits the
+// overwrite would lose, then one line counting everything else the run touches.
+// An unmeasured file counts as edited, as in preflightStaleEdits. `stale` and
+// `create` are the report's lists with empty entries already dropped.
+function buildRefreshAllConfirm(repo, stale, create) {
+    const files = function(n) { return n + (n === 1 ? ' file' : ' files'); };
+    const edited = stale.filter(function(s) { return s.local_edits !== 'no'; });
+    const others = stale.length - edited.length;
+
+    const body = document.createElement('div');
+    body.className = 'injectRefreshAllConfirm';
+
+    const lead = document.createElement('div');
+    lead.textContent = 'Local edits in ' + (edited.length === 1 ? 'this file' : 'these files') + ' will be lost:';
+    body.appendChild(lead);
+
+    const list = document.createElement('ul');
+    list.className = 'injectRefreshAllConfirmList';
+    edited.forEach(function(entry) {
+        const item = document.createElement('li');
+        const path = document.createElement('span');
+        path.className = 'injectRefreshAllConfirmPath';
+        path.textContent = String(entry.file);
+        item.appendChild(path);
+        item.appendChild(document.createTextNode(' — ' + preflightStaleDetail(entry)));
+        list.appendChild(item);
+    });
+    body.appendChild(list);
+
+    const rest = [];
+    if (others > 0) {
+        rest.push(others + ' other ' + (others === 1 ? 'file is' : 'files are') + ' brought up to date');
+    }
+    if (create.length > 0) {
+        rest.push(create.length + ' missing ' + (create.length === 1 ? 'file is' : 'files are') + ' created');
+    }
+    if (rest.length) {
+        const restLine = document.createElement('div');
+        restLine.className = 'injectRefreshAllConfirmRest';
+        restLine.textContent = rest.join(' and ') + '.';
+        body.appendChild(restLine);
+    }
+
+    return {
+        message: 'Overwrite ' + files(edited.length) + ' in ' + repo + ', local edits included?',
+        confirmLabel: 'Overwrite ' + files(edited.length),
+        body: body,
+    };
+}
+
 // The terminal render: the report's warnings, the routine files that have
 // fallen behind the template, and its missing-scaffold paths, behind a summary
 // strip when `collapsible` is left on. Options:
@@ -4167,6 +4217,8 @@ export function showInjectSettingsModal(options) {
         // onboard sub-modal sends — no poll, since the registry row already
         // exists and a new-row watch would resolve at once. Every level also
         // creates whatever is missing, so the titles say so where it applies.
+        // "Refresh all" is the one level that overwrites edited files, so it
+        // alone confirms first; the other two dispatch on the press.
         function appendRefreshActions(report) {
             if (target.repo === '*') return;
             const create = Array.isArray(report.create) ? report.create.filter(Boolean) : [];
@@ -4213,7 +4265,15 @@ export function showInjectSettingsModal(options) {
                 if (spec.variant) btn.classList.add(spec.variant);
                 btn.textContent = spec.label;
                 btn.title = spec.title;
-                btn.addEventListener('click', function() { runRefresh(spec.level); });
+                btn.addEventListener('click', function() {
+                    if (spec.level !== 'all') {
+                        runRefresh(spec.level);
+                        return;
+                    }
+                    showConfirmModal(Object.assign(
+                        buildRefreshAllConfirm(target.repo, stale, create),
+                        { onConfirm: function() { runRefresh('all'); } }));
+                });
                 actions.appendChild(btn);
                 return btn;
             });
@@ -4592,6 +4652,10 @@ export function showInjectSettingsModal(options) {
     }
 
     function onKeydown(event) {
+        // A confirm opened from this modal listens on the same node, and this
+        // handler was registered first — leave the key to it so Escape closes
+        // only the confirm.
+        if (document.getElementById('confirmModalBackdrop')) return;
         if (event.key === 'Escape') {
             event.stopPropagation();
             close();

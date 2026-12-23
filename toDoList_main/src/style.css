@@ -27820,6 +27820,39 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
   color: var(--text-secondary);
 }
 .injectTargetRefreshStarted[hidden] { display: none !important; }
+/* Body of the "Refresh all" confirm: the files whose edits would be lost, then
+   a line for everything else the run touches. The list scrolls on its own so a
+   long one never pushes the buttons off a phone screen. */
+.injectRefreshAllConfirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: -6px 0 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.injectRefreshAllConfirmList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.injectRefreshAllConfirmList li {
+  padding: 5px 8px;
+  border-left: 2px solid var(--text-danger);
+  background: color-mix(in srgb, var(--text-danger) 7%, transparent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.injectRefreshAllConfirmPath {
+  color: var(--text-primary);
+  font-family: "SpaceMono", monospace;
+}
 .injectTargetInfo {
   flex: 1;
   display: flex;

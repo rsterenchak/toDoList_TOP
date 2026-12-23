@@ -8,18 +8,12 @@ export const changelog = [
         date: '2026-12-23',
         added: [
             'A "▶ N" button in the task filter bar opens a run deck of the entries waiting to run, one card at a time: swipe right (or press →) to run one after a five-second undo window, swipe left (or press ←) to leave it for later.',
+            '"Refresh all" on an inject target now asks first, listing the files whose local edits would be overwritten.',
         ],
         fixed: [
             'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',
             'On desktop, the arrow keys work across the whole task filter row again: ← and → step through the filter pills, Accept all, the run deck button and Sort, ↑ goes to the view tabs and ↓ goes into the task list.',
             'On phones, Accept all is now a short "✓ N" button and the task filter row fits the screen, so Sort is no longer cut off at the right edge.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-12-21',
-        changed: [
-            'Swiping the project title and the ‹ › arrows on mobile now skip projects inside a collapsed folder, and the "PROJECT n OF m" label counts only the projects you can step to.',
         ],
     },
 ];
