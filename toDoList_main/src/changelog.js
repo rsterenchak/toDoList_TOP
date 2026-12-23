@@ -11,13 +11,13 @@ export const changelog = [
         ],
         fixed: [
             'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',
+            'On desktop, the arrow keys work across the whole task filter row again: ← and → step through the filter pills, Accept all, the run deck button and Sort, ↑ goes to the view tabs and ↓ goes into the task list.',
         ],
     },
     {
         version: '1.1',
         date: '2026-12-21',
         added: [
-            'The project drawer groups projects under collapsible folder headers showing each folder\'s project and open-task counts, and a folder collapsed there stays collapsed in the desktop project dropdown too.',
             'Folders can be managed from the project drawer: a project\'s menu moves it into a folder, out of one, or into a new one, and each folder header\'s ⋯ button or long-press renames the folder or dissolves it while keeping its projects.',
         ],
         changed: [

@@ -153,6 +153,37 @@ describe('taskFilterArrowTarget — Left/Right roving between filter and Sort', 
         expect(taskFilterArrowTarget(pill, ' ')).toBeNull();
     });
 
+    it('desktop: arrows walk the phase pills, Accept all, the run deck button and Sort in order', () => {
+        const bar = buildTaskFilterBar();
+        document.body.appendChild(bar);
+        const phasePills = Array.from(bar.querySelectorAll('.taskPhaseFilterPill'));
+        const acceptAll = bar.querySelector('.taskAcceptAllBtn');
+        const runDeck = bar.querySelector('.taskRunDeckBtn');
+        const sort = addSortBtn('taskSortBtn');
+        expect(phasePills.length).toBeGreaterThan(1);
+
+        const walk = [...phasePills, acceptAll, runDeck, sort];
+        walk.forEach(show);
+        for (let i = 0; i < walk.length - 1; i++) {
+            expect(taskFilterArrowTarget(walk[i], 'ArrowRight')).toBe(walk[i + 1]);
+            expect(taskFilterArrowTarget(walk[i + 1], 'ArrowLeft')).toBe(walk[i]);
+        }
+        expect(taskFilterArrowTarget(phasePills[0], 'ArrowLeft')).toBeNull();
+        expect(taskFilterArrowTarget(sort, 'ArrowRight')).toBeNull();
+    });
+
+    it('desktop: with Accept all and the run deck button hidden, the last phase pill is next to Sort', () => {
+        const bar = buildTaskFilterBar();
+        document.body.appendChild(bar);
+        const phasePills = Array.from(bar.querySelectorAll('.taskPhaseFilterPill'));
+        const last = phasePills[phasePills.length - 1];
+        const sort = addSortBtn('taskSortBtn');
+        phasePills.forEach(show);
+        show(sort);
+        expect(taskFilterArrowTarget(last, 'ArrowRight')).toBe(sort);
+        expect(taskFilterArrowTarget(sort, 'ArrowLeft')).toBe(last);
+    });
+
     it('returns null when only one control is on screen (nothing to move to)', () => {
         const bar = buildTaskFilterBar();
         document.body.appendChild(bar);
@@ -196,6 +227,48 @@ describe('filter-bar arrow-key wiring in main.js', () => {
         throw new Error('unterminated block for: ' + signature);
     }
 
+    // Both arrow-key handlers sit on main2, so each is found by the key check it
+    // opens with rather than by its (identical) signature.
+    function main2KeydownHandler(keyGuard) {
+        const signature = "main2.addEventListener('keydown'";
+        let at = main.indexOf(signature);
+        while (at !== -1) {
+            const body = extractFn(signature, main.slice(at));
+            if (body.includes(keyGuard)) return body;
+            at = main.indexOf(signature, at + signature.length);
+        }
+        throw new Error('no main2 keydown handler checks: ' + keyGuard);
+    }
+
+    const verticalHandler = () => main2KeydownHandler("e.key === 'ArrowUp'");
+    const horizontalHandler = () => main2KeydownHandler("e.key !== 'ArrowLeft'");
+
+    // The selector list a handler matches the focused control against.
+    function controlSelector(body) {
+        const match = body.match(/e\.target\.closest\(\s*'([^']+)'\s*\)/);
+        if (!match) throw new Error('handler has no control selector');
+        return match[1];
+    }
+
+    it('both handlers match the phase pills and Accept all, with identical lists', () => {
+        const vertical = controlSelector(verticalHandler());
+        const horizontal = controlSelector(horizontalHandler());
+        [vertical, horizontal].forEach((selector) => {
+            expect(selector).toContain('.taskPhaseFilterPill');
+            expect(selector).toContain('.taskAcceptAllBtn');
+        });
+        expect(vertical).toBe(horizontal);
+    });
+
+    it('the Up/Down handler can see the desktop Sort trigger', () => {
+        // #taskSortBtn lives in #bulkDescActions, a sibling of #taskFilterBar,
+        // so a listener on the bar would never hear it.
+        expect(controlSelector(verticalHandler())).toMatch(/#taskSortBtn(,|$)/);
+        expect(main).not.toMatch(/taskFilterBar\.addEventListener\(\s*['"]keydown['"]/);
+        expect(main).toMatch(/bulkDescActions\.appendChild\(taskSortBtn\)/);
+        expect(main).toMatch(/main2\.appendChild\(bulkDescActions\)/);
+    });
+
     it('imports the filter-bar focus helper from taskFilter.js', () => {
         expect(main).toMatch(
             /import\s*\{[^}]*firstFocusableInTaskFilterBar[^}]*\}\s*from\s*['"]\.\/taskFilter\.js['"]/
@@ -211,7 +284,7 @@ describe('filter-bar arrow-key wiring in main.js', () => {
     it('wires a Left/Right keydown handler on main2 that delegates to taskFilterArrowTarget', () => {
         // The desktop Sort trigger sits in the #bulkDescActions sibling, so the
         // horizontal handler lives on main2 (their shared parent), not the bar.
-        const body = extractFn("main2.addEventListener('keydown'");
+        const body = horizontalHandler();
         expect(body).toMatch(/ArrowLeft/);
         expect(body).toMatch(/ArrowRight/);
         expect(body).toMatch(/ctrlKey/);
@@ -250,14 +323,8 @@ describe('filter-bar arrow-key wiring in main.js', () => {
         );
     });
 
-    it('wires a keydown handler on the filter bar covering ArrowUp and ArrowDown', () => {
-        expect(main).toMatch(/taskFilterBar\.addEventListener\(\s*['"]keydown['"]/);
-    });
-
     it('the filter-bar keydown handler is gated to the Projects view and modifier-free', () => {
-        const idx = main.indexOf("taskFilterBar.addEventListener('keydown'");
-        expect(idx).toBeGreaterThan(-1);
-        const body = extractFn("taskFilterBar.addEventListener('keydown'");
+        const body = verticalHandler();
         // Only unmodified ArrowUp/ArrowDown, and only in PROJECTS (the only
         // view where the bar is visible); Agent/Structure keep native behaviour.
         expect(body).toMatch(/ArrowUp/);
@@ -271,7 +338,7 @@ describe('filter-bar arrow-key wiring in main.js', () => {
     });
 
     it('the filter-bar keydown handler escapes up to the view pill and drops into the list', () => {
-        const body = extractFn("taskFilterBar.addEventListener('keydown'");
+        const body = verticalHandler();
         // ArrowUp → active view pill; ArrowDown → the same list-only target the
         // pill drop-in uses, so the two-way chain stays symmetric.
         expect(body).toMatch(/#viewSwitcher \.viewPill\.active/);
@@ -283,7 +350,7 @@ describe('filter-bar arrow-key wiring in main.js', () => {
     });
 
     it('the filter-bar keydown handler preventDefaults and stops propagation', () => {
-        const body = extractFn("taskFilterBar.addEventListener('keydown'");
+        const body = verticalHandler();
         // Without stopPropagation the document-level todo arrow handler would
         // also fire and clobber the focus we place.
         expect(body).toMatch(/preventDefault\(\s*\)/);

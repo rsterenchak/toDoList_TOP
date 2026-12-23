@@ -1195,15 +1195,18 @@ function component() {
     mountBackupNudge(mainList);
 
     // Arrow-key nav for the status/sort filter bar, making it a two-way stop
-    // between #viewSwitcher and the todo list. A focused control inside the bar
-    // (the desktop cycle pill, a mobile status segment, or the Sort trigger)
-    // escapes up to the active view pill on ArrowUp and drops into the todo
-    // list on ArrowDown — reusing the same list-only target the pill drop-in
-    // and intra-list ArrowUp already agree on. Delegated on the bar so the Sort
-    // trigger appended later is covered too. Gated to PROJECTS (the only view
-    // where the bar is visible), and stopPropagation keeps the document-level
-    // todo arrow handler from also firing and clobbering the focus we place.
-    taskFilterBar.addEventListener('keydown', function (e) {
+    // between #viewSwitcher and the todo list. A focused control on that row
+    // (a desktop phase pill, the mobile cycle pill, Accept all, the run deck
+    // button, or a Sort trigger) escapes up to the active view pill on ArrowUp
+    // and drops into the todo list on ArrowDown — reusing the same list-only
+    // target the pill drop-in and intra-list ArrowUp already agree on. Delegated
+    // on main2 because the desktop Sort trigger (#taskSortBtn) lives in the
+    // sibling #bulkDescActions overlay, not in the bar. Its selector list must
+    // stay identical to the Left/Right handler's below. Gated to PROJECTS (the
+    // only view where the bar is visible), and stopPropagation keeps the
+    // document-level todo arrow handler from also firing and clobbering the
+    // focus we place.
+    main2.addEventListener('keydown', function (e) {
         const isUp = e.key === 'ArrowUp';
         const isDown = e.key === 'ArrowDown';
         if (!isUp && !isDown) return;
@@ -1211,7 +1214,7 @@ function component() {
         if (isAnyModalOrPopoverOpen()) return;
         if (getActiveView() !== 'projects') return;
         const control = e.target && e.target.closest &&
-            e.target.closest('.taskCyclePill, .taskFilterSeg, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile');
+            e.target.closest('.taskPhaseFilterPill, .taskCyclePill, .taskFilterSeg, .taskAcceptAllBtn, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile');
         if (!control) return;
         const target = isUp
             ? document.querySelector('#viewSwitcher .viewPill.active')
@@ -1223,10 +1226,9 @@ function component() {
     });
 
     // Left/Right roving focus between the status filter control and the Sort
-    // trigger. Unlike the ArrowUp/Down stop above (scoped to #taskFilterBar),
-    // the desktop Sort trigger (#taskSortBtn) lives in the sibling
-    // #bulkDescActions overlay, so this listener sits on their shared parent
-    // (main2) to reach a focused control on either side. Gated exactly like the
+    // trigger. Like the ArrowUp/Down stop above, this listener sits on main2,
+    // the shared parent of #taskFilterBar and the #bulkDescActions overlay, to
+    // reach a focused control on either side. Gated exactly like the
     // vertical handler — modifier-free, PROJECTS view only, no open
     // modal/popover — and only acts when a real filter/sort control is focused,
     // so Left/Right in the new-task input is left alone. Only the two horizontal
@@ -1240,7 +1242,7 @@ function component() {
         if (isAnyModalOrPopoverOpen()) return;
         if (getActiveView() !== 'projects') return;
         const control = e.target && e.target.closest &&
-            e.target.closest('.taskCyclePill, .taskFilterSeg, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile');
+            e.target.closest('.taskPhaseFilterPill, .taskCyclePill, .taskFilterSeg, .taskAcceptAllBtn, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile');
         if (!control) return;
         const target = taskFilterArrowTarget(control, e.key);
         if (!target) return;
