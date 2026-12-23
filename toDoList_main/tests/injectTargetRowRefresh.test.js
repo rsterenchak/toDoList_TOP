@@ -237,6 +237,10 @@ describe('inject target row — refresh actions', () => {
             await openSettings();
             const host = await checkRow(rowFor('rsterenchak/wgu-dsa-prep'), JSON.stringify(MIXED));
             buttons(host).find((b) => b.textContent === label).click();
+            // Only the overwrite-everything level asks first.
+            const confirm = document.getElementById('confirmModalConfirm');
+            expect(!!confirm).toBe(level === 'all');
+            if (confirm) confirm.click();
             await flush();
             const sent = onboardBodies();
             expect(sent.length).toBe(1);
@@ -301,5 +305,98 @@ describe('inject target row — refresh actions', () => {
         buttons(host)[0].click();
         expect(row.querySelector('[aria-label^="Check "]').disabled).toBe(false);
         await flush();
+    });
+});
+
+describe('inject target row — Refresh all confirm', () => {
+    const REPORT = {
+        ...MIXED,
+        create: ['TODO.md'],
+        stale: [
+            { file: '.claude/routine.md', lines: 12, local_edits: 'no' },
+            { file: '.claude/derive.md', lines: 40, local_edits: 'yes' },
+            // No `local_edits` measured: treated as edited, never as safe.
+            { file: 'scripts/render-check.mjs', lines: null },
+        ],
+    };
+
+    const confirmBackdrop = () => document.getElementById('confirmModalBackdrop');
+    const listed = () => Array.from(document.querySelectorAll('.injectRefreshAllConfirmList li')).map((li) => li.textContent);
+    const restLine = () => document.querySelector('.injectRefreshAllConfirmRest');
+
+    async function pressRefreshAll(report) {
+        await openSettings();
+        const host = await checkRow(rowFor('rsterenchak/wgu-dsa-prep'), JSON.stringify(report));
+        buttons(host).find((b) => b.textContent.startsWith('Refresh all ')).click();
+        await flush();
+        return host;
+    }
+
+    it('opens a danger confirm naming the repo and the edited files, and sends nothing', async () => {
+        await pressRefreshAll(REPORT);
+        expect(onboardBodies()).toEqual([]);
+        expect(document.getElementById('confirmModalMessage').textContent)
+            .toBe('Overwrite 2 files in rsterenchak/wgu-dsa-prep, local edits included?');
+        expect(document.querySelector('.injectRefreshAllConfirm').textContent)
+            .toContain('Local edits in these files will be lost:');
+        expect(listed()).toEqual([
+            '.claude/derive.md — 40 lines behind',
+            'scripts/render-check.mjs — predates the current template',
+        ]);
+        expect(restLine().textContent).toBe('1 other file is brought up to date and 1 missing file is created.');
+        const btn = document.getElementById('confirmModalConfirm');
+        expect(btn.textContent).toBe('Overwrite 2 files');
+        expect(btn.classList.contains('danger')).toBe(true);
+    });
+
+    it('counts only what the report has on the line about the other files', async () => {
+        const edited = REPORT.stale[1];
+        const safe = REPORT.stale[0];
+        const cases = [
+            [{ ...REPORT, stale: [edited], create: [] }, null],
+            [{ ...REPORT, stale: [edited, safe, { ...safe, file: 'b.md' }], create: [] }, '2 other files are brought up to date.'],
+            [{ ...REPORT, stale: [edited], create: ['a.md', 'b.md'] }, '2 missing files are created.'],
+        ];
+        for (const [report, expected] of cases) {
+            document.body.innerHTML = '';
+            await pressRefreshAll(report);
+            expect(restLine() ? restLine().textContent : null).toBe(expected);
+            expect(document.getElementById('confirmModalConfirm').textContent).toBe('Overwrite 1 file');
+            expect(document.querySelector('.injectRefreshAllConfirm').textContent)
+                .toContain('Local edits in this file will be lost:');
+            document.getElementById('confirmModalCancel').click();
+            document.getElementById('injectSettingsClose').click();
+        }
+    });
+
+    it('sends one onboard body with refresh all once confirmed', async () => {
+        await pressRefreshAll(REPORT);
+        document.getElementById('confirmModalConfirm').click();
+        await flush();
+        const sent = onboardBodies();
+        expect(sent.length).toBe(1);
+        expect(sent[0].refresh).toBe('all');
+        expect(confirmBackdrop()).toBeNull();
+    });
+
+    it('sends nothing and leaves the row as it was on Cancel, the backdrop and Escape', async () => {
+        const waysOut = [
+            () => document.getElementById('confirmModalCancel').click(),
+            () => confirmBackdrop().click(),
+            () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+        ];
+        for (const leave of waysOut) {
+            document.body.innerHTML = '';
+            const host = await pressRefreshAll(REPORT);
+            leave();
+            await flush();
+            expect(confirmBackdrop()).toBeNull();
+            expect(onboardBodies()).toEqual([]);
+            // The settings modal behind the confirm stays open, row intact.
+            expect(document.body.contains(host)).toBe(true);
+            expect(buttons(host).map((b) => b.textContent)).toEqual(['Create 1 missing', 'Refresh 1 safe', 'Refresh all 3']);
+            expect(buttons(host).every((b) => b.disabled === false)).toBe(true);
+            document.getElementById('injectSettingsClose').click();
+        }
     });
 });
