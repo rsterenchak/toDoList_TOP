@@ -2248,6 +2248,7 @@ export function isAnyModalOrPopoverOpen() {
     return !!(
         document.getElementById('confirmModalBackdrop')   ||
         document.getElementById('textPromptModalBackdrop') ||
+        document.getElementById('runDeckBackdrop')        ||
         document.getElementById('changelogModalBackdrop') ||
         document.getElementById('descEditorModalBackdrop') ||
         document.getElementById('helpModalBackdrop')      ||

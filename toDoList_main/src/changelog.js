@@ -5,6 +5,13 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-12-23',
+        added: [
+            'A "▶ N" button in the task filter bar opens a run deck of the entries waiting to run, one card at a time: swipe right (or press →) to run one after a five-second undo window, swipe left (or press ←) to leave it for later.',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-12-21',
         added: [
             'The Onboard dialog has a "New repo" mode that creates a repo from a template (iOS app, static site, .NET, SQL or docs only), onboards it, and makes a matching project routed to it.',
@@ -13,13 +20,6 @@ export const changelog = [
         ],
         changed: [
             'Swiping the project title and the ‹ › arrows on mobile now skip projects inside a collapsed folder, and the "PROJECT n OF m" label counts only the projects you can step to.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-12-20',
-        fixed: [
-            'Typing a long folder name into "New folder…" in the project dropdown\'s row menu no longer closes the menu, and the input is wider so the name stays readable while typing.',
         ],
     },
 ];

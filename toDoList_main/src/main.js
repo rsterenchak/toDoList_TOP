@@ -110,7 +110,8 @@ import {
 import { resetMobileCreateSession } from './mobileTaskCreate.js';
 import { createMobileUpdatePill } from './mobileUpdatePill.js';
 import { wireStatusLabelDelegation, setReviewBadgeTapHandler, setAgentRouteBadgeTapHandler } from './todoStatus.js';
-import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget } from './taskFilter.js';
+import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler } from './taskFilter.js';
+import { openRunDeck } from './runDeck.js';
 import { dropFocusIntoMainView } from './viewFocusNav.js';
 import { updateAllProjectBadges, navigateToProjectByIndex, navigateToProjectByName } from './projectBadges.js';
 import { prefersReducedMotion } from './dragDrop.js';
@@ -159,6 +160,11 @@ initInjectConfig();
 // inject.js can't import projectCreate.js without a cycle; inject.js refreshes
 // the inject buttons after the hook runs.
 setOnboardCreatedHook(routeCreatedRepoProject);
+
+// The filter bar's "▶ N" button opens the run deck over the project's unrun
+// entries. taskFilter.js keeps prefs as its only hard dependency, so the deck
+// is handed to it here.
+setRunDeckHandler(openRunDeck);
 
 // Give the Structure canvas's "Locate" action a way back to Tasks View without
 // making that leaf module import this heavy entry (which would form a cycle).
@@ -1205,7 +1211,7 @@ function component() {
         if (isAnyModalOrPopoverOpen()) return;
         if (getActiveView() !== 'projects') return;
         const control = e.target && e.target.closest &&
-            e.target.closest('.taskCyclePill, .taskFilterSeg, #taskSortBtn, #taskSortBtnMobile');
+            e.target.closest('.taskCyclePill, .taskFilterSeg, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile');
         if (!control) return;
         const target = isUp
             ? document.querySelector('#viewSwitcher .viewPill.active')
@@ -1234,7 +1240,7 @@ function component() {
         if (isAnyModalOrPopoverOpen()) return;
         if (getActiveView() !== 'projects') return;
         const control = e.target && e.target.closest &&
-            e.target.closest('.taskCyclePill, .taskFilterSeg, #taskSortBtn, #taskSortBtnMobile');
+            e.target.closest('.taskCyclePill, .taskFilterSeg, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile');
         if (!control) return;
         const target = taskFilterArrowTarget(control, e.key);
         if (!target) return;

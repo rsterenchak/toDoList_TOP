@@ -99,9 +99,10 @@ export function setAcceptAllHandler(fn) {
     acceptAllHandler = typeof fn === 'function' ? fn : null;
 }
 
-// Committed, non-completed rows in #mainList whose derived phase is `accept`,
-// regardless of the active filter — the same set the button's count shows.
-function reviewItemsInList() {
+// The items of committed, non-completed rows in #mainList in the given derived
+// phase, regardless of the active filter — the same set the matching button's
+// count shows (`accept` for Accept all, `draft` for the run deck).
+function openItemsInPhase(phase) {
     const mainList = document.getElementById('mainList');
     if (!mainList) return [];
     const items = [];
@@ -109,7 +110,7 @@ function reviewItemsInList() {
         if (!isCommittedRow(row)) return;
         const item = row.__item;
         if (item.completed) return;
-        if (phaseOf(item) === 'accept') items.push(item);
+        if (phaseOf(item) === phase) items.push(item);
     });
     return items;
 }
@@ -120,9 +121,23 @@ function reviewItemsInList() {
 // handler is registered or nothing is in Review.
 export function triggerAcceptAll() {
     if (!acceptAllHandler) return;
-    const items = reviewItemsInList();
+    const items = openItemsInPhase('accept');
     if (!items.length) return;
     acceptAllHandler(items);
+}
+
+// The "▶ N" button opens the run deck over every entry that is injected but not
+// yet run (derived phase `draft`). Injected for the same reason as the handler
+// above: runDeck.js reaches listLogic and the Worker, so main.js registers it.
+// Until it does, a click is a no-op.
+let runDeckHandler = null;
+
+// U+FE0E keeps the triangle a text glyph, so iOS paints it in the button's amber
+// instead of as a colour emoji.
+const RUN_GLYPH = '▶\uFE0E';
+
+export function setRunDeckHandler(fn) {
+    runDeckHandler = typeof fn === 'function' ? fn : null;
 }
 
 // Re-entrancy guard for the zero-count auto-release: flipping the pref repaints,
@@ -265,9 +280,10 @@ export function buildTaskFilterBar() {
     // the in-row Sort trigger directly after the chip, and that right-edge
     // cluster anchoring depends on the chip being last.
     bar.appendChild(buildPhaseFilterControl());
-    // "Accept all" sits after the phase filters and before the blocked chip,
-    // which must remain the bar's last child (see above).
+    // "Accept all" and the run deck's "▶ N" sit after the phase filters and
+    // before the blocked chip, which must remain the bar's last child (see above).
     bar.appendChild(buildAcceptAllButton());
+    bar.appendChild(buildRunDeckButton());
     bar.appendChild(buildBlockedChip());
     paintCyclePill(bar);
     paintSegmented(bar);
@@ -282,6 +298,15 @@ export function buildTaskFilterBar() {
         if (acceptAll && bar.contains(acceptAll)) {
             if (acceptAll.hidden) return;
             triggerAcceptAll();
+            return;
+        }
+
+        // Run deck — hand every unrun entry to the registered handler. Like
+        // Accept all, not a filter.
+        const runDeck = event.target.closest('.taskRunDeckBtn');
+        if (runDeck && bar.contains(runDeck)) {
+            const drafts = openItemsInPhase('draft');
+            if (runDeckHandler && drafts.length) runDeckHandler(drafts);
             return;
         }
 
@@ -384,7 +409,7 @@ export function firstFocusableInTaskFilterBar() {
     const bar = document.getElementById('taskFilterBar');
     if (!bar) return null;
     const candidates = bar.querySelectorAll(
-        '.taskPhaseFilterPill, .taskCyclePill, .taskFilterSeg, .taskAcceptAllBtn, #taskSortBtn, #taskSortBtnMobile'
+        '.taskPhaseFilterPill, .taskCyclePill, .taskFilterSeg, .taskAcceptAllBtn, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile'
     );
     for (let i = 0; i < candidates.length; i++) {
         if (isOnScreenFocusable(candidates[i])) return candidates[i];
@@ -423,6 +448,8 @@ function taskFilterArrowOrder() {
         // the hidden attribute empties getClientRects, so at zero it is skipped.
         const acceptAll = bar.querySelector('.taskAcceptAllBtn');
         if (isOnScreenFocusable(acceptAll)) order.push(acceptAll);
+        const runDeck = bar.querySelector('.taskRunDeckBtn');
+        if (isOnScreenFocusable(runDeck)) order.push(runDeck);
     }
     const desktopSort = document.getElementById('taskSortBtn');
     const mobileSort = document.getElementById('taskSortBtnMobile');
@@ -576,6 +603,34 @@ function updateAcceptAllButton(count) {
 }
 
 
+// Build the run deck's "▶ N" button, hidden the same way until applyTaskFilter
+// counts at least one injected-but-unrun entry.
+function buildRunDeckButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'taskRunDeckBtn';
+    btn.hidden = true;
+    btn.setAttribute('aria-label', 'Review 0 entries ready to run');
+    btn.textContent = RUN_GLYPH + ' 0';
+    return btn;
+}
+
+
+// Paint the run-deck count and visibility, with the same guarded writes.
+function updateRunDeckButton(count) {
+    const bar = document.getElementById('taskFilterBar');
+    if (!bar) return;
+    const btn = bar.querySelector('.taskRunDeckBtn');
+    if (!btn) return;
+    const text = RUN_GLYPH + ' ' + count;
+    if (btn.textContent !== text) btn.textContent = text;
+    const hide = count === 0;
+    if (btn.hidden !== hide) btn.hidden = hide;
+    const label = 'Review ' + count + ' entr' + (count === 1 ? 'y' : 'ies') + ' ready to run';
+    if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
+}
+
+
 // Build the blocked-on-you chip: a single amber control that filters the list to
 // tasks whose derived phase is blocked on the user (REVIEW / ASKING / DRAFTED).
 // Unlike the status controls it is visible at BOTH breakpoints (never CSS-gated
@@ -682,6 +737,7 @@ export function applyTaskFilter() {
     const donePhase = phaseFilterFor('done');
     let blockedCount = 0;
     let reviewCount = 0; // committed, non-completed rows in phase `accept`
+    let draftCount = 0; // committed, non-completed rows in phase `draft`
     let total = 0;      // committed, non-completed rows (blocked gate)
     let totalAll = 0;   // committed rows including completed (empty-state gate)
     let shown = 0;      // non-completed rows shown by the active filter/overlay
@@ -705,7 +761,9 @@ export function applyTaskFilter() {
             total += 1;
             if (blocked) blockedCount += 1;
             // Counted over every open row, independent of the active filter.
-            if (phaseOf(item) === 'accept') reviewCount += 1;
+            const phase = phaseOf(item);
+            if (phase === 'accept') reviewCount += 1;
+            if (phase === 'draft') draftCount += 1;
         }
         // Filter counts: each filter's own predicate over the item, so the counts
         // and the visibility decision below read from ONE definition
@@ -737,6 +795,7 @@ export function applyTaskFilter() {
     updatePhaseCounts(phaseCounts);
     updateBlockedChip(blockedCount, blockedActive);
     updateAcceptAllButton(reviewCount);
+    updateRunDeckButton(draftCount);
     const emptyKey = blockedActive ? 'blocked' : phaseKey;
     // The filter empty-state weighs the FULL committed set (completed rows
     // included) against the shown tally, so a project holding only checked-off
