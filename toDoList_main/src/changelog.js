@@ -7,8 +7,8 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-23',
         added: [
-            '"Refresh all" on an inject target now asks first, listing the files whose local edits would be overwritten.',
             'Inject settings now shows how a refresh or a new repo setup ended: finished, cancelled, or failed at a named step with a link to the run, even after closing the window or reloading.',
+            'An inject target now shows its shape, and the shape can be changed in its Edit dialog after a preview of which files a refresh would create or replace.',
         ],
         fixed: [
             'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',
