@@ -116,10 +116,11 @@ describe('buildTaskFilterBar — cycle pill + segmented control', () => {
             expect(s.querySelector('.taskFilterSegCount')).not.toBeNull();
         });
         // Cycle pill (1) + three segments (3) + three desktop pills (3) +
-        // Accept-all button (1) + blocked-on-you chip (1) = nine buttons total
+        // Accept-all button (1) + run-deck button (1) + blocked-on-you chip (1)
+        // = ten buttons total
         // (the mobile Sort trigger is appended later by main.js, not by
         // buildTaskFilterBar).
-        expect(bar.querySelectorAll('button').length).toBe(9);
+        expect(bar.querySelectorAll('button').length).toBe(10);
     });
 
     // (2) Default state proves the prefs round-trip still drives the pill.

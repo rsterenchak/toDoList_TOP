@@ -5398,6 +5398,42 @@ button.claudeAttachChipLabel { cursor: pointer; }
   white-space: pre;
 }
 
+/* ── RUN DECK BUTTON ──
+   "▶ N": opens the run deck over the project's injected-but-unrun entries. The
+   same amber action treatment as Accept all, and the same hidden-at-zero guard. */
+.taskRunDeckBtn {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 9px;
+  border: 0.5px solid #ffbd5e;
+  background: rgba(255, 189, 94, 0.16);
+  color: #ffbd5e;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.taskRunDeckBtn[hidden] {
+  display: none;
+}
+
+.taskRunDeckBtn:hover {
+  background: rgba(255, 189, 94, 0.26);
+}
+
+.taskRunDeckBtn:focus-visible {
+  outline: 2px solid #ffbd5e;
+  outline-offset: 2px;
+}
+
 .taskFilterBlockedCount {
   font-size: 10px;
   font-weight: 700;
@@ -22002,6 +22038,15 @@ body.row-dragging * { cursor: grabbing !important; }
      full-width). */
   .taskFilterBlockedChip { align-self: flex-end; }
 
+  /* The run-deck button takes the left end of the second row, opposite the
+     blocked chip and the Sort overlay. Anchored to #mainBar at the overlay's own
+     top (see #bulkDescActions below), so it adds no third row to the column. */
+  .taskRunDeckBtn {
+    position: absolute;
+    top: 40px;
+    left: 12px;
+  }
+
   /* On desktop the TODO.md rail strip's "✓ Accept N" control carries accept-all,
      so the filter-bar button only shows when no strip exists. */
   #mainBar:has(#todoMdViewerStrip) .taskAcceptAllBtn { display: none; }
@@ -30851,5 +30896,345 @@ body.appLocked { overflow: hidden; }
     border: 1px solid var(--border-bright);
     border-radius: 12px;
     overflow: hidden;
+  }
+}
+
+/* RUN DECK — the project's unrun entries, one card at a time (runDeck.js).
+   Full screen at ≤1023px, a centered panel above that. The backdrop sits at 100
+   so #undoToast (200), which carries the countdown's UNDO, stays above it. */
+#runDeckBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: confirmFadeIn 0.12s ease-out;
+}
+#runDeck {
+  width: 440px;
+  height: min(640px, 100dvh - 48px);
+  max-width: calc(100vw - 48px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  /* Cards slide out past the panel's edge. */
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-bright);
+  border-radius: 12px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.6);
+  color: var(--text-primary);
+}
+.runDeckHeader {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.runDeckTitle {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.runDeckCount {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.runDeckClose {
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px -8px auto;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.runDeckClose:hover { color: var(--text-primary); background: var(--bg-hover); }
+.runDeckStatus {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 18px;
+  margin: 8px 0 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.runDeckSpinner {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 189, 94, 0.3);
+  border-top-color: #ffbd5e;
+  animation: spin 0.7s linear infinite;
+}
+.runDeckSpinner[hidden] { display: none; }
+
+/* Cards share one box; the bottom inset leaves room for the two behind to peek
+   out under the top one. */
+.runDeckStack {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+}
+.runDeckCard {
+  position: absolute;
+  inset: 0 0 22px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transform-origin: 50% 100%;
+}
+.runDeckCard--top {
+  cursor: pointer;
+  /* Vertical panning stays with the browser (an expanded card scrolls);
+     horizontal movement is the swipe. */
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s ease-out;
+}
+.runDeckCard--top:focus { outline: none; }
+.runDeckCard--top:focus-visible { border-color: var(--accent); }
+.runDeckCard--behind1 { transform: translateY(11px) scale(0.95); }
+.runDeckCard--behind2 { transform: translateY(22px) scale(0.9); }
+.runDeckCard--dragging { transition: none; }
+.runDeckCard--leaving {
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 0.22s ease-in, opacity 0.22s ease-in;
+}
+.runDeckCard--leaving-left  { transform: translateX(-120%) rotate(-10deg); opacity: 0; }
+.runDeckCard--leaving-right { transform: translateX(120%) rotate(10deg); opacity: 0; }
+
+.runDeckChips {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.runDeckChip {
+  padding: 3px 8px;
+  border: 0.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.runDeckChip--feature { color: var(--type-feature); }
+.runDeckChip--bug     { color: var(--type-bug); }
+.runDeckChip--modify  { color: var(--type-modify); }
+.runDeckCardTitle {
+  flex: 0 0 auto;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+/* Takes what the title and the meta blocks leave; runDeck.js sets the line clamp
+   to the number of whole lines that fit. */
+.runDeckCardBody {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.runDeckCardText {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.runDeckMeta { flex: 0 0 auto; }
+.runDeckMetaLabel {
+  margin-bottom: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+.runDeckMetaValue {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Full text: nothing is clamped and the card scrolls inside itself. */
+.runDeckCard--expanded {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.runDeckCard--expanded .runDeckCardBody { flex: 0 0 auto; }
+.runDeckCard--expanded .runDeckCardTitle,
+.runDeckCard--expanded .runDeckCardText,
+.runDeckCard--expanded .runDeckMetaValue {
+  display: block;
+  overflow: visible;
+}
+
+.runDeckStamp {
+  position: absolute;
+  top: 18px;
+  padding: 5px 12px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  pointer-events: none;
+}
+.runDeckStamp--run   { left: 16px; color: #ffbd5e; transform: rotate(-10deg); }
+.runDeckStamp--later { right: 16px; color: var(--text-secondary); transform: rotate(10deg); }
+
+.runDeckEmpty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.runDeckActions {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  margin-top: 10px;
+}
+.runDeckAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.runDeckActionFace {
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-bright);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 1;
+}
+.runDeckAction:hover:not(:disabled) .runDeckActionFace { background: var(--bg-hover); }
+.runDeckAction--run .runDeckActionFace {
+  border-color: #ffbd5e;
+  background: rgba(255, 189, 94, 0.16);
+  color: #ffbd5e;
+}
+.runDeckAction--run:hover:not(:disabled) .runDeckActionFace { background: rgba(255, 189, 94, 0.26); }
+.runDeckAction:focus { outline: none; }
+.runDeckAction:focus-visible .runDeckActionFace {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.runDeckAction:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+/* Two lines are always reserved so the longer locked message never moves the
+   buttons above it. */
+.runDeckHint {
+  flex: 0 0 auto;
+  min-height: 34px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 17px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* The toast's usual spot is on top of the deck's own buttons, so while the deck
+   is open it floats just above them. */
+body:has(#runDeckBackdrop) #undoToast {
+  bottom: calc((100dvh - min(640px, 100dvh - 48px)) / 2 + 152px);
+  max-width: min(408px, calc(100vw - 32px));
+  box-sizing: border-box;
+}
+
+@media (max-width: 1023px) {
+  #runDeck {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body:has(#runDeckBackdrop) #undoToast {
+    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runDeckCard--top,
+  .runDeckCard--leaving { transition: none; }
+}
+
+/* Phones: when Accept all and the run deck both show, the row would push the
+   Sort and refresh chips off the right edge. Accept all shortens to "✓ N" (its
+   aria-label still says it in full) and the cycle pill drops its position dots. */
+@media (max-width: 480px) {
+  .taskAcceptAllBtn:has(+ .taskRunDeckBtn:not([hidden])) .taskAcceptAllWord,
+  .taskAcceptAllBtn:has(+ .taskRunDeckBtn:not([hidden])) .taskAcceptAllSep {
+    display: none;
+  }
+  .taskAcceptAllBtn:has(+ .taskRunDeckBtn:not([hidden]))::before {
+    content: '✓\00a0';
+  }
+  #taskFilterBar:has(.taskAcceptAllBtn:not([hidden]) + .taskRunDeckBtn:not([hidden])) .taskFilterDots {
+    display: none;
   }
 }

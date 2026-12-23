@@ -64,7 +64,9 @@ describe('Accept all button — placement and count', () => {
         const phase = bar.querySelector('.taskPhaseFilters');
         const chip = bar.querySelector('.taskFilterBlockedChip');
         expect(btn.previousElementSibling).toBe(phase);
-        expect(btn.nextElementSibling).toBe(chip);
+        // The run-deck button sits between Accept all and the chip.
+        expect(btn.nextElementSibling).toBe(bar.querySelector('.taskRunDeckBtn'));
+        expect(btn.nextElementSibling.nextElementSibling).toBe(chip);
         expect(bar.lastElementChild).toBe(chip);
     });
 

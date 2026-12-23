@@ -1,0 +1,402 @@
+import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
+
+// The viewer pulls in the whole Claude sheet, so only its dispatch is stubbed
+// here; the countdown, the toast and the active-run state are the real modules.
+const h = vi.hoisted(() => ({
+    dispatch: null,
+    refresh: null,
+    phases: {},
+    toast: null,
+}));
+vi.mock('../src/todoMdViewer.js', () => ({ dispatchEntryRun: (...a) => h.dispatch(...a) }));
+vi.mock('../src/phase.js', () => ({
+    PHASE: { DRAFT: 'draft' },
+    derivePhase: (item) => h.phases[item.entryId] || 'draft',
+}));
+vi.mock('../src/inject.js', () => ({
+    findTargetById: (id) => (id === 't1' ? { id: 't1', repo: 'o/r', file_path: 'TODO.md' } : null),
+    refreshShippedMarkersForProject: (...a) => h.refresh(...a),
+    showInjectToast: (...a) => h.toast(...a),
+}));
+vi.mock('../src/listLogic.js', () => ({
+    listLogic: { getProjectTargetId: (name) => (name === 'P' ? 't1' : null) },
+}));
+
+import { openRunDeck, parseDeckCard } from '../src/runDeck.js';
+import { writeActiveRun, clearActiveRun, writeActiveRedeploy } from '../src/runState.js';
+
+const LOCKED = 'One run per project at a time. Run unlocks when this one lands.';
+
+function items(...names) {
+    return names.map((n) => ({ id: 'id-' + n, entryId: 'e-' + n, tit: n, desc: 'Body of ' + n }));
+}
+
+const $ = (sel) => document.querySelector(sel);
+const topTitle = () => {
+    const t = $('.runDeckCard--top .runDeckCardTitle');
+    return t ? t.textContent : null;
+};
+const left = () => $('.runDeckCount').textContent;
+const hint = () => $('.runDeckHint').textContent;
+const isOpen = () => !!$('#runDeckBackdrop');
+
+function press(key, target) {
+    const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    (target || document.body).dispatchEvent(e);
+    return e;
+}
+
+function touch(node, type, x, y) {
+    const e = new Event(type, { bubbles: true, cancelable: true });
+    e.touches = type === 'touchend' ? [] : [{ clientX: x, clientY: y || 0 }];
+    node.dispatchEvent(e);
+}
+function swipe(dx, dy) {
+    const card = $('.runDeckCard--top');
+    touch(card, 'touchstart', 100, 100);
+    touch(card, 'touchmove', 100 + dx / 2, 100 + (dy || 0) / 2);
+    touch(card, 'touchmove', 100 + dx, 100 + (dy || 0));
+    touch(card, 'touchend');
+    return card;
+}
+
+function startFakeRun(project) {
+    writeActiveRun(project || 'P', { correlationId: 'c1', dispatchedAt: Date.now() });
+}
+
+beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    document.body.innerHTML =
+        '<div class="selectedProject"><input id="projInput"></div><button id="opener"></button>';
+    document.getElementById('projInput').value = 'P';
+    h.dispatch = vi.fn(async () => ({ ok: true, correlationId: 'c' }));
+    h.refresh = vi.fn(async () => {});
+    h.toast = vi.fn();
+    h.phases = {};
+});
+
+afterEach(() => {
+    if (isOpen()) press('Escape');
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+});
+
+describe('parseDeckCard', () => {
+    it('reads a structured entry and never surfaces the id marker', () => {
+        const card = parseDeckCard({
+            tit: 'Add a thing',
+            desc: [
+                '- [ ] **[HIGH]** Add a thing',
+                '  - Type: Feature',
+                '  - Description: First line of it.',
+                '    Second line of it.',
+                '  - Behavior:',
+                '    1. ignored',
+                '  - File: `src/a.js`, `src/b.js`',
+                '  - Verify: 390x844 → /',
+                '  <!-- id: 11111111-2222-3333-4444-555555555555 -->',
+            ].join('\n'),
+        });
+        expect(card).toEqual({
+            title: 'Add a thing',
+            priority: 'HIGH',
+            type: 'feature',
+            body: 'First line of it.\nSecond line of it.',
+            files: 'src/a.js, src/b.js',
+            verify: '390x844 → /',
+        });
+    });
+
+    it('uses plain text without its headline as the body', () => {
+        const card = parseDeckCard({
+            tit: 'Fix the button',
+            desc: 'Fix the button\nIt is off by one.\n\nOn mobile only.\n<!-- id: abc -->',
+        });
+        expect(card.body).toBe('It is off by one.\n\nOn mobile only.');
+        expect(card.priority).toBe('');
+        expect(card.type).toBe('');
+        expect(card.files).toBe('');
+        expect(card.verify).toBe('');
+    });
+
+    it('keeps an opening line that says more than the title', () => {
+        expect(parseDeckCard({ tit: 'Fix', desc: 'Fix the header\nand footer' }).body)
+            .toBe('Fix the header\nand footer');
+    });
+
+    it('drops the headline and shown fields when a structured entry has no Description', () => {
+        const card = parseDeckCard({
+            tit: 'T', desc: '- [ ] **[low]** T\n  - Type: bug\n  - Note: keep me\n  - File: a.js',
+        });
+        expect(card.body).toBe('- Note: keep me');
+        expect(card).toMatchObject({ priority: 'LOW', type: 'bug', files: 'a.js' });
+    });
+
+    it('survives an empty item', () => {
+        expect(parseDeckCard({}).body).toBe('');
+        expect(parseDeckCard(null).title).toBe('');
+    });
+});
+
+describe('the deck', () => {
+    it('shows the top card with up to two behind it and the count left', () => {
+        openRunDeck(items('a', 'b', 'c', 'd'));
+        expect(topTitle()).toBe('a');
+        expect(document.querySelectorAll('.runDeckCard').length).toBe(3);
+        expect(left()).toBe('4 left');
+        const dialog = $('#runDeck');
+        expect(dialog.getAttribute('role')).toBe('dialog');
+        expect(dialog.getAttribute('aria-modal')).toBe('true');
+    });
+
+    it('ArrowLeft, the ✕ button and a left swipe each cycle the deck and dispatch nothing', () => {
+        openRunDeck(items('a', 'b', 'c'));
+        press('ArrowLeft');
+        expect(topTitle()).toBe('b');
+        $('.runDeckAction--later').click();
+        expect(topTitle()).toBe('c');
+        swipe(-120);
+        expect(topTitle()).toBe('a');
+        expect(left()).toBe('3 left');
+        vi.advanceTimersByTime(10000);
+        expect(h.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('a short or vertical swipe snaps back and changes nothing', () => {
+        openRunDeck(items('a', 'b'));
+        const card = swipe(60);
+        expect(card.style.transform).toBe('');
+        expect(topTitle()).toBe('a');
+        swipe(100, 300);
+        expect(topTitle()).toBe('a');
+        expect($('#undoToast')).toBe(null);
+    });
+
+    it('fades the matching stamp in as the card follows the finger', () => {
+        openRunDeck(items('a'));
+        const card = $('.runDeckCard--top');
+        touch(card, 'touchstart', 100, 100);
+        touch(card, 'touchmove', 145, 100);
+        expect(card.style.transform).toContain('translateX(45px)');
+        expect(card.querySelector('.runDeckStamp--run').style.opacity).toBe('0.5');
+        expect(card.querySelector('.runDeckStamp--later').style.opacity).toBe('0');
+        touch(card, 'touchend');
+    });
+
+    it('Enter, Space and a tap toggle the full text; a focused button keeps its own Enter', () => {
+        openRunDeck(items('a'));
+        const card = $('.runDeckCard--top');
+        press('Enter', card);
+        expect(card.classList.contains('runDeckCard--expanded')).toBe(true);
+        press(' ', card);
+        expect(card.classList.contains('runDeckCard--expanded')).toBe(false);
+        card.click();
+        expect(card.getAttribute('aria-expanded')).toBe('true');
+        const e = press('Enter', $('.runDeckAction--later'));
+        expect(e.defaultPrevented).toBe(false);
+        expect(card.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('keeps its keys from the document-level handlers only while open', () => {
+        const appHandler = vi.fn();
+        document.addEventListener('keydown', appHandler);
+        openRunDeck(items('a', 'b'));
+        press('ArrowLeft');
+        expect(appHandler).not.toHaveBeenCalled();
+        press('Escape');
+        press('ArrowLeft');
+        expect(appHandler).toHaveBeenCalledTimes(1);
+        document.removeEventListener('keydown', appHandler);
+    });
+});
+
+describe('running an entry', () => {
+    it.each([
+        ['ArrowRight', () => press('ArrowRight')],
+        ['the ▶ button', () => $('.runDeckAction--run').click()],
+        ['a right swipe', () => swipe(120)],
+    ])('%s starts the countdown and dispatches exactly once when it elapses', async (_, start) => {
+        openRunDeck(items('a', 'b'));
+        start();
+        expect(topTitle()).toBe('b');
+        expect(left()).toBe('1 left');
+        expect($('#undoToast').textContent).toContain('Run starts in 5s: a');
+        await vi.advanceTimersByTimeAsync(4900);
+        expect(h.dispatch).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(200);
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(h.dispatch.mock.calls[0][0]).toMatchObject({
+            entryId: 'e-a', projectName: 'P', title: 'a', target: { repo: 'o/r' },
+        });
+        await vi.advanceTimersByTimeAsync(20000);
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(topTitle()).toBe('b');
+    });
+
+    it('UNDO puts the card back on top and dispatches nothing', async () => {
+        openRunDeck(items('a', 'b'));
+        press('ArrowRight');
+        $('.undoToastButton').click();
+        expect(topTitle()).toBe('a');
+        expect(left()).toBe('2 left');
+        await vi.advanceTimersByTimeAsync(10000);
+        expect(h.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('still dispatches when another toast replaces the countdown toast', async () => {
+        const { showUndoToast } = await import('../src/undoToast.js');
+        openRunDeck(items('a'));
+        press('ArrowRight');
+        showUndoToast({ label: 'Deleted something' });
+        expect(h.dispatch).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses a second run while a countdown is pending', async () => {
+        openRunDeck(items('a', 'b'));
+        press('ArrowRight');
+        press('ArrowRight');
+        expect(topTitle()).toBe('b');
+        expect(hint()).toBe(LOCKED);
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+    });
+
+    it('is locked while the project has an active run, and repaints when it lands', () => {
+        startFakeRun();
+        openRunDeck(items('a', 'b'));
+        expect($('.runDeckStatusText').textContent).toBe('A run is in progress');
+        expect($('.runDeckSpinner').hidden).toBe(false);
+        expect($('.runDeckAction--run').disabled).toBe(true);
+        const card = swipe(150);
+        expect(card.style.transform).toBe('');
+        press('ArrowRight');
+        expect(topTitle()).toBe('a');
+        expect(hint()).toBe(LOCKED);
+        expect($('#undoToast')).toBe(null);
+        press('ArrowLeft');
+        expect(topTitle()).toBe('b');
+
+        clearActiveRun('P');
+        expect($('.runDeckAction--run').disabled).toBe(false);
+        expect($('.runDeckSpinner').hidden).toBe(true);
+        expect(hint()).not.toBe(LOCKED);
+    });
+
+    it('is locked during a redeploy, and ignores another project\'s run', () => {
+        startFakeRun('Other');
+        writeActiveRedeploy('P', { startedAt: Date.now() });
+        openRunDeck(items('a'));
+        expect($('.runDeckAction--run').disabled).toBe(false);
+        press('ArrowRight');
+        expect(topTitle()).toBe('a');
+        expect(hint()).toBe(LOCKED);
+    });
+
+    it('puts the card back on top when the dispatch is refused or throws', async () => {
+        h.dispatch = vi.fn(async () => ({ ok: false }));
+        openRunDeck(items('a', 'b'));
+        press('ArrowRight');
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(topTitle()).toBe('a');
+        h.dispatch = vi.fn(async () => { throw new Error('offline'); });
+        press('ArrowRight');
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(topTitle()).toBe('a');
+        expect(left()).toBe('2 left');
+    });
+
+    it('puts the card back when the project has no target to run against', async () => {
+        document.getElementById('projInput').value = 'Unrouted';
+        openRunDeck(items('a'));
+        press('ArrowRight');
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(h.dispatch).not.toHaveBeenCalled();
+        expect(h.toast).toHaveBeenCalled();
+        expect(topTitle()).toBe('a');
+    });
+});
+
+describe('refresh on open', () => {
+    it('forces a marker read and drops cards that are no longer draft', async () => {
+        h.phases = { 'e-a': 'accept' };
+        openRunDeck(items('a', 'b'));
+        expect(h.refresh).toHaveBeenCalledWith('P', true);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(topTitle()).toBe('b');
+        expect(left()).toBe('1 left');
+    });
+
+    it('shows the empty message once nothing is left', async () => {
+        h.phases = { 'e-a': 'done' };
+        openRunDeck(items('a'));
+        await vi.advanceTimersByTimeAsync(0);
+        expect($('.runDeckEmpty').textContent).toBe('Nothing waiting. Injected entries show up here.');
+        expect($('.runDeckAction--later').disabled).toBe(true);
+        expect($('.runDeckAction--run').disabled).toBe(true);
+        press('ArrowLeft');
+        press('ArrowRight');
+        press('Enter');
+        expect($('#undoToast')).toBe(null);
+    });
+
+    it('cancels a countdown whose entry turns out to have shipped', async () => {
+        let settle;
+        h.refresh = vi.fn(() => new Promise((r) => { settle = r; }));
+        openRunDeck(items('a', 'b'));
+        press('ArrowRight');
+        h.phases = { 'e-a': 'accept' };
+        settle();
+        await vi.advanceTimersByTimeAsync(10000);
+        expect(h.dispatch).not.toHaveBeenCalled();
+        expect(left()).toBe('1 left');
+    });
+});
+
+describe('closing', () => {
+    it.each([
+        ['the × button', () => $('.runDeckClose').click()],
+        ['a backdrop click', () => $('#runDeckBackdrop').click()],
+        ['Escape', () => press('Escape')],
+    ])('%s closes the deck and returns focus', (_, close) => {
+        document.getElementById('opener').focus();
+        openRunDeck(items('a'));
+        expect(document.activeElement).toBe($('.runDeckCard--top'));
+        close();
+        expect(isOpen()).toBe(false);
+        expect(document.activeElement.id).toBe('opener');
+    });
+
+    it('a click inside the panel does not close it', () => {
+        openRunDeck(items('a'));
+        $('.runDeckHint').click();
+        expect(isOpen()).toBe(true);
+    });
+
+    it('during the countdown dispatches nothing and clears the toast', async () => {
+        openRunDeck(items('a'));
+        press('ArrowRight');
+        press('Escape');
+        expect($('#undoToast')).toBe(null);
+        await vi.advanceTimersByTimeAsync(10000);
+        expect(h.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('stops listening for run changes', () => {
+        openRunDeck(items('a'));
+        const btn = $('.runDeckAction--run');
+        press('Escape');
+        startFakeRun();
+        expect(btn.disabled).toBe(false);
+    });
+
+    it('counts as an open modal for the app\'s keyboard guards', async () => {
+        const { readFileSync } = await import('node:fs');
+        const { resolve } = await import('node:path');
+        const modals = readFileSync(resolve(__dirname, '../src/modals.js'), 'utf8');
+        const guard = modals.slice(modals.indexOf('export function isAnyModalOrPopoverOpen'));
+        expect(guard).toContain("getElementById('runDeckBackdrop')");
+    });
+});
