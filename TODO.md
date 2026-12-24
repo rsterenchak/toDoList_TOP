@@ -247,7 +247,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 390x844 → /
   <!-- id: 112734a5-0c85-416e-83b3-f2d524b65677 -->
 
-- [ ] **[MEDIUM]** Replace the Void palette with Onyx: pure black with a blue accent
+- [x] **[MEDIUM]** Replace the Void palette with Onyx: pure black with a blue accent — Completed: 2026-12-23
   - Type: feature
   - Description: The default dark theme (Void, the `:root` block at the top of `style.css`) is a blue-violet charcoal (`--bg-base: #0e0f14`) with a violet accent (`#8b7bff`). Repaint it as Onyx: pure black surfaces, neutral greys and a blue accent. Nearly every rule already reads these tokens (about 2,970 `var()` uses, and `voidVioletTokens.test.js` keeps violet literals out of the rules), so this is a change of values, not of rules: no selector, layout, spacing or JS behavior changes. The theme keeps its id `dark`, its `todoapp_theme` value and its "Void" / "Dark" labels, so a saved preference carries over. Light and Phosphor keep every token value they have today.
     - Behavior:
