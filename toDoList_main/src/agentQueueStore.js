@@ -565,6 +565,25 @@ function getInFlightRows() {
     });
 }
 
+// Every in-flight run across all projects as a plain object, for surfaces that
+// name what is running (the phone's running banner). A row whose project does not
+// resolve is left out.
+export function getInFlightRuns() {
+    const idToName = buildProjectIdToNameMap();
+    return getInFlightRows().map(function (row) {
+        return {
+            id: row.id,
+            projectName: idToName[row.project_id] || '',
+            state: row.state,
+            createdAt: Date.parse(row.created_at) || 0,
+            correlationId: row.correlation_id || null,
+            todoId: row.todo_id || null,
+            draft: row.draft || '',
+            runUrl: row.run_url || '',
+        };
+    }).filter(function (run) { return run.projectName; });
+}
+
 // Resolve a queue row's project name from its own `project_id` (NOT the selected
 // project — a background reconcile spans projects). '' when unresolvable.
 function resolveRowProjectName(row) {

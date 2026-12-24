@@ -113,17 +113,18 @@ describe('mobile bottom chrome — standalone safe-area inset', () => {
     });
 
     it('the task list reserves the bar\'s full height and nothing more', () => {
-        // The list's own padding clears the bar. The extra 124px once added under
+        // The list's own padding clears the bar, plus the running banner while one
+        // shows (--run-banner-h is 0px otherwise). The extra 124px once added under
         // the TODO.md viewer card existed only for the retired assistant FAB.
         expect(css).toMatch(
-            /#mainList\s*\{\s*padding-bottom:\s*calc\(\s*var\(--mobile-tab-h[^)]*\)\s*\+\s*var\(--mobile-bottom-inset[^)]*\)\s*\)/
+            /#mainList\s*\{\s*padding-bottom:\s*calc\(\s*var\(--mobile-tab-h[^)]*\)\s*\+\s*var\(--mobile-bottom-inset[^)]*\)\s*\+\s*var\(--run-banner-h, 0px\)\s*\)/
         );
         expect(css).not.toMatch(/:has\(#mainList #todoMdViewerCard\)\s+#mainList/);
     });
 
     it('the undo toast tracks the same token so it never lands on the tabs', () => {
         const rule = extractRule('#undoToast', '(max-width: 1023px)');
-        expect(rule).toMatch(/bottom:\s*calc\(\s*64px\s*\+\s*var\(--mobile-bottom-inset[^)]*\)\s*\)/);
+        expect(rule).toMatch(/bottom:\s*calc\(\s*64px\s*\+\s*var\(--mobile-bottom-inset[^)]*\)\s*\+\s*var\(--run-banner-h, 0px\)\s*\)/);
     });
 
     it('the mobile app shell is sized with 100dvh, not 100vh', () => {

@@ -68,7 +68,7 @@ import { hasAccount } from './accessMode.js';
 import { mountBackupNudge } from './backupNudge.js';
 import { syncClaudeSheetForProject, openChatWithTask, openIterateForEntry, setBookRefOpener } from './claudeSheet.js';
 import { openSpendPanel } from './claudeSheet.js';
-import { openAssistantOnRuns, closeClaudeSheet, isClaudeSheetOpen } from './claudeSheet.js';
+import { openAssistantOnRuns, closeClaudeSheet, isClaudeSheetOpen, resolveRunTitle } from './claudeSheet.js';
 import { isClaudeUnavailable, showClaudeUnavailableTooltip, syncAssistantToggle } from './claudeSheet.js';
 import { openClaudeSheet, isSheetPossessed, togglePossession, POSSESSION_EVENT } from './claudeSheet.js';
 import { updateCompletedSection, updateEmptyState } from './emptyState.js';
@@ -94,6 +94,8 @@ import { createSidebarDrawer } from './sidebarDrawer.js';
 import { createMobileProjSwipeNav } from './mobileProjSwipeNav.js';
 import { createSettingsMenu } from './settingsMenu.js';
 import { createMobileUtilitySheet } from './mobileUtilitySheet.js';
+import { createRunBanner } from './runBanner.js';
+import { activeProjectNameForViewer, readActiveRun } from './runState.js';
 import {
     addAllToDo_DOM,
     addToDos_restore,
@@ -121,6 +123,7 @@ import {
     startAgentQueueSubscription,
     startDispatchReconciler,
     loadAllQueueRows,
+    getInFlightRuns,
     getWaitingQuestionCounts,
     onQueueChange,
     syncAgentAvailabilityForProject,
@@ -661,6 +664,23 @@ function component() {
         isAssistantUnavailable: isClaudeUnavailable,
         showAssistantUnavailable: showClaudeUnavailableTooltip,
     });
+
+    // The phone's running banner, pinned just above the tab bar. Offline mode has
+    // no pipeline, so there is nothing to build.
+    let refreshRunBanner = function() {};
+    if (hasAccount()) {
+        const runBanner = createRunBanner({
+            getInFlightRuns,
+            onQueueChange,
+            resolveRunTitle,
+            readActiveRun,
+            getSelectedProjectName: activeProjectNameForViewer,
+            switchProject: switchProjectInPlace,
+            openRuns: openAssistantOnRuns,
+        });
+        refreshRunBanner = runBanner.refresh;
+        base.appendChild(runBanner.el);
+    }
 
     // Footer — version label on the left, open/done counts for the selected
     // project on the right. Counts are recomputed by a MutationObserver that
@@ -2862,6 +2882,8 @@ function component() {
             refreshProjRunSpinner();
             // The tab bar's Runs dot is per project too.
             refreshRunsItem();
+            // The running banner says whether a tap leaves this project.
+            refreshRunBanner();
         }
     }
 
@@ -2915,7 +2937,7 @@ function component() {
     // those paths — NOT via a sidebar MutationObserver, whose childList signal
     // the paint's own span insertion would re-trigger into a hang.
     startAgentQueueSubscription();
-    loadAllQueueRows().then(updateAllProjectQuestionCounts);
+    loadAllQueueRows().then(updateAllProjectQuestionCounts).then(refreshRunBanner);
     onQueueChange(updateAllProjectQuestionCounts);
 
     // Start the persistent, mount-independent dispatch reconciler. It settles a
@@ -4099,6 +4121,15 @@ function selectedProjectForView() {
     const selected = document.querySelector('.selectedProject');
     const input = selected ? selected.querySelector('#projInput') : null;
     return input ? (input.value || '').trim() : '';
+}
+
+// Select a project through its row without leaving Structure or Understanding: a
+// restored row's click always lands on Stream, so put the view back afterwards.
+function switchProjectInPlace(name) {
+    const view = getActiveView();
+    const switched = navigateToProjectByName(name);
+    if (getActiveView() !== view) applyActiveView(view);
+    return switched;
 }
 
 // Apply the top-level Projects / Understanding / Structure view. Module-scope so both the

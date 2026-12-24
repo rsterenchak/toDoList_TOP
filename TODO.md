@@ -396,7 +396,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 1024x768 → /
   <!-- id: 192e76be-c4a6-4eec-b978-4824030423a0 -->
 
-- [ ] **[MEDIUM]** Add a running banner above the phone's bottom bar
+- [x] **[MEDIUM]** Add a running banner above the phone's bottom bar — Completed: 2026-12-24
   - Type: feature
   - Description: On a phone there is no way to see what is running without opening something: the project name's spinner and the Runs dot say that a run is going, not which entry or in which project. Add a one-line banner pinned just above `#mobileTabBar`, on every screen, that names the run in flight: the project, the entry's title and how long it has been going. It shows only while a run is queued or running and is gone when nothing is. Phone only (below 1024px), and only with an account. The data is already in the app: `agentQueueStore.js` keeps `_allRows`, a realtime cache of the user's `agent_queue` rows across all projects, and its private `getInFlightRows()` already filters the rows whose state is `dispatched` or `running`. Written to run after "Replace the phone's floating assistant button with a Runs tab in the bottom bar".
     - Behavior:

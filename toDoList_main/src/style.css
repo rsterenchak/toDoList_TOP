@@ -79,6 +79,10 @@
      flush like Safari's. Safari (inset 0) resolves this to 0px, so its
      rendering is bit-for-bit unchanged. */
   --mobile-bottom-inset: min(env(safe-area-inset-bottom, 0px), 8px);
+  /* Height of the phone's running banner (#runBanner), which sits on the tab
+     bar. 0 until it shows — body.runBannerShowing raises it — so whatever clears
+     the bar adds this too. */
+  --run-banner-h: 0px;
 
   /* The ghost's one body. The desktop companion and the Claude sheet's
      possession chip render the same pixel sprite, so the asset is named once
@@ -20086,6 +20090,11 @@ body.row-dragging * { cursor: grabbing !important; }
      slides under the transparent inset region — matching the todo list. */
   #structureView {
     padding-top: calc(max(env(safe-area-inset-top, 0px), 24px) + 24px);
+    /* The base 96px clears the tab bar; the running banner adds its own height. */
+    padding-bottom: calc(96px + var(--run-banner-h, 0px));
+  }
+  .understandingShelf {
+    padding-bottom: calc(96px + var(--run-banner-h, 0px));
   }
   /* Understanding is the topmost chrome on this breakpoint for the same reason. */
   #understandingView {
@@ -20093,7 +20102,7 @@ body.row-dragging * { cursor: grabbing !important; }
   }
   /* The reader's prev/next bar is pinned above the floating tab bar. */
   .understandingReaderNav {
-    margin: 0 -24px calc(var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px));
+    margin: 0 -24px calc(var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px) + var(--run-banner-h, 0px));
     padding: 10px 24px;
   }
 
@@ -23339,6 +23348,7 @@ html[data-access="local"] #desktopChatPane,
 html[data-access="local"] #chatCollapseButton,
 html[data-access="local"] #assistantToggle,
 html[data-access="local"] #mobileTabRuns,
+html[data-access="local"] #runBanner,
 html[data-access="local"] #claudeSheet,
 html[data-access="local"] #claudeSheetBackdrop,
 html[data-access="local"] #usageSpendToggle,
@@ -25435,7 +25445,7 @@ body.claudeUnavailable #assistantToggle:hover {
 }
 @media (max-width: 1023px) {
   #undoToast {
-    bottom: calc(64px + var(--mobile-bottom-inset, 0px));
+    bottom: calc(64px + var(--mobile-bottom-inset, 0px) + var(--run-banner-h, 0px));
   }
 
   /* ── Hide desktop right-cluster nav buttons on STACK mobile ──
@@ -25494,7 +25504,7 @@ body.claudeUnavailable #assistantToggle:hover {
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
-    bottom: calc(var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px) + 12px);
+    bottom: calc(var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px) + var(--run-banner-h, 0px) + 12px);
     z-index: 60; /* above the nav (49) / sheet peek, below modals (4000+) */
     display: flex;
     align-items: center;
@@ -25902,7 +25912,7 @@ body.claudeUnavailable #assistantToggle:hover {
      of being obscured behind the tabs. Applied to the scrollable list
      inside #mainBar so the offset clears the tab bar. */
   #mainList {
-    padding-bottom: calc(var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px));
+    padding-bottom: calc(var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px) + var(--run-banner-h, 0px));
   }
 }
 
@@ -30744,6 +30754,76 @@ body.appLocked { overflow: hidden; }
 }
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
   #mobileTabBar { transition: none; }
+}
+
+/* RUNNING BANNER — phone only. One line on top of the tab bar naming the run in
+   flight (runBanner.js). It hides and fades with the bar. */
+#runBanner { display: none; }
+@media (max-width: 1023px) {
+  body.runBannerShowing { --run-banner-h: 36px; }
+  #runBanner:not([hidden]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px));
+    z-index: 48; /* just under the tab bar (49) */
+    box-sizing: border-box;
+    width: 100%;
+    height: 36px;
+    margin: 0;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    border-top: 0.5px solid var(--border-mid);
+    border-radius: 0;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: opacity 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #runBanner.hidden-by-drawer,
+  #runBanner.hidden-by-empty { display: none; }
+  #runBanner:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+  }
+  body.viewportSettling #runBanner {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .runBannerDot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffbd5e;
+  }
+  .runBannerDot--running { background: #2ea043; }
+  .runBannerText {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .runBannerTime {
+    flex: 0 0 auto;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .runBannerTime:empty { display: none; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  #runBanner:not([hidden]) { transition: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .runBannerDot--running { animation: agentDotBreathe 1.8s ease-in-out infinite; }
 }
 
 /* CHAT MARKDOWN — an assistant reply rendered as markdown (chatMarkdown.js) in

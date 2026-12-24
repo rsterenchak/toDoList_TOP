@@ -68,5 +68,8 @@ describe('toDoRow ASKING inline-answer wiring', () => {
         expect(toDoRow).toMatch(/function loadQueueRowsForRender\(projectName\)/);
         expect(toDoRow).toMatch(/loadQueueRowsForRender\(name\)/);
         expect(toDoRow).toMatch(/startAgentQueueSubscription\(\)/);
+        // Notifying, rather than repainting only the badges, is what brings an open
+        // Runs list to the new project's rows after a switch.
+        expect(toDoRow).toMatch(/loadQueueRows\(projectName\)\)\.then\(notifyQueueChange\)/);
     });
 });

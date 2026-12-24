@@ -56,6 +56,7 @@ import {
     loadQueueRows,
     fireTriageSweep,
     startAgentQueueSubscription,
+    notifyQueueChange,
     onQueueChange,
 } from './agentQueueStore.js';
 import { applyTaskFilter, setBlockedItemResolver, setItemPhaseResolver, setAcceptAllHandler } from './taskFilter.js';
@@ -3008,14 +3009,14 @@ export function refreshDescStatusDots() {
 }
 
 // Load a project's agent_queue rows into the shared store on a full project
-// render, then repaint the derived badges once the fetch resolves. Ensures the
-// realtime subscription is open first (idempotent) so subsequent pushes keep the
-// badges live. Guarded on a project name; a fetch failure degrades to no badge
-// (fetchQueueRows resolves to []), never a throw.
+// render, then notify once the fetch resolves: the derived badges repaint, and so
+// does an open Runs list. Opens the realtime subscription first (idempotent) so
+// subsequent pushes keep both live. Guarded on a project name; a fetch failure
+// degrades to no badge (fetchQueueRows resolves to []), never a throw.
 function loadQueueRowsForRender(projectName) {
     if (!projectName || typeof document === 'undefined') return;
     startAgentQueueSubscription();
-    Promise.resolve(loadQueueRows(projectName)).then(refreshDescStatusDots);
+    Promise.resolve(loadQueueRows(projectName)).then(notifyQueueChange);
 }
 
 
