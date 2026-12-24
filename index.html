@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>Task Management</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#0e0f14">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Tasks">
@@ -40,7 +40,7 @@
            the case in the old document. The fallbacks cover the new document's
            first frame, tracking the same prefers-color-scheme default
            resolveInitialTheme() uses when no theme has been saved. */
-        background: var(--bg-base, #000000);
+        background: var(--bg-base, #0e0f14);
       }
       @media (prefers-color-scheme: light) {
         #refreshSplash { background: var(--bg-base, #e8eaef); }
@@ -50,7 +50,7 @@
       #refreshSplash .refreshSplashGlyph {
         display: inline-flex;
         line-height: 0;
-        color: var(--accent-glow, rgba(74, 136, 242, 0.55));
+        color: var(--accent-glow, rgba(139, 123, 255, 0.55));
         animation: refreshSplashSpin 1.6s linear infinite;
       }
       @keyframes refreshSplashSpin { to { transform: rotate(360deg); } }
@@ -70,7 +70,7 @@
       } catch (_) { /* the splash must never break a healthy boot */ }
     })();
     </script>
-  <script defer src="index.d5c31cd7030d4c0c9e01.bundle.js"></script></head>
+  <script defer src="index.8d5c73e9febb013f75d9.bundle.js"></script></head>
   <body>
     <!--
       Painted only when the head script above found the refresh flag. The glyph
@@ -101,8 +101,8 @@
         var TIMEOUT_MS = 10000;
         // Void palette, hardcoded — style.css isn't loaded on a failed boot.
         var C = {
-          bg: '#000000', surface: '#0a0a0b', accent: '#4a88f2',
-          text: '#eef0f4', muted: '#8b9099', border: '#1d1d21'
+          bg: '#0e0f14', surface: '#191a22', accent: '#8b7bff',
+          text: '#e6e7ee', muted: '#8a8d9c', border: '#23242e'
         };
 
         function readAttempt() {
