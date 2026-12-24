@@ -6852,7 +6852,7 @@
             "switchTheme(nextThemeInCycle(getCurrentTheme()));"
           ],
           "title": "The settings menu cycles and saves it.",
-          "why": "It cycles Dark, Light and Phosphor on <html> and saves the choice for the next load."
+          "why": "It cycles Dark, Light, Phosphor and Onyx on <html> and saves the choice for the next load."
         },
         {
           "file": "main.js",

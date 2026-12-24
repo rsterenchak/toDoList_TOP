@@ -19,20 +19,39 @@ describe('Void violets resolve through theme tokens', () => {
 
     it('defines --accent-strong and --accent-soft with the Void values in :root', () => {
         const root = block(':root');
-        expect(root).toMatch(/--accent-strong:\s*#3270e0;/i);
-        expect(root).toMatch(/--accent-soft:\s*#8db9ff;/i);
+        expect(root).toMatch(/--accent-strong:\s*#6C5DF5;/i);
+        expect(root).toMatch(/--accent-soft:\s*#9D93EE;/i);
     });
 
-    it('paints :root pure black with the Onyx blue accent', () => {
+    it('paints :root with the Void charcoal and violet accent', () => {
         const root = block(':root');
-        expect(root).toMatch(/--bg-base:\s*#000000;/i);
-        expect(root).toMatch(/--accent:\s*#4a88f2;/i);
+        expect(root).toMatch(/--bg-base:\s*#0e0f14;/i);
+        expect(root).toMatch(/--accent:\s*#8b7bff;/i);
     });
 
-    it('lifts the phone rows with the neutral Onyx grey', () => {
+    it('paints the Onyx theme pure black with the blue accent', () => {
+        const onyx = block(':root[data-theme="onyx"]');
+        expect(onyx).toMatch(/--bg-base:\s*#000000;/i);
+        expect(onyx).toMatch(/--accent:\s*#4a88f2;/i);
+    });
+
+    it('gives Onyx its own companion sprites', () => {
+        const onyx = block(':root[data-theme="onyx"]');
+        for (const file of ['companion-ghost-onyx.svg', 'companion-ghost-onyx-blink.svg']) {
+            expect(onyx).toContain(`url('./assets/${file}')`);
+            expect(readFileSync(resolve(here, '../src/assets', file), 'utf8')).toContain('fill="#4a88f2"');
+        }
+    });
+
+    it('lifts the phone rows in the Void grey, re-declared in the neutral grey for Onyx', () => {
         const phone = css.match(/@media \(max-width: 1023px\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/);
         expect(phone).not.toBeNull();
-        expect(phone[1]).toMatch(/--bg-row:\s*#111113;/i);
+        expect(phone[1]).toMatch(/--bg-row:\s*#20222e;/i);
+
+        const rest = css.slice(phone.index + phone[0].length);
+        const onyx = rest.match(/^ {2}:root\[data-theme="onyx"\]\s*\{([^}]*)\}/m);
+        expect(onyx).not.toBeNull();
+        expect(onyx[1]).toMatch(/--bg-row:\s*#111113;/i);
     });
 
     it('keeps the mockup preview tokens in step with :root', () => {
@@ -69,7 +88,8 @@ describe('Void violets resolve through theme tokens', () => {
 // (Completed header, COVERAGE pill, TODO.md buttons) because the purple-cast
 // neutrals and lavenders were left as hex. Every rule outside the :root token
 // block and light-theme rules now reads a token, so no new rule may hardcode a
-// violet-cast color: hue 225–290° with the blue channel above green.
+// violet-cast color: hue 225–290° with the blue channel above green. Onyx's
+// token blocks are skipped too, since its near-neutral greys sit at hue 240.
 describe('no violet-cast literal outside the token blocks', () => {
     function hue(r, g, b) {
         const max = Math.max(r, g, b);
@@ -90,7 +110,7 @@ describe('no violet-cast literal outside the token blocks', () => {
     }
 
     // Walks the stylesheet's declarations, tracking the innermost selector so
-    // the :root token block and light-theme rules can be skipped.
+    // the :root and Onyx token blocks and light-theme rules can be skipped.
     function violetLiterals(source) {
         const stripped = source.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
         const hits = [];
@@ -105,7 +125,8 @@ describe('no violet-cast literal outside the token blocks', () => {
             const selector = selectors[selectors.length - 1];
             const decl = buf;
             buf = '';
-            if (selector === ':root' || selector.includes('[data-theme="light"]')) continue;
+            if (selector === ':root' || selector === ':root[data-theme="onyx"]') continue;
+            if (selector.includes('[data-theme="light"]')) continue;
             const colors = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/gi;
             for (const m of decl.matchAll(colors)) {
                 let r, g, b;
@@ -141,6 +162,16 @@ describe('no violet-cast literal outside the token blocks', () => {
             ':root[data-theme="light"] .x { color: #4a3bb8; }',
         ].join('\n');
         expect(violetLiterals(sample)).toEqual([]);
+    });
+
+    it('skips the Onyx token block but still checks rules scoped to Onyx', () => {
+        const sample = [
+            ':root[data-theme="onyx"] { --bg-row: #0d0d0f; }',
+            ':root[data-theme="onyx"] .x { background: #0d0d0f; }',
+        ].join('\n');
+        const hits = violetLiterals(sample);
+        expect(hits).toHaveLength(1);
+        expect(hits[0]).toContain(':root[data-theme="onyx"] .x');
     });
 
     it('leaves no violet-cast color in style.css outside the token blocks', () => {

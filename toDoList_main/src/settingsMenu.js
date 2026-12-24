@@ -179,10 +179,11 @@ export function createSettingsMenu(deps) {
         menu.id = 'settingsMenu';
         menu.setAttribute('role', 'menu');
 
-        // Theme — cycles Dark → Light → Phosphor and persists, labelling the
-        // current one. switchTheme (theme.js) owns the `theme-transitioning`
-        // cross-fade and the THEME_KEY write shared by every theme control.
-        const themeLabels = { dark: 'Dark', light: 'Light', phosphor: 'Phosphor' };
+        // Theme — cycles Dark → Light → Phosphor → Onyx and persists,
+        // labelling the current one. switchTheme (theme.js) owns the
+        // `theme-transitioning` cross-fade and the THEME_KEY write shared by
+        // every theme control.
+        const themeLabels = { dark: 'Dark', light: 'Light', phosphor: 'Phosphor', onyx: 'Onyx' };
         const themeItem = buildSettingsMenuItem(
             'Theme',
             themeLabels[getCurrentTheme()],

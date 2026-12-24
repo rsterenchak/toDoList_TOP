@@ -130,7 +130,7 @@ describe('ghost menu — top-nav trigger + dropdown', () => {
         expect(slice).toMatch(/destroyCompanion\s*\(\s*\)/);
     });
 
-    it('Theme item cycles Dark → Light → Phosphor through the shared switchTheme', () => {
+    it('Theme item cycles Dark → Light → Phosphor → Onyx through the shared switchTheme', () => {
         const idx = settings.indexOf("'Theme'");
         expect(idx).toBeGreaterThan(-1);
         const slice = settings.slice(idx, idx + 1000);
@@ -139,7 +139,7 @@ describe('ghost menu — top-nav trigger + dropdown', () => {
 
     it('shows the current state on the toggle items — ON/OFF for floating ghost, the current theme name for theme', () => {
         expect(settings).toMatch(/isCompanionEnabled\(\)\s*\?\s*'ON'\s*:\s*'OFF'/);
-        expect(settings).toMatch(/\{\s*dark:\s*'Dark',\s*light:\s*'Light',\s*phosphor:\s*'Phosphor'\s*\}/);
+        expect(settings).toMatch(/\{\s*dark:\s*'Dark',\s*light:\s*'Light',\s*phosphor:\s*'Phosphor',\s*onyx:\s*'Onyx'\s*\}/);
         expect(settings).toMatch(/themeLabels\[getCurrentTheme\(\)\]/);
     });
 

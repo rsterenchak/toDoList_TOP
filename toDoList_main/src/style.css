@@ -12,32 +12,31 @@
 }
 
 /* ── VOID THEME (dark — default) ── */
-/* Defines the default dark-mode CSS custom properties consumed throughout the stylesheet.
-   The default dark theme carries the Onyx palette: pure black surfaces, neutral greys, blue accent. */
+/* Defines the default dark-mode CSS custom properties consumed throughout the stylesheet. */
 
 :root {
-  --bg-base:       #000000;
-  --bg-elevated:   #070708;
-  --bg-raised:     #141417;
-  --bg-surface:    #0a0a0b;
-  --bg-row:        #0d0d0f;
-  --bg-hover:      #17171b;
-  --bg-active:     #101013;
+  --bg-base:       #0e0f14;
+  --bg-elevated:   #14151b;
+  --bg-raised:     #1c1e27;
+  --bg-surface:    #191a22;
+  --bg-row:        #1b1c25;
+  --bg-hover:      #1f2130;
+  --bg-active:     #1a1c29;
 
-  --border-dim:    #141416;
-  --border-mid:    #1d1d21;
-  --border-bright: #2b2b31;
+  --border-dim:    #1d1e26;
+  --border-mid:    #23242e;
+  --border-bright: #2d2f3d;
 
-  --accent:        #4a88f2;
-  --accent-dim:    rgba(74, 136, 242, 0.12);
-  --accent-text:   #4a88f2;
-  --accent-glow:   rgba(74, 136, 242, 0.55);
-  --accent-strong: #3270e0;
-  --accent-soft:   #8db9ff;
+  --accent:        #8b7bff;
+  --accent-dim:    rgba(139, 123, 255, 0.12);
+  --accent-text:   #8b7bff;
+  --accent-glow:   rgba(139, 123, 255, 0.55);
+  --accent-strong: #6C5DF5;
+  --accent-soft:   #9D93EE;
 
-  --text-primary:  #eef0f4;
-  --text-secondary:#8b9099;
-  --text-muted:    #5a5e67;
+  --text-primary:  #e6e7ee;
+  --text-secondary:#8a8d9c;
+  --text-muted:    #5a5d6b;
   --text-danger:   #e06a7a;
   --text-warning:  #d9b86a;
   --text-urgent:   #e06a7a;
@@ -167,6 +166,37 @@
 
   --ghost-sprite:       url('./assets/companion-ghost-phosphor.svg');
   --ghost-sprite-blink: url('./assets/companion-ghost-phosphor-blink.svg');
+}
+
+/* ── ONYX THEME ──
+   Pure black variant of the dark scheme — neutral greys and a blue accent.
+   A dark theme; danger, warning, urgent and type tokens come from :root. */
+:root[data-theme="onyx"] {
+  --bg-base:       #000000;
+  --bg-elevated:   #070708;
+  --bg-raised:     #141417;
+  --bg-surface:    #0a0a0b;
+  --bg-row:        #0d0d0f;
+  --bg-hover:      #17171b;
+  --bg-active:     #101013;
+
+  --border-dim:    #141416;
+  --border-mid:    #1d1d21;
+  --border-bright: #2b2b31;
+
+  --accent:        #4a88f2;
+  --accent-dim:    rgba(74, 136, 242, 0.12);
+  --accent-text:   #4a88f2;
+  --accent-glow:   rgba(74, 136, 242, 0.55);
+  --accent-strong: #3270e0;
+  --accent-soft:   #8db9ff;
+
+  --text-primary:  #eef0f4;
+  --text-secondary:#8b9099;
+  --text-muted:    #5a5e67;
+
+  --ghost-sprite:       url('./assets/companion-ghost-onyx.svg');
+  --ghost-sprite-blink: url('./assets/companion-ghost-onyx-blink.svg');
 }
 
 /* Phosphor-only CRT touches: faint scanlines over the app background and a
@@ -3415,9 +3445,10 @@ body:has(#settingsMenu) #claudeLauncher {
 :root[data-theme="light"] #claudeComposerInput::placeholder {
   color: #8a8a99;
 }
-/* Phosphor: the same hardcoded dark fill is Void's violet-tinted neutral, so
-   move it onto the theme's surface token. */
-:root[data-theme="phosphor"] #claudeComposerInput {
+/* Phosphor and Onyx: the same hardcoded dark fill is Void's violet-tinted
+   neutral, so move it onto the theme's surface token. */
+:root[data-theme="phosphor"] #claudeComposerInput,
+:root[data-theme="onyx"] #claudeComposerInput {
   background: var(--bg-surface);
 }
 /* Send — a fully-rounded accent pill at the far end of the control row. The
@@ -21089,8 +21120,8 @@ body.row-dragging * { cursor: grabbing !important; }
   border-radius: var(--radius-sm);
 }
 
-/* Theme row — label on the left, a three-segment Void / Light / Phosphor
-   control on the right. Same 44px row height as the toggle rows; the active
+/* Theme row — label on the left, a four-segment Void / Light / Phosphor /
+   Onyx control on the right. Same 44px row height as the toggle rows; the active
    segment reads in --accent-text on --bg-raised. */
 .drawerThemeRow {
   display: flex;
@@ -21117,7 +21148,7 @@ body.row-dragging * { cursor: grabbing !important; }
   appearance: none;
   -webkit-appearance: none;
   min-height: 32px;
-  padding: 6px 10px;
+  padding: 6px 4px;
   background: transparent;
   border: none;
   border-left: 0.5px solid var(--border-bright);
@@ -22251,13 +22282,16 @@ body.row-dragging * { cursor: grabbing !important; }
     background: var(--accent-strong);
     color: #ffffff;
   }
-  /* Phosphor: swap the Void-tinted container fill, border and idle label for
-     the theme's green ramp; the selected half already reads --accent-strong. */
-  :root[data-theme="phosphor"] #desktopChatPane .claudeTabGroup {
+  /* Phosphor and Onyx: swap the Void-tinted container fill, border and idle
+     label for the theme's own ramp; the selected half already reads
+     --accent-strong. */
+  :root[data-theme="phosphor"] #desktopChatPane .claudeTabGroup,
+  :root[data-theme="onyx"] #desktopChatPane .claudeTabGroup {
     background: var(--bg-surface);
     border-color: var(--border-bright);
   }
-  :root[data-theme="phosphor"] #desktopChatPane .claudeTabGroup .claudeTab:not([aria-selected="true"]) {
+  :root[data-theme="phosphor"] #desktopChatPane .claudeTabGroup .claudeTab:not([aria-selected="true"]),
+  :root[data-theme="onyx"] #desktopChatPane .claudeTabGroup .claudeTab:not([aria-selected="true"]) {
     color: var(--text-secondary);
   }
   /* COVERAGE sits as its own rounded pill next to the CHAT / RUNS segmented
@@ -30059,9 +30093,9 @@ body.focusVideoOn .musicViz {
    guard with :not([data-theme="light"]). */
 @media (max-width: 1023px) {
   :root:not([data-theme="light"]) {
-    --bg-row:    #111113;
-    --bg-hover:  #19191d;
-    --bg-active: #141417;
+    --bg-row:    #20222e;
+    --bg-hover:  #262838;
+    --bg-active: #232535;
   }
 
   /* Phosphor shares the lift (it matches the :not(light) guard above), so
@@ -30070,6 +30104,13 @@ body.focusVideoOn .musicViz {
     --bg-row:    #112219;
     --bg-hover:  #162c20;
     --bg-active: #13271c;
+  }
+
+  /* Onyx re-declares it too, in its own neutral greys. */
+  :root[data-theme="onyx"] {
+    --bg-row:    #111113;
+    --bg-hover:  #19191d;
+    --bg-active: #141417;
   }
 
   /* Row separators: swap the faint purple hairline for the theme's mid
