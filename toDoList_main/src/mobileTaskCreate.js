@@ -110,6 +110,25 @@ function isMobileViewport() {
 }
 
 
+// Whether the paste-entry or the quick-capture panel is open. Both live inside
+// #mainList, so a rebuild would remove them with whatever they hold; index.js
+// asks this before it redraws on its own. Read off the DOM rather than kept as
+// a flag, so a panel removed by any other path reads as closed.
+export function isCreatePanelOpen() {
+    return typeof document !== 'undefined'
+        && !!document.querySelector('#pasteEntryPanel, #captureEntryPanel');
+}
+
+
+// Tell index.js a panel has gone, so a redraw it held back can be drawn.
+function announceCreatePanelClosed() {
+    if (typeof document === 'undefined' || typeof CustomEvent !== 'function') return;
+    try {
+        document.dispatchEvent(new CustomEvent('createPanelClosed'));
+    } catch (_) { /* ignore */ }
+}
+
+
 // Parse the collected text and commit a task through the same Enter path a
 // typed title uses — so the committed row gets its status badge, a fresh blank
 // placeholder, and persistence. The title input carries the parsed headline;
@@ -161,6 +180,7 @@ function closePastePanel(toDoChild, pasteChip) {
     if (toDoChild) toDoChild.removeAttribute('data-paste-open');
     if (pasteChip) pasteChip.classList.remove('createChipSelected');
     refreshViewerExpandedHeight();
+    if (panel) announceCreatePanelClosed();
 }
 
 
@@ -327,6 +347,7 @@ function closeCapturePanel(toDoChild, captureChip) {
     if (toDoChild) toDoChild.removeAttribute('data-capture-open');
     if (captureChip) captureChip.classList.remove('createChipSelected');
     refreshViewerExpandedHeight();
+    if (panel) announceCreatePanelClosed();
 }
 
 

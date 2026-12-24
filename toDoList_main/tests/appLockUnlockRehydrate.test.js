@@ -159,6 +159,7 @@ describe('appLockUnlocked wake recovery — src/index.js', () => {
             'document', 'listLogic',
             'function isEditableElementFocused(){' + guardBody + '}\n' +
                 'function isScreenshotPickInFlight(){ return false; }\n' +
+            'function isCreatePanelOpen(){ return false; }\n' +
             'function rehydrateUnlessEditing(){' + rehydrateBody + '}\n' +
             'function wakeRecoverRealtime(){ try { listLogic.resubscribeToRealtime(); } catch (_) {} }\n' +
             'return function onUnlocked(){' + handlerBody + '};'

@@ -544,6 +544,7 @@ describe('supabase re-hydrate triggers — src/index.js', () => {
                 'document', 'listLogic',
                 'function isEditableElementFocused(){' + guardBody + '}\n' +
                 'function isScreenshotPickInFlight(){ return false; }\n' +
+                'function isCreatePanelOpen(){ return false; }\n' +
                 'function rehydrateUnlessEditing(){' + rehydrateBody + '}\n' +
                 'function wakeRecoverRealtime(){ try { listLogic.resubscribeToRealtime(); } catch (_) {} }\n' +
                 'return function onFocus(){' + focusBody + '};'
@@ -618,13 +619,15 @@ describe('supabase re-hydrate triggers — src/index.js', () => {
 
             // Build rehydrateUnlessEditing with isEditableElementFocused in scope.
             let pickInFlight = false;
+            let panelOpen = false;
             const factory = new Function(
-                'document', 'listLogic', 'pickState',
+                'document', 'listLogic', 'pickState', 'panelState',
                 'function isEditableElementFocused(){' + guardBody + '}\n' +
                 'function isScreenshotPickInFlight(){ return pickState(); }\n' +
+                'function isCreatePanelOpen(){ return panelState(); }\n' +
                 'return function rehydrateUnlessEditing(){' + rehydrateBody + '};'
             );
-            const rehydrate = factory(fakeDocument, fakeListLogic, () => pickInFlight);
+            const rehydrate = factory(fakeDocument, fakeListLogic, () => pickInFlight, () => panelOpen);
 
             // Non-editable focus → hydrate runs.
             rehydrate();
@@ -658,6 +661,14 @@ describe('supabase re-hydrate triggers — src/index.js', () => {
             pickInFlight = false;
             rehydrate();
             expect(hydrateCalls).toBe(3);
+
+            // A paste-entry or capture panel open with nothing focused → skip.
+            panelOpen = true;
+            rehydrate();
+            expect(hydrateCalls).toBe(3);
+            panelOpen = false;
+            rehydrate();
+            expect(hydrateCalls).toBe(4);
         });
     });
 

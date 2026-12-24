@@ -50,6 +50,7 @@ vi.mock('../src/supabaseClient.js', () => ({
 }));
 
 const { listLogic } = await import('../src/listLogic.js');
+const { createPasteChipTrigger } = await import('../src/mobileTaskCreate.js');
 
 let changes = 0;
 document.addEventListener('listLogicRemoteChange', () => { changes++; });
@@ -275,5 +276,93 @@ describe('index.js — a remote change redraws from memory', () => {
         field.value = 'half-typed';
         triggers.forEach((fire) => fire());
         expect(hydrate).toHaveBeenCalledTimes(triggers.length);
+    });
+
+    // A panel lives inside #mainList, so a redraw removes it with whatever it
+    // holds, and it is usually open with no text field focused.
+    const triggers = [
+        () => document.dispatchEvent(new Event('visibilitychange')),
+        () => window.dispatchEvent(new Event('focus')),
+        () => window.dispatchEvent(new Event('online')),
+        () => document.dispatchEvent(new Event('appLockUnlocked')),
+    ];
+    function mountPanel(id) {
+        const panel = document.createElement('div');
+        panel.id = id;
+        document.getElementById('mainList').appendChild(panel);
+        return panel;
+    }
+
+    ['pasteEntryPanel', 'captureEntryPanel'].forEach((id) => {
+        it('an open #' + id + ' holds back the redraw and every re-sync until it closes', () => {
+            const resubscribe = vi.spyOn(listLogic, 'resubscribeToRealtime').mockImplementation(() => {});
+            const panel = mountPanel(id);
+            insertTodo('a');
+            vi.advanceTimersByTime(5000);
+            triggers.forEach((fire) => fire());
+            // Neither a tap nor a focus change inside the panel pays it early.
+            document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+            document.body.dispatchEvent(new Event('pointerup', { bubbles: true }));
+            document.dispatchEvent(new Event('focusout'));
+            vi.advanceTimersByTime(1000);
+            expect(h.rebuild).not.toHaveBeenCalled();
+            expect(hydrate).not.toHaveBeenCalled();
+            // Live push keeps reaching memory meanwhile.
+            expect(resubscribe).toHaveBeenCalledTimes(triggers.length);
+            expect(held('a')).toBe(true);
+            resubscribe.mockRestore();
+
+            panel.remove();
+            document.dispatchEvent(new CustomEvent('createPanelClosed'));
+            expect(h.rebuild).not.toHaveBeenCalled();
+            vi.advanceTimersByTime(0);
+            expect(h.rebuild).toHaveBeenCalledTimes(1);
+            // The skipped re-sync waits for the next trigger rather than replaying.
+            expect(hydrate).not.toHaveBeenCalled();
+            triggers[0]();
+            expect(hydrate).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    it('closing one panel while the other is still open keeps the redraw owed', () => {
+        const paste = mountPanel('pasteEntryPanel');
+        const capture = mountPanel('captureEntryPanel');
+        insertTodo('a');
+        vi.advanceTimersByTime(250);
+        paste.remove();
+        document.dispatchEvent(new CustomEvent('createPanelClosed'));
+        vi.advanceTimersByTime(1000);
+        expect(h.rebuild).not.toHaveBeenCalled();
+        capture.remove();
+        document.dispatchEvent(new CustomEvent('createPanelClosed'));
+        vi.advanceTimersByTime(0);
+        expect(h.rebuild).toHaveBeenCalledTimes(1);
+    });
+
+    it('a panel closing with nothing owed redraws nothing', () => {
+        mountPanel('pasteEntryPanel').remove();
+        document.dispatchEvent(new CustomEvent('createPanelClosed'));
+        vi.advanceTimersByTime(1000);
+        expect(h.rebuild).not.toHaveBeenCalled();
+        expect(hydrate).not.toHaveBeenCalled();
+    });
+
+    it('the real paste panel keeps its text under a pushed row, and CANCEL draws the row', () => {
+        const row = document.createElement('div');
+        document.getElementById('mainList').appendChild(row);
+        createPasteChipTrigger(row, { tit: '', desc: '' }).click();
+        const panel = document.getElementById('pasteEntryPanel');
+        const textarea = panel.querySelector('textarea');
+        textarea.value = '- [ ] Half-edited entry';
+        textarea.blur();
+        insertTodo('a');
+        vi.advanceTimersByTime(1000);
+        expect(h.rebuild).not.toHaveBeenCalled();
+        expect(document.contains(textarea)).toBe(true);
+        expect(textarea.value).toBe('- [ ] Half-edited entry');
+
+        panel.querySelector('.pasteEntryCancel').click();
+        vi.advanceTimersByTime(0);
+        expect(h.rebuild).toHaveBeenCalledTimes(1);
     });
 });
