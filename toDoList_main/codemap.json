@@ -24,6 +24,7 @@
         "runDeck.js",
         "runBanner.js",
         "pipelineBar.js",
+        "pipelineView.js",
         "mockupFlow.js",
         "assignmentCoverage.js",
         "seedTasksModal.js",

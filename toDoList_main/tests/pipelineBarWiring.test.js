@@ -74,13 +74,13 @@ beforeEach(async () => {
 });
 
 describe('Ready chip in the app', () => {
-    it.each(['Projects', 'Understanding', 'Structure'])("matches the filter bar's count in %s", async (name) => {
+    it.each(['Pipeline', 'Projects', 'Understanding', 'Structure'])("matches the filter bar's count in %s", async (name) => {
         $('viewPill' + name).click();
         expect(count()).toBe('2');
         expect(barCount()).toBe('2');
     });
 
-    it.each(['Understanding', 'Structure'])('follows an inject and a project switch made from %s', async (name) => {
+    it.each(['Pipeline', 'Understanding', 'Structure'])('follows an inject and a project switch made from %s', async (name) => {
         $('viewPill' + name).click();
         listLogic.addToDo('Alpha', 'a3');
         listLogic.listItems('Alpha').find((i) => i.tit === 'a2').entryId = '';
@@ -149,15 +149,15 @@ describe('top bar arrow keys', () => {
     }
 
     it('ArrowRight carries on from the last view pill to the settings button', () => {
-        const stops = ['viewPillUnderstanding', 'viewPillStructure', ...CHIPS, ...AFTER_CHIPS];
-        expect(walk('viewPillProjects', 'ArrowRight', stops.length)).toEqual(stops);
+        const stops = ['viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure', ...CHIPS, ...AFTER_CHIPS];
+        expect(walk('viewPillPipeline', 'ArrowRight', stops.length)).toEqual(stops);
     });
 
     it("ArrowLeft walks back into the active view's pill and out to the sidebar button", () => {
         $('viewPillStructure').click();
         const stops = [
             ...AFTER_CHIPS.slice(0, -1).reverse(), ...CHIPS.slice().reverse(),
-            'viewPillStructure', 'viewPillUnderstanding', 'viewPillProjects', 'sidebarToggle',
+            'viewPillStructure', 'viewPillUnderstanding', 'viewPillProjects', 'viewPillPipeline', 'sidebarToggle',
         ];
         expect(walk('settingsToggle', 'ArrowLeft', stops.length)).toEqual(stops);
     });
@@ -187,7 +187,7 @@ describe('top bar arrow keys', () => {
         const spy = (e) => reached.push(e.target.id + ' ' + e.key);
         document.addEventListener('keydown', spy);
         try {
-            ['viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'].forEach((id) => {
+            ['viewPillPipeline', 'viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'].forEach((id) => {
                 ['ArrowLeft', 'ArrowRight'].forEach((key) => {
                     $(id).focus();
                     press(key);

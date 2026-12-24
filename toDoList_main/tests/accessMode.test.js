@@ -191,6 +191,9 @@ describe('offline boot', () => {
         await import('../src/index.js');
         await flush();
         expect(document.getElementById('viewPillProjects')).not.toBeNull();
+        expect(document.getElementById('viewPillPipeline')).toBeNull();
+        expect(document.getElementById('mobileTabPipeline')).toBeNull();
+        expect(document.getElementById('pipelineView')).toBeNull();
         expect(document.getElementById('viewPillUnderstanding')).toBeNull();
         expect(document.getElementById('viewPillStructure')).toBeNull();
         expect(document.getElementById('mobileTabProjects')).not.toBeNull();
@@ -229,6 +232,9 @@ describe('signed-in boot is unchanged', () => {
         expect(h.showAuth).not.toHaveBeenCalled();
         expect(localStorage.getItem('todoapp_accessMode')).toBe('account');
         expect(reload).not.toHaveBeenCalled();
+        expect(document.getElementById('viewSwitcher').firstElementChild.id).toBe('viewPillPipeline');
+        expect(document.getElementById('mobileTabBar').firstElementChild.id).toBe('mobileTabPipeline');
+        expect(document.getElementById('pipelineView').parentNode.id).toBe('mainBar');
         expect(document.getElementById('viewPillStructure')).not.toBeNull();
         expect(document.getElementById('mobileTabRuns')).not.toBeNull();
         expect(document.getElementById('viewSwitcher').nextElementSibling.id).toBe('pipelineBar');

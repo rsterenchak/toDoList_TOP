@@ -140,21 +140,33 @@ export function setRunDeckHandler(fn) {
     runDeckHandler = typeof fn === 'function' ? fn : null;
 }
 
+// The project's unrun entries, in list order: the same set the button counts.
+export function getDraftItems() {
+    return openItemsInPhase('draft');
+}
+
 // Open the run deck over every unrun entry in the list — the button's own path,
-// so the top bar's Ready chip gets the same deck. A no-op when no handler is
-// registered or nothing is waiting to run.
-export function triggerRunDeck() {
+// so the top bar's Ready chip and the Pipeline view get the same deck. `first`
+// is the entry to put on top; the others keep their order behind it. A no-op when
+// no handler is registered or nothing is waiting to run.
+export function triggerRunDeck(first) {
     if (!runDeckHandler) return;
-    const drafts = openItemsInPhase('draft');
-    if (drafts.length) runDeckHandler(drafts);
+    const drafts = getDraftItems();
+    if (!drafts.length) return;
+    const at = drafts.indexOf(first);
+    if (at > 0) drafts.unshift(drafts.splice(at, 1)[0]);
+    runDeckHandler(drafts);
 }
 
 // applyTaskFilter is the one place that counts the unrun entries. The top bar's
-// Ready chip hears that count here rather than counting again.
-let draftCountListener = null;
+// Ready chip and the Pipeline view hear that count here, on every pass, rather
+// than counting again.
+const draftCountListeners = new Set();
 
-export function setDraftCountListener(fn) {
-    draftCountListener = typeof fn === 'function' ? fn : null;
+// Returns a function that removes the listener.
+export function addDraftCountListener(fn) {
+    draftCountListeners.add(fn);
+    return function () { draftCountListeners.delete(fn); };
 }
 
 // Re-entrancy guard for the zero-count auto-release: flipping the pref repaints,
@@ -812,7 +824,7 @@ export function applyTaskFilter() {
     updateBlockedChip(blockedCount, blockedActive);
     updateAcceptAllButton(reviewCount);
     updateRunDeckButton(draftCount);
-    if (draftCountListener) draftCountListener(draftCount);
+    draftCountListeners.forEach(function (fn) { fn(draftCount); });
     const emptyKey = blockedActive ? 'blocked' : phaseKey;
     // The filter empty-state weighs the FULL committed set (completed rows
     // included) against the shown tally, so a project holding only checked-off

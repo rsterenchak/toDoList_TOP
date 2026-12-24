@@ -7,7 +7,8 @@ import {
     applyTaskFilter,
     setItemPhaseResolver,
     setRunDeckHandler,
-    setDraftCountListener,
+    addDraftCountListener,
+    getDraftItems,
     triggerRunDeck,
     firstFocusableInTaskFilterBar,
     taskFilterArrowTarget,
@@ -38,6 +39,10 @@ function mount(rows) {
 
 const deckBtn = (bar) => bar.querySelector('.taskRunDeckBtn');
 
+// Count listeners outlive a test unless they are taken off again.
+let removeListeners = [];
+const listen = (fn) => removeListeners.push(addDraftCountListener(fn));
+
 beforeEach(() => {
     document.body.innerHTML = '';
     localStorage.clear();
@@ -47,7 +52,8 @@ beforeEach(() => {
 afterEach(() => {
     setItemPhaseResolver(null);
     setRunDeckHandler(null);
-    setDraftCountListener(null);
+    removeListeners.forEach((remove) => remove());
+    removeListeners = [];
     vi.restoreAllMocks();
 });
 
@@ -157,10 +163,39 @@ describe('triggerRunDeck', () => {
     });
 });
 
+describe('getDraftItems', () => {
+    it('gives the entries the button counts, in list order', () => {
+        const rows = [makeRow('a', 'draft'), makeRow('b', 'accept'), makeRow('c', 'draft'),
+            makeRow('d', 'draft', { completed: true })];
+        mount(rows);
+        expect(getDraftItems()).toEqual([rows[0].__item, rows[2].__item]);
+    });
+});
+
+describe('triggerRunDeck with a first entry', () => {
+    it('puts that entry on top and keeps the others in order behind it', () => {
+        const handler = vi.fn();
+        setRunDeckHandler(handler);
+        const items = ['a', 'b', 'c'].map((t) => makeRow(t, 'draft'));
+        mount(items);
+        triggerRunDeck(items[1].__item);
+        expect(handler.mock.calls[0][0].map((i) => i.tit)).toEqual(['b', 'a', 'c']);
+    });
+
+    it('ignores an entry that is no longer waiting', () => {
+        const handler = vi.fn();
+        setRunDeckHandler(handler);
+        const gone = makeRow('gone', 'running');
+        mount([makeRow('a', 'draft'), gone, makeRow('b', 'draft')]);
+        triggerRunDeck(gone.__item);
+        expect(handler.mock.calls[0][0].map((i) => i.tit)).toEqual(['a', 'b']);
+    });
+});
+
 describe('draft count listener', () => {
     it("hears the button's count on every pass, zero included", () => {
         const heard = [];
-        setDraftCountListener((n) => heard.push(n));
+        listen((n) => heard.push(n));
         const bar = mount([makeRow('a', 'draft'), makeRow('b', 'draft'), makeRow('c', 'draft', { completed: true })]);
         expect(heard).toEqual([2]);
         expect(deckBtn(bar).textContent).toBe('▶\uFE0E 2');
@@ -170,7 +205,20 @@ describe('draft count listener', () => {
     });
 
     it('is optional', () => {
-        setDraftCountListener(null);
         expect(() => mount([makeRow('a', 'draft')])).not.toThrow();
+    });
+
+    it('tells every listener, and drops the ones that were removed', () => {
+        const first = vi.fn();
+        const second = vi.fn();
+        listen(first);
+        const removeSecond = addDraftCountListener(second);
+        mount([makeRow('a', 'draft')]);
+        expect(first).toHaveBeenLastCalledWith(1);
+        expect(second).toHaveBeenLastCalledWith(1);
+        removeSecond();
+        applyTaskFilter();
+        expect(first).toHaveBeenCalledTimes(2);
+        expect(second).toHaveBeenCalledTimes(1);
     });
 });

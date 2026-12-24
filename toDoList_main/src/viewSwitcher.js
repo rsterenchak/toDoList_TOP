@@ -1,4 +1,4 @@
-// Roving-tabindex ArrowLeft/ArrowRight navigation across the three view pills.
+// Roving-tabindex ArrowLeft/ArrowRight navigation across the four view pills.
 // The switcher is an ARIA tablist, so exactly one pill is in the Tab order at a
 // time (tabindex 0) while the others are tabindex -1; ArrowLeft / ArrowRight
 // move focus among them and hand the roving 0 to the newly-focused pill.
@@ -14,7 +14,7 @@
 // ancestor listener also fires. Enter/Space activation is left to native <button>
 // behaviour, so the click handlers in main.js keep switching views on those keys.
 //
-// The factory closes over the `viewSwitcherPills` array (the three pill
+// The factory closes over the `viewSwitcherPills` array (the four pill
 // elements, in order) passed in from main.js, so focus movement stays anchored
 // to the same ordered set main.js seeds and applyActiveView keeps in sync.
 

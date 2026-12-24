@@ -1,0 +1,153 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+// The Pipeline view as main.js wires it: the real shell, rows, filter and run
+// deck. It covers what the dep-level pipelineView.test.js can't — that picking a
+// project keeps the view and repaints it, that the three Ready counts agree, and
+// that Run opens the real deck on the right entry.
+
+localStorage.setItem('todoapp_onboardingComplete', 'true');
+
+// Every project row has its own #projInput. jsdom answers a scoped '#id' lookup
+// with the document's first match, where a browser stays in scope, so send those
+// through the attribute form.
+const scopedQuery = Element.prototype.querySelector;
+Element.prototype.querySelector = function(selector) {
+    return scopedQuery.call(this, selector.replace(/^#([\w-]+)$/, '[id="$1"]'));
+};
+
+let main;
+let listLogic;
+let inject;
+const realInnerWidth = window.innerWidth;
+
+const settle = () => new Promise((r) => setTimeout(r, 20));
+const $ = (id) => document.getElementById(id);
+const view = () => $('mainBar').getAttribute('data-view');
+const titles = () => Array.from(document.querySelectorAll('#pipelineView .pipelineRowTitle'), (n) => n.textContent);
+const counts = () => [
+    $('pipelineReadyTitle').textContent.replace(/\D/g, ''),
+    $('pipelineReadyChip').querySelector('.pipelineChipCount').textContent,
+    document.querySelector('.taskRunDeckBtn').textContent.replace(/\D/g, ''),
+];
+
+function injectEntry(project, title) {
+    const item = listLogic.listItems(project).find((i) => i.tit === title);
+    item.entryId = 'e-' + title;
+    inject.markEntryPresentLocally('me/' + project, item.entryId);
+}
+
+function projectRow(name) {
+    return Array.from(document.querySelectorAll('#projChild'))
+        .find((r) => r.querySelector('#projInput').value === name);
+}
+
+function press(key) {
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+}
+
+beforeAll(async () => {
+    window.innerWidth = 1300;
+    ({ listLogic } = await import('../src/listLogic.js'));
+    inject = await import('../src/inject.js');
+    main = await import('../src/main.js');
+    document.body.appendChild(main.component());
+});
+
+afterAll(() => {
+    window.innerWidth = realInnerWidth;
+    Element.prototype.querySelector = scopedQuery;
+});
+
+beforeEach(async () => {
+    listLogic.listProjectsArray().forEach((p) => listLogic.removeProject(p));
+    listLogic.addProject('Alpha');
+    listLogic.addToDo('Alpha', 'a1');
+    listLogic.addToDo('Alpha', 'a2');
+    listLogic.addProject('Beta');
+    listLogic.addToDo('Beta', 'b1');
+    injectEntry('Alpha', 'a1');
+    injectEntry('Alpha', 'a2');
+    injectEntry('Beta', 'b1');
+    $('sideMa').replaceChildren();
+    $('mainList').replaceChildren();
+    $('viewPillProjects').click();
+    main.restoreFromStorage();
+    projectRow('Alpha').click();
+    $('viewPillPipeline').click();
+    await settle();
+});
+
+afterEach(() => {
+    if (document.getElementById('runDeckBackdrop')) press('Escape');
+});
+
+describe('the Pipeline view in the app', () => {
+    it('shows as its own view, and a re-restore comes back to it', async () => {
+        expect(view()).toBe('pipeline');
+        expect(document.body.getAttribute('data-view')).toBe('pipeline');
+        expect(localStorage.getItem('todoapp_active_view')).toBe('pipeline');
+        expect($('viewPillPipeline').classList.contains('active')).toBe(true);
+        expect($('mobileTabPipeline').classList.contains('active')).toBe(true);
+        expect($('descDetailPane').hidden).toBe(true);
+
+        $('sideMa').replaceChildren();
+        $('mainList').replaceChildren();
+        main.restoreFromStorage();
+        await settle();
+        expect(view()).toBe('pipeline');
+        expect(counts()).toEqual(['2', '2', '2']);
+    });
+
+    it('stays on Pipeline and lists the picked project', async () => {
+        projectRow('Beta').click();
+        await settle();
+        expect(view()).toBe('pipeline');
+        expect(titles()).toEqual(['b1']);
+        expect(counts()).toEqual(['1', '1', '1']);
+    });
+
+    it('follows an entry injected and one that is no longer waiting', () => {
+        const before = titles();
+        listLogic.listItems('Alpha').find((i) => i.tit === 'a2').entryId = '';
+        document.dispatchEvent(new CustomEvent(inject.TODO_RUN_STATUS_EVENT));
+        expect(titles()).toEqual(['a1']);
+        injectEntry('Alpha', 'a2');
+        document.dispatchEvent(new CustomEvent(inject.TODO_RUN_STATUS_EVENT));
+        expect(titles()).toEqual(before);
+        expect(counts()).toEqual(['2', '2', '2']);
+    });
+
+    it('opens the deck with the second row on top and the first behind it', () => {
+        const [first, second] = titles();
+        const run = document.querySelectorAll('#pipelineView .pipelineBtn--run')[1];
+        run.focus();
+        run.click();
+        expect(document.querySelector('.runDeckCard--top .runDeckCardTitle').textContent).toBe(second);
+        expect(document.querySelector('.runDeckCard--behind1 .runDeckCardTitle').textContent).toBe(first);
+        press('Escape');
+        expect(document.getElementById('runDeckBackdrop')).toBeNull();
+        expect(document.activeElement).toBe(run);
+    });
+
+    it('ArrowDown on the pill lands on the first button of the view', () => {
+        $('viewPillPipeline').focus();
+        press('ArrowDown');
+        expect(document.activeElement).toBe(document.querySelector('.pipelineRunDeckBtn'));
+    });
+});
+
+describe('phone rules', () => {
+    const css = readFileSync(resolve(__dirname, '../src/style.css'), 'utf8');
+
+    it('keeps the project header showing and clears the tab bar and running banner', () => {
+        expect(css).not.toMatch(/\[data-view="pipeline"\][^{,]*#mobileProjHeader/);
+        expect(css).toMatch(/#pipelineView\s*\{\s*grid-row: 2 \/ -1;\s*padding: 16px 16px calc\(96px \+ var\(--run-banner-h, 0px\)\);/);
+        expect(css).toMatch(/\.pipelineBtn\s*\{\s*min-height: 44px;/);
+    });
+
+    it('cuts a tab label that does not fit instead of wrapping it', () => {
+        expect(css).toMatch(/\.mobileTabLabel\s*\{\s*max-width: 100%;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
+    });
+});

@@ -184,8 +184,8 @@
         "index.js:warmTargetsForBoot": "4bdda93796cba42c.da39a3ee5e6b4b0d",
         "listLogic.js:listLogic.hydrateFromSupabase": "aedb590359ab0083.e216ae59e1cc673c",
         "main.js": "a1aacda74687c942.6eae4807b0f1ccfc",
-        "main.js:component": "b0748da7d15f9575.a77b15c0d64cf611",
-        "main.js:restoreFromStorage": "997723214dbb2a7d.a77b15c0d64cf611",
+        "main.js:component": "ce1100541246489c.a77b15c0d64cf611",
+        "main.js:restoreFromStorage": "498d6eb377ea4073.a77b15c0d64cf611",
         "migration.js": "1c1c61e53a447d0e.b316fbac44ec067b",
         "migration.js:maybeMigrateLocalToSupabase": "6f1e10efa2d06321.a77b15c0d64cf611",
         "migration.js:maybeSkipFirstRunForCloudUser": "d4678780a3abd4ad.a77b15c0d64cf611",
@@ -204,7 +204,7 @@
         "The gate has two screens. `renderSignInScreen` asks for an email, and submitting it calls `sendCode`, which asks Supabase for a one-time code without ever creating an account. On success `renderConfirmationScreen` swaps in a code field, and `verifyCode` exchanges the code for a session. A code is used instead of a magic link because a link opens in the system browser, a separate storage jar on iOS, which would leave the installed app signed out [src: auth.js:11].",
         "Neither screen boots the app. Once `verifyCode` succeeds, the auth listener in `index.js` fires with the new session: `adoptSession` records that a session is live and that this device now uses its account, the gate is hidden, and `bootApp` runs. The initial session probe and the listener can both call `bootApp` safely because the `booted` latch turns every call after the first into a no-op [src: index.js:74].",
         "Below the email form sits the offline door. Its button calls `chooseLocalMode`, which stores the choice and stamps it on the page through `applyAccessMode`, then `bootLocalMode` runs the boot `index.js` registered: `bootApp` with no user, which paints from localStorage and returns before `bootSyncPipeline`. From then on `hasAccount` is false, so mount sites skip every Worker- or pipeline-backed surface and the stylesheet hides the rest. On the next load `bootWithoutSession` sees the stored choice and skips the gate.",
-        "An offline device can still sign in later. Its Settings menu shows Sign in where Sign out would be, and that simply reopens the gate. When the session arrives, `adoptSession` sees a shell built offline and calls `switchToAccountAndReload` instead of booting in place. A reload is needed because `bootApp` is latched and cannot remount every surface on the running page; the signed-in boot after it then migrates the offline data up [src: accessMode.js:141].",
+        "An offline device can still sign in later. Its Settings menu shows Sign in where Sign out would be, and that simply reopens the gate. When the session arrives, `adoptSession` sees a shell built offline and calls `switchToAccountAndReload` instead of booting in place. A reload is needed because `bootApp` is latched and cannot remount every surface on the running page; the signed-in boot after it then migrates the offline data up [src: accessMode.js:145].",
         "Signing out starts from the Account row in Settings. `wipeLocalUserDataOnSignOut` removes this device's cached projects and the user's migration marker while the session can still be read, then Supabase signs out. The auth listener's no-session branch does the rest: `listLogic.handleSignOut` closes the realtime channels and empties the in-memory model, `releaseGhostForSignOut` unmounts the ghost, and `showAuthModal` raises the gate again. A device in offline mode has no session to lose, and the branch returns early for it.",
         "After sign-in the session keeps working quietly. Every Worker call in `inject.js` carries it: `readSessionToken` reads the current access token, or sends nothing when there is no session, and the Worker decides who may use each route. When it refuses, `describeError` turns its two answers into Sign in to use this and Your account isn't an admin. Four tours walk the outcomes: signing in with a code, being refused, using the app offline, and signing out."
       ],
@@ -343,7 +343,7 @@
         "projectCreate.js:selectProjectRow": "efa5ed1ce7841131.c4a4248f7568c9e4",
         "projectRow.js:beginProjectRename": "f41d78f6e7e5f8f2.da39a3ee5e6b4b0d",
         "projectRow.js:deleteProjectFlow": "18a55c9c5938dff0.55ee126a14505b91",
-        "taskFilter.js:applyTaskFilter": "47109448670c50f0.32ca9191eedf53bc",
+        "taskFilter.js:applyTaskFilter": "87c5cbbc02eca5d6.32ca9191eedf53bc",
         "taskSort.js:createTaskSort.showTaskSortMenu": "ee7396722ff20b66.c4a4248f7568c9e4",
         "toDoRow.js:renderOrderForSort": "2dcdbcb861d2b874.da39a3ee5e6b4b0d"
       }

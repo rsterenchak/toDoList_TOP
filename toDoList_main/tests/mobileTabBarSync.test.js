@@ -78,6 +78,9 @@ describe('mobile tab bar / #mainBar[data-view] sync', () => {
             expect(body).toMatch(
                 /mobileTabStructure[\s\S]{0,400}classList\.toggle\(\s*['"]active['"]/
             );
+            expect(body).toMatch(
+                /mobileTabPipeline[\s\S]{0,400}classList\.toggle\(\s*['"]active['"]/
+            );
             expect(body).not.toMatch(/mobileTabAgent/);
         });
 
@@ -109,6 +112,16 @@ describe('mobile tab bar / #mainBar[data-view] sync', () => {
             expect(builderBody).toMatch(
                 /addEventListener\(\s*['"]click['"][\s\S]{0,600}applyActiveView\(\s*viewKey\s*\)/
             );
+        });
+    });
+
+    describe('tab order', () => {
+        it('puts Pipeline first, and only with an account', () => {
+            const order = ['Pipeline', 'Projects', 'Understanding', 'Structure', 'Runs']
+                .map((name) => sheet.indexOf('mobileTabBar.appendChild(mobileTab' + name + ')'));
+            expect(order.every((i) => i > -1)).toBe(true);
+            expect(order).toEqual([...order].sort((a, b) => a - b));
+            expect(sheet).toMatch(/if \(hasAccount\(\)\) mobileTabBar\.appendChild\(mobileTabPipeline\)/);
         });
     });
 
@@ -259,6 +272,8 @@ describe('mobile tab bar / #mainBar[data-view] sync', () => {
             expect(mainBar.getAttribute('data-view')).toBe('projects');
             applyActiveView('structure');
             expect(mainBar.getAttribute('data-view')).toBe('structure');
+            applyActiveView('pipeline');
+            expect(mainBar.getAttribute('data-view')).toBe('pipeline');
             applyActiveView('projects');
             expect(mainBar.getAttribute('data-view')).toBe('projects');
             // A legacy 'agent' value is no longer a live view — it falls

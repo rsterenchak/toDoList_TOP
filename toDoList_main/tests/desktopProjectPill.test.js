@@ -239,7 +239,7 @@ describe('desktop header consolidation', () => {
         expect(main).toMatch(/viewPillStructure\.addEventListener\(\s*['"]click['"][\s\S]{0,600}applyActiveView\(\s*['"]structure['"]/);
         const fnIdx = main.indexOf('function applyActiveView(');
         expect(fnIdx).toBeGreaterThan(-1);
-        const fn = main.slice(fnIdx, fnIdx + 1400);
+        const fn = main.slice(fnIdx, fnIdx + 1600);
         expect(fn).toMatch(/pillProjects\.classList\.toggle\(\s*['"]active['"]/);
         expect(fn).toMatch(/pillStructure\.classList\.toggle\(\s*['"]active['"]/);
     });

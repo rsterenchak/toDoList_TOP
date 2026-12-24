@@ -100,9 +100,9 @@ export function hasQueueWidthPref() {
     }
 }
 
-// ── active top-level view (projects / understanding / structure) ──
-// The main panel hosts three top-level views: the project view, the
-// Understanding tab and the Structure tab. The pill bar in the top nav switches between them;
+// ── active top-level view (pipeline / projects / understanding / structure) ──
+// The main panel hosts four top-level views: the Pipeline view, the project view,
+// the Understanding tab and the Structure tab. The pill bar in the top nav switches between them;
 // this pref restores the active view across reloads. Default is 'projects'
 // so first-time users (or anyone whose storage was cleared) land on the
 // project list; any stored value other than the known tokens also falls
@@ -112,14 +112,15 @@ export function hasQueueWidthPref() {
 // retired Conceive incubator, or a legacy 'agent' value from the retired
 // Agent queue board) can't desync the renderer.
 export function getActiveView() {
-    // Offline (no-account) mode has only the Stream — a persisted repo view
-    // falls back to it.
+    // Offline (no-account) mode has only the Stream — a persisted repo or
+    // Pipeline view falls back to it.
     if (!hasAccount()) return 'projects';
     try {
         const v = localStorage.getItem(ACTIVE_VIEW_KEY);
         if (v === 'projects') return 'projects';
         if (v === 'structure') return 'structure';
         if (v === 'understanding') return 'understanding';
+        if (v === 'pipeline') return 'pipeline';
         return 'projects';
     } catch (e) {
         return 'projects';
@@ -131,6 +132,7 @@ export function setActiveView(view) {
         let stored = 'projects';
         if (view === 'structure') stored = 'structure';
         if (view === 'understanding') stored = 'understanding';
+        if (view === 'pipeline') stored = 'pipeline';
         localStorage.setItem(ACTIVE_VIEW_KEY, stored);
     } catch (e) { /* ignore quota/private-mode */ }
 }

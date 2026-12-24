@@ -6,8 +6,10 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-24',
+        added: [
+            'A Pipeline view, first in the view tabs and the bottom bar, lists the selected project\'s entries that are ready to run, each with a Run button that opens the run deck on it.',
+        ],
         fixed: [
-            'An open paste-entry or capture panel now keeps its text, dictation and task checklist when tasks sync in the background, and the new tasks show up once you close it.',
             'A task or project deleted right after being edited no longer reappears for a moment on a slow connection.',
             'On a foldable iPhone, the close buttons of the run deck, TODO.md, the projects drawer and dictation now stay clear of the clock and status icons, with a Corner spacing choice in Settings.',
             'On a foldable iPhone, dialogs and bottom sheets such as Settings, the changelog and the assistant now open below the clock and status icons, so their close buttons stay reachable.',

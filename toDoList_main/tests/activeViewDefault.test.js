@@ -78,3 +78,21 @@ describe("getActiveView — the 'understanding' view", () => {
         expect(getActiveView()).toBe('understanding');
     });
 });
+
+describe("getActiveView — the 'pipeline' view", () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+
+    it("persists and restores 'pipeline'", () => {
+        setActiveView('pipeline');
+        expect(localStorage.getItem(ACTIVE_VIEW_KEY)).toBe('pipeline');
+        expect(getActiveView()).toBe('pipeline');
+    });
+
+    it("still gives 'projects' in offline mode", () => {
+        setActiveView('pipeline');
+        localStorage.setItem('todoapp_accessMode', 'local');
+        expect(getActiveView()).toBe('projects');
+    });
+});
