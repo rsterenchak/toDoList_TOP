@@ -82,7 +82,7 @@ import {
 import { onQueueChange, getQueueRows, getLoadedProjectName } from './agentQueueStore.js';
 import { parsePastedEntry, commitEntryToActiveProject, taskLineTitle } from './entryParse.js';
 import { mountMicButton, stopDictation } from './voiceInput.js';
-import { setChatPaneCollapsed, getUsageBudget, setUsageBudget, getChatBookScope, setChatBookScope, getChatSelectionScope, setChatSelectionScope } from './prefs.js';
+import { setChatPaneCollapsed, getAssistantTab, setAssistantTab, getUsageBudget, setUsageBudget, getChatBookScope, setChatBookScope, getChatSelectionScope, setChatSelectionScope } from './prefs.js';
 import { loadSymbols, getLoadedSymbols, isTraceable, resolveName } from './codeTrace.js';
 import { wireModalDismiss } from './modalDismiss.js';
 import { serializeLayout } from './layoutInspect.js';
@@ -310,6 +310,9 @@ let ghostSession = 0;
 // through the ghost and vice versa.
 let workDraft = '';
 let ghostDraft = '';
+// Set when the thread was replayed while the Chat view was hidden. A hidden log
+// can't scroll, so the pin to the newest message waits for Chat to open.
+let chatPinPending = false;
 // Run records, newest-first: [{ entryId, correlationId, title, status,
 // dispatchedAt }]. Mirrored to localStorage so they survive a reload.
 let runRecords = [];
@@ -364,6 +367,11 @@ function setActiveTab(tab) {
     if (chatView) chatView.hidden = tab !== 'chat';
     if (runsView) runsView.hidden = tab !== 'runs';
     if (coverageView) coverageView.hidden = tab !== 'coverage';
+    if (tab === 'chat' && chatPinPending) {
+        chatPinPending = false;
+        const surface = sheetQuery('#claudeChatSurface');
+        if (surface) surface.scrollTop = surface.scrollHeight;
+    }
     // Rebuild the coverage body from the live assignment cache + queue rows each
     // time the tab is entered, so it reflects any rows that shipped while it was
     // off-screen (onQueueChange keeps it fresh while it's the active tab).
@@ -425,7 +433,7 @@ function renderCoverageView() {
 // non-coursework project) and while the read is still pending (state null), so it
 // never flashes in before the read resolves. When it hides out from under a
 // selected COVERAGE tab (a switch to a project without an assignment), fall back
-// to CHAT rather than stranding a hidden tab selected over an empty body.
+// to the saved tab rather than stranding a hidden tab selected over an empty body.
 function refreshCoverageTab() {
     const state = getAssignmentState();
     const show = state === 'unfilled' || state === 'filled';
@@ -433,7 +441,7 @@ function refreshCoverageTab() {
     if (coverageTab) coverageTab.hidden = !show;
     const onCoverage = !!(sheetEl && sheetEl.getAttribute('data-tab') === 'coverage');
     if (!show) {
-        if (onCoverage) setActiveTab('chat');
+        if (onCoverage) setActiveTab(getAssistantTab());
         refreshCoverageBadge();
         return;
     }
@@ -1680,6 +1688,7 @@ function replayChatHistory() {
     // that never enters chatHistory, so it's re-derived from the empty state
     // rather than persisted.
     if (chatHistory.length === 0) renderChatIntro();
+    chatPinPending = !!(sheetEl && sheetEl.getAttribute('data-tab') !== 'chat');
     // The thread was just replaced (mount-hydrate, remote merge, or a workspace
     // swap), so the pill's own visibility and any armed confirm are stale.
     syncClearChatVisibility();
@@ -5907,13 +5916,16 @@ export function getDisplayRunRecords() {
 function renderRunsList() {
     const list = sheetQuery('#claudeRunsList');
     if (!list) return;
-    list.innerHTML = '';
+    // Read the records before clearing: pruning a matched local record saves,
+    // and that save's event repaints this same list while Runs is the open tab.
+    // Clearing first would append this pass's rows after that repaint's.
     const display = getDisplayRunRecords();
+    list.innerHTML = '';
     if (!display.length) {
         const empty = document.createElement('p');
         empty.id = 'claudeRunsEmpty';
         empty.className = 'claudeRunsEmpty';
-        empty.textContent = 'No runs yet — tap + New to start';
+        empty.textContent = 'No runs yet. Entries you run show up here.';
         list.appendChild(empty);
         return;
     }
@@ -7131,7 +7143,7 @@ function buildSheet() {
     sheet.setAttribute('aria-modal', 'false');
     sheet.setAttribute('aria-label', 'Claude assistant');
     sheet.setAttribute('aria-hidden', 'true');
-    sheet.setAttribute('data-tab', 'chat');
+    sheet.setAttribute('data-tab', 'runs');
 
     // Grab handle — surfaced on mobile only (CSS), doubles as a tap-to-close.
     const handle = document.createElement('button');
@@ -7161,13 +7173,22 @@ function buildSheet() {
     tabs.id = 'claudeSheetTabs';
     tabs.className = 'claudeSheetTabs';
     tabs.setAttribute('role', 'tablist');
-    const chatTab = buildTab('claudeTabChat', 'CHAT', true);
-    const runsTab = buildTab('claudeTabRuns', 'RUNS', false);
-    chatTab.addEventListener('click', function() { setActiveTab('chat'); });
-    runsTab.addEventListener('click', function() { setActiveTab('runs'); });
+    const runsTab = buildTab('claudeTabRuns', 'RUNS', true);
+    const chatTab = buildTab('claudeTabChat', 'CHAT', false);
+    // These two clicks are the only writers of the saved tab. A switch the app
+    // makes itself (a ship landing on Runs, "Discuss" landing on Chat) isn't the
+    // user's pick, and COVERAGE only exists on some projects, so neither saves.
+    runsTab.addEventListener('click', function() {
+        setAssistantTab('runs');
+        setActiveTab('runs');
+    });
+    chatTab.addEventListener('click', function() {
+        setAssistantTab('chat');
+        setActiveTab('chat');
+    });
     // COVERAGE — a project-conditional third tab, hidden until the active project's
     // assignment.md classifies as unfilled/filled (refreshCoverageTab toggles it).
-    // It sits as a standalone pill beside the CHAT/RUNS segmented control rather
+    // It sits as a standalone pill beside the RUNS/CHAT segmented control rather
     // than inside it, so the two-half control never reflows as this tab comes and
     // goes. Hidden by default so a project without an assignment shows no tab.
     const coverageTab = buildTab('claudeTabCoverage', 'COVERAGE', false);
@@ -7180,7 +7201,7 @@ function buildSheet() {
     coverageBadge.hidden = true;
     coverageTab.appendChild(coverageBadge);
     coverageTab.addEventListener('click', function() { setActiveTab('coverage'); });
-    // CHAT / RUNS live inside a single grouping wrapper so the desktop pane can
+    // RUNS / CHAT live inside a single grouping wrapper so the desktop pane can
     // render them as one segmented control (a rounded container with the active
     // half highlighted). At mobile widths the wrapper is `display: contents`
     // (see .claudeTabGroup in style.css), so the two tabs fall back to being
@@ -7188,8 +7209,8 @@ function buildSheet() {
     // looks exactly as before.
     const tabGroup = document.createElement('div');
     tabGroup.className = 'claudeTabGroup';
-    tabGroup.appendChild(chatTab);
     tabGroup.appendChild(runsTab);
+    tabGroup.appendChild(chatTab);
     tabs.appendChild(tabGroup);
     tabs.appendChild(coverageTab);
     tabs.appendChild(buildWorkspace());
@@ -7455,11 +7476,17 @@ export function mountClaudeSheet(parent) {
     hydrateChatTurnsFromRemote(activeChatRepo);
     renderScopeChip();
 
-    // Hydrate run records from localStorage, render them into the Runs tab,
-    // and resume polling any run that was still in flight before a reload.
-    loadRunRecords();
-    renderRunsList();
-    resumeRunPollers();
+    // Open on the tab the user last picked (Runs on a first load), through the
+    // same switch a click takes. Landing on Runs hydrates the run records,
+    // renders the list and resumes polling any run still in flight before the
+    // reload; a start on Chat does those three here instead.
+    const startTab = getAssistantTab();
+    if (startTab !== 'runs') {
+        loadRunRecords();
+        renderRunsList();
+        resumeRunPollers();
+    }
+    setActiveTab(startTab);
 
     // COVERAGE tab reactivity, wired once. onAssignmentChange fires when the
     // active project's assignment.md read resolves (from either the board or the

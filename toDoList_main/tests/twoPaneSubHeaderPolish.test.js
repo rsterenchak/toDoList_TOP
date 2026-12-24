@@ -70,6 +70,7 @@ describe('two-pane sub-header polish (desktop)', () => {
     describe('segmented CHAT / RUNS control', () => {
         beforeEach(() => {
             document.body.innerHTML = '';
+            localStorage.removeItem('todoapp_assistantTab');
             mountClaudeSheet(document.body);
         });
 
@@ -79,6 +80,8 @@ describe('two-pane sub-header polish (desktop)', () => {
             const group = chatTab.parentElement;
             expect(group).toBe(runsTab.parentElement);
             expect(group.classList.contains('claudeTabGroup')).toBe(true);
+            // RUNS is the left half.
+            expect(group.firstElementChild).toBe(runsTab);
             // The group (and thus the tabs) still lives inside the tab row, so
             // the workspace-pill-shares-the-row contract is unaffected.
             expect(document.getElementById('claudeSheetTabs').contains(group)).toBe(true);
@@ -87,14 +90,14 @@ describe('two-pane sub-header polish (desktop)', () => {
         it('(e) clicking the inactive half switches the active state', () => {
             const chatTab = document.getElementById('claudeTabChat');
             const runsTab = document.getElementById('claudeTabRuns');
-            expect(chatTab.getAttribute('aria-selected')).toBe('true');
-            expect(runsTab.getAttribute('aria-selected')).toBe('false');
-            runsTab.click();
             expect(runsTab.getAttribute('aria-selected')).toBe('true');
             expect(chatTab.getAttribute('aria-selected')).toBe('false');
             chatTab.click();
             expect(chatTab.getAttribute('aria-selected')).toBe('true');
             expect(runsTab.getAttribute('aria-selected')).toBe('false');
+            runsTab.click();
+            expect(runsTab.getAttribute('aria-selected')).toBe('true');
+            expect(chatTab.getAttribute('aria-selected')).toBe('false');
         });
     });
 
