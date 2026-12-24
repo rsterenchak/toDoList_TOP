@@ -7,6 +7,7 @@ import './favicon.svg';
 import {
     component,
     restoreFromStorage,
+    rebuildFromMemory,
     notifyUpdateAvailable,
     ensureGhostForSession,
     releaseGhostForSignOut,
@@ -474,11 +475,26 @@ if ('serviceWorker' in navigator) {
 // SW-update visibility/interval pins. The 5-minute setInterval here sits AFTER
 // the hourly SW-update setInterval so the latter stays the first setInterval in
 // this file (a test asserts the first interval is ≥ 15 min).
+//
+// One focused input is not an edit: the EMPTY new-task field. On a fine pointer
+// every draw ends by parking the caret there (focusBlankToDoInputIfDesktop), so
+// counting it would switch every trigger off for as long as the app is at rest.
+// The lookup below picks the same field focusBlankToDoInput does. It is spelled
+// out rather than imported because tests lift this body and run it on its own.
 function isEditableElementFocused() {
     const el = document.activeElement;
     if (!el || typeof el.matches !== 'function') return false;
     const tag = el.tagName;
-    return tag === 'INPUT' || tag === 'TEXTAREA' || el.matches('[contenteditable]');
+    if (tag !== 'INPUT') return tag === 'TEXTAREA' || el.matches('[contenteditable]');
+    if (el.value !== '' || (el.id !== 'emptyStateInput' && el.id !== 'toDoInput')) return true;
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+    const mainList = document.getElementById('mainList');
+    if (!mainList) return true;
+    const newTaskField = mainList.querySelector('#emptyStateInput')
+        || Array.from(mainList.querySelectorAll('#toDoInput')).find(function (input) {
+            return input.value === '';
+        });
+    return el !== newTaskField;
 }
 
 // A screenshot pick backgrounds the page on a phone and moves focus off the
@@ -546,6 +562,61 @@ document.addEventListener('appLockUnlocked', function () {
 });
 
 setInterval(rehydrateUnlessEditing, 5 * 60 * 1000);
+
+// ── REDRAW ON A REMOTE CHANGE ──
+// listLogic announces `listLogicRemoteChange` when a pushed change made a row
+// appear or disappear. The row is already in memory, so this only redraws; a
+// Supabase read here could undo a local write still on its way up. One timer
+// covers a burst, so several rows from one push draw once. A redraw that lands
+// mid-edit is owed instead, and paid once focus has left the field.
+const REMOTE_REDRAW_DELAY_MS = 250;
+let remoteRedrawTimer = null;
+let remoteRedrawOwed = false;
+// A press that ends an edit moves focus before its click fires. Redrawing in
+// between would replace the element under the pointer and swallow the click.
+let pointerHeld = false;
+
+function redrawForRemoteChange() {
+    if (isEditableElementFocused() || isScreenshotPickInFlight() || pointerHeld) {
+        remoteRedrawOwed = true;
+        return;
+    }
+    remoteRedrawOwed = false;
+    rebuildFromMemory();
+}
+
+// One tick later, so focus has settled on its next element and a click that is
+// ending has been delivered.
+function payOwedRemoteRedraw() {
+    if (!remoteRedrawOwed) return;
+    setTimeout(function () {
+        if (remoteRedrawOwed) redrawForRemoteChange();
+    }, 0);
+}
+
+document.addEventListener('listLogicRemoteChange', function () {
+    if (remoteRedrawTimer !== null) return;
+    remoteRedrawTimer = setTimeout(function () {
+        remoteRedrawTimer = null;
+        redrawForRemoteChange();
+    }, REMOTE_REDRAW_DELAY_MS);
+});
+
+document.addEventListener('focusout', payOwedRemoteRedraw);
+document.addEventListener('pointerdown', function () { pointerHeld = true; }, true);
+['pointerup', 'pointercancel'].forEach(function (type) {
+    document.addEventListener(type, function () {
+        pointerHeld = false;
+        payOwedRemoteRedraw();
+    }, true);
+});
+
+// A full re-sync just drew everything memory holds, so nothing is owed.
+document.addEventListener('listLogicHydrated', function () {
+    clearTimeout(remoteRedrawTimer);
+    remoteRedrawTimer = null;
+    remoteRedrawOwed = false;
+});
 
 
 

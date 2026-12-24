@@ -3085,63 +3085,138 @@ function seedSampleTodosIntoActiveProjectIfEmpty() {
 export { component, restoreFromStorage, notifyUpdateAvailable, updateAllProjectQuestionCounts };
 
 
+// The field a new task is typed into: the empty-state input when the project
+// has no open tasks, otherwise the blank placeholder row's title.
+function findNewTaskField() {
+    const mainListDiv = document.getElementById('mainList');
+    if (!mainListDiv) return null;
+    return mainListDiv.querySelector('#emptyStateInput')
+        || mainListDiv.querySelector('[data-original-blank="true"] #toDoInput');
+}
+
+// A blank row's keystrokes stay out of the model until Enter, so a rebuild has
+// to carry them across itself. Returns null when there is nothing to carry.
+function captureNewTaskDraft() {
+    const field = findNewTaskField();
+    if (!field) return null;
+    const focused = document.activeElement === field;
+    if (!focused && field.value === '') return null;
+    return {
+        focused: focused,
+        value: field.value,
+        start: field.selectionStart,
+        end: field.selectionEnd,
+    };
+}
+
+function restoreNewTaskDraft(draft) {
+    const field = draft && findNewTaskField();
+    if (!field) return;
+    // Focus before the text goes in: the title's focus handler records the
+    // current value as the one to snap back to when the field is left empty.
+    if (draft.focused) field.focus({ preventScroll: true });
+    if (draft.value === '') return;
+    field.value = draft.value;
+    // Arms the row's `+` button, which follows `input`.
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    if (draft.focused) field.setSelectionRange(draft.start, draft.end);
+}
+
+// The name the open project goes by now. A rename made on another device moves
+// the project to a new key while the sidebar still shows the old one; the drawn
+// rows keep their item objects across that, so they identify the project.
+function resolveOpenProjectName(shownName) {
+    const names = listLogic.listProjectsArray();
+    if (!shownName || names.indexOf(shownName) !== -1) return shownName;
+    const row = document.querySelector('#mainList #toDoChild');
+    if (!row || !row.__item) return shownName;
+    return names.find(function(name) {
+        return (listLogic.listItems(name) || []).indexOf(row.__item) !== -1;
+    }) || shownName;
+}
+
+
+// Redraw the sidebar and the open project from what listLogic holds, in place:
+// the open project, the open task with its scroll position, and whatever is
+// typed in the new-task field all survive. Clears the DOM and replays
+// restoreFromStorage so the rebuild is mechanical — same code path as initial
+// load, no special-case "diff and patch" logic to keep in sync with the
+// renderer. Makes no Supabase read. Used after a full re-sync (onHydrate below)
+// and by index.js when a row is pushed from elsewhere.
+export function rebuildFromMemory() {
+    const sideMaDiv = document.getElementById('sideMa');
+    const mainListDiv = document.getElementById('mainList');
+    // Preserve the user's current project across this in-session
+    // re-render. restoreFromStorage's tail otherwise auto-selects the
+    // first project — the right cold-boot default but wrong here, where
+    // the periodic Supabase re-hydrate would snap the view away from the
+    // project being worked in every few minutes. Capture the selection
+    // by name (mirroring how restoreFromStorage addresses projects)
+    // before the sidebar is cleared.
+    let activeProject = '';
+    const selectedRow = document.querySelector('#projChild.selectedProject');
+    if (selectedRow) {
+        const projInput = selectedRow.querySelector('#projInput');
+        activeProject = resolveOpenProjectName(projInput ? (projInput.value || '').trim() : '');
+    }
+    // The rebuild clears the open task's panel; remember it to reopen.
+    const openTodoId = getOpenDetailTodoId();
+    const detailPane = document.getElementById('descDetailPane');
+    const detailScrollTop = detailPane ? detailPane.scrollTop : 0;
+    // On desktop a long description scrolls inside its own field.
+    const openDescInput = document.getElementById('descInput');
+    const descScrollTop = openDescInput ? openDescInput.scrollTop : 0;
+    const listScrollTop = mainListDiv ? mainListDiv.scrollTop : 0;
+    const draft = captureNewTaskDraft();
+    if (sideMaDiv) {
+        while (sideMaDiv.firstChild) sideMaDiv.removeChild(sideMaDiv.firstChild);
+    }
+    if (mainListDiv) {
+        while (mainListDiv.firstChild) mainListDiv.removeChild(mainListDiv.firstChild);
+    }
+    try {
+        restoreFromStorage({ fromSync: true, selectProject: activeProject || undefined });
+        restoreNewTaskDraft(draft);
+    } catch (e) {
+        console.warn('[rebuildFromMemory] re-render failed:', e);
+    }
+    // The rest belongs to the open project, so it applies only while that
+    // project survived the reconcile (otherwise the view fell back to a
+    // different project).
+    if (!activeProject || listLogic.listProjectsArray().indexOf(activeProject) === -1) return;
+    // Hold the list where it was scrolled. The deferred pass undoes the scroll
+    // restoreFromStorage's own deferred focus on the new-task field causes.
+    if (mainListDiv && listScrollTop) {
+        const holdListScroll = function() { mainListDiv.scrollTop = listScrollTop; };
+        holdListScroll();
+        setTimeout(holdListScroll, 0);
+    }
+    // Reopen the same task once its row is rebuilt. reopenDetailForTodoId is a
+    // no-op when the task itself is gone, and never moves keyboard focus.
+    if (openTodoId) {
+        try {
+            reopenDetailForTodoId(openTodoId);
+            if (detailPane) detailPane.scrollTop = detailScrollTop;
+            const descInput = document.getElementById('descInput');
+            if (descInput) descInput.scrollTop = descScrollTop;
+        } catch (e) {
+            console.warn('[rebuildFromMemory] detail reopen failed:', e);
+        }
+    }
+}
+
+
 // Phase 5: one-shot full re-render hook for Supabase hydration. The
 // boot path calls restoreFromStorage off the local cache so the UI
 // has something to show immediately; listLogic.hydrateFromSupabase
 // then reconciles against the backend in the background and
 // dispatches this event when the in-memory tree has been replaced.
-// The listener clears the sidebar + main list DOM and replays
-// restoreFromStorage so the rebuild is mechanical — same code path
-// as initial load, no special-case "diff and patch" logic to keep
-// in sync with the renderer.
 // The webpack entry was collapsed to a single bundle, so main.js's module
 // body evaluates exactly once at boot and this listener registers a single
 // time — no double-eval guard is needed.
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     document.addEventListener('listLogicHydrated', function onHydrate() {
-        const sideMaDiv = document.getElementById('sideMa');
-        const mainListDiv = document.getElementById('mainList');
-        // Preserve the user's current project across this in-session
-        // re-render. restoreFromStorage's tail otherwise auto-selects the
-        // first project — the right cold-boot default but wrong here, where
-        // the periodic Supabase re-hydrate would snap the view away from the
-        // project being worked in every few minutes. Capture the selection
-        // by name (mirroring how restoreFromStorage addresses projects)
-        // before the sidebar is cleared.
-        let activeProject = '';
-        const selectedRow = document.querySelector('#projChild.selectedProject');
-        if (selectedRow) {
-            const projInput = selectedRow.querySelector('#projInput');
-            activeProject = projInput ? (projInput.value || '').trim() : '';
-        }
-        // The rebuild clears the open task's panel; remember it to reopen.
-        const openTodoId = getOpenDetailTodoId();
-        const detailPane = document.getElementById('descDetailPane');
-        const detailScrollTop = detailPane ? detailPane.scrollTop : 0;
-        if (sideMaDiv) {
-            while (sideMaDiv.firstChild) sideMaDiv.removeChild(sideMaDiv.firstChild);
-        }
-        if (mainListDiv) {
-            while (mainListDiv.firstChild) mainListDiv.removeChild(mainListDiv.firstChild);
-        }
-        try {
-            restoreFromStorage({ fromSync: true, selectProject: activeProject || undefined });
-        } catch (e) {
-            console.warn('[listLogicHydrated] re-render failed:', e);
-        }
-        // Reopen the same task once its row is rebuilt — but only while its
-        // project survived the reconcile (otherwise the view fell back to a
-        // different project). reopenDetailForTodoId is a no-op when the task
-        // itself is gone, and never moves keyboard focus.
-        if (openTodoId && activeProject
-            && listLogic.listProjectsArray().indexOf(activeProject) !== -1) {
-            try {
-                reopenDetailForTodoId(openTodoId);
-                if (detailPane) detailPane.scrollTop = detailScrollTop;
-            } catch (e) {
-                console.warn('[listLogicHydrated] detail reopen failed:', e);
-            }
-        }
+        rebuildFromMemory();
         // Warm the inject_targets cache now that the user's session is
         // ready — without it the inject buttons can't tell "no target
         // mapped" from "targets just not loaded yet" and stick on the

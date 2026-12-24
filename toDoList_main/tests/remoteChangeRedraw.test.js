@@ -1,0 +1,279 @@
+// A todo row something other than this tab creates (the Todo sync workflow,
+// another device) used to reach memory over realtime and stop there: nothing
+// redrew, so it stayed off screen until a full reload.
+//
+// Two halves are pinned, because either alone is a silent no-op:
+//   • listLogic's realtime handlers announce a row that appears or disappears
+//     with `listLogicRemoteChange`, and stay quiet about everything else;
+//   • index.js hears it and redraws from memory once per burst, holding the
+//     redraw back while something is being edited.
+//
+// index.js is the entry module, so its boot collaborators are mocked and it is
+// imported once: its document listeners cannot be unregistered.
+
+import { vi } from 'vitest';
+
+const h = vi.hoisted(() => ({ handlers: {}, rebuild: vi.fn(), from: vi.fn() }));
+
+vi.mock('../src/main.js', () => ({
+    component: () => document.createElement('div'),
+    restoreFromStorage: () => false,
+    rebuildFromMemory: (...args) => h.rebuild(...args),
+    notifyUpdateAvailable: () => {},
+    ensureGhostForSession: () => {},
+    releaseGhostForSignOut: () => {},
+}));
+vi.mock('../src/modals.js', () => ({ SW_UPDATE_INITIATOR_KEY: 'todoapp_swUpdateInitiator' }));
+vi.mock('../src/welcomeCarousel.js', () => ({ maybeStartFirstRunCarousel: () => {} }));
+vi.mock('../src/auth.js', () => ({ showAuthModal: () => {}, hideAuthModal: () => {} }));
+vi.mock('../src/migration.js', () => ({
+    maybeMigrateLocalToSupabase: () => Promise.resolve(),
+    maybeSkipFirstRunForCloudUser: () => Promise.resolve(false),
+}));
+vi.mock('../src/viewportHeal.js', () => ({ initViewportHeal: () => {} }));
+vi.mock('../src/supabaseClient.js', () => ({
+    supabase: {
+        auth: {
+            getSession: () => Promise.resolve({ data: { session: null } }),
+            onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+        },
+        from: h.from,
+        removeChannel: () => {},
+        channel: (name) => {
+            const chan = {
+                on: (_evt, _filter, cb) => { h.handlers[name] = cb; return chan; },
+                subscribe: () => chan,
+            };
+            return chan;
+        },
+    },
+}));
+
+const { listLogic } = await import('../src/listLogic.js');
+
+let changes = 0;
+document.addEventListener('listLogicRemoteChange', () => { changes++; });
+
+function todoRow(id, extra) {
+    return Object.assign({
+        id, project_id: 'proj-1', title: 'Row ' + id, description: '', due_date: null,
+        priority: 1, position: 1, completed: false, recurrence: null,
+    }, extra);
+}
+// Realtime hands a DELETE over with an EMPTY `new` object, not a missing one
+// (RealtimeChannel._getPayloadRecords), and an INSERT with an empty `old`.
+const insertTodo = (id, extra) => h.handlers['public:todos']({ eventType: 'INSERT', new: todoRow(id, extra), old: {} });
+const updateTodo = (id, extra) => h.handlers['public:todos']({ eventType: 'UPDATE', new: todoRow(id, extra), old: { id } });
+const deleteTodo = (id) => h.handlers['public:todos']({ eventType: 'DELETE', new: {}, old: { id } });
+const project = (eventType, id, name) => h.handlers['public:projects'](eventType === 'DELETE'
+    ? { eventType, new: {}, old: { id } }
+    : { eventType, new: { id, name, color: null, target_id: null }, old: {} });
+
+const held = (id) => listLogic.listItems('Held').some((i) => i.id === id);
+
+beforeEach(() => {
+    listLogic._reset();
+    listLogic.handleSignOut();
+    listLogic.subscribeToRealtime();
+    project('INSERT', 'proj-1', 'Held');
+    insertTodo('todo-held');
+    changes = 0;
+});
+
+afterEach(() => {
+    listLogic.handleSignOut();
+});
+
+describe('listLogic — realtime handlers announce a row that appears or disappears', () => {
+    it('an INSERT for a held project dispatches once and the item is held', () => {
+        insertTodo('todo-new');
+        expect(changes).toBe(1);
+        expect(held('todo-new')).toBe(true);
+    });
+
+    it('an UPDATE that brings in a row this tab does not hold dispatches once', () => {
+        updateTodo('todo-new');
+        expect(changes).toBe(1);
+        expect(held('todo-new')).toBe(true);
+    });
+
+    it('a DELETE of a held row removes it and dispatches once', () => {
+        deleteTodo('todo-held');
+        expect(changes).toBe(1);
+        expect(held('todo-held')).toBe(false);
+    });
+
+    it('stays quiet for held rows, unknown projects and unknown ids', () => {
+        insertTodo('todo-held');
+        updateTodo('todo-held', { title: 'Retitled elsewhere' });
+        insertTodo('todo-stray', { project_id: 'proj-unknown' });
+        deleteTodo('todo-unknown');
+        expect(changes).toBe(0);
+        // The field edit still reaches memory for the next draw.
+        expect(listLogic.listItems('Held').find((i) => i.id === 'todo-held').tit).toBe('Retitled elsewhere');
+    });
+
+    it('stays quiet for the echo of a delete made in this tab', async () => {
+        const { supabase } = await import('../src/supabaseClient.js');
+        const session = vi.spyOn(supabase.auth, 'getSession')
+            .mockResolvedValue({ data: { session: { user: { id: 'user-1' } } } });
+        const ok = Promise.resolve({ error: null });
+        h.from.mockReturnValue({
+            insert: () => ok,
+            update: () => ({ eq: () => ok }),
+            delete: () => ({ eq: () => ok, in: () => ok }),
+        });
+        try {
+            const item = listLogic.listItems('Held').find((i) => i.id === 'todo-held');
+            item.tit = 'Edited here';
+            listLogic.editToDoItem('Held', item);
+            for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+            updateTodo('todo-held', { title: 'Edited here' });
+
+            listLogic.removeToDoById('todo-held');
+            for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+            deleteTodo('todo-held');
+
+            expect(h.from).toHaveBeenCalled();
+            expect(changes).toBe(0);
+        } finally {
+            session.mockRestore();
+            h.from.mockReset();
+        }
+    });
+
+    it('a project added, renamed or removed dispatches; one changed in place does not', () => {
+        project('INSERT', 'proj-2', 'Second');
+        expect(changes).toBe(1);
+        project('UPDATE', 'proj-2', 'Second');
+        expect(changes).toBe(1);
+        project('UPDATE', 'proj-1', 'Renamed');
+        expect(changes).toBe(2);
+        // The redraw shows the renamed project where it was, not at the bottom.
+        expect(listLogic.listProjectsArray()).toEqual(['Renamed', 'Second']);
+        project('DELETE', 'proj-2');
+        expect(changes).toBe(3);
+        expect(listLogic.listProjectsArray()).toEqual(['Renamed']);
+        project('DELETE', 'proj-2');
+        expect(changes).toBe(3);
+    });
+});
+
+describe('index.js — a remote change redraws from memory', () => {
+    let hydrate;
+
+    beforeAll(async () => {
+        await import('../src/index.js');
+        for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
+    });
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        document.dispatchEvent(new CustomEvent('listLogicHydrated'));
+        h.rebuild.mockReset();
+        hydrate = vi.spyOn(listLogic, 'hydrateFromSupabase').mockResolvedValue(undefined);
+        document.body.innerHTML = '<div id="mainList"><input id="toDoInput"></div>'
+            + '<textarea id="editing"></textarea><input id="other">';
+    });
+
+    afterEach(() => {
+        vi.runOnlyPendingTimers();
+        vi.useRealTimers();
+        hydrate.mockRestore();
+        document.body.innerHTML = '';
+    });
+
+    it('three pushed rows inside 250 ms redraw once, with no Supabase read', () => {
+        insertTodo('a');
+        vi.advanceTimersByTime(100);
+        insertTodo('b');
+        vi.advanceTimersByTime(100);
+        insertTodo('c');
+        expect(h.rebuild).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(1000);
+        expect(h.rebuild).toHaveBeenCalledTimes(1);
+        expect(hydrate).not.toHaveBeenCalled();
+
+        insertTodo('d');
+        vi.advanceTimersByTime(250);
+        expect(h.rebuild).toHaveBeenCalledTimes(2);
+    });
+
+    it('the caret resting in the empty new-task field does not hold the redraw back', () => {
+        document.getElementById('toDoInput').focus();
+        insertTodo('a');
+        vi.advanceTimersByTime(250);
+        expect(h.rebuild).toHaveBeenCalledTimes(1);
+    });
+
+    it('with a textarea focused the redraw waits until focus leaves every editor', () => {
+        const editing = document.getElementById('editing');
+        const other = document.getElementById('other');
+        editing.focus();
+        insertTodo('a');
+        vi.advanceTimersByTime(5000);
+        expect(h.rebuild).not.toHaveBeenCalled();
+
+        // Straight into another field: still editing, still owed.
+        other.focus();
+        vi.advanceTimersByTime(50);
+        expect(h.rebuild).not.toHaveBeenCalled();
+
+        other.blur();
+        expect(h.rebuild).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(0);
+        expect(h.rebuild).toHaveBeenCalledTimes(1);
+
+        // Paid once: later focus changes redraw nothing.
+        other.focus();
+        other.blur();
+        vi.advanceTimersByTime(1000);
+        expect(h.rebuild).toHaveBeenCalledTimes(1);
+    });
+
+    it('a click that ends the edit completes before the redraw replaces its target', () => {
+        const editing = document.getElementById('editing');
+        editing.focus();
+        insertTodo('a');
+        vi.advanceTimersByTime(250);
+
+        document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        editing.blur();
+        vi.advanceTimersByTime(100);
+        expect(h.rebuild).not.toHaveBeenCalled();
+
+        document.body.dispatchEvent(new Event('pointerup', { bubbles: true }));
+        expect(h.rebuild).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(0);
+        expect(h.rebuild).toHaveBeenCalledTimes(1);
+    });
+
+    it('a full re-sync that redraws in the meantime settles the owed redraw', () => {
+        const editing = document.getElementById('editing');
+        editing.focus();
+        insertTodo('a');
+        vi.advanceTimersByTime(250);
+        document.dispatchEvent(new CustomEvent('listLogicHydrated'));
+        editing.blur();
+        vi.advanceTimersByTime(1000);
+        expect(h.rebuild).not.toHaveBeenCalled();
+    });
+
+    it('every catch-up trigger pulls with the caret in the empty new-task field, and none with text in it', () => {
+        const field = document.getElementById('toDoInput');
+        const triggers = [
+            () => document.dispatchEvent(new Event('visibilitychange')),
+            () => window.dispatchEvent(new Event('focus')),
+            () => window.dispatchEvent(new Event('online')),
+            () => document.dispatchEvent(new Event('appLockUnlocked')),
+        ];
+        field.focus();
+        triggers.forEach((fire, i) => {
+            fire();
+            expect(hydrate).toHaveBeenCalledTimes(i + 1);
+        });
+        field.value = 'half-typed';
+        triggers.forEach((fire) => fire());
+        expect(hydrate).toHaveBeenCalledTimes(triggers.length);
+    });
+});
