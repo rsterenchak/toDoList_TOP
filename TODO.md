@@ -531,3 +531,24 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
     - Out of scope: carrying a panel across a redraw; the stats drawer under a row (`#statsSibling`), which a redraw also closes but which holds nothing typed; a due-date popover, context menu or confirm dialog whose row is rebuilt under it; a drag in progress.
   - File: `toDoList_main/src/mobileTaskCreate.js`, `toDoList_main/src/index.js`, `toDoList_main/tests/remoteChangeRedraw.test.js`, `toDoList_main/tests/mobileTaskCreate.test.js`, `toDoList_main/tests/serviceWorkerUpdate.test.js`, `toDoList_main/tests/appLockUnlockRehydrate.test.js`
   <!-- id: 0dff575d-68b6-4016-a678-ad4fb9e4cbb5 -->
+
+- [ ] **[LOW]** Fix a deleted task briefly coming back when its own edits echo late
+  - Type: bug
+  - Description: A task this tab writes to twice or more and then deletes, before those writes have echoed back over realtime, can reappear in the list for a moment. `_selfEchoIds` in `listLogic.js` is a Set, so three writes to one id (update, update, delete) leave a single entry and the first echo uses it up. The second update's echo then reaches `handleTodosRealtime` as if it came from elsewhere. It finds no item with that id, because the task was already removed locally, so it pushes the task back into its project and calls `announceRemoteChange()`, and the list redraws with the task in it. The task goes again when the DELETE echo arrives. On a slow connection the gap is long enough to see, and if the DELETE echo is lost to a dropped socket the task stays until the next re-sync. `handleProjectsRealtime` has the same shape for a project. Expected: an echo for something this tab has just deleted never puts it back.
+    - Behavior:
+      1. Keep a module-level map of the ids this tab deleted, id to the time of the delete, beside `_selfEchoIds`. Record into it where `trackPendingTodoWrite` is called, at the very top of `persistMutation` before its first await, for a `delete` op on `todos` or `projects`, in both the single `payload.id` form and the batched `payload.ids` form. Recording after the awaits, where `noteSelfEcho` runs, would leave a window for an echo to land first.
+      2. In `handleTodosRealtime` and `handleProjectsRealtime`, after the `_selfEchoIds` check, ignore an INSERT or UPDATE whose id is in the map and was deleted less than 30 seconds ago: return before any write to `allProjects`, with no `saveFromRealtime` and no `announceRemoteChange`. DELETE events are handled exactly as now.
+      3. This tab creating the id again clears its entry: an `insert` or `bulkInsert` op naming that id removes it, also at the top of `persistMutation`. The undo toast's re-insert (`insertToDoAt`) goes through there, so an undone delete takes pushed changes again at once.
+      4. Entries older than 30 seconds are dropped whenever the map is written, so it cannot grow. `handleSignOut` and `_reset` clear it.
+      5. `_selfEchoIds` is unchanged: still a Set, still one echo per id.
+    - Acceptance criteria:
+      - Update, update, delete on one task, then its UPDATE, UPDATE and DELETE events in that order: the task is never back in `listLogic.listItems` and no `listLogicRemoteChange` is dispatched.
+      - The same with the DELETE event never arriving: the task stays gone.
+      - Delete, then undo, then an UPDATE event for that id: the event is applied.
+      - An INSERT event for that id more than 30 seconds after the delete is applied.
+      - A project renamed twice and then deleted is not recreated by its late UPDATE event.
+      - INSERT, UPDATE and DELETE events for ids this tab did not delete behave exactly as now, including the `listLogicRemoteChange` announcements PR 1266 added.
+    - Tests: add the cases above to the realtime handler block in `remoteChangeRedraw.test.js`, which already captures the handlers off a mocked `supabase.channel`. Drive the local writes through `listLogic`'s own functions so the map is filled by `persistMutation` and not by the test, and use fake timers for the 30 seconds. The first case must fail before the fix.
+    - Out of scope: making `_selfEchoIds` count echoes per id, the wider fix, which also needs an expiry for writes that never echo; a late UPDATE echo overwriting newer fields on a task that still exists, which is not drawn and is corrected by the last echo; a re-sync that reads the server before a delete has landed.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/remoteChangeRedraw.test.js`
+  <!-- id: d6a41d29-c8f2-4e80-9cd6-8cec14f9970d -->
