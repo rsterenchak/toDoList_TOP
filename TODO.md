@@ -606,3 +606,21 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/style.css`, `toDoList_main/tests/cornerGuardLayers.test.js`
   - Verify: 469x669, 390x844 → /?cornerGuard=show, /
   <!-- id: 3aeb30c0-5129-4c71-bedb-c5cd0c79c009 -->
+
+- [ ] **[LOW]** Keep the main header, Structure and Understanding clear of the corner guard
+  - Type: bug
+  - Description: With the corner guard on, three things outside dialogs still reach into the 76px by 112px box at the top right. `#mobileProjHeader` is about 96px tall, so the filter bar's refresh and sort buttons (36px squares at the right edge) start about 103px from the top, and the status items' signal dots are drawn over their top edge. A long project name in `#mobileProjName` runs under the clock before it is cut off. And `#structureView` and `#understandingView` start their content 48px from the top, while their full-height layers `.tourPlayer--sheet` and `.structureCodeSheet` pad only by the top safe area, which is 0 in that window, so `.tourPlayerClose` and the code sheet's header buttons can sit in the box. Expected: with the guard on, nothing tappable on those surfaces is inside the box; with it off, nothing changes.
+    - Needs: the corner guard entry merged first.
+    - Behavior:
+      1. Every rule sits under `html.cornerGuard`, inside the `max-width: 1023px` block.
+      2. `#mobileProjHeader` gets `padding-right: calc(16px + var(--corner-guard-w))` and `min-height: calc(var(--corner-guard-h) + 4px)`, so the name is cut off before the box and the filter bar starts below it.
+      3. Structure and Understanding: `.structureHeader`, `.structureToolbar`, `.understandingHeader` and `.understandingReaderTop` each add `var(--corner-guard-w)` to their right padding. If any other row of those two views can hold a button above 112px, inset it the same way.
+      4. `.tourPlayer--sheet` and `.structureCodeSheetPanel`: the row that holds the close button adds `var(--corner-guard-w)` to its right padding.
+      5. Check by measuring, not by eye: on `/?cornerGuard=show` at 469x669, read `getBoundingClientRect()` for every `button` and `[role="button"]` in each view and layer, and fix any that overlaps the box.
+    - Acceptance criteria:
+      - `/?cornerGuard=show` at 469x669: the refresh and sort buttons start at 116px or lower; a 40 character project name ends left of the box; no button in Structure, Understanding, the tour player or the code sheet overlaps the box.
+      - Guard off: no computed style differs from today at 390x844 or 1300x900.
+    - Out of scope: the desktop top bar; the tab bar; the running banner.
+  - File: `toDoList_main/src/style.css`
+  - Verify: 469x669, 390x844 → /?cornerGuard=show, /
+  <!-- id: 427b8836-bae7-4aee-bd0b-f3383b2366ef -->
