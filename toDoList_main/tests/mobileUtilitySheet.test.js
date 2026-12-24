@@ -147,7 +147,7 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
     });
 
     describe('#mobileTabBar is unaffected', () => {
-        it('mounts the bar into base with all three destinations', async () => {
+        it('mounts the bar into base with all four destinations, Pipeline first', async () => {
             const api = mount();
             await flushTimers();
             const bar = base.querySelector('#mobileTabBar');
@@ -155,11 +155,12 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             expect(bar).toBe(api.mobileTabBar);
             expect(bar.getAttribute('role')).toBe('tablist');
             const tabs = Array.from(bar.querySelectorAll('.mobileTab[role="tab"]'));
-            expect(tabs.map((t) => t.dataset.view)).toEqual(['projects', 'understanding', 'structure']);
+            expect(tabs.map((t) => t.dataset.view)).toEqual(['pipeline', 'projects', 'understanding', 'structure']);
             expect(tabs.map((t) => t.getAttribute('aria-label')))
-                .toEqual(['Projects', 'Understanding', 'Structure']);
-            expect(tabs[1].id).toBe('mobileTabUnderstanding');
-            expect(tabs[0].querySelector('.mobileTabLabel').textContent).toBe('Stream');
+                .toEqual(['Pipeline', 'Projects', 'Understanding', 'Structure']);
+            expect(tabs[0].id).toBe('mobileTabPipeline');
+            expect(tabs[2].id).toBe('mobileTabUnderstanding');
+            expect(tabs[1].querySelector('.mobileTabLabel').textContent).toBe('Stream');
         });
 
         it('keeps the STREAM working dot and the STRUCTURE no-repo marker', async () => {
@@ -223,12 +224,12 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             document.body.appendChild(row);
         }
 
-        it('is the fourth item: a dialog button with the tabs\' markup, not a tab', () => {
+        it('is the last item: a dialog button with the tabs\' markup, not a tab', () => {
             const api = mount();
             const items = Array.from(api.mobileTabBar.children);
             expect(items.map((el) => el.querySelector('.mobileTabLabel').textContent))
-                .toEqual(['Stream', 'Understanding', 'Structure', 'Runs']);
-            expect(items[3]).toBe(runs());
+                .toEqual(['Pipeline', 'Stream', 'Understanding', 'Structure', 'Runs']);
+            expect(items[4]).toBe(runs());
             expect(runs().classList.contains('mobileTab')).toBe(true);
             expect(runs().querySelector('.mobileTabIcon svg')).not.toBeNull();
             expect(runs().hasAttribute('role')).toBe(false);

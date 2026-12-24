@@ -33,7 +33,7 @@ const RUN_GLYPH = '▶\uFE0E';
 
 const HINT_DEFAULT = '← later · run → · tap the card for the full text';
 const HINT_LOCKED = 'One run per project at a time. Run unlocks when this one lands.';
-const EMPTY_TEXT = 'Nothing waiting. Injected entries show up here.';
+export const EMPTY_TEXT = 'Nothing waiting. Injected entries show up here.';
 
 const ENTRY_TYPES = ['feature', 'bug', 'modify'];
 
@@ -143,20 +143,25 @@ function buildActionButton(modifier, glyph, word, label) {
     return btn;
 }
 
+// The priority and type chips of a parsed entry, or null when it names neither.
+export function buildEntryChips(data) {
+    if (!data.priority && !data.type) return null;
+    const chips = el('div', 'runDeckChips');
+    if (data.priority) chips.appendChild(el('span', 'runDeckChip', data.priority));
+    if (data.type) {
+        const chip = el('span', 'runDeckChip', data.type);
+        if (ENTRY_TYPES.indexOf(data.type) !== -1) chip.classList.add('runDeckChip--' + data.type);
+        chips.appendChild(chip);
+    }
+    return chips;
+}
+
 function buildCard(item) {
     const data = parseDeckCard(item);
     const card = el('div', 'runDeckCard');
 
-    if (data.priority || data.type) {
-        const chips = el('div', 'runDeckChips');
-        if (data.priority) chips.appendChild(el('span', 'runDeckChip', data.priority));
-        if (data.type) {
-            const chip = el('span', 'runDeckChip', data.type);
-            if (ENTRY_TYPES.indexOf(data.type) !== -1) chip.classList.add('runDeckChip--' + data.type);
-            chips.appendChild(chip);
-        }
-        card.appendChild(chips);
-    }
+    const chips = buildEntryChips(data);
+    if (chips) card.appendChild(chips);
 
     card.appendChild(el('div', 'runDeckCardTitle', data.title || 'Untitled entry'));
 

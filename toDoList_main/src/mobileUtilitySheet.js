@@ -56,7 +56,7 @@ export function createMobileUtilitySheet(deps) {
     } = deps;
 
     // ── Persistent bottom tab bar (mobile only) ──
-    // Three destinations — Stream, Understanding and Structure — plus the Runs
+    // Four destinations — Pipeline, Stream, Understanding and Structure — plus the Runs
     // item that opens the assistant sheet, pinned to the bottom of the viewport
     // at ≤1023px. Tapping a tab routes through
     // applyActiveView() so the same code path drives mobile tabs and the
@@ -131,6 +131,14 @@ export function createMobileUtilitySheet(deps) {
         '<path d="M21 5.5 C18 4.5 15 4.5 12 6.5 L12 19.5 C15 17.5 18 17.5 21 18.5 Z"/>' +
         '</svg>';
 
+    // Pipeline — three stacked bars of falling width.
+    const ICON_PIPELINE =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<rect x="3" y="4" width="18" height="4" rx="1.5"/>' +
+        '<rect x="3" y="10" width="13" height="4" rx="1.5"/>' +
+        '<rect x="3" y="16" width="8" height="4" rx="1.5"/>' +
+        '</svg>';
+
     // Runs — a play triangle in a circle.
     const ICON_RUNS =
         '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
@@ -138,16 +146,18 @@ export function createMobileUtilitySheet(deps) {
         '<path d="M10 8.2 L16 12 L10 15.8 Z"/>' +
         '</svg>';
 
-    // Three destinations — Stream, Understanding and Structure. The AGENT tab was retired: the
+    // Four destinations — Pipeline, Stream, Understanding and Structure. The AGENT tab was retired: the
     // Agent board's blocked-on-you states (DRAFTED / STUCK / MOCKUP) now reach
     // the task row's phase badge, so the board is a routed destination reached
     // by tapping those badges rather than a tab. The Agent view stays mounted
     // and fully functional. The 'projects' viewKey (and the 'Projects'
     // aria-label / selectors keyed off it) stay put; only the visible label
     // changes to "Stream".
+    const mobileTabPipeline = buildMobileTab('pipeline', 'Pipeline', ICON_PIPELINE);
     const mobileTabProjects = buildMobileTab('projects', 'Projects', ICON_LIST, 'Stream');
     const mobileTabUnderstanding = buildMobileTab('understanding', 'Understanding', ICON_BOOK);
     const mobileTabStructure = buildMobileTab('structure', 'Structure', ICON_STRUCTURE);
+    mobileTabPipeline.id = 'mobileTabPipeline';
     mobileTabProjects.id = 'mobileTabProjects';
     mobileTabUnderstanding.id = 'mobileTabUnderstanding';
     mobileTabStructure.id = 'mobileTabStructure';
@@ -218,6 +228,7 @@ export function createMobileUtilitySheet(deps) {
     }
 
     // Offline (no-account) mode has no repo to read, so Stream is the only item.
+    if (hasAccount()) mobileTabBar.appendChild(mobileTabPipeline);
     mobileTabBar.appendChild(mobileTabProjects);
     if (hasAccount()) {
         mobileTabBar.appendChild(mobileTabUnderstanding);

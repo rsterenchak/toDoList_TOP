@@ -19,6 +19,10 @@ export const ACCESS_MODE_KEY = 'todoapp_accessMode';
 // Every surface local mode hides. Each entry is a single id or class selector so
 // the CSS block and its test can match them one-to-one.
 export const LOCAL_HIDDEN_SELECTORS = [
+    // PIPELINE — its desktop pill, mobile tab-bar item and view.
+    '#viewPillPipeline',
+    '#mobileTabPipeline',
+    '#pipelineView',
     // UNDERSTANDING / STRUCTURE — desktop pills and mobile tab-bar items.
     '#viewPillUnderstanding',
     '#viewPillStructure',

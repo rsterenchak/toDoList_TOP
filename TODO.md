@@ -625,7 +625,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 469x669, 390x844 → /?cornerGuard=show, /
   <!-- id: 427b8836-bae7-4aee-bd0b-f3383b2366ef -->
 
-- [ ] **[MEDIUM]** Add a Pipeline view as the first view, with the list of entries ready to run
+- [x] **[MEDIUM]** Add a Pipeline view as the first view, with the list of entries ready to run — Completed: 2026-12-24
   - Type: feature
   - Description: The app is used as a pipeline more than as a todo list, but its first view is still Stream, and the entries waiting to run are only reachable through the "▶ N" buttons. Add a fourth top-level view named Pipeline, first on the desktop view pills and first in the phone's bottom bar, that lists the selected project's unrun entries with a Run button on each. This entry builds the view and its Ready section only; later entries add what is running, finished runs and a repos row to the same view.
     - Behavior:

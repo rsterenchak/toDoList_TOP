@@ -5610,6 +5610,122 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
   display: none;
 }
 
+/* ── PIPELINE VIEW ──
+   The selected project's entries ready to run (pipelineView.js). It hides the
+   same Stream chrome as Structure, except the phone's project header, which
+   stays on top. With no project at all, the list's own "create a project" state
+   shows in its place, since the phone hides every other way out there. */
+#pipelineView {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  display: none;
+  padding: 24px 24px 96px;
+  background: var(--bg-base);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  min-width: 0;
+  min-height: 0;
+}
+#mainBar[data-view="pipeline"]:not(:has(.emptyStateNoProjects)) #pipelineView {
+  display: block;
+}
+#mainBar[data-view="pipeline"]:not(:has(.emptyStateNoProjects)) #mainList,
+#mainBar[data-view="pipeline"] #taskFilterBar,
+#mainBar[data-view="pipeline"] #bulkDescActions,
+#mainBar[data-view="pipeline"] #todoMdViewerStrip {
+  display: none;
+}
+
+.pipelineViewColumn {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.pipelineSectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pipelineSectionTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.pipelineRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pipelineRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px;
+  background: var(--bg-row);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+}
+.pipelineRowText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pipelineRowTitle {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.pipelineEmpty {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.pipelineBtn {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.pipelineBtn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.pipelineBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pipelineBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* The run deck button's amber, on the outline and tint. The word stays in the
+   text colour, which amber would wash out in Light. */
+.pipelineBtn--run {
+  border-color: #ffbd5e;
+  background: color-mix(in srgb, #ffbd5e 16%, transparent);
+}
+.pipelineBtn--run:hover:not(:disabled) { background: color-mix(in srgb, #ffbd5e 26%, transparent); }
+
 .understandingHeader {
   flex: 0 0 auto;
   display: flex;
@@ -19091,6 +19207,7 @@ body.row-dragging * { cursor: grabbing !important; }
      <body> in lockstep with #mainBar, so the two can't disagree. The [hidden]
      attribute (set in applyActiveView) plus this display:none guard beats the
      pane's own display:flex above; #descSibling stays mounted inside it. */
+  body[data-view="pipeline"] #mainSec,
   body[data-view="understanding"] #mainSec,
   body[data-view="structure"] #mainSec {
     grid-template-columns: minmax(0, 1fr);
@@ -20124,6 +20241,12 @@ body.row-dragging * { cursor: grabbing !important; }
   .understandingShelf {
     padding-bottom: calc(96px + var(--run-banner-h, 0px));
   }
+  /* Pipeline sits under the project header (row 1), which clears the top itself. */
+  #pipelineView {
+    grid-row: 2 / -1;
+    padding: 16px 16px calc(96px + var(--run-banner-h, 0px));
+  }
+  .pipelineBtn { min-height: 44px; }
   /* Understanding is the topmost chrome on this breakpoint for the same reason. */
   #understandingView {
     padding-top: calc(max(env(safe-area-inset-top, 0px), 24px) + 24px);
@@ -23408,6 +23531,9 @@ body.row-dragging * { cursor: grabbing !important; }
    LOCAL_HIDDEN_SELECTORS in accessMode.js — keep the two identical (a test
    compares them). */
 /* local-hidden:start */
+html[data-access="local"] #viewPillPipeline,
+html[data-access="local"] #mobileTabPipeline,
+html[data-access="local"] #pipelineView,
 html[data-access="local"] #viewPillUnderstanding,
 html[data-access="local"] #viewPillStructure,
 html[data-access="local"] #mobileTabUnderstanding,
@@ -24192,8 +24318,15 @@ body.claudeUnavailable #assistantToggle:hover {
   /* Draw the row in a little too, so an ordinary project name stays whole. */
   #navBar { gap: 6px; }
   #navBar #viewSwitcher { margin-left: 4px; }
-  #navBar .viewPill { padding: 4px 9px; }
   #pipelineBar { margin-left: 2px; }
+}
+/* Four pills beside a running countdown would leave the project name a letter or
+   two here, so they close up. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #navBar .viewPill {
+    padding: 4px 7px;
+    letter-spacing: 0.04em;
+  }
 }
 
 .musicVizBars {
@@ -25630,7 +25763,7 @@ body.claudeUnavailable #assistantToggle:hover {
 /* ══════════════════════════════════════════
    Persistent bottom tab bar (mobile only)
    ──────────────────────────────────────────
-   Two destinations — Projects · Agent — pinned to the
+   Pipeline · Stream · Understanding · Structure · Runs, pinned to the
    bottom of the viewport at ≤1023px. Hidden on desktop. The bar shares
    --mobile-tab-h with the bottom sheet so the IDLE nub, PEEK strip, and
    swipe-zone all stack directly above the tabs without per-element
@@ -25769,6 +25902,7 @@ body.claudeUnavailable #assistantToggle:hover {
      baseline doesn't shift when the active tab changes. */
   .mobileTab {
     flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -25865,6 +25999,10 @@ body.claudeUnavailable #assistantToggle:hover {
   .mobileTabIcon svg { display: block; }
 
   .mobileTabLabel {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 9px;
     line-height: 1.1;
     letter-spacing: 0.08em;
