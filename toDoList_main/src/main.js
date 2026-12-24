@@ -537,7 +537,7 @@ function component() {
     nav.appendChild(settingsToggle);
 
     // Header arrow-key navigation. ArrowLeft / ArrowRight walk focus
-    // across the header controls (sidebarToggle → viewPillProjects
+    // across the header controls (sidebarToggle → the view pills
     // → the pipeline chips → pomodoroToggle → musicToggle → focusModeToggle
     // → spendToggle → assistantToggle → settingsToggle)
     // so keyboard users can flow across the chrome without tabbing. The
@@ -554,7 +554,10 @@ function component() {
         // The Ready chip is disabled at zero and can't take focus, so it is skipped.
         const chips = Array.from(nav.querySelectorAll('.pipelineChip:not(:disabled)'));
         const order = [sidebarToggle, viewPillProjects, ...chips, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle];
-        const idx = order.indexOf(e.target);
+        // viewPillProjects holds the whole view switcher's place in the order. A key
+        // only gets here from a pill at the end it is leaving by.
+        const from = e.target.closest('#viewSwitcher .viewPill') ? viewPillProjects : e.target;
+        const idx = order.indexOf(from);
         if (idx === -1) return;
         const nextIdx = e.key === 'ArrowRight' ? idx + 1 : idx - 1;
         let nextBtn = order[nextIdx];
@@ -562,8 +565,8 @@ function component() {
         // The view switcher is one internally-navigable group in this chain, not
         // a fixed tab stop: entering it from either neighbour lands on the pill
         // that currently owns the roving tabindex (the active view's pill), and
-        // the switcher's own ArrowLeft/Right handler then cycles among the three
-        // pills with wraparound. Fall back to the Projects pill if the roving
+        // the switcher's own ArrowLeft/Right handler then walks the pills until
+        // focus leaves by either end. Fall back to the Projects pill if the roving
         // marker is somehow absent.
         if (nextBtn === viewPillProjects) {
             nextBtn = document.querySelector('#viewSwitcher .viewPill[tabindex="0"]') || viewPillProjects;
@@ -1166,12 +1169,12 @@ function component() {
     // pills. The switcher is an ARIA tablist, so exactly one pill is in the Tab
     // order at a time (tabindex 0) while the others are tabindex -1; ArrowLeft /
     // ArrowRight move focus among them and hand the roving 0 to the newly-focused
-    // pill. Movement wraps: ArrowRight on the last pill (STRUCTURE) lands on the
-    // first (STREAM) and ArrowLeft on the first lands on the last. The active
-    // pill's tabindex is kept in sync by applyActiveView; the baseline below just
-    // seeds the pre-restore state (PROJECTS is the default view).
+    // pill. At either end the key is left to the header-wide nav walk, which
+    // carries on along the top bar. The active pill's tabindex is kept in sync by
+    // applyActiveView; the baseline below just seeds the pre-restore state
+    // (PROJECTS is the default view).
     //
-    // This takes priority over the header-wide nav ArrowLeft/Right walk: the
+    // Between pills this takes priority over that header-wide walk: the
     // handler stopPropagation()s so neither the document-level cross-pane
     // handler (which would yank focus into the task pane in Projects view) nor
     // any ancestor listener also fires. Enter/Space activation is left to native

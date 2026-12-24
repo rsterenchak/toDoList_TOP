@@ -11,12 +11,13 @@ function read(relative) {
 }
 
 // Pins the contract for roving-tabindex ArrowLeft/ArrowRight navigation across
-// the two view-switcher pills (STREAM / STRUCTURE). The pills form an ARIA
-// tablist: exactly one is in the Tab order (tabindex 0) while the other is
-// tabindex -1, and Left/Right cycle among them WITH wraparound (Right on
-// STRUCTURE lands on STREAM; Left on STREAM lands on STRUCTURE). This must take
-// priority over the header-wide nav Left/Right walk, so the handler stops
-// propagation. Enter/Space activation is left to native <button> behaviour.
+// the view-switcher pills (STREAM / UNDERSTANDING / STRUCTURE). The pills form an
+// ARIA tablist: exactly one is in the Tab order (tabindex 0) while the others are
+// tabindex -1, and Left/Right move among them WITHOUT wraparound: Right on
+// STRUCTURE and Left on STREAM are left for the header-wide nav walk, which
+// carries on along the top bar. Between pills the handler stops propagation, so
+// that walk never also moves focus. Enter/Space activation is left to native
+// <button> behaviour.
 describe('view-switcher roving-tabindex arrow-key navigation', () => {
     const main = read('main.js');
     // viewSwitcherArrowNav / focusViewPillAt were extracted into viewSwitcher.js
@@ -96,21 +97,7 @@ describe('view-switcher roving-tabindex arrow-key navigation', () => {
         expect(body).toMatch(/===\s*-1/);
     });
 
-    it('the arrow-nav handler wraps around both ends via modulo of the pill count', () => {
-        const body = extractNamedFn('viewSwitcherArrowNav', viewSwitcher);
-        // Wraparound is the defining behavior: Right on the last pill returns to
-        // the first and Left on the first jumps to the last. A modulo over the
-        // pill-count length (guarded with + len so a -1 index normalises) is the
-        // canonical clamp-free wrap; a plain "< 0 || >= length → return" gate
-        // would instead stop at the ends, which this test rejects.
-        expect(body).toMatch(/%/);
-        expect(body).toMatch(/\.length/);
-        // Must not early-return the out-of-range index (that would be clamping,
-        // not wrapping).
-        expect(body).not.toMatch(/nextIdx\s*<\s*0/);
-    });
-
-    it('the arrow-nav handler takes priority over the header walk by stopping propagation', () => {
+    it('between pills, the arrow-nav handler takes priority over the header walk by stopping propagation', () => {
         const body = extractNamedFn('viewSwitcherArrowNav', viewSwitcher);
         // Without stopPropagation the document-level cross-pane ArrowLeft/Right
         // handler would also fire in Projects view and yank focus into the task
@@ -149,46 +136,57 @@ describe('view-switcher roving-tabindex arrow-key navigation', () => {
     });
 });
 
-// Behavioural check of the arrow walk across three pills: Right from the last
-// wraps to the first, Left from the first wraps to the last, and the middle pill
-// is reachable in both directions.
+// Behavioural check of the arrow walk across three pills: the middle pill is
+// reachable in both directions, and at either end the key is handed on untouched.
 describe('view-switcher arrow walk across three pills', () => {
     let pills;
-    let nav;
+    let handedOn;
+
     beforeEach(() => {
         document.body.innerHTML = '';
+        const bar = document.createElement('div');
+        document.body.appendChild(bar);
         pills = ['viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'].map((id, i) => {
             const b = document.createElement('button');
             b.id = id;
             b.setAttribute('tabindex', i === 0 ? '0' : '-1');
-            document.body.appendChild(b);
+            bar.appendChild(b);
             return b;
         });
-        nav = createViewSwitcher({ viewSwitcherPills: pills }).viewSwitcherArrowNav;
+        const nav = createViewSwitcher({ viewSwitcherPills: pills }).viewSwitcherArrowNav;
         pills.forEach((p) => p.addEventListener('keydown', nav));
+        // Stands in for the #navBar handler: whatever arrives here was handed on.
+        handedOn = [];
+        bar.addEventListener('keydown', (e) => handedOn.push([e.target.id, e.key, e.defaultPrevented]));
     });
 
-    function press(el, key) {
-        el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    function press(key) {
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        return document.activeElement.id;
     }
+    const tabStops = () => pills.map((p) => p.getAttribute('tabindex'));
 
-    it('ArrowRight walks STREAM → UNDERSTANDING → STRUCTURE → STREAM', () => {
+    it('ArrowRight walks STREAM → UNDERSTANDING → STRUCTURE, then hands the key on', () => {
         pills[0].focus();
-        press(pills[0], 'ArrowRight');
-        expect(document.activeElement).toBe(pills[1]);
-        press(pills[1], 'ArrowRight');
-        expect(document.activeElement).toBe(pills[2]);
-        press(pills[2], 'ArrowRight');
-        expect(document.activeElement).toBe(pills[0]);
-        expect(pills.map((p) => p.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+        expect(press('ArrowRight')).toBe('viewPillUnderstanding');
+        expect(press('ArrowRight')).toBe('viewPillStructure');
+        expect(tabStops()).toEqual(['-1', '-1', '0']);
+        expect(handedOn).toEqual([]);
+
+        expect(press('ArrowRight')).toBe('viewPillStructure');
+        expect(handedOn).toEqual([['viewPillStructure', 'ArrowRight', false]]);
+        expect(tabStops()).toEqual(['-1', '-1', '0']);
     });
 
-    it('ArrowLeft from STREAM wraps to STRUCTURE, then lands on UNDERSTANDING', () => {
-        pills[0].focus();
-        press(pills[0], 'ArrowLeft');
-        expect(document.activeElement).toBe(pills[2]);
-        press(pills[2], 'ArrowLeft');
-        expect(document.activeElement).toBe(pills[1]);
-        expect(pills.map((p) => p.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+    it('ArrowLeft walks STRUCTURE → UNDERSTANDING → STREAM, then hands the key on', () => {
+        pills[2].focus();
+        expect(press('ArrowLeft')).toBe('viewPillUnderstanding');
+        expect(press('ArrowLeft')).toBe('viewPillProjects');
+        expect(tabStops()).toEqual(['0', '-1', '-1']);
+        expect(handedOn).toEqual([]);
+
+        expect(press('ArrowLeft')).toBe('viewPillProjects');
+        expect(handedOn).toEqual([['viewPillProjects', 'ArrowLeft', false]]);
+        expect(tabStops()).toEqual(['0', '-1', '-1']);
     });
 });
