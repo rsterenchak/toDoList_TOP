@@ -13,6 +13,7 @@ import {
     createDrawerActionRow,
     buildShowCompletedToggle,
     buildThemeSelectorRow,
+    buildCornerGuardRow,
     buildAppLockToggle,
 } from './drawerRows.js';
 import { paintAboutVersionUpdateCue } from './aboutVersionCue.js';
@@ -126,6 +127,7 @@ export function createSettingsModal({
         appearanceHeading.textContent = 'Appearance';
         appearanceSection.appendChild(appearanceHeading);
         appearanceSection.appendChild(buildThemeSelectorRow().row);
+        appearanceSection.appendChild(buildCornerGuardRow().row);
         appearanceSection.appendChild(buildCompanionToggle().row);
         // App lock (PIN) — mobile counterpart to the settings-menu row. The
         // row reports ON/OFF but opens the PIN setup dialog on tap, which

@@ -5,7 +5,13 @@
 // (prefs, theme, and companion state) are imported here directly, and
 // buildCompanionToggle takes applyCompanionGhostPreference as a parameter
 // because that helper is local to main.js and cannot be imported here.
-import { isCompletedSectionOpen, setCompletedSectionOpen } from './prefs.js';
+import {
+    isCompletedSectionOpen,
+    setCompletedSectionOpen,
+    getCornerGuardPref,
+    setCornerGuardPref,
+} from './prefs.js';
+import { applyCornerGuard } from './cornerGuard.js';
 import { THEMES, getCurrentTheme, switchTheme } from './theme.js';
 import {
     isCompanionEnabled,
@@ -147,6 +153,50 @@ export function buildThemeSelectorRow() {
         const current = getCurrentTheme();
         segs.forEach(function(seg) {
             const on = seg.dataset.theme === current;
+            seg.classList.toggle('selected', on);
+            seg.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+    }
+    row.appendChild(labelEl);
+    row.appendChild(control);
+    refresh();
+    return { row: row, refresh: refresh };
+}
+
+// Corner spacing — Auto / On / Off for the corner guard (cornerGuard.js), in the
+// same segmented radiogroup chrome as the Theme row. A choice is saved and
+// applied at once.
+export function buildCornerGuardRow() {
+    const labels = { auto: 'Auto', on: 'On', off: 'Off' };
+    const row = document.createElement('div');
+    row.className = 'drawerThemeRow';
+    const labelEl = document.createElement('span');
+    labelEl.className = 'drawerToggleLabel';
+    labelEl.id = 'drawerCornerGuardLabel';
+    labelEl.textContent = 'Corner spacing';
+    const control = document.createElement('div');
+    control.className = 'drawerThemeControl drawerCornerGuardControl';
+    control.setAttribute('role', 'radiogroup');
+    control.setAttribute('aria-labelledby', 'drawerCornerGuardLabel');
+    const segs = Object.keys(labels).map(function(pref) {
+        const seg = document.createElement('button');
+        seg.type = 'button';
+        seg.className = 'drawerThemeSeg';
+        seg.setAttribute('role', 'radio');
+        seg.dataset.cornerGuard = pref;
+        seg.textContent = labels[pref];
+        seg.addEventListener('click', function() {
+            setCornerGuardPref(pref);
+            applyCornerGuard();
+            refresh();
+        });
+        control.appendChild(seg);
+        return seg;
+    });
+    function refresh() {
+        const current = getCornerGuardPref();
+        segs.forEach(function(seg) {
+            const on = seg.dataset.cornerGuard === current;
             seg.classList.toggle('selected', on);
             seg.setAttribute('aria-checked', on ? 'true' : 'false');
         });

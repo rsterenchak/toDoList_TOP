@@ -1,0 +1,199 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+// Cover for the corner guard: when it turns on, that <html> follows the window,
+// the saved preference and the URL flag, and that with it off the stylesheet
+// resolves to a guard box of zero size.
+
+const css = readFileSync(resolve(__dirname, '../src/style.css'), 'utf8');
+
+let topInset = 0;
+let registered = [];
+
+vi.mock('../src/viewport.js', async (importOriginal) => ({
+    ...(await importOriginal()),
+    readSafeAreaInsets: () => (topInset === null
+        ? null
+        : { top: topInset, right: 0, bottom: 0, left: 0 }),
+}));
+
+function setWindow({ width, height, standalone, search = '' }) {
+    window.innerWidth = width;
+    window.innerHeight = height;
+    Object.defineProperty(window.navigator, 'standalone', { configurable: true, value: standalone });
+    window.history.replaceState(null, '', '/' + search);
+}
+
+// Fresh module state per test; the URL flag is remembered from init. The rows
+// are imported from the same registry so both share one cornerGuard instance.
+async function start() {
+    vi.resetModules();
+    const guard = await import('../src/cornerGuard.js');
+    const rows = await import('../src/drawerRows.js');
+    guard.initCornerGuard();
+    return { guard, rows };
+}
+
+const root = document.documentElement;
+const guarded = () => root.classList.contains('cornerGuard');
+const shown = () => root.classList.contains('cornerGuardShow');
+
+beforeEach(() => {
+    topInset = 0;
+    registered = [];
+    localStorage.clear();
+    root.className = '';
+    const add = window.addEventListener.bind(window);
+    vi.spyOn(window, 'addEventListener').mockImplementation((type, fn, opts) => {
+        registered.push([type, fn, opts]);
+        add(type, fn, opts);
+    });
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+    registered.forEach(([type, fn, opts]) => window.removeEventListener(type, fn, opts));
+    setWindow({ width: 1024, height: 768, standalone: undefined });
+    root.className = '';
+});
+
+describe('shouldGuard', () => {
+    let shouldGuard;
+    beforeEach(async () => {
+        ({ shouldGuard } = await import('../src/cornerGuard.js'));
+    });
+
+    const base = {
+        pref: 'auto', urlFlag: null, iosStandalone: true, width: 469, height: 669, topInset: 0,
+    };
+
+    it.each([
+        ['a normal iPhone in portrait', { width: 430, height: 932, topInset: 59 }, false],
+        ['a normal iPhone in landscape', { width: 932, height: 430 }, false],
+        ['a foldable in Split View', {}, true],
+        ['a foldable across the inner display', { width: 951, height: 669 }, true],
+        ['an unreadable inset', { topInset: null }, true],
+        ['an iPad window with a status bar inset', { width: 507, height: 1180, topInset: 24 }, false],
+        ['an inset right at the status bar height', { topInset: 20 }, false],
+        ['not installed', { iosStandalone: false }, false],
+        ['the narrowest guarded width', { width: 440 }, true],
+        ['just under it', { width: 439 }, false],
+        ['the widest guarded width', { width: 1023 }, true],
+        ['desktop width', { width: 1024 }, false],
+        ['the shortest guarded height', { height: 600 }, true],
+        ['just under it', { height: 599 }, false],
+    ])('auto: %s', (_name, over, expected) => {
+        expect(shouldGuard({ ...base, ...over })).toBe(expected);
+    });
+
+    it('on and off win over the window', () => {
+        const desktop = { iosStandalone: false, width: 1300, height: 900 };
+        expect(shouldGuard({ ...base, ...desktop, pref: 'on' })).toBe(true);
+        expect(shouldGuard({ ...base, pref: 'off' })).toBe(false);
+    });
+
+    it('the URL flag wins over the preference', () => {
+        expect(shouldGuard({ ...base, pref: 'off', urlFlag: 'show' })).toBe(true);
+        expect(shouldGuard({ ...base, pref: 'on', urlFlag: 'off' })).toBe(false);
+    });
+});
+
+describe('initCornerGuard', () => {
+    it.each(['resize', 'orientationchange'])('follows the window on %s', async (event) => {
+        setWindow({ width: 430, height: 932, standalone: true });
+        await start();
+        expect(guarded()).toBe(false);
+
+        setWindow({ width: 469, height: 669, standalone: true });
+        window.dispatchEvent(new Event(event));
+        expect(guarded()).toBe(true);
+        expect(shown()).toBe(false);
+
+        setWindow({ width: 430, height: 932, standalone: true });
+        window.dispatchEvent(new Event(event));
+        expect(guarded()).toBe(false);
+    });
+
+    it('reads the live top inset', async () => {
+        topInset = 24;
+        setWindow({ width: 507, height: 1180, standalone: true });
+        await start();
+        expect(guarded()).toBe(false);
+    });
+
+    it('stays off in a browser tab', async () => {
+        setWindow({ width: 469, height: 669, standalone: false });
+        await start();
+        expect(guarded()).toBe(false);
+    });
+
+    it('?cornerGuard=show forces it on with the stand-in, without saving', async () => {
+        localStorage.setItem('todoapp_cornerGuard', 'off');
+        setWindow({ width: 1300, height: 900, search: '?cornerGuard=show' });
+        await start();
+        expect(guarded()).toBe(true);
+        expect(shown()).toBe(true);
+        expect(localStorage.getItem('todoapp_cornerGuard')).toBe('off');
+
+        // The flag outlives a later rewrite of the address bar.
+        setWindow({ width: 1300, height: 900 });
+        window.dispatchEvent(new Event('resize'));
+        expect(guarded()).toBe(true);
+    });
+
+    it('?cornerGuard=off forces it off', async () => {
+        localStorage.setItem('todoapp_cornerGuard', 'on');
+        setWindow({ width: 469, height: 669, standalone: true, search: '?cornerGuard=off' });
+        await start();
+        expect(guarded()).toBe(false);
+        expect(shown()).toBe(false);
+    });
+});
+
+describe('the Corner spacing setting', () => {
+    it('defaults to Auto, saves a choice and applies it at once', async () => {
+        setWindow({ width: 390, height: 844, standalone: true });
+        const { rows } = await start();
+        const { row } = rows.buildCornerGuardRow();
+        const segs = Array.from(row.querySelectorAll('[role="radiogroup"] [role="radio"]'));
+        const checked = () => segs.filter((s) => s.getAttribute('aria-checked') === 'true')
+            .map((s) => s.textContent);
+        expect(segs.map((s) => s.textContent)).toEqual(['Auto', 'On', 'Off']);
+        expect(checked()).toEqual(['Auto']);
+
+        segs[1].click();
+        expect(guarded()).toBe(true);
+        expect(localStorage.getItem('todoapp_cornerGuard')).toBe('on');
+        expect(checked()).toEqual(['On']);
+
+        segs[2].click();
+        expect(guarded()).toBe(false);
+        expect(localStorage.getItem('todoapp_cornerGuard')).toBe('off');
+
+        segs[0].click();
+        expect(guarded()).toBe(false);
+        expect(localStorage.getItem('todoapp_cornerGuard')).toBe('auto');
+    });
+
+    it('reads an unknown stored value as auto', async () => {
+        localStorage.setItem('todoapp_cornerGuard', 'sideways');
+        const { getCornerGuardPref } = await import('../src/prefs.js');
+        expect(getCornerGuardPref()).toBe('auto');
+    });
+});
+
+describe('style.css', () => {
+    it(':root sizes the guard at zero and only html.cornerGuard raises it', () => {
+        const rootRule = css.match(/^:root \{[\s\S]*?^\}/m)[0];
+        expect(rootRule).toMatch(/--corner-guard-w:\s*0px;/);
+        expect(rootRule).toMatch(/--corner-guard-h:\s*0px;/);
+
+        const onRule = css.match(/^html\.cornerGuard \{[\s\S]*?^\}/m)[0];
+        expect(onRule).toMatch(/--corner-guard-w:\s*76px;/);
+        expect(onRule).toMatch(/--corner-guard-h:\s*112px;/);
+
+        expect(css.match(/--corner-guard-w:/g)).toHaveLength(2);
+        expect(css.match(/--corner-guard-h:/g)).toHaveLength(2);
+    });
+});
