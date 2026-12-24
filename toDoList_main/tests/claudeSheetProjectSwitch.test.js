@@ -7,8 +7,12 @@ import {
     syncClaudeSheetForProject,
     isClaudeUnavailable,
     isClaudeSheetOpen,
+    openAssistantOnRuns,
+    closeClaudeSheet,
+    showClaudeUnavailableTooltip,
     CLAUDE_UNAVAILABLE_MSG,
 } from '../src/claudeSheet.js';
+import { createMobileUtilitySheet } from '../src/mobileUtilitySheet.js';
 import { initInjectConfig } from '../src/inject.js';
 import { listLogic } from '../src/listLogic.js';
 import { isChatPaneCollapsed, setChatPaneCollapsed } from '../src/prefs.js';
@@ -134,16 +138,31 @@ describe('syncClaudeSheetForProject — auto-expand/collapse chat pane on projec
 
 // A project with no routed repo must present the assistant's entry points as
 // visible-but-inert: one `claudeUnavailable` body flag drives the dimmed CSS on
-// the launcher and expand tab, flips their aria-disabled, and makes a tap a
+// the bottom bar's Runs item and the expand tab, flips their aria-disabled, and makes a tap a
 // no-op-plus-tooltip instead of opening a chat against the wrong repo. The flag
 // clears the moment a repo-backed project becomes active.
 describe('syncClaudeSheetForProject — gate the assistant off with no repo', () => {
+    let routedViews;
+
     beforeEach(() => {
         localStorage.clear();
         document.body.innerHTML = '';
         document.body.className = '';
         listLogic._reset();
         mountClaudeSheet(document.body);
+        routedViews = [];
+        const main1 = document.createElement('div');
+        createMobileUtilitySheet({
+            base: document.body,
+            main1,
+            mainList: main1,
+            applyActiveView(viewKey) { routedViews.push(viewKey); },
+            openAssistantOnRuns,
+            closeAssistant: closeClaudeSheet,
+            isAssistantOpen: isClaudeSheetOpen,
+            isAssistantUnavailable: isClaudeUnavailable,
+            showAssistantUnavailable: showClaudeUnavailableTooltip,
+        });
     });
 
     it('sets the claudeUnavailable flag when the project has no repo', () => {
@@ -176,52 +195,65 @@ describe('syncClaudeSheetForProject — gate the assistant off with no repo', ()
         expect(isClaudeUnavailable()).toBe(true);
     });
 
-    it('marks the launcher aria-disabled with an explanatory title when unavailable', () => {
+    it('marks the Runs item aria-disabled with an explanatory title when unavailable', () => {
         setInjectConfigured(true);
         seedProject('NoRepo', null);
 
         syncClaudeSheetForProject('NoRepo');
-        const launcher = document.getElementById('claudeLauncher');
-        expect(launcher.getAttribute('aria-disabled')).toBe('true');
-        expect(launcher.getAttribute('title')).toBe(CLAUDE_UNAVAILABLE_MSG);
+        const item = document.getElementById('mobileTabRuns');
+        expect(item.getAttribute('aria-disabled')).toBe('true');
+        expect(item.getAttribute('title')).toBe(CLAUDE_UNAVAILABLE_MSG);
     });
 
-    it('restores the launcher when a repo is routed', () => {
+    it('restores the Runs item when a repo is routed', () => {
         setInjectConfigured(true);
         seedProject('NoRepo', null);
         seedProject('Repo', 'tgt-1');
 
         syncClaudeSheetForProject('NoRepo');
         syncClaudeSheetForProject('Repo');
-        const launcher = document.getElementById('claudeLauncher');
-        expect(launcher.hasAttribute('aria-disabled')).toBe(false);
-        // Original launcher title is restored, not the unavailable message.
-        expect(launcher.getAttribute('title')).toBe('Claude');
+        const item = document.getElementById('mobileTabRuns');
+        expect(item.hasAttribute('aria-disabled')).toBe(false);
+        // The item had no title of its own, so the unavailable one is dropped.
+        expect(item.hasAttribute('title')).toBe(false);
     });
 
-    it('tapping the launcher while unavailable is a no-op that shows a tooltip', () => {
+    it('tapping the Runs item while unavailable opens nothing and shows a tooltip above the bar', () => {
         setInjectConfigured(true);
         seedProject('NoRepo', null);
 
         syncClaudeSheetForProject('NoRepo');
-        const launcher = document.getElementById('claudeLauncher');
-        launcher.click();
+        document.getElementById('mobileTabRuns').click();
 
         expect(isClaudeSheetOpen()).toBe(false);
         const tip = document.querySelector('.claudeUnavailableTooltip');
         expect(tip).not.toBeNull();
         expect(tip.textContent).toBe(CLAUDE_UNAVAILABLE_MSG);
+        // Anchored by its bottom edge, so it covers none of the bar's own tabs.
+        expect(tip.style.bottom).not.toBe('');
+        expect(tip.style.top).toBe('');
     });
 
-    it('tapping the launcher opens the sheet once a repo is routed', () => {
+    it('tapping the Runs item opens the sheet on Runs, and again closes it', () => {
         setInjectConfigured(true);
         seedProject('Repo', 'tgt-1');
-
-        syncClaudeSheetForProject('Repo');
-        const launcher = document.getElementById('claudeLauncher');
-        launcher.click();
-
-        expect(isClaudeSheetOpen()).toBe(true);
+        const originalWidth = window.innerWidth;
+        window.innerWidth = 390;
+        try {
+            syncClaudeSheetForProject('Repo');
+            document.getElementById('claudeTabChat').click();
+            const item = document.getElementById('mobileTabRuns');
+            item.click();
+            expect(isClaudeSheetOpen()).toBe(true);
+            expect(document.getElementById('claudeSheet').getAttribute('data-tab')).toBe('runs');
+            expect(item.getAttribute('aria-expanded')).toBe('true');
+            item.click();
+            expect(isClaudeSheetOpen()).toBe(false);
+            expect(item.getAttribute('aria-expanded')).toBe('false');
+            expect(routedViews).toEqual([]);
+        } finally {
+            window.innerWidth = originalWidth;
+        }
     });
 });
 

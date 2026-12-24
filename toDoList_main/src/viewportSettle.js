@@ -1,19 +1,19 @@
-// Hides the mobile tab bar and Claude FAB while an iOS standalone launch's viewport is still growing to full height.
+// Hides the mobile tab bar while an iOS standalone launch's viewport is still growing to full height.
 //
 // ── IOS STANDALONE LAUNCH SETTLE ──
 //
 // On launch the installed iOS PWA paints its first frames into a layout
 // viewport that starts ~53px short and then grows to the full screen over the
-// next couple of seconds. Everything bottom-anchored with `position: fixed` —
-// `#mobileTabBar` and `#claudeLauncher` — rides that growth, so the bar and
-// FAB visibly slide down while the rest of the shell holds still.
+// next couple of seconds. `#mobileTabBar`, bottom-anchored with
+// `position: fixed`, rides that growth, so the bar visibly slides down while the
+// rest of the shell holds still.
 //
 // The growth is the platform's own, not a bug this app can correct (and the
 // root-scrollability probe in `style.css` that is likely behind it stays — it
 // is the vaccine against the keyboard shrink). So the settle is MASKED instead
-// of fought: while the viewport is short, `body.viewportSettling` makes the two
-// elements transparent, and once it reaches full height the class comes off
-// and they fade in at their final position. A launch that is already full
+// of fought: while the viewport is short, `body.viewportSettling` makes the bar
+// transparent, and once it reaches full height the class comes off and it fades
+// in at its final position. A launch that is already full
 // height never sets the class, so unaffected launches never hide the nav.
 //
 // Gating and the truth test match `viewportHeal.js`: standalone only, mobile

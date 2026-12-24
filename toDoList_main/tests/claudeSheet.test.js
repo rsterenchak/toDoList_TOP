@@ -7,6 +7,7 @@ import {
     openClaudeSheet,
     closeClaudeSheet,
     isClaudeSheetOpen,
+    openAssistantOnRuns,
     syncClaudeSheetForProject,
     extractDraftedEntry,
     extractInspectDirective,
@@ -25,6 +26,7 @@ import {
 import { initInjectConfig, refreshShippedMarkers } from '../src/inject.js';
 import { listLogic } from '../src/listLogic.js';
 import { notifyUpdateAvailable } from '../src/modals.js';
+import { getAssistantTab } from '../src/prefs.js';
 
 // The chat workspace menu projects its repo list from the user's Inject targets
 // (the `inject_targets` Supabase table, cached in inject.js) rather than the
@@ -92,62 +94,81 @@ function read(relative) {
     return readFileSync(resolve(srcDir, relative), 'utf8');
 }
 
-// The Claude assistant SHELL: a `⋯` launcher (replacing the old help `?` FAB)
-// that opens a bottom sheet on mobile and a docked right-hand panel on wider
-// viewports, with a RUNS | CHAT toggle, an inert Chat composer, and a Runs
-// empty state with a "+ New" affordance. No chat / inject / run logic yet.
-describe('Claude sheet shell + launcher', () => {
-    let handles;
+// The Claude assistant SHELL: a bottom sheet on mobile (opened from the tab bar's
+// Runs item) and a docked right-hand pane on wider viewports, with a RUNS | CHAT
+// toggle, a Chat composer, and a Runs empty state with a "+ New" affordance.
+describe('Claude sheet shell', () => {
+    let runsItem;
 
     beforeEach(() => {
         document.body.innerHTML = '';
         localStorage.removeItem('todoapp_assistantTab');
-        handles = mountClaudeSheet(document.body);
+        mountClaudeSheet(document.body);
+        runsItem = document.createElement('button');
+        runsItem.id = 'mobileTabRuns';
+        runsItem.setAttribute('aria-expanded', 'false');
+        document.body.appendChild(runsItem);
     });
 
-    it('mounts the launcher, sheet, and backdrop into the parent', () => {
-        const launcher = document.getElementById('claudeLauncher');
-        const sheet = document.getElementById('claudeSheet');
-        const backdrop = document.getElementById('claudeSheetBackdrop');
-        expect(launcher).toBeTruthy();
-        expect(sheet).toBeTruthy();
-        expect(backdrop).toBeTruthy();
-        expect(handles.launcher).toBe(launcher);
-    });
-
-    it('gives the launcher a `✦` glyph and dialog aria metadata', () => {
-        const launcher = document.getElementById('claudeLauncher');
-        expect(launcher.textContent).toBe('✦');
-        expect(launcher.getAttribute('aria-haspopup')).toBe('dialog');
-        expect(launcher.getAttribute('aria-label')).toBe('Open Claude assistant');
-        expect(launcher.getAttribute('aria-expanded')).toBe('false');
-    });
-
-    it('starts closed and the launcher click toggles it open then closed', () => {
-        const launcher = document.getElementById('claudeLauncher');
-        expect(isClaudeSheetOpen()).toBe(false);
-        launcher.click();
-        expect(isClaudeSheetOpen()).toBe(true);
-        launcher.click();
+    it('mounts the sheet and backdrop into the parent, and no floating launcher', () => {
+        expect(document.getElementById('claudeSheet')).toBeTruthy();
+        expect(document.getElementById('claudeSheetBackdrop')).toBeTruthy();
+        expect(document.getElementById('claudeLauncher')).toBeNull();
         expect(isClaudeSheetOpen()).toBe(false);
     });
 
-    it('open/close drive the sheet class, aria-hidden, backdrop, and launcher state', () => {
+    it('open/close drive the sheet class, aria-hidden, backdrop, and the Runs item state', () => {
         const sheet = document.getElementById('claudeSheet');
         const backdrop = document.getElementById('claudeSheetBackdrop');
-        const launcher = document.getElementById('claudeLauncher');
 
         openClaudeSheet();
         expect(sheet.classList.contains('open')).toBe(true);
         expect(sheet.getAttribute('aria-hidden')).toBe('false');
         expect(backdrop.classList.contains('open')).toBe(true);
-        expect(launcher.getAttribute('aria-expanded')).toBe('true');
+        expect(runsItem.getAttribute('aria-expanded')).toBe('true');
 
         closeClaudeSheet();
         expect(sheet.classList.contains('open')).toBe(false);
         expect(sheet.getAttribute('aria-hidden')).toBe('true');
         expect(backdrop.classList.contains('open')).toBe(false);
-        expect(launcher.getAttribute('aria-expanded')).toBe('false');
+        expect(runsItem.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('the Runs item aria-expanded follows the handle, the backdrop and Escape', () => {
+        [
+            () => document.getElementById('claudeSheetHandle').click(),
+            () => document.getElementById('claudeSheetBackdrop').click(),
+            () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+        ].forEach((close) => {
+            openClaudeSheet();
+            expect(runsItem.getAttribute('aria-expanded')).toBe('true');
+            close();
+            expect(runsItem.getAttribute('aria-expanded')).toBe('false');
+        });
+    });
+
+    describe('openAssistantOnRuns', () => {
+        const originalWidth = window.innerWidth;
+        afterEach(() => { window.innerWidth = originalWidth; });
+
+        it('opens the mobile sheet on Runs whatever tab was showing, without saving it as the pick', () => {
+            window.innerWidth = 390;
+            document.getElementById('claudeTabChat').click();
+            openAssistantOnRuns();
+            expect(isClaudeSheetOpen()).toBe(true);
+            expect(document.getElementById('claudeSheet').getAttribute('data-tab')).toBe('runs');
+            expect(document.getElementById('claudeRunsView').hidden).toBe(false);
+            expect(getAssistantTab()).toBe('chat');
+        });
+
+        it('uncollapses the desktop pane instead of opening the sheet at 1024px and wider', () => {
+            window.innerWidth = 1300;
+            document.body.classList.add('chatPaneCollapsed');
+            openAssistantOnRuns();
+            expect(isClaudeSheetOpen()).toBe(false);
+            expect(document.body.classList.contains('chatPaneCollapsed')).toBe(false);
+            expect(document.getElementById('claudeSheet').getAttribute('data-tab')).toBe('runs');
+        });
     });
 
     it('closes on backdrop click', () => {
@@ -485,16 +506,12 @@ describe('Claude sheet — module surface and styling', () => {
         expect(claude).toMatch(/addEventListener\(\s*['"]touchend['"]/);
     });
 
-    it('retires the desktop docked panel — at ≥1024px the sheet and launcher are hidden for the persistent pane', () => {
+    it('retires the desktop docked panel — at ≥1024px the sheet is hidden for the persistent pane', () => {
         // D2 supersedes the old ~380px right-hand docked sheet: at desktop
-        // widths the slide-up sheet and its bottom-right launcher have no
-        // presence, because the chat content is relocated into the persistent
+        // widths the slide-up sheet has no presence, because the chat content is relocated into the persistent
         // #desktopChatPane (see placeChatContent / the D2 CSS block).
         expect(css).toMatch(
             /@media\s*\(\s*min-width:\s*1024px\s*\)\s*\{[\s\S]*?#claudeSheet\s*\{\s*display:\s*none\s*;?\s*\}/
-        );
-        expect(css).toMatch(
-            /@media\s*\(\s*min-width:\s*1024px\s*\)\s*\{[\s\S]*?#claudeLauncher\s*\{\s*display:\s*none\s*;?\s*\}/
         );
         // The shared sheet base still provides the column flex layout the
         // mobile bottom sheet relies on.
@@ -615,21 +632,11 @@ describe('Claude sheet — module surface and styling', () => {
         expect(attach).toMatch(/border:\s*0\.5px solid var\(--border-mid\)/);
     });
 
-    it('pins the launcher to the bottom-right and hides it under other modals', () => {
-        const rule = extractTopLevelRule('#claudeLauncher');
-        expect(rule).toMatch(/position:\s*fixed/);
-        expect(rule).toMatch(/right:\s*\d+px/);
-        // The bottom offset is the mobile tab bar's full height (the launcher
-        // rests on its top edge), so it reads as a calc over --mobile-tab-h
-        // plus the home-indicator clearance rather than a bare px literal.
-        expect(rule).toMatch(
-            /bottom:\s*calc\(\s*var\(--mobile-tab-h[^)]*\)\s*\+\s*var\(--mobile-bottom-inset[^)]*\)\s*\)/
-        );
-        expect(css).toMatch(/body:has\(#settingsMenu\)\s+#claudeLauncher/);
-        expect(css).toMatch(/body:has\(#helpModalBackdrop\)\s+#claudeLauncher/);
+    it('leaves no floating-launcher rule in the stylesheet', () => {
+        expect(css).not.toMatch(/claudeLauncher/);
     });
 
-    it('is mounted from main.js where the help FAB used to live, and the FAB is gone', () => {
+    it('is mounted from main.js, and the old help FAB is gone', () => {
         expect(main).toMatch(/import\s*\{\s*mountClaudeSheet\s*\}\s*from\s*['"]\.\/claudeSheet\.js['"]/);
         expect(main).toMatch(/mountClaudeSheet\(\s*base\s*\)/);
         expect(main).not.toMatch(/createHelpFab/);

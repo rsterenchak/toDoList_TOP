@@ -347,7 +347,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 1024x768 → /
   <!-- id: cab1d9b1-f2fd-4bd1-afe9-f9c1473fc3f2 -->
 
-- [ ] **[MEDIUM]** Replace the phone's floating assistant button with a Runs tab in the bottom bar
+- [x] **[MEDIUM]** Replace the phone's floating assistant button with a Runs tab in the bottom bar — Completed: 2026-12-24
   - Type: feature
   - Description: Below 1024px the assistant's only door is `#claudeLauncher`, a floating `✦` button that sits over the bottom-right of the task list on every screen. Move that door into `#mobileTabBar` as a fourth item, "Runs", and remove the floating button. The item opens the same slide-up sheet on its Runs tab; Chat stays one tap away as the sheet's other tab. Phone only: nothing here changes at 1024px and wider.
     - Behavior:

@@ -55,10 +55,10 @@ enforceAppLockIdle();
 // on desktop, and in any session that never opens the software keyboard.
 initViewportHeal();
 
-// Hide the mobile tab bar and FAB while an iOS standalone launch's viewport is
-// still growing to full height, so they appear once at their final position
-// instead of sliding down. No-op outside standalone, on desktop, and on any
-// launch that is already full height.
+// Hide the mobile tab bar while an iOS standalone launch's viewport is still
+// growing to full height, so it appears once at its final position instead of
+// sliding down. No-op outside standalone, on desktop, and on any launch that is
+// already full height.
 initViewportSettle();
 
 // ── AUTH GATE ──

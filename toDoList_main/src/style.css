@@ -62,8 +62,8 @@
   --mobile-tab-h:  56px;
   /* Home-indicator clearance for the mobile bottom chrome — the SINGLE
      source of truth every tab-bar-relative offset must use so the bar,
-     the sheet layers, the update pill, the assistant FAB, and the list's
-     scroll padding can never drift apart.
+     the sheet layers, the update pill, and the list's scroll
+     padding can never drift apart.
 
      Why it is capped rather than raw env(): iOS reports
      env(safe-area-inset-bottom) as 34px when the app runs from the home
@@ -2913,79 +2913,10 @@ body {
   }
 }
 
-/* CLAUDE LAUNCHER — circular `⋯` button pinned to the bottom-right of the
-   viewport (the slot the old help `?` FAB held). Opens the Claude assistant
-   sheet. Unlike the old help FAB it stays visible on touch since the sheet is
-   a primary mobile surface; it still hides whenever another modal, popover,
-   or context menu is in the DOM so it never overlaps one. The sheet's own
-   backdrop is intentionally excluded so a re-tap can close the sheet. */
-#claudeLauncher {
-  position: fixed;
-  right: 18px;
-  /* Rests on the tab bar's top edge, so the offset IS the bar's full
-     height — --mobile-tab-h plus the home-indicator clearance. A bare
-     56px matched the bar only while that clearance was 0 (Safari); in
-     iOS standalone the bar is taller and the FAB sank into it. Desktop
-     is inert here: the launcher is display:none above 1023px, where the
-     persistent chat pane replaces it. */
-  bottom: calc(var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px));
-  z-index: 90;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--bg-elevated);
-  color: var(--text-secondary);
-  border: 0.5px solid var(--border-bright);
-  font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
-}
-#claudeLauncher:hover {
-  background: var(--bg-hover);
-  color: var(--accent-text);
-  border-color: var(--accent-text);
-  transform: translateY(-1px);
-}
-#claudeLauncher:focus {
-  outline: none;
-  color: var(--accent-text);
-  border-color: var(--accent-text);
-  box-shadow: 0 0 0 2px var(--accent-dim), 0 4px 12px rgba(0, 0, 0, 0.35);
-}
-#claudeLauncher[aria-expanded="true"] {
-  color: var(--accent-text);
-  border-color: var(--accent-text);
-}
-
-/* Unavailable — the active project has no routed repo. Present the launcher as
-   visible-but-inert, mirroring the dimmed .injectBtn--unconfigured call-to-fix
-   state: dim border, muted text, no lift-shadow, default cursor, and no
-   hover-brighten (the click handler no-ops and surfaces a tooltip instead).
-   Driven by the single `claudeUnavailable` body flag set on project switch. */
-body.claudeUnavailable #claudeLauncher {
-  border-color: var(--accent-dim);
-  color: var(--text-secondary);
-  opacity: 0.85;
-  box-shadow: none;
-  cursor: default;
-}
-body.claudeUnavailable #claudeLauncher:hover {
-  background: var(--bg-elevated);
-  color: var(--text-secondary);
-  border-color: var(--accent-dim);
-  transform: none;
-}
-
 /* The touch-equivalent of the desktop hover title: a small bubble surfaced when
    a dimmed entry point is tapped while the assistant is unavailable. Positioned
-   via computed fixed coords in JS (left of the anchor); non-interactive. */
+   via computed fixed coords in JS (above a bottom-bar item, otherwise left of the
+   anchor); non-interactive. */
 .claudeUnavailableTooltip {
   position: fixed;
   z-index: 95;
@@ -3000,23 +2931,6 @@ body.claudeUnavailable #claudeLauncher:hover {
   line-height: 1.4;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   pointer-events: none;
-}
-
-body:has(#confirmModalBackdrop) #claudeLauncher,
-body:has(#changelogModalBackdrop) #claudeLauncher,
-body:has(#descEditorModalBackdrop) #claudeLauncher,
-body:has(#assignmentEditorModalBackdrop) #claudeLauncher,
-body:has(#coverageDetailModalBackdrop) #claudeLauncher,
-body:has(#usageSpendBackdrop) #claudeLauncher,
-body:has(#proposalReviewModalBackdrop) #claudeLauncher,
-body:has(#seedTasksModalBackdrop) #claudeLauncher,
-body:has(#helpModalBackdrop) #claudeLauncher,
-body:has(#missedDatesModalBackdrop) #claudeLauncher,
-body:has(#statsModalBackdrop) #claudeLauncher,
-body:has(#dueDatePopover) #claudeLauncher,
-body:has(#projContextMenu) #claudeLauncher,
-body:has(#settingsMenu) #claudeLauncher {
-  display: none;
 }
 
 /* CLAUDE SHEET — right-hand docked panel on wide viewports; the app stays
@@ -5582,6 +5496,7 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
 }
 @media (prefers-reduced-motion: no-preference) {
   body.agentWorking #viewPillProjects .agentWorkingMarker,
+  #mobileTabRuns.mobileTab--running .agentWorkingMarker,
   body.agentWorking #mobileTabProjects .agentWorkingMarker {
     animation: agentDotBreathe 1.8s ease-in-out infinite;
   }
@@ -15071,11 +14986,9 @@ button.complexityNestChip:disabled {
 /* The mobile Sort trigger, desktop-hidden: on wide layouts the #bulkDescActions
    overlay owns the Sort dropdown. Revealed only at the mobile breakpoint (where
    #bulkDescActions is display:none) so exactly one Sort trigger is ever visible.
-   Icon-only — a single ⇅ glyph — styled as its own 36×36 bordered chip mirroring
-   the Claude chat launcher (#claudeLauncher), sitting at the row's far right
-   rather than fused into the filter control. position:relative anchors the
-   active-sort dot; the floating drop-shadow is omitted since this chip is
-   inline. */
+   Icon-only — a single ⇅ glyph — styled as its own 36×36 bordered chip, sitting
+   at the row's far right rather than fused into the filter control.
+   position:relative anchors the active-sort dot. */
 #taskSortBtnMobile {
   display: none;
   position: relative;
@@ -22159,7 +22072,7 @@ body.row-dragging * { cursor: grabbing !important; }
    #mainSplit wraps the main task pane (#mainSec) and a persistent Claude
    chat pane (#desktopChatPane). At desktop widths they sit side by side — the
    chat pane holds a fixed ~360px column and #mainSec (flex: 1 1 auto) absorbs
-   all remaining width; the slide-up sheet and its launcher have no presence here —
+   all remaining width; the slide-up sheet has no presence here —
    the chat content node (#claudeSheetBody) is relocated into the pane by
    placeChatContent(). On mobile #mainSplit is display:contents, so #mainSec
    keeps its #outerContainer grid-row, the pane is hidden, and the chat is
@@ -22323,10 +22236,9 @@ body.row-dragging * { cursor: grabbing !important; }
     background: var(--accent-strong);
     color: #ffffff;
   }
-  /* The persistent pane is the desktop chat surface; the slide-up sheet and
-     its bottom-right launcher are retired here. */
+  /* The persistent pane is the desktop chat surface; the slide-up sheet is
+     retired here. */
   #claudeSheet { display: none; }
-  #claudeLauncher { display: none; }
 }
 
 /* ══════════════════════════════════════════
@@ -22411,7 +22323,7 @@ body.row-dragging * { cursor: grabbing !important; }
 
   /* Unavailable — no routed repo. The expand tab stays visible (the pane is
      always collapsed in this state) but reads as inert: dimmed, default cursor,
-     and no hover-brighten, matching the launcher's dimmed treatment. The click
+     and no hover-brighten, matching the bottom bar's Runs item. The click
      handler no-ops and surfaces the reason. */
   body.claudeUnavailable #chatExpandButton {
     border-color: var(--accent-dim);
@@ -23469,7 +23381,7 @@ html[data-access="local"] #mobileTabStructure,
 html[data-access="local"] #desktopChatPane,
 html[data-access="local"] #chatCollapseButton,
 html[data-access="local"] #chatExpandButton,
-html[data-access="local"] #claudeLauncher,
+html[data-access="local"] #mobileTabRuns,
 html[data-access="local"] #claudeSheet,
 html[data-access="local"] #claudeSheetBackdrop,
 html[data-access="local"] #usageSpendToggle,
@@ -24675,11 +24587,6 @@ body:has(#pomodoroPopover) #helpFab { display: none; }
   }
 }
 
-/* Hide the Claude launcher when the music popover is open. The popover
-   stays in the DOM at rest, so the rule must check the `.open` class
-   instead of element presence. */
-body:has(#musicPopover.open) #claudeLauncher { display: none; }
-
 /* CLAUDE SHEET — mobile bottom-sheet form. At ≤1023px the docked panel
    becomes a bottom sheet at ~86% height with a grab handle and a dimming
    backdrop (tap to close). */
@@ -25695,7 +25602,7 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
   #mobileTabBar.hidden-by-drawer,
   #mobileTabBar.hidden-by-empty { display: none; }
 
-  /* Each tab fills an equal third. Two-line stack: icon on top, label
+  /* The items share the bar's width equally. Two-line stack: icon on top, label
      beneath. Active state gets a 2px purple top indicator + bold purple
      icon and label; inactive tabs render in the muted text color. The
      top indicator is an absolutely-positioned ::before so the icon/label
@@ -25757,10 +25664,12 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
     opacity: 0.85;
   }
 
-  /* STREAM tab "agent working" dot on mobile — pinned to the top-right corner of
-     the vertical icon/label stack, mirroring the no-repo marker's placement. The
+  /* STREAM tab "agent working" dot on mobile, and the RUNS item's while the
+     selected project has a run in flight — pinned to the top-right corner of the
+     vertical icon/label stack, mirroring the no-repo marker's placement. The
      breathing animation is added by the top-level prefers-reduced-motion:
-     no-preference block, which also covers this selector. */
+     no-preference block, which also covers these selectors. */
+  #mobileTabRuns.mobileTab--running .agentWorkingMarker,
   body.agentWorking #mobileTabProjects .agentWorkingMarker {
     display: block;
     position: absolute;
@@ -25770,6 +25679,13 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
     height: 6px;
     border-radius: 50%;
     background: #2ea043;
+  }
+
+  /* RUNS item, unavailable — the active project has no routed repo. Visible but
+     inert: a tap surfaces the reason instead of opening the sheet. */
+  body.claudeUnavailable #mobileTabRuns {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .mobileTab:focus-visible {
@@ -28752,64 +28668,6 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
 #injectToast.injectToast--error { border-color: var(--text-danger);  color: var(--text-danger);  width: max-content; }
 
 /* ══════════════════════════════════════════
-   MOBILE CLAUDE LAUNCHER FACE
-   ──────────────────────────────────────────
-   The mobile chat launcher reads as a flat purple FAB: a var(--accent-strong) face with a
-   white sparkle (✦) glyph, sitting on only the launcher's existing dark drop
-   shadow — no purple halo. Position and size are untouched; the rule adds no
-   layout. Mobile-only: the launcher is replaced by the persistent desktop chat
-   pane at ≥1024px, so the desktop layout is unaffected. Defined here, after the
-   main mobile-overrides block, so the launcher's base rules stay grouped near
-   the top while the purple face stays gated to the breakpoint and wins the
-   cascade over the base #claudeLauncher rule by source order. */
-@media (max-width: 1023px) {
-  #claudeLauncher {
-    background: var(--accent-strong);
-    color: #ffffff;
-    border-color: var(--accent-strong);
-    /* Sparkle glyph bumped 20% over the base 18px (→ 21.6px) so the ✦ reads
-       bolder on the mobile FAB. Button size/position are unchanged. */
-    font-size: 21.6px;
-    /* The button already flex-centers its content (see the base rule), which
-       centers the glyph's line box. But the ✦ ink sits high within its em box,
-       so on the FAB it reads visually below center. Nudge the glyph up by a
-       fixed 15px to land it on the optical center. Transform only — no layout
-       shift, so the button's size and fixed position are untouched. */
-    transform: translateY(-15px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  }
-}
-
-/* ══════════════════════════════════════════
-   MOBILE CLAUDE LAUNCHER — clear the TODO.md viewer
-   ──────────────────────────────────────────
-   When a repo-backed project is selected its inline TODO.md viewer card mounts
-   at the bottom of the task list. At its base `bottom: 56px` the launcher FAB
-   floats directly over the viewer card's header controls (the collapse `⌄` and
-   overflow `⋯` buttons on the right), covering them so they can't be tapped.
-   Rather than lifting the FAB (which only relocates the overlap to whatever sits
-   below), give the task list extra bottom padding while the card is present so
-   the user can scroll the viewer's header row fully clear of the FAB. The
-   mobile launcher also carries `transform: translateY(-15px)`, lifting the
-   whole button so its real top edge sits at its base `bottom` offset (56px)
-   plus the 15px lift plus the FAB height (36px) → 107px from the viewport
-   bottom; the padding is that top edge plus a ~17px clearance gap → 124px. The
-   card is in the DOM only when the viewer is open (repo-backed project), so the
-   `:has()` selector tracks that state with no JS. Mobile-only: the launcher is
-   replaced by the persistent desktop chat pane at ≥1024px.
-
-   The 124px is measured off the launcher's Safari offset, so it carries the
-   same --mobile-bottom-inset term the launcher does — otherwise the FAB rises
-   with the tab bar in standalone display-mode while this padding stays put and
-   the clearance gap silently shrinks. Safari resolves the term to 0, leaving
-   the 124px arithmetic above exactly as written. */
-@media (max-width: 1023px) {
-  body:has(#mainList #todoMdViewerCard) #mainList {
-    padding-bottom: calc(124px + var(--mobile-bottom-inset, 0px));
-  }
-}
-
-/* ══════════════════════════════════════════
    Focus mode — desktop-only ambient space scene
    ──────────────────────────────────────────
    A calm, endlessly-drifting starfield that hides the entire dashboard for
@@ -30553,9 +30411,9 @@ body.focusVideoOn .musicViz {
    stepping away from it — the bar reads as fading into its own shadow. Matching
    the canvas to the bar's --bg-elevated surface is what produced a visible edge,
    since the shading hard-cuts at the boundary. The bar itself still paints no
-   box-shadow (`border-top` is its only edge). The nearest downward shadows — #claudeLauncher,
-   #undoToast, #mobileUpdatePill — float at least the bar's full height above
-   the boundary and never reach it, so none is sheared flat there.
+   box-shadow (`border-top` is its only edge). The nearest downward
+   shadows — #undoToast and #mobileUpdatePill — float at least the bar's full
+   height above the boundary and never reach it, so none is sheared flat there.
 
    viewportHeal.js still publishes --vh-deficit and .vhDeficit; the class is the
    Diagnostics section's evidence of a stuck session, not a style hook, and the
@@ -30869,28 +30727,21 @@ body.appLocked { overflow: hidden; }
 
 /* LAUNCH VIEWPORT SETTLE — mobile. In iOS standalone the layout viewport
    starts short at launch and grows to full height after first paint, so the
-   bottom-anchored tab bar and FAB would slide down with it. viewportSettle.js
-   holds `viewportSettling` on the body until the viewport settles; both stay
+   bottom-anchored tab bar would slide down with it. viewportSettle.js holds
+   `viewportSettling` on the body until the viewport settles; the bar stays
    transparent (opacity only — the hidden-by-* display classes keep working)
-   and fade in at their final position. */
+   and fades in at its final position. */
 @media (max-width: 1023px) {
   #mobileTabBar {
     transition: opacity 0.18s ease;
   }
-  #claudeLauncher {
-    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease, opacity 0.18s ease;
-  }
-  body.viewportSettling #mobileTabBar,
-  body.viewportSettling #claudeLauncher {
+  body.viewportSettling #mobileTabBar {
     opacity: 0;
     pointer-events: none;
   }
 }
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
   #mobileTabBar { transition: none; }
-  #claudeLauncher {
-    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
-  }
 }
 
 /* CHAT MARKDOWN — an assistant reply rendered as markdown (chatMarkdown.js) in
