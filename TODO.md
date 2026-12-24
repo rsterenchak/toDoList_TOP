@@ -346,3 +346,28 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/prefs.js`, `toDoList_main/src/accessMode.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/desktopChatPaneCollapse.test.js`, `toDoList_main/tests/claudeSheetProjectSwitch.test.js`, `toDoList_main/tests/desktopPossession.test.js`, `toDoList_main/tests/accessMode.test.js`
   - Verify: 1300x900, 1024x768 → /
   <!-- id: cab1d9b1-f2fd-4bd1-afe9-f9c1473fc3f2 -->
+
+- [ ] **[MEDIUM]** Replace the phone's floating assistant button with a Runs tab in the bottom bar
+  - Type: feature
+  - Description: Below 1024px the assistant's only door is `#claudeLauncher`, a floating `✦` button that sits over the bottom-right of the task list on every screen. Move that door into `#mobileTabBar` as a fourth item, "Runs", and remove the floating button. The item opens the same slide-up sheet on its Runs tab; Chat stays one tap away as the sheet's other tab. Phone only: nothing here changes at 1024px and wider.
+    - Behavior:
+      1. In `mobileUtilitySheet.js`, add a fourth button `#mobileTabRuns` after Structure, built with the same icon-over-label markup as the three tabs, with the label "Runs" and a play-in-a-circle outline icon drawn inline like the others. It is appended only when `hasAccount()` is true, like Understanding and Structure.
+      2. It is an action, not a view: it never calls `applyActiveView`, never takes the `.active` class, and is not a `role="tab"`. Give it `aria-haspopup="dialog"` and an `aria-expanded` that follows the sheet. The three view tabs keep their roles and their active state while the sheet is open.
+      3. A tap opens the sheet and selects Runs; a tap while the sheet is open closes it. `mobileUtilitySheet.js` must not import `claudeSheet.js`: export one function from `claudeSheet.js` that opens the sheet on Runs (uncollapsing the desktop pane instead when the viewport is 1024px or wider, so a later desktop caller can share it) and pass it, with `toggleClaudeSheet` or its equivalent, through the factory's deps from `main.js`.
+      4. Remove the launcher: `buildLauncher`, `launcherEl` and its `aria-expanded` writes in `claudeSheet.js`, every `#claudeLauncher` rule in `style.css` (the base rule, the `body:has(...)` hide list, the music-popover rule, the phone accent rule, the `viewportSettling` rule), and its mention in `viewportSettle.js`. `#mobileTabBar` already fades with `viewportSettling`, so the new item needs nothing extra.
+      5. Availability moves with it: `applyClaudeAvailability` targets `#mobileTabRuns` where it targeted `#claudeLauncher`, a dimmed `body.claudeUnavailable #mobileTabRuns` rule replaces the launcher's, and a tap while unavailable calls `showClaudeUnavailableTooltip` on the item and opens nothing. Check the tooltip's placement: it was written to sit left of a control on the right edge.
+      6. In `LOCAL_HIDDEN_SELECTORS` (`accessMode.js`) and its CSS block, replace `#claudeLauncher` with `#mobileTabRuns`.
+      7. While the selected project has an active run (`readActiveRun` in `runState.js`, change event `ACTIVE_RUN_CHANGE_EVENT`), the item shows the same breathing dot the Stream tab uses (`.agentWorkingMarker`).
+    - Acceptance criteria:
+      - At 390px wide the bar shows Stream, Understanding, Structure and Runs on one row, each at least 44px tall, no label clipped or wrapped. If Understanding does not fit, reduce the tabs' side padding and change nothing else.
+      - No floating button remains over the list, in any view.
+      - The sheet still opens for "Iterate" on a shipped row, "Reference in chat" and the task row's chat entry points, and lands on Chat for those.
+      - The sheet still closes by its handle, a swipe down, the backdrop and Escape, and `aria-expanded` on the item follows each.
+      - The item hides with the bar (drawer open, no projects) and is absent in offline mode.
+      - Existing tokens only, so it reads correctly in Void, Light, Phosphor and Onyx.
+    - Tests: `mobileLauncherSparkleCentering.test.js`, `mobileLauncherGlow.test.js` and `mobileLauncherClearsViewer.test.js` test a control this entry removes, so delete them. Update the other tests that name the launcher (`claudeSheet.test.js`, `claudeSheetProjectSwitch.test.js`, `desktopChatPane.test.js`, `mobileTabBarStandaloneInset.test.js`, `mobileTaskSortTrigger.test.js`, `music.test.js`, `settingsDropdown.test.js`, `statsModalMobile.test.js`, `viewportHeal.test.js`, `accessMode.test.js`) and the ones that count the bar's items (`mobileUtilitySheet.test.js`, `mobileTabBarSync.test.js`). Add cases for: the item opens the sheet on Runs, it never changes the active view, it is inert with a tooltip when unavailable, and it is absent without an account.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with a project routed to a repo. At 390x844 capture the Stream view (four items in the bar, nothing floating over the list) and the sheet open from the Runs item. At 360x740 capture the bar alone: four labels on one row.
+    - Out of scope: the desktop pane and top bar, the sheet's height and tabs, and a Pipeline view.
+  - File: `toDoList_main/src/mobileUtilitySheet.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/main.js`, `toDoList_main/src/accessMode.js`, `toDoList_main/src/viewportSettle.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/mobileUtilitySheet.test.js`, `toDoList_main/tests/mobileTabBarSync.test.js`, `toDoList_main/tests/claudeSheet.test.js`, `toDoList_main/tests/accessMode.test.js`
+  - Verify: 390x844, 360x740 → /
+  <!-- id: b37cca0f-9c92-42ed-8d64-b7eb2f609612 -->
