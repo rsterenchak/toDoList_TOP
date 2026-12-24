@@ -24,7 +24,7 @@ export const MUSIC_VISUALIZER_STYLE_KEY = 'todoapp_musicVisualizerStyle';
 export const PHASE_FILTER_KEY = 'todoapp_phaseFilter';
 export const BLOCKED_FILTER_KEY = 'todoapp_blockedFilter';
 export const TASK_SORT_KEY = 'todoapp_taskSort';
-export const CHAT_PANE_COLLAPSED_KEY = 'todoapp_chatPaneCollapsed';
+export const ASSISTANT_PANE_OPEN_KEY = 'todoapp_assistantPaneOpen';
 export const ASSISTANT_TAB_KEY = 'todoapp_assistantTab';
 export const TODO_MD_SHOW_COMPLETED_KEY = 'todoapp_todoMdShowCompleted';
 export const STRUCTURE_LENS_KEY = 'todoapp_structureLens';
@@ -276,23 +276,22 @@ export function setSampleSeeded(seeded) {
     } catch (e) { /* ignore quota/private-mode */ }
 }
 
-// ── desktop chat pane collapsed/expanded ──
-// At desktop widths (≥1024px) the persistent chat pane can be collapsed so the
-// task pane fills the viewport. Default is expanded (false) so a fresh install
-// shows the two-pane layout. The value is purely cosmetic — at mobile widths
-// the slide-up sheet ignores it — so a stale or hand-edited value can't break
-// anything; any non-'true' value reads as expanded.
+// ── desktop assistant pane open/closed ──
+// At desktop widths (≥1024px) the assistant pane sits beside the task pane, and
+// it rests closed: only a stored 'true' opens it, so a fresh install and any
+// stale or hand-edited value start with the task pane at full width. The mobile
+// slide-up sheet ignores this preference.
 export function isChatPaneCollapsed() {
     try {
-        return localStorage.getItem(CHAT_PANE_COLLAPSED_KEY) === 'true';
+        return localStorage.getItem(ASSISTANT_PANE_OPEN_KEY) !== 'true';
     } catch (e) {
-        return false;
+        return true;
     }
 }
 
 export function setChatPaneCollapsed(collapsed) {
     try {
-        localStorage.setItem(CHAT_PANE_COLLAPSED_KEY, collapsed ? 'true' : 'false');
+        localStorage.setItem(ASSISTANT_PANE_OPEN_KEY, collapsed ? 'false' : 'true');
     } catch (e) { /* ignore quota/private-mode */ }
 }
 

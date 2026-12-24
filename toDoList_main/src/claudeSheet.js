@@ -81,7 +81,7 @@ import {
 import { onQueueChange, getQueueRows, getLoadedProjectName } from './agentQueueStore.js';
 import { parsePastedEntry, commitEntryToActiveProject, taskLineTitle } from './entryParse.js';
 import { mountMicButton, stopDictation } from './voiceInput.js';
-import { setChatPaneCollapsed, getAssistantTab, setAssistantTab, getUsageBudget, setUsageBudget, getChatBookScope, setChatBookScope, getChatSelectionScope, setChatSelectionScope } from './prefs.js';
+import { isChatPaneCollapsed, setChatPaneCollapsed, getAssistantTab, setAssistantTab, getUsageBudget, setUsageBudget, getChatBookScope, setChatBookScope, getChatSelectionScope, setChatSelectionScope } from './prefs.js';
 import { loadSymbols, getLoadedSymbols, isTraceable, resolveName } from './codeTrace.js';
 import { wireModalDismiss } from './modalDismiss.js';
 import { serializeLayout } from './layoutInspect.js';
@@ -308,8 +308,9 @@ let ghostSession = 0;
 // through the ghost and vice versa.
 let workDraft = '';
 let ghostDraft = '';
-// Set when the thread was replayed while the Chat view was hidden. A hidden log
-// can't scroll, so the pin to the newest message waits for Chat to open.
+// Set when the thread was replayed while the Chat view was hidden, by another tab
+// or by a closed desktop pane. A hidden log can't scroll, so the pin to the newest
+// message waits for Chat to show.
 let chatPinPending = false;
 // Run records, newest-first: [{ entryId, correlationId, title, status,
 // dispatchedAt }]. Mirrored to localStorage so they survive a reload.
@@ -345,6 +346,23 @@ function placeChatContent() {
     if (contentEl.parentNode !== target) target.appendChild(contentEl);
 }
 
+// Run a pin to the newest message that was put off while the log was hidden,
+// once the Chat view is on screen.
+function flushChatPin() {
+    if (!chatPinPending || isChatLogHidden()) return;
+    chatPinPending = false;
+    const surface = sheetQuery('#claudeChatSurface');
+    if (surface) surface.scrollTop = surface.scrollHeight;
+}
+
+// The log is out of layout while another tab is showing, or at desktop widths
+// while the pane that holds it is closed.
+function isChatLogHidden() {
+    if (sheetEl && sheetEl.getAttribute('data-tab') !== 'chat') return true;
+    return window.innerWidth > MOBILE_MAX_WIDTH
+        && document.body.classList.contains('chatPaneCollapsed');
+}
+
 function setActiveTab(tab) {
     if (!sheetEl) return;
     sheetEl.setAttribute('data-tab', tab);
@@ -365,11 +383,7 @@ function setActiveTab(tab) {
     if (chatView) chatView.hidden = tab !== 'chat';
     if (runsView) runsView.hidden = tab !== 'runs';
     if (coverageView) coverageView.hidden = tab !== 'coverage';
-    if (tab === 'chat' && chatPinPending) {
-        chatPinPending = false;
-        const surface = sheetQuery('#claudeChatSurface');
-        if (surface) surface.scrollTop = surface.scrollHeight;
-    }
+    flushChatPin();
     // Rebuild the coverage body from the live assignment cache + queue rows each
     // time the tab is entered, so it reflects any rows that shipped while it was
     // off-screen (onQueueChange keeps it fresh while it's the active tab).
@@ -495,8 +509,7 @@ export function openClaudeSheet(options) {
         // or the flip would happen behind a shut pane. Mobile needs none of
         // this: the sheet itself was just opened above.
         if (window.innerWidth > MOBILE_MAX_WIDTH) {
-            document.body.classList.remove('chatPaneCollapsed');
-            setChatPaneCollapsed(false);
+            openChatPane();
         }
         // The ghost only ever wears the CHAT tab — there is nothing for it to
         // say over a run list.
@@ -534,6 +547,32 @@ function syncRunsItemExpanded() {
     if (item) item.setAttribute('aria-expanded', String(isClaudeSheetOpen()));
 }
 
+// Open the desktop pane from code and remember it as open, the same as a click on
+// the top bar's assistant button. Every entry point that lands in the pane goes
+// through here.
+function openChatPane() {
+    document.body.classList.remove('chatPaneCollapsed');
+    setChatPaneCollapsed(false);
+    syncAssistantToggle();
+}
+
+// Bring the top bar's assistant button in step with the pane. The body class is
+// the only record of whether the pane is open, so call this wherever it changes.
+// `button` is for the one caller that runs before the page shell is attached.
+export function syncAssistantToggle(button) {
+    const el = button || document.getElementById('assistantToggle');
+    const open = !document.body.classList.contains('chatPaneCollapsed');
+    if (open) flushChatPin();
+    if (!el) return;
+    const label = open ? 'Close assistant' : 'Open assistant';
+    el.setAttribute('aria-expanded', String(open));
+    el.setAttribute('aria-label', label);
+    // While the assistant is unavailable the title explains why, and this one
+    // waits in prevTitle for applyClaudeAvailability to restore.
+    if (el.dataset.prevTitle !== undefined) el.dataset.prevTitle = label;
+    else el.title = label;
+}
+
 // Open the assistant on its Runs tab: the slide-up sheet on a phone, the docked
 // pane (uncollapsed if needed) at desktop widths. The tab is not saved as the
 // user's pick — only a click on the tab itself is (see buildSheet).
@@ -542,8 +581,7 @@ export function openAssistantOnRuns() {
     if (window.innerWidth <= MOBILE_MAX_WIDTH) {
         if (!isClaudeSheetOpen()) openClaudeSheet();
     } else {
-        document.body.classList.remove('chatPaneCollapsed');
-        setChatPaneCollapsed(false);
+        openChatPane();
     }
     setActiveTab('runs');
 }
@@ -551,15 +589,17 @@ export function openAssistantOnRuns() {
 // Drop a "reference" into the chat composer: a backticked selector plus a
 // plain-English label, appended to whatever the user has already typed without
 // clobbering it. The Structure view's UI lens calls this so a region can be
-// handed straight to the conversation. On mobile the sheet must be open for the
-// composer to be visible (open it if it isn't); on desktop the pane is always
-// mounted, so opening is unnecessary. Always lands on the Chat tab — a
-// reference is a chat action, not a Runs one. A blank selector is ignored.
+// handed straight to the conversation. The composer has to be visible, so this
+// opens the sheet on mobile and the docked pane on desktop. Always lands on the
+// Chat tab — a reference is a chat action, not a Runs one. A blank selector is
+// ignored.
 export function insertReference(label, selector) {
     const sel = String(selector || '').trim();
     if (!sel) return;
-    if (!isClaudeSheetOpen() && window.innerWidth <= MOBILE_MAX_WIDTH) {
-        openClaudeSheet();
+    if (window.innerWidth <= MOBILE_MAX_WIDTH) {
+        if (!isClaudeSheetOpen()) openClaudeSheet();
+    } else {
+        openChatPane();
     }
     setActiveTab('chat');
     const input = sheetQuery('#claudeComposerInput');
@@ -596,8 +636,7 @@ export function openChatWithSeed(seedText, handoffRowId) {
     if (window.innerWidth <= MOBILE_MAX_WIDTH) {
         if (!isClaudeSheetOpen()) openClaudeSheet();
     } else {
-        document.body.classList.remove('chatPaneCollapsed');
-        setChatPaneCollapsed(false);
+        openChatPane();
     }
     setActiveTab('chat');
     const input = sheetQuery('#claudeComposerInput');
@@ -623,8 +662,7 @@ export function openChatWithTask(todoId) {
     if (window.innerWidth <= MOBILE_MAX_WIDTH) {
         if (!isClaudeSheetOpen()) openClaudeSheet();
     } else {
-        document.body.classList.remove('chatPaneCollapsed');
-        setChatPaneCollapsed(false);
+        openChatPane();
     }
     setActiveTab('chat');
     attachTaskToChat(todoId);
@@ -644,8 +682,7 @@ export function openChatWithBookScope(scope) {
     if (window.innerWidth <= MOBILE_MAX_WIDTH) {
         if (!isClaudeSheetOpen()) openClaudeSheet();
     } else {
-        document.body.classList.remove('chatPaneCollapsed');
-        setChatPaneCollapsed(false);
+        openChatPane();
     }
     setActiveTab('chat');
     if (attachedFiles.length && attachedRepo && attachedRepo !== scope.repo) {
@@ -683,8 +720,7 @@ export function openChatWithSelection(sel) {
     if (window.innerWidth <= MOBILE_MAX_WIDTH) {
         if (!isClaudeSheetOpen()) openClaudeSheet();
     } else {
-        document.body.classList.remove('chatPaneCollapsed');
-        setChatPaneCollapsed(false);
+        openChatPane();
     }
     setActiveTab('chat');
     if (attachedFiles.length && attachedRepo && attachedRepo !== sel.repo) {
@@ -736,28 +772,22 @@ export function setBookRefOpener(fn) {
     bookRefOpener = typeof fn === 'function' ? fn : null;
 }
 
-// Auto-expand / auto-collapse the Claude chat pane when the active project
-// changes. A project "has a repo configured" by the SAME gate the sidebar
-// project-row thunderbolt (⚡) uses — inject is configured globally AND this
-// project carries a routed inject target — so the auto-behavior tracks the
-// visible bolt indicator exactly (see projectRow.js).
+// Bring the assistant in step with the newly active project. A project "has a repo
+// configured" by the SAME gate the sidebar project-row thunderbolt (⚡) uses —
+// inject is configured globally AND this project carries a routed inject target —
+// so this tracks the visible bolt indicator exactly (see projectRow.js).
 //
-// The chat surface this drives is the docked desktop pane (#desktopChatPane),
-// whose visibility rides the `chatPaneCollapsed` body class — NOT the mobile
-// slide-up sheet element (open/closeClaudeSheet toggle that, but on desktop the
-// chat content is relocated out of it into the pane, so toggling it is a no-op
-// there). A repo-backed project expands the pane (the state the chat expand
-// button drives); a project without one collapses it (the state the collapse
-// button drives). We toggle the canonical body class and persist via
-// setChatPaneCollapsed — the exact pair the buttons' applyChatPaneCollapsed
-// runs — so the pane and its stored preference stay in sync across reloads.
+// A switch never opens the docked desktop pane (#desktopChatPane) and never writes
+// the saved preference. A project without a repo shows the pane closed; a
+// repo-backed one restores whatever the user last chose. The pane's visibility
+// rides the `chatPaneCollapsed` body class, NOT the mobile slide-up sheet element:
+// on desktop the chat content is relocated out of the sheet into the pane.
 export function syncClaudeSheetForProject(projectName) {
     const hasRepo = isInjectConfigured()
         && !!listLogic.getProjectTargetId(projectName);
-    const collapsed = !hasRepo;
-    document.body.classList.toggle('chatPaneCollapsed', collapsed);
-    setChatPaneCollapsed(collapsed);
+    document.body.classList.toggle('chatPaneCollapsed', !hasRepo || isChatPaneCollapsed());
     applyClaudeAvailability(hasRepo);
+    syncAssistantToggle();
     autoSwapWorkspaceForProject(projectName);
     // Re-resolve the COVERAGE tab for the newly active project. Thread the switched-to
     // project name through explicitly — it is authoritative the instant the switch
@@ -775,13 +805,13 @@ export function syncClaudeSheetForProject(projectName) {
 
 // The single source of truth for "the assistant is unusable on this project"
 // (no inject target routed). Rides one body class — `claudeUnavailable` — so the
-// mobile bar's Runs item and the desktop `‹` expand tab share one flag and their
+// mobile bar's Runs item and the desktop top bar's button share one flag and their
 // dimmed/inert CSS states clear automatically on the next project switch once a
-// repo is routed. Distinct from `chatPaneCollapsed`, which the user can also set
-// manually on a repo-backed project (a manual collapse leaves the expand tab
-// live). Also flips `aria-disabled` on both entry points and swaps in an
-// explanatory `title` (restoring the original on re-enable) so the state is
-// exposed to assistive tech and to desktop hover.
+// repo is routed. Distinct from `chatPaneCollapsed`, which is also the pane's
+// resting state on a repo-backed project, where the button stays live. Also flips
+// `aria-disabled` on both entry points and swaps in an explanatory `title`
+// (restoring the original on re-enable) so the state is exposed to assistive tech
+// and to desktop hover.
 export const CLAUDE_UNAVAILABLE_MSG =
     'Claude unavailable here — no repo configured for this project';
 
@@ -789,7 +819,7 @@ function applyClaudeAvailability(hasRepo) {
     document.body.classList.toggle('claudeUnavailable', !hasRepo);
     const controls = [
         document.getElementById('mobileTabRuns'),
-        document.getElementById('chatExpandButton'),
+        document.getElementById('assistantToggle'),
     ];
     for (let i = 0; i < controls.length; i++) {
         const el = controls[i];
@@ -822,8 +852,8 @@ export function isClaudeUnavailable() {
 // desktop `title` hover (there's no hover on touch): a single tap surfaces the
 // reason and auto-dismisses. Positioned via computed fixed coords — the only
 // inline styles here, dynamic by nature: ABOVE a bottom-bar item, so it covers
-// none of the bar's other tabs, and to the LEFT of the expand tab, which hugs the
-// viewport's right edge. Re-tapping replaces the current bubble, never stacks.
+// none of the bar's other tabs, and BELOW the top bar's button for the same
+// reason. Re-tapping replaces the current bubble, never stacks.
 let unavailableTooltipEl = null;
 let unavailableTooltipTimer = null;
 
@@ -848,13 +878,11 @@ export function showClaudeUnavailableTooltip(anchorEl) {
     if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
         const rect = anchorEl.getBoundingClientRect();
         tip.style.position = 'fixed';
+        tip.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
         if (anchorEl.closest('#mobileTabBar')) {
-            tip.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
             tip.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
         } else {
-            tip.style.right = Math.max(8, window.innerWidth - rect.left + 8) + 'px';
-            tip.style.top = (rect.top + rect.height / 2) + 'px';
-            tip.style.transform = 'translateY(-50%)';
+            tip.style.top = (rect.bottom + 8) + 'px';
         }
     }
     unavailableTooltipEl = tip;
@@ -1708,7 +1736,7 @@ function replayChatHistory() {
     // that never enters chatHistory, so it's re-derived from the empty state
     // rather than persisted.
     if (chatHistory.length === 0) renderChatIntro();
-    chatPinPending = !!(sheetEl && sheetEl.getAttribute('data-tab') !== 'chat');
+    chatPinPending = isChatLogHidden();
     // The thread was just replaced (mount-hydrate, remote merge, or a workspace
     // swap), so the pill's own visibility and any armed confirm are stale.
     syncClearChatVisibility();
@@ -4972,8 +5000,7 @@ export function openIterateForEntry(entryId, repo) {
     if (window.innerWidth <= MOBILE_MAX_WIDTH) {
         if (!isClaudeSheetOpen()) openClaudeSheet();
     } else {
-        document.body.classList.remove('chatPaneCollapsed');
-        setChatPaneCollapsed(false);
+        openChatPane();
     }
     // seedIterateSession runs synchronously up to the Worker call, so the surface
     // exists by the time we focus the composer below.

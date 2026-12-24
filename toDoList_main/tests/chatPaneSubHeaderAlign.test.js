@@ -79,7 +79,9 @@ describe('chat pane sub-header alignment (desktop)', () => {
     });
 
     it('(d) the collapse button sits inline (absolute) rather than on its own row', () => {
-        const btn = ruleBody(d3Block(), '#chatCollapseButton');
+        // From the media query on: the base rule above it only hides the button.
+        const desktop = d3Block().slice(d3Block().indexOf('@media (min-width: 1024px)'));
+        const btn = ruleBody(desktop, '#chatCollapseButton');
         expect(btn).toMatch(/position:\s*absolute/);
         // The old own-row flow positioning is gone.
         expect(btn).not.toMatch(/align-self:\s*flex-start/);

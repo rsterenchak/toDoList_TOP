@@ -2915,7 +2915,7 @@ body {
 
 /* The touch-equivalent of the desktop hover title: a small bubble surfaced when
    a dimmed entry point is tapped while the assistant is unavailable. Positioned
-   via computed fixed coords in JS (above a bottom-bar item, otherwise left of the
+   via computed fixed coords in JS (above a bottom-bar item, otherwise below the
    anchor); non-interactive. */
 .claudeUnavailableTooltip {
   position: fixed;
@@ -22244,17 +22244,15 @@ body.row-dragging * { cursor: grabbing !important; }
 /* ══════════════════════════════════════════
    D3 — DESKTOP CHAT PANE COLLAPSE / EXPAND ≥ 1024px
    ──────────────────────────────────────────
-   The persistent chat pane (D2) can be collapsed so the task pane reclaims the
-   full viewport width. State lives on `body.chatPaneCollapsed` and persists via
-   localStorage (todoapp_chatPaneCollapsed). The collapse `›` button sits at the
-   top-left inside the pane; the expand `‹` button is a fixed tab pinned to the
-   right viewport edge, surfaced only while collapsed. Both controls and the
-   collapsed-state layout rules live ENTIRELY inside the desktop media query, so
-   at mobile widths the class has no visual effect and the slide-up sheet is
-   untouched (the collapse pref is simply ignored below 1024px).
+   The chat pane (D2) rests collapsed, so the task pane has the full viewport
+   width until the assistant is opened. State lives on `body.chatPaneCollapsed`
+   and persists via localStorage (todoapp_assistantPaneOpen). The top bar's
+   #assistantToggle opens and closes it; the collapse `›` button sits at the
+   top-left inside the pane. The collapsed-state layout rules live ENTIRELY
+   inside the desktop media query, so at mobile widths the class has no visual
+   effect and the slide-up sheet is untouched.
 ══════════════════════════════════════════ */
-#chatCollapseButton,
-#chatExpandButton { display: none; }
+#chatCollapseButton { display: none; }
 
 @media (min-width: 1024px) {
   /* Collapse control — small chevron seated inline at the START of the chat
@@ -22291,50 +22289,9 @@ body.row-dragging * { cursor: grabbing !important; }
   /* Light-touch expand so the task pane glides out when chat collapses. */
   #mainSec { transition: flex-basis 0.2s ease; }
 
-  /* Collapsed: hide the pane, hand its width back to the task pane, and
-     surface the fixed expand tab on the right edge. */
+  /* Collapsed: hide the pane and hand its width back to the task pane. */
   body.chatPaneCollapsed #desktopChatPane { display: none; }
   body.chatPaneCollapsed #mainSec { flex: 1 1 100%; }
-  body.chatPaneCollapsed #chatExpandButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    top: 50%;
-    right: 0;
-    transform: translateY(-50%);
-    width: 24px;
-    height: 64px;
-    padding: 0;
-    border: 0.5px solid var(--border-bright);
-    border-right: 0;
-    border-radius: 8px 0 0 8px;
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
-    font-size: 16px;
-    line-height: 1;
-    cursor: pointer;
-    z-index: 40;
-  }
-  body.chatPaneCollapsed #chatExpandButton:hover {
-    color: var(--text-primary);
-    background: var(--bg-hover);
-  }
-
-  /* Unavailable — no routed repo. The expand tab stays visible (the pane is
-     always collapsed in this state) but reads as inert: dimmed, default cursor,
-     and no hover-brighten, matching the bottom bar's Runs item. The click
-     handler no-ops and surfaces the reason. */
-  body.claudeUnavailable #chatExpandButton {
-    border-color: var(--accent-dim);
-    color: var(--text-secondary);
-    opacity: 0.85;
-    cursor: default;
-  }
-  body.claudeUnavailable #chatExpandButton:hover {
-    color: var(--text-secondary);
-    background: var(--bg-elevated);
-  }
 }
 
 /* ══════════════════════════════════════════
@@ -23380,7 +23337,7 @@ html[data-access="local"] #mobileTabUnderstanding,
 html[data-access="local"] #mobileTabStructure,
 html[data-access="local"] #desktopChatPane,
 html[data-access="local"] #chatCollapseButton,
-html[data-access="local"] #chatExpandButton,
+html[data-access="local"] #assistantToggle,
 html[data-access="local"] #mobileTabRuns,
 html[data-access="local"] #claudeSheet,
 html[data-access="local"] #claudeSheetBackdrop,
@@ -24039,6 +23996,50 @@ body:has(#pomodoroPopover) #helpFab { display: none; }
 #usageSpendToggle:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* ASSISTANT nav button — the ✦ between API spend and the menu. Opens and closes
+   the desktop assistant pane; same box as its neighbours, and the same pressed
+   look while the pane is open. */
+#assistantToggle {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0.5px solid var(--border-bright);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+#assistantToggle:hover,
+#assistantToggle[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+#assistantToggle:focus { outline: none; }
+#assistantToggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+/* Unavailable — the active project has no routed repo. Visible but inert: dimmed
+   like the bottom bar's Runs item, with no hover-brighten. */
+body.claudeUnavailable #assistantToggle,
+body.claudeUnavailable #assistantToggle:hover {
+  border-color: var(--border-bright);
+  color: var(--text-secondary);
+  background: transparent;
+  opacity: 0.45;
+  cursor: default;
 }
 
 .musicVizBars {
@@ -25452,6 +25453,7 @@ body:has(#pomodoroPopover) #helpFab { display: none; }
      declarations and win the cascade at equal (1-ID) specificity without
      needing !important. */
   #pomodoroToggle,
+  #assistantToggle,
   #musicToggle,
   #usageSpendToggle,
   #focusModeToggle,
