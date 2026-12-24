@@ -428,3 +428,22 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/runBanner.js`, `toDoList_main/src/agentQueueStore.js`, `toDoList_main/src/main.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/mobileUtilitySheet.js`, `toDoList_main/src/style.css`, `toDoList_main/codemap.json`, `toDoList_main/tests/runBanner.test.js`, `toDoList_main/tests/agentQueueStore.test.js`
   - Verify: 390x844, 360x740 → /
   <!-- id: fc7fa85e-eb6b-4002-beae-4ab1ee70581c -->
+
+- [ ] **[LOW]** Release the ghost when the desktop assistant pane closes
+  - Type: bug
+  - Description: On desktop, when the ghost has the assistant pane (the pane is possessed) and the pane is then closed, possession stays on. The next click on the ghost only releases it and the pane stays shut; a second click is needed to open the pane. Cause: `applyChatPaneCollapsed(true)` in `main.js` (the pane's `›` button and the top bar's `#assistantToggle`) only sets `body.chatPaneCollapsed` and the pref, and `syncClaudeSheetForProject` in `claudeSheet.js` sets the same class for a project with no repo; none of them touches `possessed`. The ghost's click handler in `ensureDesktopGhostPossession` then sees `isSheetPossessed()` as true and calls `togglePossession()`. The phone sheet already ends possession on close (`closeClaudeSheet`), and so does leaving the CHAT tab (`setActiveTab`). Make the desktop pane do the same.
+    - Behavior:
+      1. Whenever the desktop pane goes from open to closed while possessed, end possession through the existing single writer (`setPossessed(false)`), so `POSSESSION_EVENT` fires and the companion leaves its perch and wanders again. This covers the `›` button, `#assistantToggle`, and a switch to a project with no routed repo.
+      2. Export what `main.js` needs from `claudeSheet.js` for this (for example a small `releasePossession()`), or handle it in one place that every close path already goes through. Do not add a second writer for `possessed`.
+      3. The ghost's click handler stays as it is: with possession ended, one click runs `openClaudeSheet({ possessed: true })`, which opens the pane on CHAT with the ghost in it.
+      4. The ghost transcript must not be appended twice when the pane is closed and reopened by a ghost click. Keep the existing `ghostHydrated` gate correct for this path.
+      5. Closing a pane that is not possessed changes nothing. Nothing changes below 1024px.
+    - Acceptance criteria:
+      - Ghost in the pane, pane closed with `›`: `isSheetPossessed()` is false, the sprite is no longer docked, and one click on the ghost opens the pane with the ghost in it.
+      - The same after closing with `#assistantToggle`, and after switching to a project with no repo.
+      - Ghost in the pane, pane left open: a click on the ghost still releases it, as today.
+      - After close and reopen by a ghost click, each line of the ghost transcript shows once.
+    - Tests: add cases to `desktopPossession.test.js` for the three close paths and the single-click reopen, and one to `desktopChatPaneCollapse.test.js` that closing an unpossessed pane fires no possession event.
+    - Out of scope: which tab the pane shows when it is next opened from `#assistantToggle`; the ghost chip on phones; the companion's wander.
+  - File: `toDoList_main/src/main.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/tests/desktopPossession.test.js`, `toDoList_main/tests/desktopChatPaneCollapse.test.js`
+  <!-- id: f21e74ae-940d-468c-8fa9-3b88fcdd4936 -->
