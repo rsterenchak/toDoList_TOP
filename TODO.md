@@ -586,3 +586,23 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/cornerGuard.js`, `toDoList_main/src/index.js`, `toDoList_main/src/prefs.js`, `toDoList_main/src/drawerRows.js`, `toDoList_main/src/settingsModal.js`, `toDoList_main/src/style.css`, `toDoList_main/codemap.json`, `toDoList_main/tests/cornerGuard.test.js`
   - Verify: 469x669, 390x844 → /?cornerGuard=show, /
   <!-- id: b77fbb0b-4a1e-49f5-a0ee-d4ae7ab9b74b -->
+
+- [ ] **[MEDIUM]** Keep dialogs and bottom sheets below the corner guard
+  - Type: bug
+  - Description: With the corner guard on (class `cornerGuard` on `<html>`, `--corner-guard-h` at 112px), a tall centered dialog or bottom sheet still puts its close button under the status items. At 469x669, `#settingsModal` (`max-height: 80vh` in a backdrop with 24px padding) can start 67px from the top with its close button about 40px from the right edge; `#injectSettingsModal` (`90vh` at 480px and under) can start 33px from the top; the shared bottom sheets (`max-height: 85vh`) start 100px from the top; and `#claudeSheet` (`height: 86%`) starts 94px from the top. Expected: with the guard on, no dialog or sheet starts higher than 120px from the top of the window (the box plus 8px), long content scrolls inside it, and with the guard off nothing changes.
+    - Needs: the corner guard entry merged first.
+    - Behavior:
+      1. Every rule here sits under `html.cornerGuard`, so the guard-off layout is untouched by construction.
+      2. Each backdrop that centers a dialog gets `padding-top: calc(var(--corner-guard-h) + 8px)`: `#confirmModalBackdrop`, `#textPromptModalBackdrop`, `#changelogModalBackdrop`, `#descEditorModalBackdrop`, `#assignmentEditorModalBackdrop`, `#helpModalBackdrop`, `#usageSpendBackdrop`, `#modelsPanelBackdrop`, `#coverageDetailModalBackdrop`, `#coverageClearConfirmBackdrop`, `#proposalReviewModalBackdrop`, `#seedTasksModalBackdrop`, `#missedDatesModalBackdrop`, `#statsModalBackdrop`, `#settingsModalBackdrop`, `#authModalBackdrop`, `.mockupOverlayBackdrop`, `#injectSettingsBackdrop`, `#injectTargetSubBackdrop`, `#injectOnboardBackdrop`, `#repoSetupBackdrop`, `#pinLockBackdrop` and `#appLockOverlay`. A short dialog then sits centered in what is left.
+      3. Each dialog inside those backdrops has its `max-height` capped so it fits below the box with the backdrop's own bottom padding kept: `min(<today's value>, calc(100dvh - var(--corner-guard-h) - 8px - <that bottom padding>))`. Its body keeps scrolling as it does now.
+      4. `#completedMobileSheet`, `#taskSortSheet`, `#changelogMobileSheet` and `#todoMdViewerOverflowMobileSheet` get `max-height: min(85vh, calc(100dvh - var(--corner-guard-h) - 8px))`.
+      5. `#claudeSheet` in the `max-width: 1023px` block gets `height` and `max-height` of `min(86%, calc(100% - var(--corner-guard-h) - 8px))`.
+    - Acceptance criteria:
+      - `/?cornerGuard=show` at 469x669: Settings, Inject settings, the changelog, the description editor and a confirm dialog each open with their top edge at 120px or lower, and their close button is clear of the stand-in box. The completed sheet with a long list, and the assistant sheet, start at 120px or lower.
+      - Guard off at 469x669, 390x844 and 1300x900: no computed style differs from today.
+      - Every dialog and sheet still closes all three ways.
+    - Tests: new `cornerGuardLayers.test.js` reading `style.css` as text: every selector in step 2 is in the guard rule, and every rule in the file that is `position: fixed` with `inset: 0` and `align-items: center` is either in that rule or in a short allow-list in the test with a reason, so a dialog added later cannot be missed quietly.
+    - Out of scope: the full-height layers the guard entry already handles; `#welcomeCarouselBackdrop`, which is first run only; redesigning any dialog.
+  - File: `toDoList_main/src/style.css`, `toDoList_main/tests/cornerGuardLayers.test.js`
+  - Verify: 469x669, 390x844 → /?cornerGuard=show, /
+  <!-- id: 3aeb30c0-5129-4c71-bedb-c5cd0c79c009 -->
