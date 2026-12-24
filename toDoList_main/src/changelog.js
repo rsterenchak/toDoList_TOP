@@ -8,18 +8,12 @@ export const changelog = [
         date: '2026-12-24',
         added: [
             'Onyx, a pure black theme with neutral greys and a blue accent, is a new theme you can pick in Settings, and the violet Void theme is the default again.',
+            'On phones, a banner above the bottom bar names the run in progress, its project and how long it has been going, and tapping it opens Runs.',
         ],
         changed: [
             'The assistant opens on Runs, now its first tab, and after that on whichever of Runs or Chat you last picked.',
             'On phones, the assistant now opens from a Runs tab in the bottom bar, and the floating button over the task list is gone.',
             'On desktop, the assistant pane stays closed until you open it from the new ✦ button in the top bar, and switching projects keeps it the way you left it.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-12-23',
-        fixed: [
-            'Runs started from the run deck, an entry\'s "Run this entry" button or the prompt after an inject now show their screenshots in the Runs tab, and the task shows Running, or Stuck with a Retry, on every device.',
         ],
     },
 ];

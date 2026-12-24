@@ -30,6 +30,7 @@ export const LOCAL_HIDDEN_SELECTORS = [
     '#chatCollapseButton',
     '#assistantToggle',
     '#mobileTabRuns',
+    '#runBanner',
     '#claudeSheet',
     '#claudeSheetBackdrop',
     // Header usage control.

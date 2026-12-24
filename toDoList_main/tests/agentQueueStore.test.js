@@ -6,12 +6,16 @@ import { vi, beforeEach, afterEach, describe, it, expect } from 'vitest';
 // tests drive its public surface against a controllable fake Supabase client.
 
 let queueRows = [];
+let allRows = [];
 let queueFetches = 0;
 
 vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
+                // The unfiltered read, which feeds the all-projects cache.
+                data: allRows,
+                error: null,
                 eq: () => {
                     queueFetches += 1;
                     return Promise.resolve({ data: queueRows, error: null });
@@ -33,6 +37,8 @@ import {
     setQueueRows,
     getQueueRowForTodo,
     loadQueueRows,
+    loadAllQueueRows,
+    getInFlightRuns,
     fetchQueueRows,
     pendingAnswers,
     isTriageInFlight,
@@ -49,6 +55,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 beforeEach(() => {
     listLogic._reset();
     queueRows = [];
+    allRows = [];
     queueFetches = 0;
     setQueueRows([]);
     pendingAnswers.clear();
@@ -131,6 +138,42 @@ describe('cache accessors', () => {
             { id: 'q2', todo_id: 't1', state: 'dispatched', created_at: '2026-07-02T00:00:00Z' },
         ]);
         expect(getQueueRowForTodo('t1').id).toBe('q2');
+    });
+});
+
+describe('getInFlightRuns', () => {
+    it('maps only the dispatched and running rows, across projects', async () => {
+        listLogic.addProject('Alpha');
+        listLogic.addProject('Beta');
+        const alpha = listLogic.getProjectId('Alpha');
+        const beta = listLogic.getProjectId('Beta');
+        allRows = [
+            {
+                id: 'q1', project_id: alpha, state: 'running', created_at: '2026-12-24T10:00:00Z',
+                correlation_id: 'c1', todo_id: 't1', draft: 'Fix it', run_url: 'https://x/1',
+            },
+            { id: 'q2', project_id: beta, state: 'dispatched', created_at: null },
+            { id: 'q3', project_id: alpha, state: 'shipped', created_at: '2026-12-24T10:00:00Z' },
+            { id: 'q4', project_id: alpha, state: 'needs_words' },
+            { id: 'q5', project_id: 'gone', state: 'running' },
+        ];
+        await loadAllQueueRows();
+        expect(getInFlightRuns()).toEqual([
+            {
+                id: 'q1', projectName: 'Alpha', state: 'running',
+                createdAt: Date.parse('2026-12-24T10:00:00Z'),
+                correlationId: 'c1', todoId: 't1', draft: 'Fix it', runUrl: 'https://x/1',
+            },
+            {
+                id: 'q2', projectName: 'Beta', state: 'dispatched', createdAt: 0,
+                correlationId: null, todoId: null, draft: '', runUrl: '',
+            },
+        ]);
+    });
+
+    it('is empty with nothing loaded', async () => {
+        await loadAllQueueRows();
+        expect(getInFlightRuns()).toEqual([]);
     });
 });
 

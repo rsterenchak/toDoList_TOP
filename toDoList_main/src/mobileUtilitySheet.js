@@ -235,8 +235,12 @@ export function createMobileUtilitySheet(deps) {
     function refreshTabBarVisibility() {
         const drawerOpen = main1.classList.contains('sidebar-open');
         const noProjects = !!document.querySelector('#emptyState.emptyStateNoProjects');
-        mobileTabBar.classList.toggle('hidden-by-drawer', drawerOpen);
-        mobileTabBar.classList.toggle('hidden-by-empty', noProjects);
+        // The running banner (runBanner.js) sits on the bar, so it hides with it.
+        [mobileTabBar, base.querySelector('#runBanner')].forEach(function(el) {
+            if (!el) return;
+            el.classList.toggle('hidden-by-drawer', drawerOpen);
+            el.classList.toggle('hidden-by-empty', noProjects);
+        });
     }
     window.mobileTabBarRefreshVisibility = refreshTabBarVisibility;
 

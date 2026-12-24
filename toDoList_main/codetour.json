@@ -621,7 +621,7 @@
             "if (typeof localModeBoot === 'function') localModeBoot();"
           ],
           "title": "bootLocalMode runs a boot index.js lent it.",
-          "why": "auth.js can't import the entry module, and index.js registers its boot here instead [src: accessMode.js:129]."
+          "why": "auth.js can't import the entry module, and index.js registers its boot here instead [src: accessMode.js:130]."
         },
         {
           "file": "index.js",
@@ -2271,7 +2271,7 @@
             "return;"
           ],
           "title": "A row waiting for review opens the viewer.",
-          "why": "A shipped task nobody has reviewed is not completed; the checkbox is left alone [src: toDoRow.js:5206]."
+          "why": "A shipped task nobody has reviewed is not completed; the checkbox is left alone [src: toDoRow.js:5207]."
         },
         {
           "file": "todoStatus.js",
@@ -3239,7 +3239,7 @@
             "listLogic.editToDoItem(projectName, item);"
           ],
           "title": "The draft lands in the description.",
-          "why": "syncGenerateControl calls this once per drafted row, so a later repaint cannot overwrite your edits [src: toDoRow.js:2549]."
+          "why": "syncGenerateControl calls this once per drafted row, so a later repaint cannot overwrite your edits [src: toDoRow.js:2550]."
         },
         {
           "file": "phase.js",
@@ -3417,7 +3417,7 @@
             "if (sawInactive) reconcileStuckTriaging(projectName);"
           ],
           "title": "Wait out the quiet window first.",
-          "why": "A queued run can appear late [src: agentQueueStore.js:1119]. Only confirmed inactivity across the window reconciles."
+          "why": "A queued run can appear late [src: agentQueueStore.js:1138]. Only confirmed inactivity across the window reconciles."
         },
         {
           "file": "agentQueueStore.js",
@@ -3439,7 +3439,7 @@
             "Promise.resolve(reconcileStuckTriaging(projectName))"
           ],
           "title": "A stranded row is reaped by the watch.",
-          "why": "The reconcile above only runs where the sweep was dispatched [src: agentQueueStore.js:1572]. This catches the rest."
+          "why": "The reconcile above only runs where the sweep was dispatched [src: agentQueueStore.js:1591]. This catches the rest."
         },
         {
           "file": "phase.js",
@@ -3457,7 +3457,7 @@
             "if (isRetriage) { startPending(); runRetriage(); return; }"
           ],
           "title": "Retry triage skips dispatch.",
-          "why": "A row with no entry and no draft has nothing to ship, so it re-runs triage instead [src: toDoRow.js:1039]."
+          "why": "A row with no entry and no draft has nothing to ship, so it re-runs triage instead [src: toDoRow.js:1040]."
         },
         {
           "file": "toDoRow.js",
@@ -3905,7 +3905,7 @@
             "Promise.resolve(dispatchDraft(queueRow, draftText, queueRow.entry_id))"
           ],
           "title": "Retry ships the same entry again.",
-          "why": "Retry passes the stored entry id, so injecting skips the marker already in TODO.md [src: toDoRow.js:972]."
+          "why": "Retry passes the stored entry id, so injecting skips the marker already in TODO.md [src: toDoRow.js:973]."
         }
       ]
     },
@@ -3968,7 +3968,7 @@
             "refreshShippedMarkersForProject(n, true)"
           ],
           "title": "Refresh each repo’s markers once.",
-          "why": "One TODO.md read per project, not one per row [src: agentQueueStore.js:799]."
+          "why": "One TODO.md read per project, not one per row [src: agentQueueStore.js:818]."
         },
         {
           "file": "agentQueueStore.js",
@@ -3977,7 +3977,7 @@
             "if (_reconcilerDeps.resolveEntryRunState(row.entry_id) !== 'shipped') return;"
           ],
           "title": "Unchecked rows are left to the poller.",
-          "why": "A row whose entry is still unchecked may simply still be running [src: agentQueueStore.js:801]."
+          "why": "A row whose entry is still unchecked may simply still be running [src: agentQueueStore.js:820]."
         },
         {
           "file": "agentQueueStore.js",
@@ -3998,7 +3998,7 @@
             "return listLogic.setAgentRunState(row.id, patch);"
           ],
           "title": "The row ships and the task is stamped.",
-          "why": "A best-effort PR link rides along, and shipped_at keeps REVIEW after a TODO.md rewrite [src: agentQueueStore.js:697]."
+          "why": "A best-effort PR link rides along, and shipped_at keeps REVIEW after a TODO.md rewrite [src: agentQueueStore.js:716]."
         }
       ]
     },
@@ -4114,7 +4114,7 @@
             "return Promise.resolve(unshipEntry(item.entryId, {"
           ],
           "title": "Merged: roll the bookkeeping back.",
-          "why": "Only a merged revert unships, and the button stays disabled [src: toDoRow.js:1318]."
+          "why": "Only a merged revert unships, and the button stays disabled [src: toDoRow.js:1319]."
         },
         {
           "file": "dispatchDraft.js",

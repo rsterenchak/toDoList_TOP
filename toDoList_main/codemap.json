@@ -22,6 +22,7 @@
         "phaseRail.js",
         "todoMdViewer.js",
         "runDeck.js",
+        "runBanner.js",
         "mockupFlow.js",
         "assignmentCoverage.js",
         "seedTasksModal.js",

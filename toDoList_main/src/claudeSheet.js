@@ -1779,6 +1779,8 @@ function isClearableRun(rec) {
     return !!rec.unconfirmed || isTerminalStatus(rec.status);
 }
 
+const UNTITLED_ENTRY = 'Untitled entry';
+
 // Derive a short, human title from a drafted entry's markdown. Uses the first
 // non-empty line, stripping a leading `- [ ]` checkbox, a `**[PRIORITY]**`
 // marker, and any trailing id marker so the Runs list reads cleanly.
@@ -1793,7 +1795,7 @@ function deriveRunTitle(entryText) {
         .replace(/\*\*\[[^\]]*\]\*\*\s*/, '')
         .replace(/<!-- id: \S+ -->/, '')
         .trim();
-    return line || 'Untitled entry';
+    return line || UNTITLED_ENTRY;
 }
 
 // Resolve the project routed to `repo` via inject_targets — the project whose
@@ -5708,7 +5710,17 @@ function titleForQueueRow(row, itemsById) {
         if (t) return t;
         if (item.desc) return deriveRunTitle(item.desc);
     }
-    return 'Untitled entry';
+    return UNTITLED_ENTRY;
+}
+
+// The same title for one of the queue store's in-flight runs (getInFlightRuns),
+// in any project. '' when it has none, so the caller can show the project alone.
+export function resolveRunTitle(run) {
+    const title = titleForQueueRow(
+        { draft: run.draft, todo_id: run.todoId },
+        buildItemsById(run.projectName)
+    );
+    return title === UNTITLED_ENTRY ? '' : title;
 }
 
 // Build an id → todo item map for the loaded project so queue rows can resolve a

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { mountClaudeSheet } from '../src/claudeSheet.js';
+import { mountClaudeSheet, resolveRunTitle } from '../src/claudeSheet.js';
 import {
     setQueueRows,
     getQueueRows,
@@ -111,6 +111,17 @@ describe('Runs tab — sourced from the agent_queue store (cross-device)', () =>
         // Expanding the accordion renders the cached summary (from failure_reason).
         row.click();
         expect(document.querySelector('.claudeRunResultText').textContent).toBe('The entry was already satisfied.');
+    });
+
+    it('resolves an in-flight run\'s title from its draft, then its todo, else nothing', () => {
+        listLogic.addProject('ProjB');
+        listLogic.addToDo('ProjB', 'Todo title');
+        const todo = listLogic.listItems('ProjB').find(function(i) { return i.tit === 'Todo title'; });
+        const run = { projectName: 'ProjB', todoId: todo.id, draft: draftFor('Drafted') };
+        expect(resolveRunTitle(run)).toBe('Drafted');
+        expect(resolveRunTitle({ ...run, draft: '' })).toBe('Todo title');
+        expect(resolveRunTitle({ ...run, draft: '', todoId: 'gone' })).toBe('');
+        expect(resolveRunTitle({ ...run, draft: '', projectName: 'Nowhere' })).toBe('');
     });
 
     it('derives a run title from the linked todo when the row has no draft', () => {
