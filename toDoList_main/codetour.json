@@ -308,7 +308,7 @@
             "wakeRecoverRealtime();"
           ],
           "title": "The online event re-syncs on reconnect.",
-          "why": "The cloud copy is pulled again and live updates are re-subscribed [src: index.js:515]."
+          "why": "The cloud copy is pulled again and live updates are re-subscribed [src: index.js:532]."
         }
       ]
     },
@@ -1078,7 +1078,7 @@
       "recap": [
         {
           "title": "Realtime updates the data",
-          "body": "Supabase pushes each change; listLogic applies it to memory and storage."
+          "body": "Supabase pushes each change; listLogic applies it to memory, and new or removed rows redraw."
         },
         {
           "title": "Re-sync repaints the screen",
@@ -1086,7 +1086,7 @@
         },
         {
           "title": "Never while you type",
-          "body": "A re-sync is skipped while an input has focus."
+          "body": "Both wait while a field is being edited. The empty new-task field doesn't count."
         },
         {
           "title": "Server rows rebuild tasks",
@@ -1120,13 +1120,23 @@
         },
         {
           "file": "index.js",
+          "symbol": "redrawForRemoteChange",
+          "match": [
+            "remoteRedrawOwed = true;",
+            "rebuildFromMemory();"
+          ],
+          "title": "A row that came or went redraws the list.",
+          "why": "It is drawn from memory about 250 ms later. Mid-edit, it waits until you leave the field."
+        },
+        {
+          "file": "index.js",
           "symbol": "rehydrateUnlessEditing",
           "match": [
             "if (isEditableElementFocused()) return;",
             "listLogic.hydrateFromSupabase();"
           ],
           "title": "A full re-sync, but never while you type.",
-          "why": "Repainting would wipe a half-typed edit, so focus in an input skips this round."
+          "why": "Repainting would wipe a half-typed edit, so an edit in progress skips this round."
         },
         {
           "file": "index.js",
@@ -1153,7 +1163,7 @@
         },
         {
           "file": "main.js",
-          "symbol": "onHydrate",
+          "symbol": "rebuildFromMemory",
           "match": [
             "const selectedRow = document.querySelector('#projChild.selectedProject');",
             "restoreFromStorage({ fromSync: true, selectProject: activeProject || undefined });"
@@ -1667,13 +1677,13 @@
           "why": "The device that made it ignores its own echo. Others save it locally."
         },
         {
-          "file": "main.js",
-          "symbol": "onHydrate",
+          "file": "index.js",
+          "symbol": "@file",
           "match": [
-            "document.addEventListener('listLogicHydrated'"
+            "document.addEventListener('listLogicRemoteChange'"
           ],
-          "title": "Their screen repaints on re-sync.",
-          "why": "Not instantly: when the tab becomes visible again, or every 5 minutes."
+          "title": "Their screen shows it within a second.",
+          "why": "A new row redraws the list from memory. If a field is being edited there, it waits for that to end."
         }
       ]
     },

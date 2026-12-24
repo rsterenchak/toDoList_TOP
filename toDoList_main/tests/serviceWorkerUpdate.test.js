@@ -660,6 +660,69 @@ describe('supabase re-hydrate triggers — src/index.js', () => {
             expect(hydrateCalls).toBe(3);
         });
     });
+
+    describe('runtime — the empty new-task field is not an edit in progress', () => {
+        const guardBody = liftFunctionBody(index, 'function isEditableElementFocused(');
+        const isEditing = new Function(guardBody);
+        const realMatchMedia = window.matchMedia;
+        let coarse;
+
+        beforeEach(() => {
+            coarse = false;
+            window.matchMedia = (query) => ({ matches: query === '(pointer: coarse)' && coarse });
+            document.body.innerHTML =
+                '<div id="mainList"><input id="toDoInput"><input id="toDoInput"></div>'
+                + '<input id="elsewhere">';
+        });
+        afterEach(() => {
+            window.matchMedia = realMatchMedia;
+            document.body.innerHTML = '';
+        });
+
+        // querySelectorAll, since both rows' inputs share the id.
+        function rowInput(i) {
+            return document.querySelectorAll('#mainList input')[i];
+        }
+
+        it('does not block on the first empty #toDoInput on a fine pointer', () => {
+            rowInput(0).focus();
+            expect(isEditing()).toBe(false);
+        });
+
+        it('blocks once that field holds text', () => {
+            rowInput(0).focus();
+            rowInput(0).value = 'half-typed';
+            expect(isEditing()).toBe(true);
+        });
+
+        it('blocks on a second empty #toDoInput', () => {
+            rowInput(1).focus();
+            expect(isEditing()).toBe(true);
+        });
+
+        it('blocks on the empty field on a coarse pointer', () => {
+            coarse = true;
+            rowInput(0).focus();
+            expect(isEditing()).toBe(true);
+        });
+
+        it('blocks on any other empty input', () => {
+            document.getElementById('elsewhere').focus();
+            expect(isEditing()).toBe(true);
+        });
+
+        it('takes #emptyStateInput over the row beneath it, and only while empty', () => {
+            const es = document.createElement('input');
+            es.id = 'emptyStateInput';
+            document.getElementById('mainList').appendChild(es);
+            es.focus();
+            expect(isEditing()).toBe(false);
+            es.value = 'first task';
+            expect(isEditing()).toBe(true);
+            rowInput(0).focus();
+            expect(isEditing()).toBe(true);
+        });
+    });
 });
 
 

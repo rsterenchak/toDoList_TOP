@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 
 // Regression: on desktop the right-hand detail pane (#descDetailPane) emptied
 // while a task was open. The background re-hydrate (window focus, visibility
@@ -105,11 +105,17 @@ describe('background re-hydrate keeps the open task in the detail pane', () => {
         toDoRow.openRowInDetailPane(row, toggleOf(row));
         const pane = document.getElementById('descDetailPane');
         pane.scrollTop = 120;
+        // A long description scrolls inside its own field.
+        pane.querySelector('#descInput').scrollTop = 90;
+        const list = document.getElementById('mainList');
+        list.scrollTop = 300;
         const before = document.activeElement;
 
         hydrate();
 
         expect(pane.scrollTop).toBe(120);
+        expect(pane.querySelector('#descInput').scrollTop).toBe(90);
+        expect(list.scrollTop).toBe(300);
         expect(document.activeElement).toBe(before);
     });
 
@@ -160,5 +166,107 @@ describe('background re-hydrate keeps the open task in the detail pane', () => {
 
         expect(pane.querySelector('#descSibling')).toBeNull();
         expect(toDoRow.getOpenDetailTodoId()).toBeNull();
+    });
+});
+
+// Every row repeats the same ids. Browsers match a scoped or compound `#id`
+// selector against all of them; jsdom only tries the first element carrying the
+// id, so an open task reads as absent and the empty-state block always mounts.
+// Attribute form restores the browser's answer for the rendering code itself.
+function matchRepeatedIds() {
+    const spies = [Document.prototype, Element.prototype].flatMap((proto) =>
+        ['querySelector', 'querySelectorAll'].map((method) => {
+            const real = proto[method];
+            return vi.spyOn(proto, method).mockImplementation(function (sel) {
+                return real.call(this, String(sel).replace(/#([A-Za-z][\w-]*)/g, '[id="$1"]'));
+            });
+        }));
+    return () => spies.forEach((spy) => spy.mockRestore());
+}
+
+// A blank row's keystrokes never reach the model, so a re-sync that started
+// while the new-task field was empty and lands mid-typing would wipe them.
+describe('a rebuild carries over what is typed in the new-task field', () => {
+    let restoreSelectors;
+    beforeEach(() => { restoreSelectors = matchRepeatedIds(); });
+    afterEach(() => restoreSelectors());
+
+    function blankInput() {
+        const row = document.querySelector('#mainList [data-original-blank="true"]');
+        return row.querySelector('input[type="text"]');
+    }
+
+    it('puts text, caret and focus back into the rebuilt field', () => {
+        setWidth(1280);
+        render();
+        const before = blankInput();
+        before.focus();
+        before.value = 'half-typed task';
+        before.setSelectionRange(4, 6);
+
+        hydrate();
+
+        const after = blankInput();
+        expect(after).not.toBe(before);
+        expect(after.value).toBe('half-typed task');
+        expect(document.activeElement).toBe(after);
+        expect([after.selectionStart, after.selectionEnd]).toEqual([4, 6]);
+        // Still uncommitted: the model holds no partial title, even once the
+        // field is emptied and left.
+        after.value = '';
+        after.blur();
+        expect(after.value).toBe('');
+        expect(listLogic.listItems(PROJECT).map((i) => i.tit)).toEqual(['', 'First task', 'Second task']);
+    });
+
+    it('keeps text the user has clicked away from, without taking focus back', () => {
+        setWidth(1280);
+        render();
+        const before = blankInput();
+        before.focus();
+        before.value = 'left for later';
+        before.blur();
+
+        main.rebuildFromMemory();
+
+        expect(blankInput().value).toBe('left for later');
+        expect(document.activeElement).not.toBe(blankInput());
+    });
+
+    it('moves text from the empty-state field to the new-task row when the first task arrives', () => {
+        setWidth(1280);
+        listLogic.listItems(PROJECT).filter((i) => i.tit).forEach((i) => listLogic.removeToDoById(i.id));
+        render();
+        const es = document.getElementById('emptyStateInput');
+        es.focus();
+        es.value = 'typing the first one';
+        listLogic.addToDo(PROJECT, 'Arrived from elsewhere');
+
+        main.rebuildFromMemory();
+
+        expect(document.getElementById('emptyStateInput')).toBeNull();
+        expect(blankInput().value).toBe('typing the first one');
+        expect(document.activeElement).toBe(blankInput());
+    });
+});
+
+describe('a rebuild after a rename made elsewhere', () => {
+    let restoreSelectors;
+    beforeEach(() => { restoreSelectors = matchRepeatedIds(); });
+    afterEach(() => restoreSelectors());
+
+    it('stays on the open project under its new name', () => {
+        setWidth(1280);
+        listLogic.addProject('Another project');
+        render();
+        const selected = () => document.querySelector('#projChild.selectedProject #projInput').value;
+        expect(selected()).toBe(PROJECT);
+
+        // Second in the order, so falling back to the first project would show.
+        listLogic.editProject(PROJECT, 'Renamed elsewhere');
+        listLogic.reorderProject(0, 1);
+        main.rebuildFromMemory();
+
+        expect(selected()).toBe('Renamed elsewhere');
     });
 });

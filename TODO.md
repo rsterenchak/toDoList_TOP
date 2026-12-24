@@ -490,7 +490,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 390x844 → /
   <!-- id: b878c27e-4841-4832-ba26-8fda06d23b48 -->
 
-- [ ] **[MEDIUM]** Fix todos created outside the app not showing until a full reload
+- [x] **[MEDIUM]** Fix todos created outside the app not showing until a full reload — Completed: 2026-12-24
   - Type: bug
   - Description: A todo row that something other than this tab creates (the Todo sync workflow after an entry is committed from chat, or another device) reaches Supabase but does not show in the list until a full page reload. Two gaps cause it and both need closing. First, `handleTodosRealtime` and `handleProjectsRealtime` in `listLogic.js` apply a pushed change to `allProjects` and localStorage and then stop: nothing redraws, so the row is in memory and not on screen. Second, the catch-up meant to cover that, `rehydrateUnlessEditing` in `index.js`, returns early whenever any INPUT has focus, and on a computer `restoreFromStorage` ends every draw with `focusBlankToDoInputIfDesktop()`. The empty new-task field therefore holds focus at rest, and the visible, window focus, online, unlock and five-minute triggers all skip. Expected: a row created elsewhere shows within about a second while the tab is open, coming back to the tab always catches up, and neither path ever discards text that is being typed.
     - Behavior:

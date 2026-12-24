@@ -857,25 +857,29 @@ describe('listLogic — saveToStorage only writes localStorage', () => {
 describe('main.js — re-hydrate preserves the active project selection', () => {
     const MAIN = readFileSync(resolve(srcDir, 'main.js'), 'utf8');
 
-    // Isolate the listLogicHydrated listener body so the assertions don't
-    // match an unrelated occurrence elsewhere in the file.
+    // The rebuild itself lives in rebuildFromMemory, which the listener calls.
     const hydrateIdx = MAIN.indexOf("addEventListener('listLogicHydrated'");
-    const hydrateSlice = hydrateIdx === -1
-        ? null
-        : MAIN.slice(hydrateIdx, hydrateIdx + 1600);
+    const rebuildBody = functionBody(MAIN, 'rebuildFromMemory');
 
     const restoreBody = functionBody(MAIN, 'restoreFromStorage');
 
-    it('the listLogicHydrated listener captures the selected project before clearing the sidebar', () => {
-        expect(hydrateSlice).toBeTruthy();
-        // Reads the currently selected sidebar row's project name.
-        expect(hydrateSlice).toMatch(/#projChild\.selectedProject/);
-        expect(hydrateSlice).toMatch(/#projInput/);
+    it('the listLogicHydrated listener rebuilds through rebuildFromMemory', () => {
+        expect(hydrateIdx).not.toBe(-1);
+        expect(MAIN.slice(hydrateIdx, hydrateIdx + 200)).toMatch(/rebuildFromMemory\(\)/);
     });
 
-    it('the listLogicHydrated listener passes selectProject into restoreFromStorage', () => {
-        expect(hydrateSlice).toBeTruthy();
-        expect(hydrateSlice).toMatch(/restoreFromStorage\(\s*\{[^}]*selectProject/);
+    it('the rebuild captures the selected project before clearing the sidebar', () => {
+        expect(rebuildBody).toBeTruthy();
+        // Reads the currently selected sidebar row's project name.
+        const capture = rebuildBody.indexOf('#projChild.selectedProject');
+        expect(capture).not.toBe(-1);
+        expect(capture).toBeLessThan(rebuildBody.indexOf('removeChild'));
+        expect(rebuildBody).toMatch(/#projInput/);
+    });
+
+    it('the rebuild passes selectProject into restoreFromStorage', () => {
+        expect(rebuildBody).toBeTruthy();
+        expect(rebuildBody).toMatch(/restoreFromStorage\(\s*\{[^}]*selectProject/);
     });
 
     it('restoreFromStorage honours opts.selectProject when the project still exists', () => {

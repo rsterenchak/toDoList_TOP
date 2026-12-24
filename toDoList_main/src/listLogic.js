@@ -4700,14 +4700,34 @@ export const listLogic = (function () {
         saveToStorage(opts);
     }
 
+    // The row an event is about. A DELETE arrives with an EMPTY `new` object
+    // rather than a missing one, so the id lives on `old` and `new` can't be
+    // picked by truthiness alone.
+    function realtimeRow(evt) {
+        return evt.new && evt.new.id ? evt.new : evt.old;
+    }
+
+    // Tell the UI that a row appeared or disappeared because of a change made
+    // outside this tab; index.js redraws from memory on it. Field edits to a
+    // row already held are deliberately not announced: _selfEchoIds drops only
+    // one echo per id, so this tab's own quick edits can come back through the
+    // handlers below and would redraw the list mid-work.
+    function announceRemoteChange() {
+        if (typeof document === 'undefined' || typeof CustomEvent !== 'function') return;
+        try {
+            document.dispatchEvent(new CustomEvent('listLogicRemoteChange'));
+        } catch (_) { /* ignore */ }
+    }
+
     function handleProjectsRealtime(evt) {
         if (!evt) return;
-        const row = evt.new || evt.old;
+        const row = realtimeRow(evt);
         if (!row || !row.id) return;
         if (_selfEchoIds.has(row.id)) {
             _selfEchoIds.delete(row.id);
             return;
         }
+        let listChanged = false;
         if (evt.eventType === 'INSERT' || evt.eventType === 'UPDATE') {
             const name = evt.new && evt.new.name;
             if (!name) return;
@@ -4743,6 +4763,14 @@ export const listLogic = (function () {
                     // the new name key and drop the stale one.
                     delete allProjects[existingName];
                     allProjects[name] = existing;
+                    // Key order is sidebar order: re-append what followed it
+                    // so the renamed project keeps its slot.
+                    keys.slice(keys.indexOf(existingName) + 1).forEach(function(k) {
+                        const entry = allProjects[k];
+                        delete allProjects[k];
+                        allProjects[k] = entry;
+                    });
+                    listChanged = true;
                 }
             } else {
                 allProjects[name] = {
@@ -4757,19 +4785,23 @@ export const listLogic = (function () {
                     lifecycle: lifecycleFromRow(evt.new),
                 };
                 sortCompletedInPlace(allProjects[name].items);
+                listChanged = true;
             }
         } else if (evt.eventType === 'DELETE') {
             const oldId = evt.old && evt.old.id;
-            Object.keys(allProjects).forEach(function(name) {
+            const names = Object.keys(allProjects);
+            names.forEach(function(name) {
                 if (allProjects[name].id === oldId) delete allProjects[name];
             });
+            listChanged = Object.keys(allProjects).length !== names.length;
         }
         saveFromRealtime({ fromSync: true });
+        if (listChanged) announceRemoteChange();
     }
 
     function handleTodosRealtime(evt) {
         if (!evt) return;
-        const row = evt.new || evt.old;
+        const row = realtimeRow(evt);
         if (!row || !row.id) return;
         if (_selfEchoIds.has(row.id)) {
             _selfEchoIds.delete(row.id);
@@ -4782,6 +4814,7 @@ export const listLogic = (function () {
             }
             return null;
         };
+        let listChanged = false;
         if (evt.eventType === 'INSERT' || evt.eventType === 'UPDATE') {
             const proj = findProjectByPid(evt.new.project_id);
             if (!proj) return;
@@ -4813,6 +4846,7 @@ export const listLogic = (function () {
             if (evt.new.shipped_at) mapped.shippedAt = evt.new.shipped_at;
             if (idx === -1) {
                 proj.items.push(mapped);
+                listChanged = true;
             } else {
                 Object.assign(proj.items[idx], mapped);
             }
@@ -4825,10 +4859,12 @@ export const listLogic = (function () {
                 if (idx !== -1) {
                     arr.splice(idx, 1);
                     sortCompletedInPlace(arr);
+                    listChanged = true;
                 }
             });
         }
         saveFromRealtime({ fromSync: true });
+        if (listChanged) announceRemoteChange();
     }
 
     // Sign-out hook: clear in-memory + cached state and tear down the
