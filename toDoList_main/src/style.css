@@ -24778,6 +24778,10 @@ body.claudeUnavailable #assistantToggle:hover {
   #claudeSheet.open {
     transform: translateY(0);
   }
+  html.cornerGuard #claudeSheet {
+    height: min(86%, calc(100% - var(--corner-guard-h) - 8px));
+    max-height: min(86%, calc(100% - var(--corner-guard-h) - 8px));
+  }
   #claudeSheetClose {
     display: none;
   }
@@ -31551,5 +31555,99 @@ body:has(#runDeckBackdrop) #undoToast {
   }
   #taskFilterBar:has(.taskAcceptAllBtn:not([hidden]) + .taskRunDeckBtn:not([hidden])) .taskFilterDots {
     display: none;
+  }
+}
+
+/* ── CORNER GUARD: DIALOGS AND BOTTOM SHEETS ──
+   While the guard is on, no dialog or sheet starts higher than 8px below the
+   corner box. A backdrop that centers its dialog pads its top by that much, and
+   each dialog is capped at the height left over once its backdrop's own bottom
+   padding is taken off. A new centered backdrop belongs in the list below;
+   cornerGuardLayers.test.js fails until it is there. */
+html.cornerGuard {
+  --corner-guard-room: calc(100dvh - var(--corner-guard-h) - 8px);
+}
+html.cornerGuard #confirmModalBackdrop,
+html.cornerGuard #textPromptModalBackdrop,
+html.cornerGuard #changelogModalBackdrop,
+html.cornerGuard #descEditorModalBackdrop,
+html.cornerGuard #assignmentEditorModalBackdrop,
+html.cornerGuard #helpModalBackdrop,
+html.cornerGuard #usageSpendBackdrop,
+html.cornerGuard #modelsPanelBackdrop,
+html.cornerGuard #coverageDetailModalBackdrop,
+html.cornerGuard #coverageClearConfirmBackdrop,
+html.cornerGuard #proposalReviewModalBackdrop,
+html.cornerGuard #seedTasksModalBackdrop,
+html.cornerGuard #missedDatesModalBackdrop,
+html.cornerGuard #statsModalBackdrop,
+html.cornerGuard #settingsModalBackdrop,
+html.cornerGuard #authModalBackdrop,
+html.cornerGuard .mockupOverlayBackdrop,
+html.cornerGuard #injectSettingsBackdrop,
+html.cornerGuard #injectTargetSubBackdrop,
+html.cornerGuard #injectOnboardBackdrop,
+html.cornerGuard #repoSetupBackdrop,
+html.cornerGuard #pinLockBackdrop,
+html.cornerGuard #appLockOverlay {
+  padding-top: calc(var(--corner-guard-h) + 8px);
+}
+
+/* These have no cap of their own. The sign-in gate's backdrop already scrolls;
+   the others have no scrolling body, so the card itself scrolls. */
+html.cornerGuard #confirmModal,
+html.cornerGuard #textPromptModal,
+html.cornerGuard #coverageClearConfirmModal,
+html.cornerGuard #authModal,
+html.cornerGuard .appLockCard { max-height: calc(var(--corner-guard-room) - 24px); }
+html.cornerGuard #confirmModal,
+html.cornerGuard #textPromptModal,
+html.cornerGuard #coverageClearConfirmModal,
+html.cornerGuard .appLockCard { overflow-y: auto; }
+html.cornerGuard #descEditorModal { max-height: calc(var(--corner-guard-room) - 18px); }
+
+/* The rest keep today's cap and take whichever is smaller. */
+html.cornerGuard #changelogModal,
+html.cornerGuard #helpModal,
+html.cornerGuard #missedDatesModal,
+html.cornerGuard #settingsModal { max-height: min(80vh, calc(var(--corner-guard-room) - 24px)); }
+html.cornerGuard #injectSettingsModal,
+html.cornerGuard #pinLockModal { max-height: min(85vh, calc(var(--corner-guard-room) - 24px)); }
+html.cornerGuard #assignmentEditorModal {
+  max-height: min(var(--assignment-editor-height, 86vh), calc(var(--corner-guard-room) - 18px));
+}
+html.cornerGuard #usageSpendModal,
+html.cornerGuard #modelsPanelModal,
+html.cornerGuard #coverageDetailModal,
+html.cornerGuard #proposalReviewModal,
+html.cornerGuard #seedTasksModal { max-height: min(86vh, calc(var(--corner-guard-room) - 18px)); }
+html.cornerGuard #statsModal { max-height: min(90vh, calc(var(--corner-guard-room) - 16px)); }
+html.cornerGuard .mockupOverlay { max-height: min(92vh, calc(var(--corner-guard-room) - 16px)); }
+html.cornerGuard #injectTargetSubModal,
+html.cornerGuard #injectOnboardModal,
+html.cornerGuard #repoSetupModal { max-height: min(92vh, var(--corner-guard-room)); }
+/* The one body that never scrolled, because its dialog rarely met its cap. */
+html.cornerGuard #injectOnboardBody {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+html.cornerGuard #completedMobileSheet,
+html.cornerGuard #taskSortSheet,
+html.cornerGuard #changelogMobileSheet,
+html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--corner-guard-room)); }
+
+/* Phone widths, where some of the caps and paddings above differ. */
+@media (max-width: 480px) {
+  html.cornerGuard #changelogModal,
+  html.cornerGuard #helpModal,
+  html.cornerGuard #missedDatesModal { max-height: min(86vh, calc(var(--corner-guard-room) - 24px)); }
+  html.cornerGuard #injectSettingsModal,
+  html.cornerGuard #pinLockModal { max-height: min(90vh, calc(var(--corner-guard-room) - 16px)); }
+  html.cornerGuard .appLockCard { max-height: calc(var(--corner-guard-room) - 16px); }
+  html.cornerGuard #assignmentEditorModal,
+  html.cornerGuard #coverageDetailModal { max-height: min(92vh, calc(var(--corner-guard-room) - 18px)); }
+  html.cornerGuard #proposalReviewModal {
+    max-height: calc(var(--corner-guard-room) - var(--mobile-bottom-inset) - 10px);
   }
 }
