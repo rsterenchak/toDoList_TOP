@@ -121,7 +121,7 @@ const GHOST_THREAD_LIMIT = 20;
 // and parks the wandering companion on the pane's rim for as long as the ghost
 // has it — the seam exists so the sprite reads the state rather than tracking
 // the sheet, and follows a flip from any door (the chip, the sprite, the RUNS
-// tab, a sheet close).
+// tab, the sheet or the desktop pane closing).
 export const POSSESSION_EVENT = 'claudeGhostPossession';
 // The chip that stands in for the model picker and the attach rail while
 // possessed — the composer says who is listening instead of offering tools the
@@ -527,12 +527,7 @@ export function closeClaudeSheet() {
     // Don't leave a dictation running in the background if the sheet is
     // dismissed mid-recording.
     stopDictation();
-    // Possession resets with the sheet: the ghost doesn't wait behind a closed
-    // door, and the thread it was holding is dropped so the next open hydrates
-    // fresh rather than stacking a second copy of the transcript.
-    setPossessed(false);
-    ghostHydrated = false;
-    clearGhostThread();
+    endGhostVisit();
     sheetEl.classList.remove('open');
     sheetEl.setAttribute('aria-hidden', 'true');
     if (backdropEl) backdropEl.classList.remove('open');
@@ -558,11 +553,15 @@ function openChatPane() {
 
 // Bring the top bar's assistant button in step with the pane. The body class is
 // the only record of whether the pane is open, so call this wherever it changes.
+// Every way the desktop pane closes comes through here, so this is also where a
+// closed pane sends the ghost home. The class flips on phones too, where it hides
+// nothing, so the ghost keeps the slide-up sheet there.
 // `button` is for the one caller that runs before the page shell is attached.
 export function syncAssistantToggle(button) {
     const el = button || document.getElementById('assistantToggle');
     const open = !document.body.classList.contains('chatPaneCollapsed');
     if (open) flushChatPin();
+    else if (possessed && window.innerWidth > MOBILE_MAX_WIDTH) endGhostVisit();
     if (!el) return;
     const label = open ? 'Close assistant' : 'Open assistant';
     el.setAttribute('aria-expanded', String(open));
@@ -4013,6 +4012,16 @@ function setPossessed(next) {
 
 export function togglePossession() {
     setPossessed(!possessed);
+}
+
+// Possession resets when its surface closes, the phone sheet or the desktop pane:
+// the ghost doesn't wait behind a closed door, and the thread it was holding is
+// dropped so the next open hydrates fresh rather than stacking a second copy of
+// the transcript.
+function endGhostVisit() {
+    setPossessed(false);
+    ghostHydrated = false;
+    clearGhostThread();
 }
 
 // Paint everything the state flag governs that CSS can't reach on its own: the

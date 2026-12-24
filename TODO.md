@@ -429,7 +429,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 390x844, 360x740 → /
   <!-- id: fc7fa85e-eb6b-4002-beae-4ab1ee70581c -->
 
-- [ ] **[LOW]** Release the ghost when the desktop assistant pane closes
+- [x] **[LOW]** Release the ghost when the desktop assistant pane closes — Completed: 2026-12-24
   - Type: bug
   - Description: On desktop, when the ghost has the assistant pane (the pane is possessed) and the pane is then closed, possession stays on. The next click on the ghost only releases it and the pane stays shut; a second click is needed to open the pane. Cause: `applyChatPaneCollapsed(true)` in `main.js` (the pane's `›` button and the top bar's `#assistantToggle`) only sets `body.chatPaneCollapsed` and the pref, and `syncClaudeSheetForProject` in `claudeSheet.js` sets the same class for a project with no repo; none of them touches `possessed`. The ghost's click handler in `ensureDesktopGhostPossession` then sees `isSheetPossessed()` as true and calls `togglePossession()`. The phone sheet already ends possession on close (`closeClaudeSheet`), and so does leaving the CHAT tab (`setActiveTab`). Make the desktop pane do the same.
     - Behavior:

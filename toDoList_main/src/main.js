@@ -4289,7 +4289,7 @@ function applyCompanionGhostPreference() {
 //
 // The perch runs the other way round: the sprite FOLLOWS the state rather than
 // driving it. Docking hangs off the possession event the sheet fires, so a flip
-// from any other path — the RUNS tab, a sheet close — moves the ghost too,
+// from any other path — the RUNS tab, the pane closing — moves the ghost too,
 // instead of leaving it perched on a pane that handed itself back.
 //
 // Wired once at module level: the companion is destroyed and rebuilt whenever
