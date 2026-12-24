@@ -14,6 +14,7 @@
 // re-opening settings after a viewport change is what refreshes the numbers.
 
 import { changelog } from './changelog.js';
+import { readSafeAreaInsets } from './viewport.js';
 import { getViewportHealStatus } from './viewportHeal.js';
 
 // Shown wherever a reading is genuinely unavailable (no visualViewport, no
@@ -100,6 +101,7 @@ export function collectDiagnostics() {
     const screenRef = window.screen;
     const vv = window.visualViewport;
     const docEl = document.documentElement;
+    const insets = readSafeAreaInsets();
 
     return [
         { key: 'appVersion', label: 'App version', value: readAppVersion() },
@@ -119,6 +121,27 @@ export function collectDiagnostics() {
             value: screenRef ? num(screenRef.width) + '×' + num(screenRef.height) : ABSENT,
         },
         { key: 'innerHeight', label: 'window.innerHeight', value: num(window.innerHeight) },
+        { key: 'innerWidth', label: 'window.innerWidth', value: num(window.innerWidth) },
+        {
+            key: 'safeAreaTop',
+            label: 'safe-area top',
+            value: insets ? num(insets.top) : ABSENT,
+        },
+        {
+            key: 'safeAreaRight',
+            label: 'safe-area right',
+            value: insets ? num(insets.right) : ABSENT,
+        },
+        {
+            key: 'safeAreaBottom',
+            label: 'safe-area bottom',
+            value: insets ? num(insets.bottom) : ABSENT,
+        },
+        {
+            key: 'safeAreaLeft',
+            label: 'safe-area left',
+            value: insets ? num(insets.left) : ABSENT,
+        },
         {
             key: 'visualViewportHeight',
             label: 'visualViewport.height',

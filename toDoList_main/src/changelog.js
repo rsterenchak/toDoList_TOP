@@ -6,8 +6,10 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-24',
+        added: [
+            'The Diagnostics section in Settings now also shows the window width and the safe-area space the device reserves on each side.',
+        ],
         fixed: [
-            'Tasks created outside the app or on another device now show up on their own within about a second, without a reload.',
             'On phones, the running banner now counts from when the run really started on every device, and no longer hides a run on a task that was queued long before.',
             'On desktop, the left and right arrow keys now carry on from the view tabs to the rest of the top bar instead of wrapping around.',
             'An open paste-entry or capture panel now keeps its text, dictation and task checklist when tasks sync in the background, and the new tasks show up once you close it.',

@@ -21296,6 +21296,19 @@ body.row-dragging * { cursor: grabbing !important; }
   pointer-events: none;
 }
 
+/* Throwaway element readSafeAreaInsets() (viewport.js) appends, measures and
+   removes. The paddings are the reading; nothing here is ever seen. */
+.safeAreaProbe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Hide the mobile-only chrome at desktop sizes — these elements live
    in the DOM at all viewports so the JS path stays single-branch, but
    they should never paint above the breakpoint. (#mobileProjHeader is
