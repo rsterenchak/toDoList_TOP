@@ -607,7 +607,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 469x669, 390x844 → /?cornerGuard=show, /
   <!-- id: 3aeb30c0-5129-4c71-bedb-c5cd0c79c009 -->
 
-- [ ] **[LOW]** Keep the main header, Structure and Understanding clear of the corner guard
+- [x] **[LOW]** Keep the main header, Structure and Understanding clear of the corner guard — Completed: 2026-12-24
   - Type: bug
   - Description: With the corner guard on, three things outside dialogs still reach into the 76px by 112px box at the top right. `#mobileProjHeader` is about 96px tall, so the filter bar's refresh and sort buttons (36px squares at the right edge) start about 103px from the top, and the status items' signal dots are drawn over their top edge. A long project name in `#mobileProjName` runs under the clock before it is cut off. And `#structureView` and `#understandingView` start their content 48px from the top, while their full-height layers `.tourPlayer--sheet` and `.structureCodeSheet` pad only by the top safe area, which is 0 in that window, so `.tourPlayerClose` and the code sheet's header buttons can sit in the box. Expected: with the guard on, nothing tappable on those surfaces is inside the box; with it off, nothing changes.
     - Needs: the corner guard entry merged first.
