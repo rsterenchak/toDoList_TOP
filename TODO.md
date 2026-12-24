@@ -466,3 +466,26 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
     - Out of scope: the offline gap where ArrowRight stops at the focus-mode button because the next buttons are hidden; the filter bar's own arrow keys; any change to the phone's bottom bar.
   - File: `toDoList_main/src/viewSwitcher.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/viewSwitcherRovingArrowNav.test.js`, `toDoList_main/tests/pipelineBarWiring.test.js`
   <!-- id: 9c0e892c-521a-4806-91ef-87f64d139595 -->
+
+- [ ] **[LOW]** Count the running banner's time from the run's real start on every device
+  - Type: bug
+  - Description: The phone's running banner counts from `readActiveRun(project).dispatchedAt` on the device that started the run, and from the queue row's `created_at` everywhere else and after that local record expires. `created_at` is the dispatch time only when the row was inserted at dispatch (`insertDispatchedRun`, a first run from the run deck or "Run this entry"). When the todo already had a queue row, the row is patched instead (`recordEntryRunOnQueue` in `todoMdViewer.js`, `dispatchDraft` in `dispatchDraft.js`): a second run of the same entry, or a task that was triaged or drafted before it was dispatched. Then the time reads too long, and once `created_at` is more than 90 minutes old the banner's cutoff hides a run that is still going. `agent_queue` has no dispatch-time column the app writes, and adding one is a database change outside a run. GitHub's own start time is already reachable: the Worker's `active_runs` reply carries `newest.run_id` and `newest.created_at`, and the dispatch reconciler's status poll already returns the run's `runId`. Use those.
+    - Behavior:
+      1. `agentQueueStore.js`: keep a module-level map from `correlation_id` to the run's start in ms. In `reconcileDispatchRow`, when the status poll says the run is alive and returns a `runId`, and the map has no entry for that row's `correlation_id`, ask `fetchActiveRuns(target)` once for the row's target. If `newest.run_id` equals that `runId`, store `Date.parse(newest.created_at)` and notify queue listeners. Ask at most once per `correlation_id` per page load, whatever the answer, and never block or fail the reconcile on it.
+      2. `fetchActiveRuns` reaches the store through the existing deps bundle (`setDispatchReconcilerDeps` in `inject.js`); the store still imports nothing from `inject.js`.
+      3. `getInFlightRuns()` adds `startedAt`: the stored start for the row's `correlation_id`, or `null`.
+      4. `runBanner.js`, `startedAt(run)`: the local `dispatchedAt` when its `correlationId` matches, else `run.startedAt` when it is a number, else `run.createdAt` as today. The elapsed text, the oldest-first order and the 90-minute cutoff all use that one value.
+      5. Drop a map entry when its row is no longer in flight, so the map cannot grow.
+      6. If the lookup finds no match (two runs active in one repo and this one is not the newest, or the Worker call fails), nothing changes from today for that run.
+    - Acceptance criteria:
+      - A run whose row was created three hours before it was dispatched, seen on a device that did not start it: within one reconcile tick of the first alive status the banner shows it, with minutes counted from GitHub's start of the run.
+      - On the device that started that run, the banner still shows it after the local run record expires.
+      - A first run from the run deck reads the same as today, to the minute.
+      - One `active_runs` call per run per page load, not one per tick.
+      - A row that never gets an alive status is still dropped after 90 minutes.
+    - Tests: `agentDispatchReconciler.test.js` for the one-time lookup, the run id match and mismatch, and a failed call; `agentQueueStore.test.js` for `startedAt` on `getInFlightRuns()` and the map clean-up; `runBanner.test.js` for the three-step order of `startedAt` and for an old row with a recent `startedAt` showing instead of being cut off.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session, queue rows and Worker as PR 1263 did. At 390x844 capture Stream with one running row whose `created_at` is three hours old and whose stubbed `active_runs` start is four minutes old: the banner shows and reads "4m".
+    - Out of scope: a new column on `agent_queue`; any Worker change; the task row's own triage clock (`resolveTriageStart`); the Runs list's ordering; a run with no queue row.
+  - File: `toDoList_main/src/agentQueueStore.js`, `toDoList_main/src/runBanner.js`, `toDoList_main/src/inject.js`, `toDoList_main/tests/agentDispatchReconciler.test.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/tests/runBanner.test.js`
+  - Verify: 390x844 → /
+  <!-- id: b878c27e-4841-4832-ba26-8fda06d23b48 -->
