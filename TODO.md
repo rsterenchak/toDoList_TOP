@@ -711,3 +711,29 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/runsTabOrdering.test.js`
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: c086c449-a71d-4a75-b460-08034b6264af -->
+
+- [ ] **[LOW]** Add a Repos row to the Pipeline view that switches projects
+  - Type: feature
+  - Description: The Pipeline view shows one project at a time, and getting to another repo's entries means opening the projects drawer. Add a Repos section at the bottom of `#pipelineView` with one chip for each linked repo: a tap selects the project routed to that repo and stays on Pipeline, the selected project's repo is marked, and a repo with a run in flight shows the running dot. A "Manage" button opens Inject settings.
+    - Needs: the Pipeline view entry merged first.
+    - Behavior:
+      1. Chips: one for each enabled inject target from `getCachedTargets()`, in the cache's order, labelled with the repo's name without its owner. `countEnabledRepos` in `pipelineBar.js` already defines "enabled"; reuse it for the "Repos N" heading.
+      2. The chip of the selected project's routed target carries `aria-current="true"` and the accent border.
+      3. A tap on a chip selects the first project, in sidebar order, whose `getProjectTargetId` is that target, through `switchProjectInPlace`, so Pipeline stays active and re-renders. `pipelineView.js` does not import `listLogic.js`: the lookup arrives as a dep from `main.js`. A chip whose target has no project routed to it opens Inject settings.
+      4. A chip shows the breathing dot (`.agentWorkingMarker`) while any in-flight run from `getInFlightRuns()` belongs to a project routed to its target.
+      5. A "Manage" button after the chips calls `showInjectSettingsModal()`, where New repo, Onboard and Refresh already live.
+      6. Chips wrap onto more rows when they do not fit, and on the phone each is at least 44px tall.
+      7. Repaint on `injectTargetsLoaded`, on `injectTargetsChanged` after the targets are read again (as `pipelineBar.js` does), on a project switch and on `onQueueChange`.
+      8. Existing tokens only. No per-theme rules.
+    - Acceptance criteria:
+      - Three enabled targets give "Repos 3" and three chips, and the selected project's chip is marked.
+      - A tap on another chip selects that repo's project, keeps Pipeline active, moves the mark, and the Ready and Finished sections show that project.
+      - A run in another project puts the dot on that project's chip, and the dot leaves when the run settles.
+      - Adding or disabling a target in Inject settings changes the chips without a reload.
+      - At 469x669 and 390x844 the chips wrap and nothing scrolls sideways.
+    - Tests: extend `pipelineView.test.js` (chips from the targets, the current mark, the tap calling the switch dep with the routed project, the fallback to Inject settings, the dot, the repaint after `injectTargetsChanged`).
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with three enabled targets and a project routed to each. At 1300x900 and at 469x669 capture the Pipeline view scrolled to its end: "Repos 3", three chips with the selected one marked, and "Manage".
+    - Out of scope: ready and finished counts on each chip (those exist only for the selected project today), creating a repo from this row, and changing which target a project routes to.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`
+  - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
+  <!-- id: 534af08c-7c3b-4f3b-8897-03e105f4700d -->
