@@ -656,3 +656,31 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/prefs.js`, `toDoList_main/src/taskFilter.js`, `toDoList_main/src/mobileUtilitySheet.js`, `toDoList_main/src/accessMode.js`, `toDoList_main/src/style.css`, `toDoList_main/codemap.json`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/activeViewDefault.test.js`, `toDoList_main/tests/mobileTabBarSync.test.js`, `toDoList_main/tests/taskFilterRunDeck.test.js`
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: cd19fd3d-f9b0-4c19-b6ac-3088044c2841 -->
+
+- [ ] **[MEDIUM]** Show what is running at the top of the Pipeline view
+  - Type: feature
+  - Description: The Pipeline view lists what is ready but not what is running. Add a Running section at the top of `#pipelineView` that names every run in flight across all projects, with its project and how long it has been going, from the same data the phone's running banner uses. A project runs one entry at a time, so this is a short strip and not a column.
+    - Needs: the Pipeline view entry merged first.
+    - Behavior:
+      1. Data: the deps `runBanner.js` already takes (`getInFlightRuns`, `onQueueChange`, `resolveRunTitle`, `readActiveRun`). The banner's start-time choice and its 90-minute cutoff live inside `createRunBanner` as closures; move both into one exported pure function in `runBanner.js` that returns the runs to show, oldest first, and use it from the banner and from this section so the two can never disagree. `formatElapsed` is already exported.
+      2. One row for each run: the banner's dot (amber while queued, green and breathing while running), then "project · title", then the elapsed time ("12m", or "queued 3m"). A run with no title shows the project alone.
+      3. A row for a run in another project is a button that selects that project and stays on Pipeline (`switchProjectInPlace` in `main.js`, passed as a dep). The row of the selected project's own run is not a button.
+      4. When the run has a `runUrl`, the row ends in a "GitHub ↗" link to it that opens in a new tab with `rel="noopener"` and does not trigger the row's own action.
+      5. If `readActiveRun` returns a record for the selected project and no in-flight row belongs to that project (a Run backlog run has no queue row), show one row for it reading "project · Run in progress", with the elapsed time taken from its `dispatchedAt` when that is a number.
+      6. Nothing in flight: the section stays, as one quiet line reading "Nothing running", so the sections under it never jump.
+      7. The times repaint every 30 seconds, only while the Pipeline view is the active view, the document is visible and at least one run shows. Rows repaint on `onQueueChange`, `ACTIVE_RUN_CHANGE_EVENT` and `listLogicHydrated`, as the banner does.
+      8. On the phone, while the Pipeline view is active, `#runBanner` is hidden and `--run-banner-h` is `0px`, because the strip shows the same thing. In every other view the banner is unchanged.
+      9. Existing tokens and the banner's two dot colors only. No per-theme rules.
+    - Acceptance criteria:
+      - One run in the selected project: one row with a green dot, "project · title" and a time that moves from "<1m" upward without a reload, and no button behavior on the row.
+      - A run in another project: the row is a button; activating it selects that project, keeps Pipeline active and shows that project's Ready list.
+      - Two runs in two projects: two rows, oldest first.
+      - The row leaves within one repaint of the run settling, and "Nothing running" takes its place.
+      - On the phone the banner is gone in the Pipeline view and back in Stream, and the view's last row is never covered in either.
+      - `/?cornerGuard=show` at 469x669: the strip sits under `#mobileProjHeader`, clear of the stand-in box.
+    - Tests: extend `pipelineView.test.js` (rows per run, queued against running, the switch dep called only for another project's run, the backlog row, the empty line, no ticker while the view is not active). `runBanner.test.js` and `runBannerWiring.test.js` must still pass on the shared function, with one case added for it. A source-text case that the phone block zeroes `--run-banner-h` under `body[data-view="pipeline"]`.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with one queue row in state `running` for the selected project. At 1300x900 and at 469x669 capture the Pipeline view: the Running strip on top with a green dot, the project and title and an elapsed time, the Ready section under it, and no banner above the phone's bottom bar.
+    - Out of scope: progress inside a run (the Worker reports none), cancelling a run, finished runs, and the banner's own look.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/runBanner.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/runBanner.test.js`
+  - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
+  <!-- id: 6f095081-5f48-4a6e-8447-ba8471b09349 -->
