@@ -18,6 +18,7 @@ let writeCalls = [];
 let removedTodos = [];
 let clearedTodos = [];
 let runStateCalls = [];
+let unflagged = [];
 let queueRow = null;
 
 vi.mock('../src/inject.js', () => ({
@@ -62,6 +63,7 @@ vi.mock('../src/listLogic.js', () => ({
             runStateCalls.push({ id, patch });
             return Promise.resolve({ ok: true });
         },
+        unflagAgentTask: (id) => { unflagged.push(id); return Promise.resolve({ ok: true }); },
     },
 }));
 
@@ -89,6 +91,7 @@ beforeEach(() => {
     removedTodos = [];
     clearedTodos = [];
     runStateCalls = [];
+    unflagged = [];
     queueRow = null;
     readResult = { ok: true, content: SHIPPED_MD, sha: 'sha-1' };
 });
@@ -179,10 +182,23 @@ describe('unshipEntry — hand-injected entry', () => {
 
     it('drops an existing queue row back to drafted rather than proposed', async () => {
         queueRow = {
-            id: 'q-hand', state: 'shipped', todo_id: 'todo-hand', entry_id: 'ent-hand',
+            id: 'q-hand', state: 'shipped', todo_id: 'todo-hand', entry_id: 'ent-hand', draft: 'the entry',
         };
         await unshipEntry('ent-hand', { target: TARGET });
         expect(runStateCalls).toEqual([{ id: 'q-hand', patch: { state: 'drafted' } }]);
+        expect(unflagged).toEqual([]);
+    });
+
+    // A row an entry run recorded for itself has no draft, so parking it at
+    // `drafted` would leave the task with a Dispatch button that can do nothing.
+    it('removes a draftless row an entry run recorded, after moving it off shipped', async () => {
+        queueRow = {
+            id: 'q-run', state: 'shipped', todo_id: 'todo-hand', entry_id: 'ent-hand',
+        };
+        const res = await unshipEntry('ent-hand', { target: TARGET });
+        expect(res.ok).toBe(true);
+        expect(runStateCalls).toEqual([{ id: 'q-run', patch: { state: 'drafted' } }]);
+        expect(unflagged).toEqual(['q-run']);
     });
 
     it('takes the reopen branch for a derive row that has no draft to return', async () => {

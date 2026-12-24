@@ -7,7 +7,12 @@ import { isTodoMdShowCompleted, setTodoMdShowCompleted } from './prefs.js';
 import { showConfirmModal } from './modals.js';
 import { isMobileViewport } from './viewport.js';
 import { derivePhase, PHASE } from './phase.js';
-import { onQueueChange } from './agentQueueStore.js';
+import {
+    onQueueChange,
+    getQueueRowForTodo,
+    getQueueRowForEntry,
+    kickDispatchReconciler,
+} from './agentQueueStore.js';
 import { trackDispatchedRun } from './claudeSheet.js';
 import {
     unshipEntry,
@@ -115,12 +120,52 @@ export function openViewerAnchoredToEntry(entryId) {
     card.__anchorToEntry(entryId);
 }
 
+// Record a dispatched entry run on its todo's `agent_queue` row, as dispatchDraft
+// does for a task-row run: the Worker stores a run's screenshots on the row whose
+// correlation id matches, and that row is what every other device reads. The
+// todo's existing row is patched, otherwise one is inserted. Called only after the
+// run is dispatched, and never dispatches anything itself. Best effort — the run
+// is already tracked on this device, so a failure here is logged, not surfaced.
+async function recordEntryRunOnQueue(entryId, correlationId, dispatched) {
+    try {
+        const info = listLogic.getEntryReviewInfo(entryId);
+        if (!info || !info.todoId) return;
+        const row = getQueueRowForTodo(info.todoId) || getQueueRowForEntry(entryId);
+        let res;
+        if (row) {
+            const patch = {
+                state: 'dispatched',
+                entry_id: entryId,
+                correlation_id: correlationId,
+            };
+            if (dispatched.runId != null) patch.run_id = dispatched.runId;
+            if (dispatched.model) patch.model = dispatched.model;
+            res = await listLogic.setAgentRunState(row.id, patch);
+        } else {
+            res = await listLogic.insertDispatchedRun(info.todoId, {
+                entryId: entryId,
+                correlationId: correlationId,
+                runId: dispatched.runId,
+                model: dispatched.model,
+            });
+        }
+        if (!res || !res.ok) {
+            console.warn('dispatchEntryRun: queue row not written: ' + ((res && res.error) || 'unknown error'));
+            return;
+        }
+        // Arm the reconciler for this run so the row settles without a reload.
+        await kickDispatchReconciler();
+    } catch (e) {
+        console.warn('dispatchEntryRun: could not record the run on the queue', e);
+    }
+}
+
 // ── SHARED SINGLE-ENTRY RUN DISPATCH ──
 // The dispatch body behind every "run exactly this TODO.md entry" surface: the
 // viewer's per-entry "Run this entry" control and the post-inject prompt below.
 // It owns the per-project guards (one automation run at a time; never overlap a
 // manual redeploy), the entry-mode dispatch itself, the persisted active-run
-// record, and the Runs-tab mirror — so a second caller can't drift from the
+// record, the Runs-tab mirror, and the run's queue row — so a second caller can't drift from the
 // first by re-implementing a guard slightly differently.
 //
 // Always entry mode: a backlog dispatch lets the routine pick whichever task it
@@ -183,7 +228,10 @@ export async function dispatchEntryRun(options) {
         repo: target ? target.repo : null,
         project: projectName,
         dispatchedAt: dispatchedAt,
+        ownsRunGuard: true,
     });
+    // Not awaited: a slow row write must not hold up the pill or the run deck.
+    recordEntryRunOnQueue(entryId, correlationId, res);
     showInjectToast('Entry run dispatched');
     return { ok: true, correlationId: correlationId };
 }

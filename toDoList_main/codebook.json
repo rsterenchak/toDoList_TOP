@@ -35,7 +35,7 @@
         "mintEntryId": "Mints the stable id an entry carries in its marker, so a TODO.md entry traces back to the PR that ships it.",
         "onQueueChange": "Subscribes a view to the agent queue so it repaints when a realtime push reloads the rows.",
         "fireTriageSweep": "Fires a triage sweep through the dispatcher agentWiring.js registers at boot; resolves null when none is registered.",
-        "stuckReasonText": "The one wording for why a run got stuck, shared by every surface that shows a stuck row.",
+        "getQueueRowForTodo": "The agent queue row linked to a task, read from the cache so a row can paint without waiting.",
         "dispatchDraft": "Ships a drafted entry: writes it to TODO.md, starts the run and records it on the queue row.",
         "resolveDispatchTarget": "The repo the selected project's runs go to, so every ship button targets the same place.",
         "revertConfirmMessage": "The confirm text for a Revert, saying whether the work returns to proposals or reopens its entry.",
@@ -77,8 +77,8 @@
         "accessMode.js:switchToAccountAndReload": "e00d4629a03d0f3e.a77b15c0d64cf611",
         "agentQueueStore.js": "36a561e094533fe3.299ab1b98d5f5f1d",
         "agentQueueStore.js:fireTriageSweep": "cbb150cee5588551.6fdcb1da7f0b4298",
+        "agentQueueStore.js:getQueueRowForTodo": "5b8a6d6bfcf242fd.9542193155d59b1a",
         "agentQueueStore.js:onQueueChange": "32385b81d3433f28.2072238c5f330088",
-        "agentQueueStore.js:stuckReasonText": "82f3d58b0d7510fc.f400b445aaa71d7c",
         "claudeSheet.js": "288ff13920b5290d.335453940f650c56",
         "claudeSheet.js:loadManifest": "68d1fedbd1cd0bc5.9b11d71ce9451ea0",
         "claudeSheet.js:openChatWithSeed": "fe4d3ecabe6d21af.4905e3a1d3c8a748",
@@ -104,7 +104,7 @@
         "inject.js:mintEntryId": "05d62a790bad5969.8ea237c0943aec1a",
         "inject.js:showInjectToast": "dc3d7457dc9cd688.77559dfe3d78f824",
         "listLogic.js": "3da570150344d322.e216ae59e1cc673c",
-        "listLogic.js:listLogic": "efde7e292a6fbbda.e216ae59e1cc673c",
+        "listLogic.js:listLogic": "6a624e8c75e343d7.e216ae59e1cc673c",
         "listLogic.js:sortItemsByDueForRender": "f9a073f9ed76ce3f.97cee0727a66f7ef",
         "listLogic.js:sortItemsByStatusForRender": "c9543c65468d1449.97cee0727a66f7ef",
         "modalDismiss.js": "72f8ba6b02de976f.2a06ba95bd728d82",
@@ -244,7 +244,7 @@
         "`supabaseClient.js` makes the single Supabase client that every file imports. The URL and public key are baked in at build time, and when they are missing `buildStubClient` stands in, answering every call with empty data so a local build still opens, signed out. Sign-in uses email codes, not passwords: `sendCode` emails a one-time code and `verifyCode` turns it into a session.",
         "The first sign-in on a device needs care. `maybeSkipFirstRunForCloudUser` asks the cloud whether this account already has projects; if it does, onboarding is skipped. `maybeMigrateLocalToSupabase` uploads local data only into an empty account, and only once, because cloud data wins whenever it exists [src: migration.js:185]. On sign-out, `wipeLocalUserDataOnSignOut` clears this device so the next person sees nothing.",
         "Saving is memory first, always. An edit changes the item straight away, then `saveToStorageSoon` batches a burst of keystrokes into a single write, and `saveToStorage` writes the whole model under one key. The trip to the server goes through `persistMutation`, the one door every database write passes through. It maps field names with `toTodoRowPayload`, because memory says tit, desc and due while the database says title, description and due_date [src: listLogic.js:59]. It makes a task wait for its project's insert so a task never points at a missing project.",
-        "A server write can fail, and nothing retries it. `persistMutation` returns without sending anything when there is no session, and when Supabase answers with an error or the request throws, it logs a warning and stops. The edit stays in memory and localStorage on this device only, with no rollback and no retry queue [src: listLogic.js:3716]. Before its first wait, `persistMutation` calls `trackPendingTodoWrite`, which records a new task's id in _pendingTodoInserts, a set held in memory that is empty again after a reload.",
+        "A server write can fail, and nothing retries it. `persistMutation` returns without sending anything when there is no session, and when Supabase answers with an error or the request throws, it logs a warning and stops. The edit stays in memory and localStorage on this device only, with no rollback and no retry queue [src: listLogic.js:3764]. Before its first wait, `persistMutation` calls `trackPendingTodoWrite`, which records a new task's id in _pendingTodoInserts, a set held in memory that is empty again after a reload.",
         "Other devices stay in step in two layers. `subscribeToRealtime` opens one channel for projects and one for todos, and `handleTodosRealtime` and `handleProjectsRealtime` apply what Supabase pushes, skipping echoes of this device's own writes. Separately, a full re-sync runs when the tab becomes visible, the window regains focus, the network returns or the app lock is dismissed, with a five-minute timer as the backstop. The same wake signals call `resubscribeToRealtime`, which tears down both channels and reopens them, and does nothing when signed out.",
         "That re-sync is `hydrateFromSupabase`. If either read errors, it logs and returns, leaving local data alone. Otherwise every project the server has is rebuilt from the server's rows: a task's fields come from its row, so an edit that never reached the server is replaced. A local task is carried over only while its id is still in _pendingTodoInserts. Last-write-wins on updated_at decides project fields only: colour, stages, lifecycle and hide-dates.",
         "A project only this device has is uploaded, unless its id is in the snapshot of server ids from the last successful sync; then another device deleted it, and it is dropped instead. `rehydrateUnlessEditing` skips a round while you are typing, since repainting would wipe a half-finished edit, and `onHydrate` rebuilds the sidebar and list while keeping your project, and the task you have open, in place. Three tours follow the failure paths: a save that never arrives, live updates dropping and recovering, and a project deleted on another device."
@@ -405,7 +405,7 @@
         "inject.js:postToWorker": "8b52cb77eed7e6dc.0459a228d960df88",
         "listLogic.js:listLogic.stampTodoEntryId": "1c003040f8d8a085.e216ae59e1cc673c",
         "phase.js:derivePhase": "16b8d67aded8810f.cd93ce26a88a7b6c",
-        "shipEntry.js:shipEntryForTodo": "ad8b7129666e156f.9f8129dc1e9c7dfa",
+        "shipEntry.js:shipEntryForTodo": "67769fe954b795cb.9f8129dc1e9c7dfa",
         "toDoRow.js:buildDispatchBlock": "d4e3383c8ce63d9f.91be5ad223753378"
       }
     },
@@ -427,14 +427,14 @@
       ],
       "fingerprint": {
         "agentQueueStore.js": "36a561e094533fe3.299ab1b98d5f5f1d",
-        "agentQueueStore.js:kickDispatchReconciler": "913c7795f392aac5.7d058cb5a8b38212",
+        "agentQueueStore.js:kickDispatchReconciler": "913c7795f392aac5.6c45b14599e73e74",
         "agentQueueStore.js:reconcileDispatchRow": "3e655874a3125133.da39a3ee5e6b4b0d",
         "agentQueueStore.js:reconcileTick": "984e2567c2809bdb.da39a3ee5e6b4b0d",
         "agentQueueStore.js:reloadAndNotifyQueue": "d677304d44d58c7a.da39a3ee5e6b4b0d",
         "agentQueueStore.js:settleShippedRows": "45690735f878866b.da39a3ee5e6b4b0d",
         "agentQueueStore.js:startAgentQueueSubscription": "886402eb1acdefb2.4d1f988ecd123e57",
         "assignmentCoverage.js:computeCoverage": "6c7d4460f2950ffb.da39a3ee5e6b4b0d",
-        "dispatchDraft.js:unshipEntry": "ed71f0be4be796ac.0c612d75a602ee49",
+        "dispatchDraft.js:unshipEntry": "f2335d0a54d9bb42.0c612d75a602ee49",
         "inject.js:pollRunStatus": "4a06efcd3c129215.ac589e2223b5adb3",
         "inject.js:readTodoMdFromWorker": "b750cdb3b9a82795.c365cfa1104215f8",
         "inject.js:revertEntry": "a7dfa7843eed938a.66b6f876f4e8806e",
@@ -466,7 +466,7 @@
         "Context comes in two kinds. The 📎 picker made by `createFilePicker` lists the repo's source files, and `addAttachment` turns each pick into a chip; only paths are sent, and the Worker loads the contents for the model. Layout context is measured live: `serializeLayout` captures an element, its parent and its children with the styles the browser actually draws.",
         "Which model answers is a saved setting, not part of the turn. `openModelsPanel` shows each pipeline workflow's model per repo or globally, grouped by who pays for it, and `saveModelSetting` stores a change in the Worker, which uses it the next time that workflow runs. A chat turn only carries the Deep flag.",
         "A reply that drafts an entry in an md fence gets a card. `extractDraftedEntry` finds the fence, `renderDraftedEntryCard` shows it with Inject & run behind an inline confirm, and `shipDraftedEntry` injects the entry, dispatches its run and switches to the Runs tab, where the pipeline chapter already followed it. Iterating starts in `seedIterateSession`, which replaces the thread and sends a shipped entry's id; the id is kept once a reply lands and rides every turn until `clearChatConversation` ends the session.",
-        "Each device also pulls the conversation back. `hydrateChatTurnsFromRemote` merges the server rows by turn id with the server winning, and drops a local turn that `chatTurnWasPersisted` says synced before but is now gone, since another device cleared it. It stands aside while a turn is in flight, because its replay would destroy the pending bubble [src: claudeSheet.js:1195]. The chat-fails, chat-ask, chat-draft-ship, chat-iterate and chat-sync tours walk each of these outcomes."
+        "Each device also pulls the conversation back. `hydrateChatTurnsFromRemote` merges the server rows by turn id with the server winning, and drops a local turn that `chatTurnWasPersisted` says synced before but is now gone, since another device cleared it. It stands aside while a turn is in flight, because its replay would destroy the pending bubble [src: claudeSheet.js:1199]. The chat-fails, chat-ask, chat-draft-ship, chat-iterate and chat-sync tours walk each of these outcomes."
       ],
       "fingerprint": {
         "claudeSheet.js": "288ff13920b5290d.335453940f650c56",

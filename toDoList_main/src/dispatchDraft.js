@@ -277,7 +277,8 @@ export function revertToastMessage(res) {
 //   • Hand-injected — the entry is reopened IN PLACE (`- [x]` → `- [ ]`, the
 //     ` — Completed: …` suffix stripped, the `<!-- id -->` marker untouched) by
 //     read-modify-write through the Worker, the todo's `shipped_at` is cleared,
-//     and a queue row, if there is one, drops back to `drafted`.
+//     and a queue row, if there is one, drops back to `drafted` — or is removed
+//     when it holds no draft, having only recorded an entry run.
 //
 // All todo and queue writes route through listLogic; nothing here touches
 // Supabase directly. Returns `{ ok, returnedToProposals, todoMdUpdated }` so the
@@ -327,6 +328,13 @@ export async function unshipEntry(entryId, opts) {
                 }
                 : { state: 'drafted' };
             await listLogic.setAgentRunState(row.id, patch);
+            // A row that only recorded an entry run has no draft to dispatch, so
+            // `drafted` would show the task a dead Dispatch button. Drop it and the
+            // reopened entry reads as waiting to run again. (Patched first because
+            // unflagAgentTask refuses a `shipped` row.)
+            if (!row.aspect && !(row.draft || '').toString().trim()) {
+                await listLogic.unflagAgentTask(row.id);
+            }
         }
     } catch (e) {
         // The revert PR has already merged by the time this runs, so a thrown
