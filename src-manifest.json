@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T12:30:01.128Z",
-  "sha": "485172eca999c6c76a6f7d44ae829429460ae095",
+  "generatedAt": "2026-12-24T12:52:46.342Z",
+  "sha": "38a45af7deb2bfde6ef18564571bb54043dfee2d",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -6847,11 +6847,11 @@
       "selector": "#taskRefreshBtn",
       "label": "Task Refresh Btn",
       "file": "main.js",
-      "line": 4042,
+      "line": 4117,
       "files": [
         {
           "file": "main.js",
-          "line": 4042
+          "line": 4117
         },
         {
           "file": "style.css",
@@ -10423,11 +10423,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 70,
+      "line": 68,
       "files": [
         {
           "file": "changelog.js",
-          "line": 70
+          "line": 68
         },
         {
           "file": "style.css",
@@ -10439,11 +10439,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 39,
+      "line": 37,
       "files": [
         {
           "file": "changelog.js",
-          "line": 39
+          "line": 37
         },
         {
           "file": "style.css",
@@ -10455,11 +10455,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 49,
+      "line": 47,
       "files": [
         {
           "file": "changelog.js",
-          "line": 49
+          "line": 47
         },
         {
           "file": "style.css",
@@ -10471,11 +10471,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 42,
+      "line": 40,
       "files": [
         {
           "file": "changelog.js",
-          "line": 42
+          "line": 40
         },
         {
           "file": "style.css",
@@ -10487,11 +10487,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 45,
+      "line": 43,
       "files": [
         {
           "file": "changelog.js",
-          "line": 45
+          "line": 43
         },
         {
           "file": "style.css",
@@ -10503,11 +10503,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 66,
+      "line": 64,
       "files": [
         {
           "file": "changelog.js",
-          "line": 66
+          "line": 64
         },
         {
           "file": "style.css",
@@ -22591,11 +22591,11 @@
       "selector": ".projQuestionCount",
       "label": "Proj Question Count",
       "file": "main.js",
-      "line": 3473,
+      "line": 3548,
       "files": [
         {
           "file": "main.js",
-          "line": 3473
+          "line": 3548
         },
         {
           "file": "style.css",
@@ -23479,11 +23479,11 @@
       "selector": ".refreshSplashGlyph",
       "label": "Refresh Splash Glyph",
       "file": "main.js",
-      "line": 3944,
+      "line": 4019,
       "files": [
         {
           "file": "main.js",
-          "line": 3944
+          "line": 4019
         },
         {
           "file": "template.html",
@@ -28323,11 +28323,11 @@
       "selector": ".swipeCompleteFlash",
       "label": "Swipe Complete Flash",
       "file": "main.js",
-      "line": 3187,
+      "line": 3262,
       "files": [
         {
           "file": "main.js",
-          "line": 3187
+          "line": 3262
         },
         {
           "file": "style.css",
@@ -28339,11 +28339,11 @@
       "selector": ".swipeCompleteFlashCheck",
       "label": "Swipe Complete Flash Check",
       "file": "main.js",
-      "line": 3192,
+      "line": 3267,
       "files": [
         {
           "file": "main.js",
-          "line": 3192
+          "line": 3267
         },
         {
           "file": "style.css",
@@ -28355,11 +28355,11 @@
       "selector": ".swipeCompleteFlashRipple",
       "label": "Swipe Complete Flash Ripple",
       "file": "main.js",
-      "line": 3190,
+      "line": 3265,
       "files": [
         {
           "file": "main.js",
-          "line": 3190
+          "line": 3265
         },
         {
           "file": "style.css",
@@ -28723,11 +28723,11 @@
       "selector": ".taskRefreshBtnGlyph",
       "label": "Task Refresh Btn Glyph",
       "file": "main.js",
-      "line": 4047,
+      "line": 4122,
       "files": [
         {
           "file": "main.js",
-          "line": 4047
+          "line": 4122
         },
         {
           "file": "style.css",
@@ -33084,7 +33084,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 84,
+      "lines": 82,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -33348,7 +33348,7 @@
     },
     {
       "path": "index.js",
-      "lines": 574,
+      "lines": 645,
       "imports": [
         "accessMode.js",
         "addProj_button.svg",
@@ -33402,7 +33402,7 @@
     },
     {
       "path": "listLogic.js",
-      "lines": 5207,
+      "lines": 5243,
       "imports": [
         "prefs.js",
         "storage.js",
@@ -33413,7 +33413,7 @@
     },
     {
       "path": "main.js",
-      "lines": 4427,
+      "lines": 4502,
       "imports": [
         "aboutVersionCue.js",
         "accessMode.js",
