@@ -3427,7 +3427,7 @@
             "if (sawInactive) reconcileStuckTriaging(projectName);"
           ],
           "title": "Wait out the quiet window first.",
-          "why": "A queued run can appear late [src: agentQueueStore.js:1138]. Only confirmed inactivity across the window reconciles."
+          "why": "A queued run can appear late [src: agentQueueStore.js:1176]. Only confirmed inactivity across the window reconciles."
         },
         {
           "file": "agentQueueStore.js",
@@ -3449,7 +3449,7 @@
             "Promise.resolve(reconcileStuckTriaging(projectName))"
           ],
           "title": "A stranded row is reaped by the watch.",
-          "why": "The reconcile above only runs where the sweep was dispatched [src: agentQueueStore.js:1591]. This catches the rest."
+          "why": "The reconcile above only runs where the sweep was dispatched [src: agentQueueStore.js:1629]. This catches the rest."
         },
         {
           "file": "phase.js",
@@ -3978,7 +3978,7 @@
             "refreshShippedMarkersForProject(n, true)"
           ],
           "title": "Refresh each repo’s markers once.",
-          "why": "One TODO.md read per project, not one per row [src: agentQueueStore.js:818]."
+          "why": "One TODO.md read per project, not one per row [src: agentQueueStore.js:846]."
         },
         {
           "file": "agentQueueStore.js",
@@ -3987,7 +3987,7 @@
             "if (_reconcilerDeps.resolveEntryRunState(row.entry_id) !== 'shipped') return;"
           ],
           "title": "Unchecked rows are left to the poller.",
-          "why": "A row whose entry is still unchecked may simply still be running [src: agentQueueStore.js:820]."
+          "why": "A row whose entry is still unchecked may simply still be running [src: agentQueueStore.js:848]."
         },
         {
           "file": "agentQueueStore.js",
@@ -4008,7 +4008,7 @@
             "return listLogic.setAgentRunState(row.id, patch);"
           ],
           "title": "The row ships and the task is stamped.",
-          "why": "A best-effort PR link rides along, and shipped_at keeps REVIEW after a TODO.md rewrite [src: agentQueueStore.js:716]."
+          "why": "A best-effort PR link rides along, and shipped_at keeps REVIEW after a TODO.md rewrite [src: agentQueueStore.js:723]."
         }
       ]
     },

@@ -50,14 +50,16 @@ export function createRunBanner(deps) {
     let shown = [];
     let ticker = null;
 
-    // The device that started a run knows exactly when; the row only knows when
-    // it was created.
+    // The device that started a run knows exactly when, and the store learns
+    // GitHub's own start a poll or so later. Until then the row's creation stands
+    // in, which reads too long when the row is older than the run.
     function startedAt(run) {
         const local = deps.readActiveRun(run.projectName);
         if (local && local.correlationId === run.correlationId
             && typeof local.dispatchedAt === 'number') {
             return local.dispatchedAt;
         }
+        if (typeof run.startedAt === 'number') return run.startedAt;
         return run.createdAt;
     }
 

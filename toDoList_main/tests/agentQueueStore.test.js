@@ -48,6 +48,10 @@ import {
     setTriageDispatcher,
     fireTriageSweep,
     isGeneratingState,
+    setDispatchReconcilerDeps,
+    reconcileDispatchRow,
+    evaluateReconciler,
+    stopDispatchReconciler,
 } from '../src/agentQueueStore.js';
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -161,11 +165,11 @@ describe('getInFlightRuns', () => {
         expect(getInFlightRuns()).toEqual([
             {
                 id: 'q1', projectName: 'Alpha', state: 'running',
-                createdAt: Date.parse('2026-12-24T10:00:00Z'),
+                createdAt: Date.parse('2026-12-24T10:00:00Z'), startedAt: null,
                 correlationId: 'c1', todoId: 't1', draft: 'Fix it', runUrl: 'https://x/1',
             },
             {
-                id: 'q2', projectName: 'Beta', state: 'dispatched', createdAt: 0,
+                id: 'q2', projectName: 'Beta', state: 'dispatched', createdAt: 0, startedAt: null,
                 correlationId: null, todoId: null, draft: '', runUrl: '',
             },
         ]);
@@ -174,6 +178,66 @@ describe('getInFlightRuns', () => {
     it('is empty with nothing loaded', async () => {
         await loadAllQueueRows();
         expect(getInFlightRuns()).toEqual([]);
+    });
+
+    describe('startedAt', () => {
+        const STARTED = '2026-12-24T12:00:00Z';
+        let row;
+
+        async function learnStart() {
+            listLogic.addProject('Alpha');
+            row = {
+                id: 'q1', project_id: listLogic.getProjectId('Alpha'), state: 'running',
+                created_at: '2026-12-24T09:00:00Z', entry_id: 'e1', correlation_id: 'c1',
+            };
+            allRows = [row];
+            await loadAllQueueRows();
+            setDispatchReconcilerDeps({
+                pollRunStatus: () => Promise.resolve({ ok: true, found: true, status: 'in_progress', runId: 7 }),
+                fetchActiveRuns: () => Promise.resolve({ ok: true, active: true, newest: { run_id: 7, created_at: STARTED } }),
+                findTargetById: () => null,
+            });
+            await reconcileDispatchRow(row);
+            await tick();
+        }
+
+        async function reload(rows) {
+            allRows = rows;
+            await loadAllQueueRows();
+            evaluateReconciler();
+        }
+
+        afterEach(() => {
+            stopDispatchReconciler();
+            setDispatchReconcilerDeps(null);
+        });
+
+        it('carries the run\'s real start once it is known', async () => {
+            await learnStart();
+            expect(getInFlightRuns()[0].startedAt).toBe(Date.parse(STARTED));
+            expect(getInFlightRuns()[0].createdAt).toBe(Date.parse('2026-12-24T09:00:00Z'));
+        });
+
+        it('is forgotten once the row leaves flight', async () => {
+            await learnStart();
+            await reload([{ ...row, state: 'failed' }]);
+            await reload([row]);
+            expect(getInFlightRuns()[0].startedAt).toBeNull();
+        });
+
+        it('is not carried over to the row\'s next run', async () => {
+            await learnStart();
+            await reload([{ ...row, correlation_id: 'c2' }]);
+            expect(getInFlightRuns()[0].startedAt).toBeNull();
+        });
+
+        // A failed fetch reads as an empty table, and the start is asked for only once.
+        it('survives a queue fetch that came back empty', async () => {
+            await learnStart();
+            await reload([]);
+            await reload([row]);
+            expect(getInFlightRuns()[0].startedAt).toBe(Date.parse(STARTED));
+        });
     });
 });
 

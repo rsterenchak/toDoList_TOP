@@ -999,6 +999,7 @@ setPublishedRelay(postToWorker);
 // these through a registered bundle instead.
 setDispatchReconcilerDeps({
     pollRunStatus: pollRunStatus,
+    fetchActiveRuns: fetchActiveRuns,
     fetchRunResult: fetchRunResult,
     resolveEntryByMarker: resolveEntryByMarker,
     findTargetById: findTargetById,
