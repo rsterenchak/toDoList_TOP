@@ -298,3 +298,25 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/style.css`, `toDoList_main/src/theme.js`, `toDoList_main/src/drawerRows.js`, `toDoList_main/src/settingsMenu.js`, `toDoList_main/src/mockupFlow.js`, `toDoList_main/src/template.html`, `toDoList_main/src/manifest.webmanifest`, `toDoList_main/src/changelog.js`, `toDoList_main/src/assets/companion-ghost.svg`, `toDoList_main/src/assets/companion-ghost-blink.svg`, `toDoList_main/src/assets/companion-ghost-onyx.svg`, `toDoList_main/src/assets/companion-ghost-onyx-blink.svg`, `toDoList_main/src/ghost_purple.svg`, `toDoList_main/src/favicon.svg`, `toDoList_main/src/addProj_button.svg`, `toDoList_main/src/empty_state.svg`, `toDoList_main/tests/voidVioletTokens.test.js`, `toDoList_main/tests/bootWatchdog.test.js`, `toDoList_main/tests/themeModule.test.js`, `toDoList_main/tests/settingsDropdown.test.js`, `toDoList_main/tests/stackDrawerSections.test.js`
   - Verify: 1300x900, 390x844 → /
   <!-- id: 3bbffc68-d523-455f-8db1-1b5d0154031a -->
+
+- [ ] **[MEDIUM]** Open the assistant on Runs and move Chat to its second tab
+  - Type: feature
+  - Description: The assistant surface (`#claudeSheetBody` in `claudeSheet.js`, shown in the 360px desktop pane and in the phone's slide-up sheet) is built with `data-tab="chat"` and CHAT as its first tab, and the active tab is not saved, so every load lands on Chat and the run list sits one tap behind it. The app is used as a pipeline far more than for chat, so lead with Runs: tab order RUNS then CHAT, Runs selected on a first load, and the tab the user last picked restored after that.
+    - Behavior:
+      1. In `buildSheet`, append the RUNS tab before the CHAT tab inside `.claudeTabGroup` and build RUNS as the selected one. COVERAGE stays the standalone third pill. The ids `claudeTabChat`, `claudeTabRuns` and `claudeTabCoverage` do not change.
+      2. Add a pref in `prefs.js` under the key `todoapp_assistantTab` holding `runs` or `chat`, with a getter that returns `runs` for a missing or unknown value. The tab click handlers are the only writers: a click on RUNS or CHAT saves it, and a click on COVERAGE saves nothing, because that tab only exists on some projects.
+      3. `mountClaudeSheet` calls `setActiveTab` with the saved tab once the sheet is built, so a start on Runs goes through the same path as a click (`loadRunRecords`, `renderRunsList`, `resumeRunPollers`, `renderUpdateNudge`, `refreshShippedMarkersForProject`).
+      4. Every code path that sends the user to Chat keeps doing so and does not write the pref: `insertReference`, `openChatWithSeed`, `openChatWithTask`, `openChatWithBookScope`, `openChatWithSelection`, `openIterateForEntry`, the possessed open in `openClaudeSheet`, and the Runs view's "+ New" button. When COVERAGE hides under a selected Coverage tab, `refreshCoverageTab` falls back to the saved tab in place of always Chat.
+      5. The empty Runs list reads "No runs yet. Entries you run show up here." in place of the line that points at "+ New".
+    - Acceptance criteria:
+      - Fresh storage: the assistant shows the Runs list, RUNS has `aria-selected="true"`, and the sheet's `data-tab` is `runs`.
+      - After a click on CHAT and a reload, Chat is selected. After a click on RUNS and a reload, Runs is.
+      - Shipping a drafted entry from Chat still switches to Runs, and that switch is not saved.
+      - Leaving Chat still ends possession and hides the attach and image controls, as `setActiveTab` does now.
+      - The desktop segmented control shows RUNS on the left and CHAT on the right with the selected half filled, in every theme. The `.claudeTabGroup` rules style by `aria-selected`, not by position, so no color value is added or changed.
+    - Tests: update the cases that pin Chat as the first or default tab. The tests that name `claudeTabChat` or `claudeTabRuns` are `claudeSheet.test.js`, `desktopChatPane.test.js`, `twoPaneSubHeaderPolish.test.js`, `claudeSheetPossession.test.js`, `desktopPossession.test.js`, `claudeCoverageProposals.test.js`, `runsTabQueueSource.test.js`, `runsTabShippedSpine.test.js`, `runsTabVerifyPanel.test.js` and `usageSpend.test.js`. Add cases for the default of `runs`, the restore of a saved `chat`, a COVERAGE click saving nothing, and a programmatic switch to Chat leaving the pref alone.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with a project routed to a repo. At 1300x900 the right pane shows RUNS on the left, selected, above the run list or its empty line. At 390x844 open the assistant sheet: RUNS is the first tab and is selected.
+    - Out of scope: closing the pane, any new button, the phone's floating launcher, and the "+ New" button itself.
+  - File: `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/prefs.js`, `toDoList_main/tests/claudeSheet.test.js`, `toDoList_main/tests/desktopChatPane.test.js`, `toDoList_main/tests/twoPaneSubHeaderPolish.test.js`, `toDoList_main/tests/claudeSheetPossession.test.js`
+  - Verify: 1300x900, 390x844 → /
+  <!-- id: 0423d98e-f9ab-42b7-a08b-7af47e56fbc7 -->
