@@ -7,13 +7,13 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-24',
         changed: [
-            'On phones, the assistant now opens from a Runs tab in the bottom bar, and the floating button over the task list is gone.',
             'On desktop, the assistant pane stays closed until you open it from the new ✦ button in the top bar, and switching projects keeps it the way you left it.',
         ],
         fixed: [
             'On desktop, closing the assistant pane while the ghost is in it sends the ghost back to wandering, so one click on the ghost opens the pane again.',
             'Tasks created outside the app or on another device now show up on their own within about a second, without a reload.',
             'On phones, the running banner now counts from when the run really started on every device, and no longer hides a run on a task that was queued long before.',
+            'On desktop, the left and right arrow keys now carry on from the view tabs to the rest of the top bar instead of wrapping around.',
         ],
     },
 ];

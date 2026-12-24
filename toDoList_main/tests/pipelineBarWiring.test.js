@@ -127,6 +127,79 @@ describe('Ready chip in the app', () => {
 });
 
 describe('top bar arrow keys', () => {
+    const CHIPS = ['pipelineReadyChip', 'pipelineRunsChip', 'pipelineReposChip'];
+    const AFTER_CHIPS = ['pomodoroToggle', 'musicToggle', 'focusModeToggle', 'usageSpendToggle', 'assistantToggle', 'settingsToggle'];
+
+    // Presses `key` `times` times, and returns where focus was after each.
+    function walk(fromId, key, times) {
+        $(fromId).focus();
+        const seen = [];
+        for (let i = 0; i < times; i++) {
+            press(key);
+            seen.push(document.activeElement.id);
+        }
+        return seen;
+    }
+
+    // Empties the list, which is what takes the Ready count to 0.
+    function disableReadyChip() {
+        $('mainList').replaceChildren();
+        window.dispatchEvent(new Event('resize')); // re-applies the task filter
+        expect($('pipelineReadyChip').disabled).toBe(true);
+    }
+
+    it('ArrowRight carries on from the last view pill to the settings button', () => {
+        const stops = ['viewPillUnderstanding', 'viewPillStructure', ...CHIPS, ...AFTER_CHIPS];
+        expect(walk('viewPillProjects', 'ArrowRight', stops.length)).toEqual(stops);
+    });
+
+    it("ArrowLeft walks back into the active view's pill and out to the sidebar button", () => {
+        $('viewPillStructure').click();
+        const stops = [
+            ...AFTER_CHIPS.slice(0, -1).reverse(), ...CHIPS.slice().reverse(),
+            'viewPillStructure', 'viewPillUnderstanding', 'viewPillProjects', 'sidebarToggle',
+        ];
+        expect(walk('settingsToggle', 'ArrowLeft', stops.length)).toEqual(stops);
+    });
+
+    it('ArrowRight from the last pill skips the Ready chip while it is disabled', () => {
+        disableReadyChip();
+        $('viewPillStructure').focus();
+        press('ArrowRight');
+        expect(document.activeElement.id).toBe('pipelineRunsChip');
+    });
+
+    it('ArrowRight from the last pill lands on the pomodoro button when there are no chips', () => {
+        const bar = $('pipelineBar');
+        const next = bar.nextSibling;
+        bar.remove();
+        try {
+            $('viewPillStructure').focus();
+            press('ArrowRight');
+            expect(document.activeElement.id).toBe('pomodoroToggle');
+        } finally {
+            next.before(bar);
+        }
+    });
+
+    it('an arrow key on any pill never reaches the document-level pane handler', () => {
+        const reached = [];
+        const spy = (e) => reached.push(e.target.id + ' ' + e.key);
+        document.addEventListener('keydown', spy);
+        try {
+            ['viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'].forEach((id) => {
+                ['ArrowLeft', 'ArrowRight'].forEach((key) => {
+                    $(id).focus();
+                    press(key);
+                    expect($('navBar').contains(document.activeElement)).toBe(true);
+                });
+            });
+        } finally {
+            document.removeEventListener('keydown', spy);
+        }
+        expect(reached).toEqual([]);
+    });
+
     it('walks the chips between the view pills and the pomodoro button', () => {
         $('pomodoroToggle').focus();
         const seen = [];
@@ -138,9 +211,7 @@ describe('top bar arrow keys', () => {
     });
 
     it('skips the Ready chip while it is disabled', () => {
-        $('mainList').replaceChildren();
-        window.dispatchEvent(new Event('resize')); // re-applies the task filter
-        expect($('pipelineReadyChip').disabled).toBe(true);
+        disableReadyChip();
         $('pipelineRunsChip').focus();
         press('ArrowLeft');
         expect(document.activeElement.id).toBe('viewPillProjects');

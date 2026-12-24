@@ -448,7 +448,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/tests/desktopPossession.test.js`, `toDoList_main/tests/desktopChatPaneCollapse.test.js`
   <!-- id: f21e74ae-940d-468c-8fa9-3b88fcdd4936 -->
 
-- [ ] **[LOW]** Let the arrow keys leave the view pills at either end instead of wrapping
+- [x] **[LOW]** Let the arrow keys leave the view pills at either end instead of wrapping — Completed: 2026-12-24
   - Type: bug
   - Description: In the desktop top bar, ArrowRight on the last view pill (STRUCTURE) wraps back to STREAM, so the arrow keys can never walk from the view pills to the pipeline chips or the buttons after them; those are only reached from the right, or with Tab. Cause: `viewSwitcherArrowNav` in `viewSwitcher.js` wraps with a modulo and stops propagation, and the `#navBar` keydown handler in `main.js` only knows `viewPillProjects` in its `order` array, so a key from the other two pills returns at `idx === -1`. Change the pills so the arrows move between them and, at either end, carry on along the top bar. This replaces the wraparound that `viewSwitcherRovingArrowNav.test.js` pins.
     - Behavior:
