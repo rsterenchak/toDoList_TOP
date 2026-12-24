@@ -7,13 +7,15 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-24',
         added: [
-            'On phones, a banner above the bottom bar names the run in progress, its project and how long it has been going, and tapping it opens Runs.',
             'On desktop, the top bar has chips for entries ready to run, the assistant\'s Runs and your linked repos, each one click away from any view.',
         ],
         changed: [
             'The assistant opens on Runs, now its first tab, and after that on whichever of Runs or Chat you last picked.',
             'On phones, the assistant now opens from a Runs tab in the bottom bar, and the floating button over the task list is gone.',
             'On desktop, the assistant pane stays closed until you open it from the new ✦ button in the top bar, and switching projects keeps it the way you left it.',
+        ],
+        fixed: [
+            'On desktop, closing the assistant pane while the ghost is in it sends the ghost back to wandering, so one click on the ghost opens the pane again.',
         ],
     },
 ];

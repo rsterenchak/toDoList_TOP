@@ -1,4 +1,4 @@
-import { beforeEach, describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -8,6 +8,8 @@ import {
     setChatPaneCollapsed,
     ASSISTANT_PANE_OPEN_KEY,
 } from '../src/prefs.js';
+import { component } from '../src/main.js';
+import { POSSESSION_EVENT } from '../src/claudeSheet.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(here, '../src');
@@ -159,6 +161,33 @@ describe('D3 — chat pane collapse (main.js wiring)', () => {
 
     it('seeds the body class from the persisted pref on mount (no flash on reload)', () => {
         expect(main).toMatch(/document\.body\.classList\.toggle\(\s*['"]chatPaneCollapsed['"]\s*,\s*isChatPaneCollapsed\(\)\s*\)/);
+    });
+});
+
+// ── Possession: only a pane the ghost is in has anything to hand back.
+describe('closing an unpossessed pane', () => {
+    it('fires no possession event, from either control', () => {
+        localStorage.clear();
+        document.body.innerHTML = '';
+        document.body.className = '';
+        Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true, writable: true });
+        document.body.appendChild(component());
+        const onFlip = vi.fn();
+        document.addEventListener(POSSESSION_EVENT, onFlip);
+
+        const paneOpen = () => !document.body.classList.contains('chatPaneCollapsed');
+        const toggle = document.getElementById('assistantToggle');
+        ['chatCollapseButton', 'assistantToggle'].forEach((id) => {
+            toggle.click();
+            expect(paneOpen()).toBe(true);
+            document.getElementById(id).click();
+            expect(paneOpen()).toBe(false);
+        });
+
+        expect(onFlip).not.toHaveBeenCalled();
+        document.removeEventListener(POSSESSION_EVENT, onFlip);
+        document.body.innerHTML = '';
+        document.body.className = '';
     });
 });
 

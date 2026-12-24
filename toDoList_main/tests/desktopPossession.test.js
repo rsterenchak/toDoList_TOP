@@ -50,9 +50,10 @@ import {
     mountClaudeSheet,
     closeClaudeSheet,
     isSheetPossessed,
+    syncClaudeSheetForProject,
 } from '../src/claudeSheet.js';
 import { ensureCompanion, destroyCompanion } from '../src/companion.js';
-import { ensureDesktopGhostPossession } from '../src/main.js';
+import { component, ensureDesktopGhostPossession } from '../src/main.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(here, '../src');
@@ -344,6 +345,90 @@ describe('desktop possession — the sprite docks on the pane', () => {
         // The chip is the fallback door when there is no sprite to click; it
         // must still flip a pane that has no companion to dock.
         expect(() => chip().click()).not.toThrow();
+        expect(isSheetPossessed()).toBe(true);
+    });
+});
+
+// Closing the pane has to hand it back, whichever control closed it. Left
+// possessed behind a shut pane, the ghost would swallow the next click on the
+// sprite as a release and the pane would stay shut. These mount the real page
+// shell, so the two buttons under test are the ones main.js wires.
+describe('desktop possession — closing the pane sends the ghost home', () => {
+    const paneOpen = () => !document.body.classList.contains('chatPaneCollapsed');
+    const threadText = () => rows().map((r) => r.textContent);
+
+    function mountShell() {
+        stubMatchMedia({ desktop: true });
+        const shell = component();
+        document.body.appendChild(shell);
+        companion = ensureCompanion();
+        ensureDesktopGhostPossession();
+        expect(paneOpen()).toBe(false);
+    }
+
+    const closers = [
+        ['the pane\'s › button', () => document.getElementById('chatCollapseButton').click()],
+        ['the top bar\'s assistant button', () => document.getElementById('assistantToggle').click()],
+        ['a switch to a project with no repo', () => syncClaudeSheetForProject('No repo here')],
+    ];
+
+    closers.forEach(([name, close]) => {
+        it('releases on ' + name + ', and one click brings the ghost back', async () => {
+            state.historyResult = { messages: [
+                { role: 'user', text: 'hello', created_at: new Date().toISOString() },
+                { role: 'ghost', text: 'cold in here', created_at: new Date().toISOString() },
+            ] };
+            mountShell();
+            hit().click();
+            await flush();
+            expect(paneOpen()).toBe(true);
+            expect(isSheetPossessed()).toBe(true);
+            expect(threadText()).toEqual(['hello', 'cold in here']);
+
+            close();
+            expect(paneOpen()).toBe(false);
+            expect(isSheetPossessed()).toBe(false);
+            expect(companion.isDocked()).toBe(false);
+
+            hit().click();
+            await flush();
+            expect(paneOpen()).toBe(true);
+            expect(isSheetPossessed()).toBe(true);
+            expect(companion.isDocked()).toBe(true);
+            // One copy of the transcript, not a second stacked on the first.
+            expect(threadText()).toEqual(['hello', 'cold in here']);
+        });
+    });
+
+    it('still loads the transcript when the pane shut before the first readback landed', async () => {
+        state.historyResult = { messages: [
+            { role: 'ghost', text: 'cold in here', created_at: new Date().toISOString() },
+        ] };
+        mountShell();
+        hit().click();
+        document.getElementById('chatCollapseButton').click();
+        hit().click();
+        await flush();
+
+        expect(threadText()).toEqual(['cold in here']);
+    });
+
+    it('still releases on a sprite click while the pane is open, leaving it open', () => {
+        mountShell();
+        hit().click();
+        hit().click();
+
+        expect(isSheetPossessed()).toBe(false);
+        expect(paneOpen()).toBe(true);
+    });
+
+    it('leaves a possessed phone sheet alone when the pane class flips', () => {
+        mountShell();
+        hit().click();
+        setViewport(390);
+
+        syncClaudeSheetForProject('No repo here');
+
         expect(isSheetPossessed()).toBe(true);
     });
 });
