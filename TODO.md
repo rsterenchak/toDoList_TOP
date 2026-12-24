@@ -532,7 +532,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/mobileTaskCreate.js`, `toDoList_main/src/index.js`, `toDoList_main/tests/remoteChangeRedraw.test.js`, `toDoList_main/tests/mobileTaskCreate.test.js`, `toDoList_main/tests/serviceWorkerUpdate.test.js`, `toDoList_main/tests/appLockUnlockRehydrate.test.js`
   <!-- id: 0dff575d-68b6-4016-a678-ad4fb9e4cbb5 -->
 
-- [ ] **[LOW]** Fix a deleted task briefly coming back when its own edits echo late
+- [x] **[LOW]** Fix a deleted task briefly coming back when its own edits echo late — Completed: 2026-12-24
   - Type: bug
   - Description: A task this tab writes to twice or more and then deletes, before those writes have echoed back over realtime, can reappear in the list for a moment. `_selfEchoIds` in `listLogic.js` is a Set, so three writes to one id (update, update, delete) leave a single entry and the first echo uses it up. The second update's echo then reaches `handleTodosRealtime` as if it came from elsewhere. It finds no item with that id, because the task was already removed locally, so it pushes the task back into its project and calls `announceRemoteChange()`, and the list redraws with the task in it. The task goes again when the DELETE echo arrives. On a slow connection the gap is long enough to see, and if the DELETE echo is lost to a dropped socket the task stays until the next re-sync. `handleProjectsRealtime` has the same shape for a project. Expected: an echo for something this tab has just deleted never puts it back.
     - Behavior:
