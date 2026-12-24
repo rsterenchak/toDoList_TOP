@@ -226,3 +226,23 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/todoMdViewer.js`, `toDoList_main/tests/entryRunQueueRow.test.js`
   - Verify: 1300x900, 390x844 → /
   <!-- id: 7b8859d8-086e-4622-b560-af68848d7075 -->
+
+- [ ] **[MEDIUM]** Add a live countdown to the run deck's run toast
+  - Type: feature
+  - Description: Pressing ▶ on the run deck (or ArrowRight, or a right swipe) calls `run()` in `runDeck.js`, which starts a `COUNTDOWN_MS` (5000) timer and shows the undo toast with the fixed label "Run starts in 5s: <title>". The label never changes, so nothing on screen counts down. Make it count: the number in the label steps 5, 4, 3, 2, 1, one step a second, and a 3px amber bar along the toast's bottom edge drains from full width to nothing over the same five seconds. UNDO stays where it is and works as now.
+    - Behavior:
+      1. Give `showUndoToast` (`undoToast.js`) an opt-in `countdownMs` option, and let `label` be a function of the seconds left when it is set. `run()` passes `countdownMs: COUNTDOWN_MS` and a label that returns "Run starts in <n>s: <title>".
+      2. The seconds come from a deadline (`Date.now() + countdownMs`) read on each tick, shown as `Math.ceil(msLeft / 1000)`, the way `pomodoro.js` avoids drift in a background tab. The label never shows 0: the toast is gone when the time is up. With `countdownMs` set the toast lives for `countdownMs` in place of `TOAST_DURATION_MS`.
+      3. The ticker is cleared in `destroyActive()`, so UNDO, a toast that replaces this one, `dismissUndoToast()` and closing the deck all stop it.
+      4. The bar is one element inside `#undoToast`, clipped by the toast's rounded corners, in the `#ffbd5e` amber the deck's Run button already uses. Its width runs on one linear CSS animation whose length is `countdownMs`. Under `prefers-reduced-motion: reduce` it does not slide: it steps down a fifth with each tick.
+      5. The toast is `role="status"`, so a label rewritten every second would be read out every second. With `countdownMs` set, hide the ticking label from screen readers (`aria-hidden`) and add one visually hidden line that says the start once, "Run starts in 5 seconds: <title>". `style.css` has no visually hidden helper today, so add a small rule scoped to the toast.
+    - Acceptance criteria:
+      - Only the deck's own timer dispatches. `dispatchPending` still runs once, at 5000 ms, and nothing in the toast or its ticker calls it.
+      - A toast shown without `countdownMs` (swipe-delete and Accept all in `toDoRow.js`) has no number, no bar and no hidden line, and looks and lasts exactly as now.
+      - A long title still ends in an ellipsis with the number and UNDO fully visible, inside `body:has(#runDeckBackdrop) #undoToast`'s width.
+      - `codetour.json` has a step anchored to `showUndoToast` by three lines of its body. Keep those lines or update the step in the same PR (`genSrcManifest.test.js` fails otherwise).
+    - Tests, in `runDeck.test.js` (fake timers already mock `Date`): the label reads 5s at the start, 4s after 1000 ms, 1s after 4000 ms and never 0s; the dispatch still fires once at 5000 ms; UNDO, a replacing toast and Escape each leave no ticker running and no bar on screen; the bar exists only on the countdown toast. Add a case that a plain `showUndoToast({ label })` renders no bar or hidden line.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, open the deck on two entries, press ▶ and capture about two seconds in. At 1300x900 and 390x844 the toast sits just above Later and Run, reads "Run starts in 3s: <title>" with UNDO at its right, and the amber bar covers roughly the left three fifths of its bottom edge, inside the rounded corners and inside the screen's width.
+  - File: `toDoList_main/src/runDeck.js`, `toDoList_main/src/undoToast.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/runDeck.test.js`, `toDoList_main/codetour.json`
+  - Verify: 1300x900, 390x844 → /
+  <!-- id: 112734a5-0c85-416e-83b3-f2d524b65677 -->
