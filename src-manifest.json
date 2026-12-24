@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T13:31:04.685Z",
-  "sha": "52ff0fe49d77e40ee90771289f808b7e84ba1f21",
+  "generatedAt": "2026-12-24T13:55:36.251Z",
+  "sha": "c16bcd2aff45d225fa8f5345866ea17fbfb437f2",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -815,11 +815,11 @@
       "selector": "#captureEntryPanel",
       "label": "Capture Entry Panel",
       "file": "mobileTaskCreate.js",
-      "line": 375,
+      "line": 396,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 375
+          "line": 396
         },
         {
           "file": "style.css",
@@ -2247,11 +2247,11 @@
       "selector": "#createCaptureChip",
       "label": "Create Capture Chip",
       "file": "mobileTaskCreate.js",
-      "line": 710,
+      "line": 731,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 710
+          "line": 731
         },
         {
           "file": "style.css",
@@ -2263,11 +2263,11 @@
       "selector": "#createChipRow",
       "label": "Create Chip Row",
       "file": "mobileTaskCreate.js",
-      "line": 783,
+      "line": 804,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 783
+          "line": 804
         },
         {
           "file": "style.css",
@@ -2279,11 +2279,11 @@
       "selector": "#createDescChip",
       "label": "Create Desc Chip",
       "file": "mobileTaskCreate.js",
-      "line": 815,
+      "line": 836,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 815
+          "line": 836
         }
       ]
     },
@@ -2291,11 +2291,11 @@
       "selector": "#createPasteChip",
       "label": "Create Paste Chip",
       "file": "mobileTaskCreate.js",
-      "line": 740,
+      "line": 761,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 740
+          "line": 761
         }
       ]
     },
@@ -5163,11 +5163,11 @@
       "selector": "#pasteEntryPanel",
       "label": "Paste Entry Panel",
       "file": "mobileTaskCreate.js",
-      "line": 179,
+      "line": 199,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 179
+          "line": 199
         },
         {
           "file": "style.css",
@@ -10239,11 +10239,11 @@
       "selector": ".captureEntryBody",
       "label": "Capture Entry Body",
       "file": "mobileTaskCreate.js",
-      "line": 400,
+      "line": 421,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 400
+          "line": 421
         }
       ]
     },
@@ -10251,11 +10251,11 @@
       "selector": ".captureEntryError",
       "label": "Capture Entry Error",
       "file": "mobileTaskCreate.js",
-      "line": 408,
+      "line": 429,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 408
+          "line": 429
         },
         {
           "file": "style.css",
@@ -10267,11 +10267,11 @@
       "selector": ".captureEntryField",
       "label": "Capture Entry Field",
       "file": "mobileTaskCreate.js",
-      "line": 450,
+      "line": 471,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 450
+          "line": 471
         },
         {
           "file": "style.css",
@@ -10283,11 +10283,11 @@
       "selector": ".captureEntryPanel",
       "label": "Capture Entry Panel",
       "file": "mobileTaskCreate.js",
-      "line": 376,
+      "line": 397,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 376
+          "line": 397
         }
       ]
     },
@@ -10295,11 +10295,11 @@
       "selector": ".captureEntryProject",
       "label": "Capture Entry Project",
       "file": "mobileTaskCreate.js",
-      "line": 387,
+      "line": 408,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 387
+          "line": 408
         },
         {
           "file": "style.css",
@@ -10311,11 +10311,11 @@
       "selector": ".captureReviewCheck",
       "label": "Capture Review Check",
       "file": "mobileTaskCreate.js",
-      "line": 557,
+      "line": 578,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 557
+          "line": 578
         },
         {
           "file": "style.css",
@@ -10327,11 +10327,11 @@
       "selector": ".captureReviewDesc",
       "label": "Capture Review Desc",
       "file": "mobileTaskCreate.js",
-      "line": 579,
+      "line": 600,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 579
+          "line": 600
         },
         {
           "file": "style.css",
@@ -10343,11 +10343,11 @@
       "selector": ".captureReviewHint",
       "label": "Capture Review Hint",
       "file": "mobileTaskCreate.js",
-      "line": 586,
+      "line": 607,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 586
+          "line": 607
         },
         {
           "file": "style.css",
@@ -10359,11 +10359,11 @@
       "selector": ".captureReviewList",
       "label": "Capture Review List",
       "file": "mobileTaskCreate.js",
-      "line": 547,
+      "line": 568,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 547
+          "line": 568
         },
         {
           "file": "style.css",
@@ -10375,11 +10375,11 @@
       "selector": ".captureReviewRow",
       "label": "Capture Review Row",
       "file": "mobileTaskCreate.js",
-      "line": 553,
+      "line": 574,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 553
+          "line": 574
         },
         {
           "file": "style.css",
@@ -10391,11 +10391,11 @@
       "selector": ".captureReviewText",
       "label": "Capture Review Text",
       "file": "mobileTaskCreate.js",
-      "line": 565,
+      "line": 586,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 565
+          "line": 586
         },
         {
           "file": "style.css",
@@ -10407,11 +10407,11 @@
       "selector": ".captureReviewTitle",
       "label": "Capture Review Title",
       "file": "mobileTaskCreate.js",
-      "line": 572,
+      "line": 593,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 572
+          "line": 593
         },
         {
           "file": "style.css",
@@ -10423,11 +10423,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 68,
+      "line": 66,
       "files": [
         {
           "file": "changelog.js",
-          "line": 68
+          "line": 66
         },
         {
           "file": "style.css",
@@ -10439,11 +10439,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 37,
+      "line": 35,
       "files": [
         {
           "file": "changelog.js",
-          "line": 37
+          "line": 35
         },
         {
           "file": "style.css",
@@ -10455,11 +10455,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 47,
+      "line": 45,
       "files": [
         {
           "file": "changelog.js",
-          "line": 47
+          "line": 45
         },
         {
           "file": "style.css",
@@ -10471,11 +10471,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 40,
+      "line": 38,
       "files": [
         {
           "file": "changelog.js",
-          "line": 40
+          "line": 38
         },
         {
           "file": "style.css",
@@ -10487,11 +10487,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 43,
+      "line": 41,
       "files": [
         {
           "file": "changelog.js",
-          "line": 43
+          "line": 41
         },
         {
           "file": "style.css",
@@ -10503,11 +10503,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 64,
+      "line": 62,
       "files": [
         {
           "file": "changelog.js",
-          "line": 64
+          "line": 62
         },
         {
           "file": "style.css",
@@ -15367,11 +15367,11 @@
       "selector": ".createChip",
       "label": "Create Chip",
       "file": "mobileTaskCreate.js",
-      "line": 711,
+      "line": 732,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 711
+          "line": 732
         },
         {
           "file": "style.css",
@@ -20315,11 +20315,11 @@
       "selector": ".micButton",
       "label": "Mic Button",
       "file": "mobileTaskCreate.js",
-      "line": 744,
+      "line": 765,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 744
+          "line": 765
         },
         {
           "file": "style.css",
@@ -21815,11 +21815,11 @@
       "selector": ".pasteEntryActions",
       "label": "Paste Entry Actions",
       "file": "mobileTaskCreate.js",
-      "line": 199,
+      "line": 219,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 199
+          "line": 219
         },
         {
           "file": "style.css",
@@ -21831,11 +21831,11 @@
       "selector": ".pasteEntryBtn",
       "label": "Paste Entry Btn",
       "file": "mobileTaskCreate.js",
-      "line": 203,
+      "line": 223,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 203
+          "line": 223
         },
         {
           "file": "style.css",
@@ -21847,11 +21847,11 @@
       "selector": ".pasteEntryInput",
       "label": "Paste Entry Input",
       "file": "mobileTaskCreate.js",
-      "line": 188,
+      "line": 208,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 188
+          "line": 208
         },
         {
           "file": "style.css",
@@ -21863,11 +21863,11 @@
       "selector": ".pasteEntryLabel",
       "label": "Paste Entry Label",
       "file": "mobileTaskCreate.js",
-      "line": 184,
+      "line": 204,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 184
+          "line": 204
         },
         {
           "file": "style.css",
@@ -21879,11 +21879,11 @@
       "selector": ".pasteEntryPanel",
       "label": "Paste Entry Panel",
       "file": "mobileTaskCreate.js",
-      "line": 180,
+      "line": 200,
       "files": [
         {
           "file": "mobileTaskCreate.js",
-          "line": 180
+          "line": 200
         }
       ]
     },
@@ -33084,7 +33084,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 82,
+      "lines": 80,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -33348,7 +33348,7 @@
     },
     {
       "path": "index.js",
-      "lines": 645,
+      "lines": 652,
       "imports": [
         "accessMode.js",
         "addProj_button.svg",
@@ -33360,6 +33360,7 @@
         "listLogic.js",
         "main.js",
         "migration.js",
+        "mobileTaskCreate.js",
         "modals.js",
         "supabaseClient.js",
         "viewportHeal.js",
@@ -33508,7 +33509,7 @@
     },
     {
       "path": "mobileTaskCreate.js",
-      "lines": 916,
+      "lines": 937,
       "imports": [
         "accessMode.js",
         "dispatchDraft.js",
