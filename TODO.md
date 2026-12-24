@@ -227,7 +227,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 390x844 → /
   <!-- id: 7b8859d8-086e-4622-b560-af68848d7075 -->
 
-- [ ] **[MEDIUM]** Add a live countdown to the run deck's run toast
+- [x] **[MEDIUM]** Add a live countdown to the run deck's run toast — Completed: 2026-12-23
   - Type: feature
   - Description: Pressing ▶ on the run deck (or ArrowRight, or a right swipe) calls `run()` in `runDeck.js`, which starts a `COUNTDOWN_MS` (5000) timer and shows the undo toast with the fixed label "Run starts in 5s: <title>". The label never changes, so nothing on screen counts down. Make it count: the number in the label steps 5, 4, 3, 2, 1, one step a second, and a 3px amber bar along the toast's bottom edge drains from full width to nothing over the same five seconds. UNDO stays where it is and works as now.
     - Behavior:

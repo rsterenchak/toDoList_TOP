@@ -63,7 +63,7 @@ describe('STACK mobile task interactions — undo toast for swipe-delete', () =>
 
     it('undoToast auto-dismisses after 5000ms (5s persistence per spec)', () => {
         expect(undoToast).toMatch(/TOAST_DURATION_MS\s*=\s*5000/);
-        expect(undoToast).toMatch(/setTimeout\([^,]+,\s*TOAST_DURATION_MS\s*\)/);
+        expect(undoToast).toMatch(/setTimeout\([^,]+,\s*countdownMs\s*\|\|\s*TOAST_DURATION_MS\s*\)/);
     });
 
     it('undoToast UNDO button supersedes the dismiss timer (no spurious onDismiss after undo)', () => {
