@@ -684,3 +684,30 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/runBanner.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/runBanner.test.js`
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: 6f095081-5f48-4a6e-8447-ba8471b09349 -->
+
+- [ ] **[MEDIUM]** List finished runs in the Pipeline view
+  - Type: feature
+  - Description: To see what shipped, the assistant has to be opened on its Runs tab. Add a Finished section to `#pipelineView` that shows the selected project's finished runs with the same rows the Runs tab draws, so the status, the pull request state, the screenshots chip, Iterate and Revert are all there without opening the assistant. The Runs tab itself stays as it is.
+    - Needs: the Pipeline view entry merged first.
+    - Behavior:
+      1. Data: `getDisplayRunRecords()` from `claudeSheet.js` (already exported), keeping every record that is not queued or running; runs in flight belong to the Running section. Newest first, as the Runs tab orders them.
+      2. Rows: export the Runs tab's row builder from `claudeSheet.js` and pass it to the view as a dep, so a row here is the same element the Runs tab would build: status badge (Shipped, Failed, No change, Awaiting merge, Unknown), model tag, screenshots chip and its panel, the No change summary, the Awaiting merge link, Revert, and a tap on a shipped row opening an iterate chat in the assistant. The `.claudeRun*` rules in `style.css` are not scoped to the sheet, so they apply here as they are.
+      3. The section is headed "Finished N" and shows the five newest rows. With more than five, a "Show all N" button under them expands the list in place, and "Show fewer" folds it back. The expanded state is not saved.
+      4. Repaint whenever the Runs tab's list would: on `onQueueChange`, on `TODO_RUN_STATUS_EVENT`, on a project switch, and wherever `claudeSheet.js` calls `renderRunsList()` after a local run record changes. Give those one shared notifier that both lists hear, rather than a second set of listeners that could drift.
+      5. When the view becomes active or the selected project changes, call `refreshShippedMarkersForProject` for it, as entering the Runs tab does, so entries shipped by Run backlog appear.
+      6. Layout: at 1024px and wider, Ready and Finished sit side by side under the Running strip, Ready on the left at about three fifths of the width. Below 1024px they stack: Ready, then Finished.
+      7. Empty state: "No runs yet. Entries you run show up here."
+      8. Existing tokens and the existing run row styles only. No per-theme rules.
+    - Acceptance criteria:
+      - The rows match the assistant's Runs tab for the same project, minus runs in flight, in the same order.
+      - A run that ships while the view is open moves out of Running and appears on top of Finished without a reload.
+      - A tap on a shipped row opens the assistant on Chat in iterate mode, as it does from the Runs tab. Revert, the screenshots chip and the No change summary work in place and do not trigger the row's own action.
+      - With eight finished runs: five rows and "Show all 8"; after a tap, eight rows and "Show fewer".
+      - At 469x669 no row scrolls sideways: a long title ends in an ellipsis and the badge stays on the row.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: extend `pipelineView.test.js` (in-flight records left out, the five-row cap and its toggle, the empty line, a repaint on the shared notifier). `runsTabOrdering.test.js`, `runsTabQueueSource.test.js`, `runsTabShippedSpine.test.js` and `runsTabVerifyPanel.test.js` must still pass, with one case added that the exported builder returns the row the Runs tab renders.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with queue rows in states `shipped`, `failed` and `no_change` for the selected project and two unrun entries. At 1300x900 capture the Pipeline view with Ready on the left and Finished on the right. At 469x669 with `?cornerGuard=show`, and at 390x844, capture them stacked, each Finished row on one line with its badge.
+    - Out of scope: finished runs across projects, changes to the Runs tab or its rows, and clearing local run records from this view.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/runsTabOrdering.test.js`
+  - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
+  <!-- id: c086c449-a71d-4a75-b460-08034b6264af -->
