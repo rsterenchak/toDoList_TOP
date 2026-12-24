@@ -321,7 +321,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 390x844 → /
   <!-- id: 0423d98e-f9ab-42b7-a08b-7af47e56fbc7 -->
 
-- [ ] **[MEDIUM]** Keep the desktop assistant pane closed until it is opened from a top-bar button
+- [x] **[MEDIUM]** Keep the desktop assistant pane closed until it is opened from a top-bar button — Completed: 2026-12-24
   - Type: feature
   - Description: At 1024px and wider, `#desktopChatPane` holds a fixed 360px column beside the task pane. Closing it does not last: `syncClaudeSheetForProject` in `claudeSheet.js` runs on every project switch, sets `body.chatPaneCollapsed` to "this project has no routed repo" and saves that, so selecting any repo-backed project opens the pane again. Make closed the resting state, give the pane one clear door in the top bar, and stop project switches from opening it. Desktop only: nothing here changes below 1024px.
     - Behavior:
