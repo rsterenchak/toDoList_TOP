@@ -5,10 +5,14 @@
 export const changelog = [
     {
         version: '1.1',
-        date: '2026-12-23',
-        changed: [
-            'The default dark theme is now pure black with neutral greys and a blue accent in place of the violet, and the icons and ghosts turn blue to match.',
+        date: '2026-12-24',
+        added: [
+            'Onyx, a pure black theme with neutral greys and a blue accent, is a new theme you can pick in Settings, and the violet Void theme is the default again.',
         ],
+    },
+    {
+        version: '1.1',
+        date: '2026-12-23',
         fixed: [
             'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',
             'On desktop, the arrow keys work across the whole task filter row again: ← and → step through the filter pills, Accept all, the run deck button and Sort, ↑ goes to the view tabs and ↓ goes into the task list.',

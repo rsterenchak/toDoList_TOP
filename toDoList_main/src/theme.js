@@ -1,20 +1,21 @@
 // Theme module.
 //
-// Void (dark) is the default; Light and Phosphor (a green CRT dark scheme) are
-// user-selectable alternatives. The chosen theme is expressed as a
-// `data-theme` attribute on <html>, which CSS variable overrides in style.css
-// key off. main.js calls `applyTheme(resolveInitialTheme())` at module load
-// (before component() builds the DOM) so the first paint already matches the
-// saved preference — no dark-to-light flash on reload.
+// Void (dark) is the default; Light, Phosphor (a green CRT dark scheme) and
+// Onyx (pure black with a blue accent) are user-selectable alternatives. The
+// chosen theme is expressed as a `data-theme` attribute on <html>, which CSS
+// variable overrides in style.css key off. main.js calls
+// `applyTheme(resolveInitialTheme())` at module load (before component() builds
+// the DOM) so the first paint already matches the saved preference — no
+// dark-to-light flash on reload.
 //
 // Theme persistence stays alongside this module rather than living in
 // prefs.js because the read happens during the synchronous boot path before
 // any other preference is touched.
 
 export const THEME_KEY = 'todoapp_theme';
-// Last dark theme picked (Void or Phosphor), so leaving Light returns to it.
+// Last dark theme picked (Void, Phosphor or Onyx), so leaving Light returns to it.
 export const LAST_DARK_THEME_KEY = 'todoapp_lastDarkTheme';
-export const THEMES = ['dark', 'light', 'phosphor'];
+export const THEMES = ['dark', 'light', 'phosphor', 'onyx'];
 
 function isTheme(value) {
     return THEMES.indexOf(value) !== -1;
@@ -47,17 +48,19 @@ export function getCurrentTheme() {
     return isTheme(current) ? current : 'dark';
 }
 
-// The dark theme to return to from Light — Void unless Phosphor was the last
-// dark theme in use.
+// The dark theme to return to from Light — Void unless another dark theme
+// (Phosphor or Onyx) was the last one in use.
 export function getLastDarkTheme() {
     try {
-        return localStorage.getItem(LAST_DARK_THEME_KEY) === 'phosphor' ? 'phosphor' : 'dark';
+        const saved = localStorage.getItem(LAST_DARK_THEME_KEY);
+        return isTheme(saved) && saved !== 'light' ? saved : 'dark';
     } catch (e) {
         return 'dark';
     }
 }
 
-// Next theme in the Dark → Light → Phosphor cycle used by the settings menu.
+// Next theme in the Dark → Light → Phosphor → Onyx cycle used by the settings
+// menu.
 export function nextThemeInCycle(theme) {
     const idx = THEMES.indexOf(theme);
     return THEMES[(idx + 1) % THEMES.length];
@@ -102,7 +105,7 @@ export const SUN_SVG  = '<svg class="themeIcon themeIconSun" viewBox="0 0 7 7" w
 
 // Builds and wires the theme-toggle button. The visible glyph represents the
 // *target* mode — moon when light is active (tap to return to the last dark
-// theme, Void or Phosphor), sun when a dark theme is active (tap to go
+// theme: Void, Phosphor or Onyx), sun when a dark theme is active (tap to go
 // light); CSS cross-fades and rotates the two layered SVGs on theme change.
 // Caller is responsible for appending the returned button to the DOM.
 export function createThemeToggleButton() {

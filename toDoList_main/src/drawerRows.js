@@ -112,13 +112,13 @@ export function buildShowCompletedToggle() {
     );
 }
 
-// Theme — a three-option segmented control (Void / Light / Phosphor) that
-// mirrors the settings-menu Theme item. Selection goes through the shared
+// Theme — a four-option segmented control (Void / Light / Phosphor / Onyx)
+// that mirrors the settings-menu Theme item. Selection goes through the shared
 // switchTheme so the 220ms cross-fade and the THEME_KEY write are identical
 // to the menu path. The segments form a radiogroup; the active one is marked
 // aria-checked and styled via .selected.
 export function buildThemeSelectorRow() {
-    const labels = { dark: 'Void', light: 'Light', phosphor: 'Phosphor' };
+    const labels = { dark: 'Void', light: 'Light', phosphor: 'Phosphor', onyx: 'Onyx' };
     const row = document.createElement('div');
     row.className = 'drawerThemeRow';
     const labelEl = document.createElement('span');

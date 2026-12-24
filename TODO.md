@@ -270,7 +270,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 390x844 → /
   <!-- id: d72a43ee-a1c3-4e1f-8bd1-a1c847b13a8a -->
 
-- [ ] **[MEDIUM]** Restore the Void palette and add Onyx as a fourth theme
+- [x] **[MEDIUM]** Restore the Void palette and add Onyx as a fourth theme — Completed: 2026-12-24
   - Type: feature
   - Description: PR 1258 (merge `efbc515`) repainted the default dark theme in place: `:root` in `style.css` now holds the Onyx values (pure black, blue accent `#4a88f2`) and Void's violet is gone from the app. Onyx was meant to be one more option, not a replacement. Put Void back exactly as it was at commit `64c0a9c`, the last commit before that PR, and add Onyx as its own selectable theme with the id `onyx`, beside Void, Light and Phosphor. After this, a saved `todoapp_theme` of `dark` shows Void again and Onyx is picked in Settings.
     - Behavior:

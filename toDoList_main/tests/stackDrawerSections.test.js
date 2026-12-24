@@ -111,11 +111,11 @@ describe('STACK mobile drawer — Settings entry + modal', () => {
             expect(slice).toMatch(/toggleBulkDescriptions\(\s*\)/);
         });
 
-        it('Theme row is a Void / Light / Phosphor segmented control on the shared switchTheme path', () => {
+        it('Theme row is a Void / Light / Phosphor / Onyx segmented control on the shared switchTheme path', () => {
             const themeBlockStart = drawerRows.indexOf('export function buildThemeSelectorRow()');
             expect(themeBlockStart).toBeGreaterThan(-1);
             const slice = drawerRows.slice(themeBlockStart, themeBlockStart + 1600);
-            expect(slice).toMatch(/\{\s*dark:\s*'Void',\s*light:\s*'Light',\s*phosphor:\s*'Phosphor'\s*\}/);
+            expect(slice).toMatch(/\{\s*dark:\s*'Void',\s*light:\s*'Light',\s*phosphor:\s*'Phosphor',\s*onyx:\s*'Onyx'\s*\}/);
             expect(slice).toMatch(/role',\s*'radiogroup'/);
             expect(slice).toMatch(/switchTheme\(\s*theme\s*\)/);
             expect(drawerRows).not.toMatch(/['"]Dark theme['"]/);
