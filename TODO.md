@@ -447,3 +447,22 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
     - Out of scope: which tab the pane shows when it is next opened from `#assistantToggle`; the ghost chip on phones; the companion's wander.
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/tests/desktopPossession.test.js`, `toDoList_main/tests/desktopChatPaneCollapse.test.js`
   <!-- id: f21e74ae-940d-468c-8fa9-3b88fcdd4936 -->
+
+- [ ] **[LOW]** Let the arrow keys leave the view pills at either end instead of wrapping
+  - Type: bug
+  - Description: In the desktop top bar, ArrowRight on the last view pill (STRUCTURE) wraps back to STREAM, so the arrow keys can never walk from the view pills to the pipeline chips or the buttons after them; those are only reached from the right, or with Tab. Cause: `viewSwitcherArrowNav` in `viewSwitcher.js` wraps with a modulo and stops propagation, and the `#navBar` keydown handler in `main.js` only knows `viewPillProjects` in its `order` array, so a key from the other two pills returns at `idx === -1`. Change the pills so the arrows move between them and, at either end, carry on along the top bar. This replaces the wraparound that `viewSwitcherRovingArrowNav.test.js` pins.
+    - Behavior:
+      1. `viewSwitcherArrowNav`: between pills, move focus and hand over the roving `tabindex="0"` exactly as now. On ArrowRight at the last pill or ArrowLeft at the first, do nothing: no `preventDefault`, no `stopPropagation`, so the key reaches the `#navBar` handler.
+      2. `#navBar` handler: treat a keydown from any pill in `#viewSwitcher` as coming from the switcher's place in `order`. ArrowRight then goes to the first enabled pipeline chip, or to `pomodoroToggle` when the chips are absent or all disabled. ArrowLeft goes to `sidebarToggle`. It keeps calling `stopPropagation`, so the document-level cross-pane handler never also moves focus.
+      3. Entering the switcher from either neighbour still lands on the pill that owns the roving tab stop (the active view's pill), as now.
+      4. Tab order, Enter and Space, ArrowDown from a pill into the view, and the modifier and open-popover bail-outs are unchanged.
+    - Acceptance criteria:
+      - With focus on STREAM, repeated ArrowRight visits UNDERSTANDING, STRUCTURE, then the first enabled chip, the other enabled chips, then `pomodoroToggle`, and on to `settingsToggle`, without wrapping.
+      - With focus on `settingsToggle`, repeated ArrowLeft walks back to the chips, into the switcher at the active view's pill, on to the first pill and then to `sidebarToggle`.
+      - With the Ready chip disabled at 0 it is skipped in both directions.
+      - Offline, where the chips are not built, ArrowRight on the last pill lands on `pomodoroToggle`.
+      - An arrow key on a pill never moves focus into the task list or the project sidebar.
+    - Tests: update the wrap cases in `viewSwitcherRovingArrowNav.test.js` to the hand-off, and extend the arrow-key case in `pipelineBarWiring.test.js` to walk from the pills to the chips and back.
+    - Out of scope: the offline gap where ArrowRight stops at the focus-mode button because the next buttons are hidden; the filter bar's own arrow keys; any change to the phone's bottom bar.
+  - File: `toDoList_main/src/viewSwitcher.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/viewSwitcherRovingArrowNav.test.js`, `toDoList_main/tests/pipelineBarWiring.test.js`
+  <!-- id: 9c0e892c-521a-4806-91ef-87f64d139595 -->
