@@ -1,5 +1,6 @@
 import { listLogic, nextDueDate, sanitizeRecurrence, sortItemsByDueForRender, sortItemsByStatusForRender } from '../src/listLogic.js';
 import { setItemDue } from '../src/dueDate.js';
+import { supabase } from '../src/supabaseClient.js';
 
 // ── PROJECTS ─────────────────────────────────────────────────────────
 describe('listLogic — projects', () => {
@@ -3533,5 +3534,61 @@ describe('listLogic — saveToStorage when localStorage is full', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+
+// ── ENTRY-RUN QUEUE ROW ──────────────────────────────────────────────
+describe('listLogic — insertDispatchedRun', () => {
+    let inserts;
+    let insertResult;
+    let fromSpy;
+
+    beforeEach(() => {
+        listLogic._reset();
+        inserts = [];
+        insertResult = { error: null };
+        listLogic.addProject('Runs');
+        const realFrom = supabase.from.bind(supabase);
+        fromSpy = vi.spyOn(supabase, 'from').mockImplementation((table) => (
+            table === 'agent_queue'
+                ? { insert: (row) => { inserts.push(row); return Promise.resolve(insertResult); } }
+                : realFrom(table)
+        ));
+    });
+
+    afterEach(() => { fromSpy.mockRestore(); });
+
+    it('writes a dispatched, non-auto row carrying the run ids and the todo text', async () => {
+        const todoId = listLogic.addEntryTodo('Runs', 'Ship it', 'the entry', 'e1');
+        const res = await listLogic.insertDispatchedRun(todoId, { entryId: 'e1', correlationId: 'c1' });
+        expect(res).toEqual({ ok: true });
+        // Exact shape: run_id / model stay off the row when the dispatch gave none.
+        expect(inserts).toEqual([{
+            project_id: listLogic.getProjectId('Runs'),
+            todo_id: todoId,
+            state: 'dispatched',
+            auto: false,
+            entry_id: 'e1',
+            correlation_id: 'c1',
+            context: { title: 'Ship it', description: 'the entry' },
+        }]);
+    });
+
+    it('adds run_id and model when the dispatch returned them', async () => {
+        const todoId = listLogic.addEntryTodo('Runs', 'Ship it', '', 'e1');
+        await listLogic.insertDispatchedRun(todoId, { entryId: 'e1', correlationId: 'c1', runId: 12, model: 'm' });
+        expect(inserts[0]).toMatchObject({ run_id: 12, model: 'm', context: { description: null } });
+    });
+
+    it('refuses an unknown todo or missing ids, and reports a rejected insert', async () => {
+        const ids = { entryId: 'e1', correlationId: 'c1' };
+        expect((await listLogic.insertDispatchedRun('nope', ids)).ok).toBe(false);
+        const todoId = listLogic.addEntryTodo('Runs', 'Ship it', '', 'e1');
+        expect((await listLogic.insertDispatchedRun(todoId, { entryId: 'e1' })).ok).toBe(false);
+        expect(inserts).toEqual([]);
+
+        insertResult = { error: { message: 'duplicate key' } };
+        expect(await listLogic.insertDispatchedRun(todoId, ids)).toEqual({ ok: false, error: 'duplicate key' });
     });
 });

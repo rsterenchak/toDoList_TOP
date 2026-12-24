@@ -198,7 +198,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 390x844 → /
   <!-- id: 6dac665a-6ebc-433b-8f34-9d8acee65051 -->
 
-- [ ] **[MEDIUM]** Record run deck and Run this entry runs as queue rows so their screenshots show in the Runs tab
+- [x] **[MEDIUM]** Record run deck and Run this entry runs as queue rows so their screenshots show in the Runs tab — Completed: 2026-12-23
   - Type: bug
   - Description: A run started from the run deck, a TODO.md entry's "Run this entry" pill or the post-inject "Run it now?" prompt keeps its screenshots, but the Runs tab never shows a camera chip for it. All three go through `dispatchEntryRun` (`todoMdViewer.js`), which records the run only in this browser (`writeActiveRun` and `trackDispatchedRun`). The Worker's `verify_result` route stores a run's shot list on the `agent_queue` row whose `correlation_id` matches, and `buildQueueRunRecords` (`claudeSheet.js`) reads `row.verify` from queue rows only. Runs 1018 to 1020 each uploaded their shots and got the Worker reply `"updated":false`, because no row carried their correlation id. Fix by having `dispatchEntryRun` record the dispatch on a queue row, the way `dispatchDraft` does for a task-row run, so one record exists for every entry run.
     - Behavior:

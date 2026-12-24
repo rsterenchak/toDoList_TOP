@@ -50,9 +50,13 @@ export async function shipEntryForTodo(options) {
     const entryId = existingEntryId || mintEntryId();
     const entry = embedEntryMarker(entryText, entryId);
 
-    const injectResult = await injectEntry({ entry: entry, id: entryId, target: target });
-    if (!injectResult || !injectResult.ok) {
-        return { ok: false, error: 'Inject failed — ' + ((injectResult && injectResult.reason) || 'error') };
+    // A Retry on a row that stores no draft has no text to inject: the entry is
+    // already in TODO.md, and posting would send a bare marker.
+    if (!existingEntryId || (entryText || '').trim()) {
+        const injectResult = await injectEntry({ entry: entry, id: entryId, target: target });
+        if (!injectResult || !injectResult.ok) {
+            return { ok: false, error: 'Inject failed — ' + ((injectResult && injectResult.reason) || 'error') };
+        }
     }
 
     // Write the entry id back to the source task so its tasks-view row shows the

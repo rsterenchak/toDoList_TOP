@@ -399,8 +399,8 @@ function setActiveTab(tab) {
         resumeRunPollers();
         renderUpdateNudge();
         // Refresh the shipped-marker cache the Runs list's spine reads (the
-        // cross-device record of entries shipped via Run backlog or a Run pill,
-        // which have no queue row). Respects the 60s TTL; on resolve it fires
+        // cross-device record of entries shipped via Run backlog, which have no
+        // queue row). Respects the 60s TTL; on resolve it fires
         // TODO_RUN_STATUS_EVENT, which repaints the list with any new shipped
         // entries. A no-op when inject isn't configured or the project has no
         // routed target.
@@ -926,8 +926,9 @@ function saveRunRecords() {
 // Register a run dispatched OUTSIDE this sheet — the TODO.md viewer's "Run
 // backlog" button and its per-entry "Run this entry" pill — so it shows in the
 // Runs tab while it's in flight. Those dispatches write only the viewer's own
-// active-run entry, which drives the viewer's header pill and nothing else: no
-// agent_queue row is created for them either, so without this the Runs tab has
+// active-run entry, which drives the viewer's header pill and nothing else. A
+// backlog run never gets an agent_queue row, and an entry run's row is written
+// best effort after the dispatch, so without this the Runs tab could have
 // nothing to show until the entry is checked off in TODO.md and the shipped
 // spine surfaces it as SHIPPED with no preceding QUEUED/RUNNING row.
 //
@@ -985,6 +986,9 @@ export function trackDispatchedRun(opts) {
         // Not a hand-off from an Agent-board card — nothing to settle.
         agentRowId: null,
     };
+    // Set for an entry run, which holds its project's run guard AND gets a queue
+    // row: the record outlives that row's arrival (see pruneMatchedLocalRecords).
+    if (opts.ownsRunGuard) record.ownsRunGuard = true;
     runRecords.unshift(record);
     saveRunRecords();
     renderRunsList();
@@ -5699,9 +5703,9 @@ function buildItemsByEntryId(projectName) {
 
 // Build shipped-entry records from the project repo's TODO.md marker cache — the
 // complete, cross-device record of what shipped, regardless of how it was
-// dispatched. A run started via Run backlog or an entry's own Run pill never gets
-// an agent_queue row, so it's invisible to buildQueueRunRecords; its `[x]` entry
-// in TODO.md is the only trace, and this reads that.
+// dispatched. A run started via Run backlog never gets an agent_queue row (nor does
+// an entry run whose row write failed), so it's invisible to buildQueueRunRecords;
+// its `[x]` entry in TODO.md is the only trace, and this reads that.
 //
 // The spine is the shipped marker set (getShippedMarkersForRepo) for the loaded
 // project's routed repo. Each shipped id is joined back to the todo that injected
@@ -5841,11 +5845,17 @@ function byDispatchedDesc(a, b) {
 // localStorage is a FALLBACK, not a parallel truth: once a queue row exists for a
 // record's entry (the cross-device record of that same dispatch), drop the local
 // copy so the two lists can't disagree. Stops any poller the pruned record owned.
+//
+// An entry run still in flight is the exception. Its poller is what frees the
+// project's run guard, checks for the new build and logs to a Conceive board when
+// the run ends, so the record is kept — getDisplayRunRecords hides it behind the
+// queue row — and pruned like any other once it settles.
 function pruneMatchedLocalRecords(queueEntryIds) {
     if (!queueEntryIds || !queueEntryIds.size) return;
     let changed = false;
     runRecords = runRecords.filter(function(rec) {
         if (rec.entryId && queueEntryIds.has(rec.entryId)) {
+            if (rec.ownsRunGuard && !isClearableRun(rec)) return true;
             if (rec.correlationId) stopRunPoller(rec.correlationId);
             changed = true;
             return false;
@@ -5860,20 +5870,21 @@ function pruneMatchedLocalRecords(queueEntryIds) {
 //   1. queue records — every dispatched agent_queue row (in-flight and shipped),
 //      the richest source (status, PR);
 //   2. shipped-entry records — every `[x]` entry in the project repo's TODO.md
-//      with NO queue row (runs dispatched via Run backlog or an entry's Run pill,
-//      which the queue never sees) so the list is the complete shipped record;
+//      with NO queue row (runs dispatched via Run backlog, which the queue never
+//      sees) so the list is the complete shipped record;
 //   3. localStorage fallback records with no matching queue row (chat-shipped
 //      runs on this device).
 // The shipped spine is unioned with the queue's in-flight rows (source 1), so a
 // run mid-flight — unchecked in TODO.md, thus absent from the shipped set —
 // still appears via its queue row and settles into place when it lands.
-function getDisplayRunRecords() {
+export function getDisplayRunRecords() {
     const activeProject = activeProjectNameForViewer();
     const queueRecords = buildQueueRunRecords();
     const queueEntryIds = new Set();
     queueRecords.forEach(function(r) { if (r.entryId) queueEntryIds.add(r.entryId); });
     pruneMatchedLocalRecords(queueEntryIds);
     const localRecords = runRecords.filter(function(rec) {
+        if (rec.entryId && queueEntryIds.has(rec.entryId)) return false;
         return localRecordVisible(rec, activeProject);
     });
     // Skip any shipped marker already covered by a queue or local record so the

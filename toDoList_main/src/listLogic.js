@@ -1409,6 +1409,54 @@ export const listLogic = (function () {
         }
     }
 
+    // Record a TODO.md entry run that has already been dispatched by inserting an
+    // agent_queue row for its todo, so the run has the same cross-device record a
+    // task-row run gets. The row starts in 'dispatched' with `auto` false, so no
+    // sweep picks it up as flagged work. `run` carries { entryId, correlationId,
+    // runId, model }; the last two are written only when the dispatch returned
+    // them. The project is the todo's OWN one, resolved with the todo as
+    // flagTaskForAgent does: two projects can share one TODO.md, so the project
+    // the run was started from may not be the todo's. Returns { ok, error? }.
+    // @category: user-mutation-only
+    async function insertDispatchedRun(todoId, run) {
+        const ids = run || {};
+        if (!todoId || !ids.entryId || !ids.correlationId) {
+            return { ok: false, error: 'Missing run ids.' };
+        }
+        const owner = Object.keys(allProjects).find(function (name) {
+            const items = allProjects[name] && allProjects[name].items;
+            return Array.isArray(items) && items.some(function (it) { return it && it.id === todoId; });
+        });
+        const projectId = owner === undefined ? null : getProjectId(owner);
+        if (!projectId) return { ok: false, error: 'Task not found.' };
+        const todo = getTodoById(todoId);
+        const row = {
+            project_id: projectId,
+            todo_id: todoId,
+            state: 'dispatched',
+            auto: false,
+            entry_id: ids.entryId,
+            correlation_id: ids.correlationId,
+            context: {
+                title: todo.title,
+                description: todo.description || null,
+            },
+        };
+        if (ids.runId != null) row.run_id = ids.runId;
+        if (ids.model) row.model = ids.model;
+        try {
+            const result = await Promise.resolve(
+                supabase.from('agent_queue').insert(row)
+            );
+            if (result && result.error) {
+                return { ok: false, error: result.error.message || 'Insert failed.' };
+            }
+            return { ok: true };
+        } catch (e) {
+            return { ok: false, error: (e && e.message) || 'Insert failed.' };
+        }
+    }
+
     // Answer a needs_words agent_queue row: append the user's reply to the
     // row's `thread` and flip its `state` back to 'triaging' so the triage
     // sweep re-picks it up with the answer in hand. All agent_queue writes
@@ -2413,8 +2461,8 @@ export const listLogic = (function () {
     // Same ship stamp as stampEntryShipped, keyed by the TODO.md entry MARKER id
     // instead of the todo id. Needed because the only cross-device trace of a
     // ship is that marker sitting on a `[x]` entry: a run started from the
-    // TODO.md viewer's "Run backlog" button or an entry's own "Run this entry"
-    // pill never creates an `agent_queue` row, so the queue-row settle path (the
+    // TODO.md viewer's "Run backlog" button never creates an `agent_queue` row
+    // (and an entry run's row write is best effort), so the queue-row settle path (the
     // sole caller of stampEntryShipped) never fires for it and the todo keeps an
     // unset `shippedAt`. The marker observer in inject.js has an entry id in
     // hand, not a todo id, hence this variant. Resolves the marker to its todo by
@@ -4830,6 +4878,7 @@ export const listLogic = (function () {
         getProjectColor,
         getProjectId,
         flagTaskForAgent,
+        insertDispatchedRun,
         answerAgentTask,
         setProposalSortKey,
         setAgentRunState,
