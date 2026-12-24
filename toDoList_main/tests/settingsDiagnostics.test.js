@@ -27,6 +27,12 @@ vi.mock('../src/inject.js', () => ({
     showInjectSettingsModal: (...args) => showInjectSettingsModal(...args),
 }));
 
+const readSafeAreaInsets = vi.fn();
+vi.mock('../src/viewport.js', async (importOriginal) => ({
+    ...(await importOriginal()),
+    readSafeAreaInsets: () => readSafeAreaInsets(),
+}));
+
 const {
     buildSettingsDiagnosticsSection,
     collectDiagnostics,
@@ -46,6 +52,11 @@ const REQUIRED_FIELDS = [
     'navigatorStandalone',
     'screen',
     'innerHeight',
+    'innerWidth',
+    'safeAreaTop',
+    'safeAreaRight',
+    'safeAreaBottom',
+    'safeAreaLeft',
     'visualViewportHeight',
     'visualViewportOffsetTop',
     'clientHeight',
@@ -90,6 +101,8 @@ function valueOf(section, key) {
 beforeEach(() => {
     setStandalone(false);
     delete window.visualViewport;
+    readSafeAreaInsets.mockReset();
+    readSafeAreaInsets.mockReturnValue({ top: 0, right: 0, bottom: 0, left: 0 });
 });
 
 afterEach(() => {
@@ -179,6 +192,61 @@ describe('Settings → Diagnostics — the values', () => {
             value: true,
         });
         expect(valueOf(mount(), 'navigatorStandalone')).toBe('true');
+    });
+});
+
+describe('Settings → Diagnostics — window width and safe-area rows', () => {
+    const SAFE_AREA_KEYS = ['safeAreaTop', 'safeAreaRight', 'safeAreaBottom', 'safeAreaLeft'];
+
+    it('places the five rows straight after innerHeight, labelled', () => {
+        const rows = collectDiagnostics();
+        const at = rows.findIndex((row) => row.key === 'innerHeight');
+        expect(rows.slice(at + 1, at + 6).map((row) => [row.key, row.label])).toEqual([
+            ['innerWidth', 'window.innerWidth'],
+            ['safeAreaTop', 'safe-area top'],
+            ['safeAreaRight', 'safe-area right'],
+            ['safeAreaBottom', 'safe-area bottom'],
+            ['safeAreaLeft', 'safe-area left'],
+        ]);
+    });
+
+    it('shows each side as a whole number of px, re-read on every open', () => {
+        readSafeAreaInsets.mockReturnValue({ top: 58.67, right: 1, bottom: 34, left: 2 });
+        let section = mount();
+        expect(SAFE_AREA_KEYS.map((key) => valueOf(section, key))).toEqual(['59', '1', '34', '2']);
+
+        // A genuine zero reads as zero, not as "unavailable".
+        readSafeAreaInsets.mockReturnValue({ top: 0, right: 0, bottom: 21, left: 0 });
+        section = mount();
+        expect(SAFE_AREA_KEYS.map((key) => valueOf(section, key))).toEqual(['0', '0', '21', '0']);
+    });
+
+    it('shows the live window width', () => {
+        const { innerWidth } = window;
+        try {
+            window.innerWidth = 507;
+            expect(valueOf(mount(), 'innerWidth')).toBe('507');
+        } finally {
+            window.innerWidth = innerWidth;
+        }
+    });
+
+    it('shows the placeholder on all four sides when the insets cannot be read', () => {
+        readSafeAreaInsets.mockReturnValue(null);
+        const section = mount();
+        SAFE_AREA_KEYS.forEach((key) => expect(valueOf(section, key), key).toBe('—'));
+    });
+
+    it('carries the five rows into the copied JSON', () => {
+        readSafeAreaInsets.mockReturnValue({ top: 59, right: 3, bottom: 34, left: 4 });
+        const parsed = JSON.parse(buildDiagnosticsJson(collectDiagnostics()));
+        expect(parsed).toMatchObject({
+            innerWidth: String(window.innerWidth),
+            safeAreaTop: '59',
+            safeAreaRight: '3',
+            safeAreaBottom: '34',
+            safeAreaLeft: '4',
+        });
     });
 });
 
