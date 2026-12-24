@@ -737,3 +737,30 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: 534af08c-7c3b-4f3b-8897-03e105f4700d -->
+
+- [ ] **[MEDIUM]** Replace the phone's Runs item with the Pipeline tab
+  - Type: feature
+  - Description: With the Pipeline view showing what is ready, running and finished, the phone's bottom bar holds two doors to the same thing: the Pipeline tab and the Runs item that opens the assistant sheet. Remove the Runs item so the bar is four tabs again (Pipeline, Stream, Understanding, Structure), move its running dot to the Pipeline tab, give the assistant a button inside the Pipeline view, and send a tap on the running banner to Pipeline. Phone only: nothing here changes at 1024px and wider.
+    - Needs: the Pipeline view, Running and Finished entries merged first.
+    - Behavior:
+      1. `mobileUtilitySheet.js`: remove `#mobileTabRuns`, its icon, its `aria-expanded` sync and `refreshRunsItem`, and the deps only it used. The bar appends Pipeline, Stream, Understanding, Structure.
+      2. The running dot moves to `#mobileTabPipeline`: it shows `.agentWorkingMarker` while any run is in flight in any project, using the shared function the Running section and the banner use, and repaints on `onQueueChange` and `ACTIVE_RUN_CHANGE_EVENT`.
+      3. Assistant door: an "Assistant" button `#pipelineAssistantBtn` in the Finished section's heading, shown below 1024px only (the desktop top bar keeps `#assistantToggle`). A tap opens the assistant sheet on the tab it was last on, and the button carries `aria-haspopup="dialog"` and an `aria-expanded` that follows the sheet, as the Runs item did (`claudeSheet.js` about line 541).
+      4. Availability moves with it: in `applyClaudeAvailability`, `#pipelineAssistantBtn` takes `#mobileTabRuns`'s place, the dimmed `body.claudeUnavailable` rule is rewritten for it, and a tap while unavailable calls `showClaudeUnavailableTooltip` on it and opens nothing.
+      5. Running banner: a tap still selects the run's project when exactly one run shows and it is in another project, and then shows the Pipeline view in place of opening the assistant on Runs. Its `aria-label` says "open Pipeline".
+      6. In `LOCAL_HIDDEN_SELECTORS` and its CSS block, replace `#mobileTabRuns` with `#pipelineAssistantBtn`. Remove the `#mobileTabRuns` rules from `style.css`.
+      7. Every other door into the assistant sheet keeps working: Iterate on a finished row, the task row's chat entry points and "Reference in chat" in Structure. The desktop top bar's Runs chip and `openAssistantOnRuns` are unchanged.
+    - Acceptance criteria:
+      - At 390px and at 469px wide the bar shows four tabs on one row, each at least 44px tall, no label clipped.
+      - While a run is in flight in any project the Pipeline tab shows the dot, in every view.
+      - The Assistant button opens the sheet; the sheet still closes by its handle, a swipe down, the backdrop and Escape, and `aria-expanded` follows each.
+      - On a project with no routed repo the button is dimmed and explains why on tap.
+      - A tap on the banner from Stream lands on the Pipeline view with that run in the Running strip.
+      - `/?cornerGuard=show` at 469x669: the Assistant button is clear of the stand-in box.
+      - Offline mode shows neither the tab's dot nor the button.
+    - Tests: update the tests that name the removed item (`mobileUtilitySheet.test.js`, `mobileTabBarSync.test.js`, `claudeSheet.test.js`, `claudeSheetProjectSwitch.test.js`, `accessMode.test.js`) and `runBannerWiring.test.js` for the banner's new destination. Add cases for: four items in the bar, the dot on the Pipeline tab, the button opening the sheet, and the button inert with a tooltip when unavailable.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with a project routed to a repo and one queue row in state `running`. At 469x669 with `?cornerGuard=show`, and at 390x844, capture Stream (four tabs, the dot on Pipeline, the banner above the bar) and the Pipeline view (the Assistant button in the Finished heading). At 1300x900 capture the Pipeline view: no Assistant button in it.
+    - Out of scope: the desktop top bar and pane, the sheet's tabs and height, and removing chat.
+  - File: `toDoList_main/src/mobileUtilitySheet.js`, `toDoList_main/src/pipelineView.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/main.js`, `toDoList_main/src/accessMode.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/mobileUtilitySheet.test.js`, `toDoList_main/tests/mobileTabBarSync.test.js`, `toDoList_main/tests/claudeSheet.test.js`, `toDoList_main/tests/accessMode.test.js`, `toDoList_main/tests/runBannerWiring.test.js`
+  - Verify: 469x669, 390x844, 1300x900 → /, /?cornerGuard=show
+  <!-- id: 003e854a-0055-402f-be46-98161571c22d -->
