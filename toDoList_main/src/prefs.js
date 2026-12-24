@@ -29,6 +29,7 @@ export const ASSISTANT_TAB_KEY = 'todoapp_assistantTab';
 export const TODO_MD_SHOW_COMPLETED_KEY = 'todoapp_todoMdShowCompleted';
 export const STRUCTURE_LENS_KEY = 'todoapp_structureLens';
 export const COLLAPSED_FOLDERS_KEY = 'todoapp_collapsedFolders';
+export const CORNER_GUARD_KEY = 'todoapp_cornerGuard';
 
 // ── completed section open/closed ──
 export function isCompletedSectionOpen() {
@@ -209,6 +210,27 @@ export function setTaskSort(sort) {
     try {
         const stored = (sort === 'due' || sort === 'status') ? sort : 'none';
         localStorage.setItem(TASK_SORT_KEY, stored);
+    } catch (e) { /* ignore quota/private-mode */ }
+}
+
+// ── corner guard (auto / on / off) ──
+// Whether the full-height layers keep the window's top right corner clear for
+// the status items a foldable iPhone draws there. 'auto' leaves the decision to
+// cornerGuard.js; any stored value other than the known tokens reads as 'auto'.
+export function getCornerGuardPref() {
+    try {
+        const v = localStorage.getItem(CORNER_GUARD_KEY);
+        if (v === 'on' || v === 'off') return v;
+        return 'auto';
+    } catch (e) {
+        return 'auto';
+    }
+}
+
+export function setCornerGuardPref(pref) {
+    try {
+        const stored = (pref === 'on' || pref === 'off') ? pref : 'auto';
+        localStorage.setItem(CORNER_GUARD_KEY, stored);
     } catch (e) { /* ignore quota/private-mode */ }
 }
 

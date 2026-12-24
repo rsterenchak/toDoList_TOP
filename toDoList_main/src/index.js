@@ -29,6 +29,7 @@ import {
 import { maybeMigrateLocalToSupabase, maybeSkipFirstRunForCloudUser } from './migration.js';
 import { initViewportHeal } from './viewportHeal.js';
 import { initViewportSettle } from './viewportSettle.js';
+import { initCornerGuard } from './cornerGuard.js';
 import { enforceAppLockIdle } from './appLock.js';
 import { initInjectTargets } from './inject.js';
 import { isScreenshotPickInFlight } from './entryScreenshot.js';
@@ -62,6 +63,10 @@ initViewportHeal();
 // sliding down. No-op outside standalone, on desktop, and on any launch that is
 // already full height.
 initViewportSettle();
+
+// Keep the full-height layers' top right corner clear while a foldable iPhone
+// draws its status items inside the window. Off everywhere else by default.
+initCornerGuard();
 
 // ── AUTH GATE ──
 // Phase 4: render the magic-link sign-in modal as a hard front door

@@ -83,6 +83,10 @@
      bar. 0 until it shows — body.runBannerShowing raises it — so whatever clears
      the bar adds this too. */
   --run-banner-h: 0px;
+  /* The box at the window's top right that the full-height layers keep clear of
+     tappable controls. 0 unless html.cornerGuard (cornerGuard.js) raises it. */
+  --corner-guard-w: 0px;
+  --corner-guard-h: 0px;
 
   /* The ghost's one body. The desktop companion and the Claude sheet's
      possession chip render the same pixel sprite, so the asset is named once
@@ -94,6 +98,28 @@
   /* Closed-eyes frame the companion swaps to for each blink. Themed beside
      --ghost-sprite so a theme that recolors the body recolors the blink too. */
   --ghost-sprite-blink: url('./assets/companion-ghost-blink.svg');
+}
+
+/* ── CORNER GUARD ──
+   A foldable iPhone in Split View draws its status items inside the window and
+   reports no inset for them. cornerGuard.js sets the class while that is so. */
+html.cornerGuard {
+  --corner-guard-w: 76px;
+  --corner-guard-h: 112px;
+}
+/* ?cornerGuard=show — a stand-in for the status items, so the guard can be
+   checked in a desktop browser. Shares the app lock's z-index, the highest
+   there is, and paints over it by coming after <body>. */
+html.cornerGuardShow::after {
+  content: '';
+  position: fixed;
+  top: 23px;
+  right: 27px;
+  width: 41px;
+  height: 85px;
+  background: color-mix(in srgb, var(--text-primary) 35%, transparent);
+  pointer-events: none;
+  z-index: 100000;
 }
 
 /* ── LIGHT THEME ──
@@ -20409,7 +20435,7 @@ body.row-dragging * { cursor: grabbing !important; }
   #mobileSidebarClose {
     position: absolute;
     top: 8px;
-    right: 8px;
+    right: calc(8px + var(--corner-guard-w));
     width: 36px;
     height: 36px;
     background: transparent;
@@ -20450,6 +20476,14 @@ body.row-dragging * { cursor: grabbing !important; }
     height: auto;
     padding-top: 14px;
     min-height: calc(var(--row-h) + 14px);
+  }
+
+  /* The bar grows to the corner guard's height so the first project row starts
+     below it. The padding-bottom takes up exactly the added height, which
+     leaves the label where it was. */
+  html.cornerGuard #sideTit {
+    min-height: var(--corner-guard-h);
+    padding-bottom: calc(var(--corner-guard-h) - var(--row-h) - 14px);
   }
 
   /* ── STACK drawer Settings entry + footer ──
@@ -20771,6 +20805,15 @@ body.row-dragging * { cursor: grabbing !important; }
      to the sheet so the desktop inline card's elevated header is untouched. */
   #todoMdViewerMobileSheet .todoMdViewerHeader {
     background: transparent;
+    padding-right: calc(12px + var(--corner-guard-w));
+  }
+  #todoMdViewerMobileSheet .completedMobileSheetHeader {
+    padding-right: calc(12px + var(--corner-guard-w));
+  }
+
+  /* Dictation's discard button — moves left of the corner guard. */
+  .voiceDiscard {
+    right: calc(12px + var(--corner-guard-w));
   }
 
   /* In the full-screen mobile sheet the header action row used to cram the
@@ -21088,6 +21131,8 @@ body.row-dragging * { cursor: grabbing !important; }
   transition: background 0.12s ease, color 0.12s ease;
 }
 .drawerThemeSeg:first-child { border-left: none; }
+/* Three short words, so each segment can afford a wider tap target. */
+.drawerCornerGuardControl .drawerThemeSeg { padding: 6px 12px; }
 .drawerThemeSeg:hover { background: var(--bg-hover); }
 .drawerThemeSeg.selected {
   background: var(--bg-raised);
@@ -31473,6 +31518,7 @@ body:has(#runDeckBackdrop) #undoToast {
     border-radius: 0;
     box-shadow: none;
   }
+  .runDeckHeader { padding-right: var(--corner-guard-w); }
   body:has(#runDeckBackdrop) #undoToast {
     bottom: calc(148px + env(safe-area-inset-bottom, 0px));
   }

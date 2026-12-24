@@ -89,6 +89,7 @@
         "viewport.js",
         "viewportHeal.js",
         "viewportSettle.js",
+        "cornerGuard.js",
         "theme.js",
         "coachmark.js",
         "welcomeCarousel.js",
