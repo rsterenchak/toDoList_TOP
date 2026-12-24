@@ -160,6 +160,151 @@ describe('listLogic — realtime handlers announce a row that appears or disappe
     });
 });
 
+// _selfEchoIds holds one entry per id, so of several quick writes to one row only
+// the first echo is dropped. A later one reaching the handler after the row was
+// deleted here must not put it back.
+describe('listLogic — a late echo never brings back a row deleted in this tab', () => {
+    let session;
+
+    beforeEach(async () => {
+        vi.useFakeTimers();
+        const { supabase } = await import('../src/supabaseClient.js');
+        session = vi.spyOn(supabase.auth, 'getSession')
+            .mockResolvedValue({ data: { session: { user: { id: 'user-1' } } } });
+        const ok = Promise.resolve({ error: null });
+        h.from.mockReturnValue({
+            insert: () => ok,
+            update: () => ({ eq: () => ok }),
+            delete: () => ({ eq: () => ok, in: () => ok }),
+        });
+    });
+
+    afterEach(() => {
+        session.mockRestore();
+        h.from.mockReset();
+        vi.useRealTimers();
+    });
+
+    // Lets every fire-and-forget persistMutation reach the server.
+    const settle = () => vi.advanceTimersByTimeAsync(0);
+    const find = (id) => listLogic.listItems('Held').find((i) => i.id === id);
+
+    async function editTwice(id) {
+        for (const title of ['First edit', 'Second edit']) {
+            const item = find(id);
+            item.tit = title;
+            listLogic.editToDoItem('Held', item);
+            await settle();
+        }
+    }
+
+    function expectGone(id) {
+        expect(held(id)).toBe(false);
+        expect(changes).toBe(0);
+    }
+
+    it('update, update, delete: none of the three echoes puts the task back', async () => {
+        await editTwice('todo-held');
+        listLogic.removeToDoById('todo-held');
+        await settle();
+
+        updateTodo('todo-held', { title: 'First edit' });
+        expectGone('todo-held');
+        updateTodo('todo-held', { title: 'Second edit' });
+        expectGone('todo-held');
+        deleteTodo('todo-held');
+        expectGone('todo-held');
+    });
+
+    it('the task stays gone when the DELETE echo never arrives', async () => {
+        await editTwice('todo-held');
+        listLogic.removeToDoById('todo-held');
+        await settle();
+
+        updateTodo('todo-held', { title: 'First edit' });
+        updateTodo('todo-held', { title: 'Second edit' });
+        await vi.advanceTimersByTimeAsync(60000);
+        expectGone('todo-held');
+    });
+
+    it('an echo landing before the delete has left this tab is ignored too', () => {
+        listLogic.removeToDoById('todo-held');
+        updateTodo('todo-held', { title: 'Late' });
+        expectGone('todo-held');
+    });
+
+    it('a batched delete covers every row it names', async () => {
+        insertTodo('todo-a', { completed: true, status: 'completed' });
+        insertTodo('todo-b', { completed: true, status: 'completed' });
+        changes = 0;
+        expect(listLogic.removeCompletedToDos('Held')).toBe(2);
+        await settle();
+
+        ['todo-a', 'todo-b'].forEach((id) => {
+            updateTodo(id, { completed: true });
+            updateTodo(id, { completed: true });
+            expectGone(id);
+        });
+    });
+
+    it('an undone delete takes pushed changes again at once', async () => {
+        const item = find('todo-held');
+        listLogic.removeToDoById('todo-held');
+        await settle();
+        deleteTodo('todo-held');
+        listLogic.insertToDoAt('Held', item, 0);
+        await settle();
+        insertTodo('todo-held');
+
+        updateTodo('todo-held', { title: 'Retitled elsewhere' });
+        expect(find('todo-held').tit).toBe('Retitled elsewhere');
+    });
+
+    it('an INSERT for the id is applied once 30 seconds have passed', async () => {
+        listLogic.removeToDoById('todo-held');
+        await settle();
+        deleteTodo('todo-held');
+
+        await vi.advanceTimersByTimeAsync(29999);
+        insertTodo('todo-held');
+        expectGone('todo-held');
+
+        await vi.advanceTimersByTimeAsync(1);
+        insertTodo('todo-held');
+        expect(held('todo-held')).toBe(true);
+        expect(changes).toBe(1);
+    });
+
+    it('a project renamed twice and then deleted is not recreated', async () => {
+        project('INSERT', 'proj-2', 'Second');
+        changes = 0;
+        listLogic.editProject('Second', 'Once');
+        await settle();
+        listLogic.editProject('Once', 'Twice');
+        await settle();
+        listLogic.removeProject('Twice');
+        await settle();
+
+        project('UPDATE', 'proj-2', 'Once');
+        project('UPDATE', 'proj-2', 'Twice');
+        expect(listLogic.listProjectsArray()).toEqual(['Held']);
+        project('DELETE', 'proj-2');
+        expect(listLogic.listProjectsArray()).toEqual(['Held']);
+        expect(changes).toBe(0);
+    });
+
+    it.each(['handleSignOut', '_reset'])('%s forgets the deletes', async (clear) => {
+        listLogic.removeToDoById('todo-held');
+        await settle();
+        deleteTodo('todo-held');
+        listLogic[clear]();
+        listLogic.subscribeToRealtime();
+        project('INSERT', 'proj-1', 'Held');
+        insertTodo('todo-held');
+        expect(held('todo-held')).toBe(true);
+    });
+});
+
 describe('index.js — a remote change redraws from memory', () => {
     let hydrate;
 

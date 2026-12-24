@@ -3724,6 +3724,7 @@ export const listLogic = (function () {
         localStorage.clear();
         allProjectsTotal = 0;
         _pendingTodoInserts.clear();
+        _localDeletes.clear();
     }
 
 
@@ -4019,6 +4020,13 @@ export const listLogic = (function () {
     // Postgres's logical replication. Without this filter, the client
     // would re-apply its own writes and bounce its own optimistic state.
     const _selfEchoIds = new Set();
+
+    // Ids of todos and projects this tab deleted, id → time of the delete.
+    // _selfEchoIds drops one echo per id, so of several quick writes to a row
+    // the later echoes still reach the realtime handlers; once the row is
+    // deleted here they would find nothing held and put it back.
+    const _localDeletes = new Map();
+    const LOCAL_DELETE_TTL_MS = 30000;
     let _realtimeChannels = [];
 
     // Tracks whether realtime channels are wanted — set true once
@@ -4080,10 +4088,38 @@ export const listLogic = (function () {
         }
     }
 
+    // Record a delete made here, or forget it when this tab creates the id again
+    // (the undo toast). Runs before persistMutation's first await for the same
+    // reason as trackPendingTodoWrite: an echo could land in between.
+    function trackLocalDelete(req) {
+        if (req.table !== 'todos' && req.table !== 'projects') return;
+        const payload = req.payload || {};
+        const now = Date.now();
+        if (req.op === 'delete') {
+            _localDeletes.forEach(function(at, id) {
+                if (now - at >= LOCAL_DELETE_TTL_MS) _localDeletes.delete(id);
+            });
+            const ids = Array.isArray(payload.ids) ? payload.ids : [payload.id];
+            ids.forEach(function(id) { if (id) _localDeletes.set(id, now); });
+        } else if (req.op === 'insert') {
+            _localDeletes.delete(payload.id);
+        } else if (req.op === 'bulkInsert' && Array.isArray(payload.rows)) {
+            payload.rows.forEach(function(r) { _localDeletes.delete(r.id); });
+        }
+    }
+
+    // True for a pushed INSERT or UPDATE of a row this tab has just deleted.
+    function isEchoOfLocalDelete(evt, id) {
+        if (evt.eventType !== 'INSERT' && evt.eventType !== 'UPDATE') return false;
+        return _localDeletes.has(id)
+            && Date.now() - _localDeletes.get(id) < LOCAL_DELETE_TTL_MS;
+    }
+
     async function persistMutation(req) {
 
         if (!req || !req.op || !req.table) return;
         trackPendingTodoWrite(req);
+        trackLocalDelete(req);
         try {
             const sessionResult = await supabase.auth.getSession();
             const session = sessionResult
@@ -4727,6 +4763,7 @@ export const listLogic = (function () {
             _selfEchoIds.delete(row.id);
             return;
         }
+        if (isEchoOfLocalDelete(evt, row.id)) return;
         let listChanged = false;
         if (evt.eventType === 'INSERT' || evt.eventType === 'UPDATE') {
             const name = evt.new && evt.new.name;
@@ -4807,6 +4844,7 @@ export const listLogic = (function () {
             _selfEchoIds.delete(row.id);
             return;
         }
+        if (isEchoOfLocalDelete(evt, row.id)) return;
         const findProjectByPid = function(pid) {
             const names = Object.keys(allProjects);
             for (let i = 0; i < names.length; i++) {
@@ -4881,6 +4919,7 @@ export const listLogic = (function () {
         _realtimeChannels = [];
         _realtimeWanted = false;
         _selfEchoIds.clear();
+        _localDeletes.clear();
         _pendingTodoInserts.clear();
 
         Object.keys(allProjects).forEach(function(k) { delete allProjects[k]; });
