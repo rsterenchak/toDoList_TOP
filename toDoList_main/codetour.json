@@ -621,7 +621,7 @@
             "if (typeof localModeBoot === 'function') localModeBoot();"
           ],
           "title": "bootLocalMode runs a boot index.js lent it.",
-          "why": "auth.js can't import the entry module, and index.js registers its boot here instead [src: accessMode.js:130]."
+          "why": "auth.js can't import the entry module, and index.js registers its boot here instead [src: accessMode.js:132]."
         },
         {
           "file": "index.js",

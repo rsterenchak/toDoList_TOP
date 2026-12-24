@@ -140,6 +140,23 @@ export function setRunDeckHandler(fn) {
     runDeckHandler = typeof fn === 'function' ? fn : null;
 }
 
+// Open the run deck over every unrun entry in the list — the button's own path,
+// so the top bar's Ready chip gets the same deck. A no-op when no handler is
+// registered or nothing is waiting to run.
+export function triggerRunDeck() {
+    if (!runDeckHandler) return;
+    const drafts = openItemsInPhase('draft');
+    if (drafts.length) runDeckHandler(drafts);
+}
+
+// applyTaskFilter is the one place that counts the unrun entries. The top bar's
+// Ready chip hears that count here rather than counting again.
+let draftCountListener = null;
+
+export function setDraftCountListener(fn) {
+    draftCountListener = typeof fn === 'function' ? fn : null;
+}
+
 // Re-entrancy guard for the zero-count auto-release: flipping the pref repaints,
 // which recomputes the count and could re-enter applyTaskFilter. The guard makes
 // the release perform exactly one pass and stop rather than loop.
@@ -305,8 +322,7 @@ export function buildTaskFilterBar() {
         // Accept all, not a filter.
         const runDeck = event.target.closest('.taskRunDeckBtn');
         if (runDeck && bar.contains(runDeck)) {
-            const drafts = openItemsInPhase('draft');
-            if (runDeckHandler && drafts.length) runDeckHandler(drafts);
+            triggerRunDeck();
             return;
         }
 
@@ -796,6 +812,7 @@ export function applyTaskFilter() {
     updateBlockedChip(blockedCount, blockedActive);
     updateAcceptAllButton(reviewCount);
     updateRunDeckButton(draftCount);
+    if (draftCountListener) draftCountListener(draftCount);
     const emptyKey = blockedActive ? 'blocked' : phaseKey;
     // The filter empty-state weighs the FULL committed set (completed rows
     // included) against the shown tally, so a project holding only checked-off

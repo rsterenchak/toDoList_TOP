@@ -41,7 +41,7 @@
         "readActiveRedeploy": "Whether a manual redeploy is under way for a project, which holds back new runs until it finishes.",
         "syncClaudeSheetForProject": "Points the assistant at the active project, restoring its saved pane state or showing it closed when no repo is linked.",
         "openChatWithSeed": "Opens the chat with a prepared prompt in the composer, linked back to the board row it came from.",
-        "loadManifest": "Fetches and caches a repo's published source manifest, falling back to an empty list on any failure.",
+        "openAssistantOnRuns": "Opens the assistant on its Runs list, as the sheet on a phone and the docked pane on desktop.",
         "openModelsPanel": "Opens the Models panel where you choose which model each pipeline step runs on.",
         "resolveSurfaceChip": "Works out which model a pipeline step will actually use, naming the default rather than just saying default.",
         "providerForModel": "Whether a model runs on your plan or a third-party API, read from the Worker's model catalog.",
@@ -80,7 +80,7 @@
         "agentQueueStore.js:notifyQueueChange": "6ecd85d206e29eb7.c036690563cee42b",
         "agentQueueStore.js:onQueueChange": "32385b81d3433f28.2072238c5f330088",
         "claudeSheet.js": "288ff13920b5290d.335453940f650c56",
-        "claudeSheet.js:loadManifest": "68d1fedbd1cd0bc5.9b11d71ce9451ea0",
+        "claudeSheet.js:openAssistantOnRuns": "524b8be88cf7a04a.c4a4248f7568c9e4",
         "claudeSheet.js:openChatWithSeed": "c2702ae38a33d12b.4905e3a1d3c8a748",
         "claudeSheet.js:syncClaudeSheetForProject": "526af194692c619d.c4a4248f7568c9e4",
         "codeViewer.js": "8bd90fa4d4f6cbeb.72b1f5616fd1f61f",
@@ -136,7 +136,7 @@
         "publishedBase.js:fetchPublished": "e5726a6377a8e654.1dcf4ebdc1f59ba3",
         "publishedBase.js:pagesBaseFor": "4d8a75fa1e08a6a5.05e278fc0ff2e4da",
         "publishedBase.js:setPublishedRelay": "ca03b561d99c1f35.576fca05ee406f44",
-        "runState.js": "006e44d30d1171f0.f50356cc29a8dc7a",
+        "runState.js": "006e44d30d1171f0.8551860f5b0b168a",
         "runState.js:activeProjectNameForViewer": "e3c16bb076e38552.68c0528e6bf525e0",
         "runState.js:readActiveRedeploy": "c1c19c6442af5e29.225a6b6cc74c23df",
         "runState.js:readActiveRun": "744f3b06041c2dab.d18bc70e61ae1888",
@@ -182,7 +182,7 @@
         "index.js:warmTargetsForBoot": "4bdda93796cba42c.da39a3ee5e6b4b0d",
         "listLogic.js:listLogic.hydrateFromSupabase": "aedb590359ab0083.e216ae59e1cc673c",
         "main.js": "a1aacda74687c942.6eae4807b0f1ccfc",
-        "main.js:component": "81eb7262a51ba795.a77b15c0d64cf611",
+        "main.js:component": "7934a83031e9b2b2.a77b15c0d64cf611",
         "main.js:restoreFromStorage": "997723214dbb2a7d.a77b15c0d64cf611",
         "migration.js": "1c1c61e53a447d0e.b316fbac44ec067b",
         "migration.js:maybeMigrateLocalToSupabase": "6f1e10efa2d06321.a77b15c0d64cf611",
@@ -202,7 +202,7 @@
         "The gate has two screens. `renderSignInScreen` asks for an email, and submitting it calls `sendCode`, which asks Supabase for a one-time code without ever creating an account. On success `renderConfirmationScreen` swaps in a code field, and `verifyCode` exchanges the code for a session. A code is used instead of a magic link because a link opens in the system browser, a separate storage jar on iOS, which would leave the installed app signed out [src: auth.js:11].",
         "Neither screen boots the app. Once `verifyCode` succeeds, the auth listener in `index.js` fires with the new session: `adoptSession` records that a session is live and that this device now uses its account, the gate is hidden, and `bootApp` runs. The initial session probe and the listener can both call `bootApp` safely because the `booted` latch turns every call after the first into a no-op [src: index.js:68].",
         "Below the email form sits the offline door. Its button calls `chooseLocalMode`, which stores the choice and stamps it on the page through `applyAccessMode`, then `bootLocalMode` runs the boot `index.js` registered: `bootApp` with no user, which paints from localStorage and returns before `bootSyncPipeline`. From then on `hasAccount` is false, so mount sites skip every Worker- or pipeline-backed surface and the stylesheet hides the rest. On the next load `bootWithoutSession` sees the stored choice and skips the gate.",
-        "An offline device can still sign in later. Its Settings menu shows Sign in where Sign out would be, and that simply reopens the gate. When the session arrives, `adoptSession` sees a shell built offline and calls `switchToAccountAndReload` instead of booting in place. A reload is needed because `bootApp` is latched and cannot remount every surface on the running page; the signed-in boot after it then migrates the offline data up [src: accessMode.js:139].",
+        "An offline device can still sign in later. Its Settings menu shows Sign in where Sign out would be, and that simply reopens the gate. When the session arrives, `adoptSession` sees a shell built offline and calls `switchToAccountAndReload` instead of booting in place. A reload is needed because `bootApp` is latched and cannot remount every surface on the running page; the signed-in boot after it then migrates the offline data up [src: accessMode.js:141].",
         "Signing out starts from the Account row in Settings. `wipeLocalUserDataOnSignOut` removes this device's cached projects and the user's migration marker while the session can still be read, then Supabase signs out. The auth listener's no-session branch does the rest: `listLogic.handleSignOut` closes the realtime channels and empties the in-memory model, `releaseGhostForSignOut` unmounts the ghost, and `showAuthModal` raises the gate again. A device in offline mode has no session to lose, and the branch returns early for it.",
         "After sign-in the session keeps working quietly. Every Worker call in `inject.js` carries it: `readSessionToken` reads the current access token, or sends nothing when there is no session, and the Worker decides who may use each route. When it refuses, `describeError` turns its two answers into Sign in to use this and Your account isn't an admin. Four tours walk the outcomes: signing in with a code, being refused, using the app offline, and signing out."
       ],
@@ -341,7 +341,7 @@
         "projectCreate.js:selectProjectRow": "efa5ed1ce7841131.c4a4248f7568c9e4",
         "projectRow.js:beginProjectRename": "f41d78f6e7e5f8f2.da39a3ee5e6b4b0d",
         "projectRow.js:deleteProjectFlow": "18a55c9c5938dff0.55ee126a14505b91",
-        "taskFilter.js:applyTaskFilter": "33f1bd53495bf474.32ca9191eedf53bc",
+        "taskFilter.js:applyTaskFilter": "47109448670c50f0.32ca9191eedf53bc",
         "taskSort.js:createTaskSort.showTaskSortMenu": "ee7396722ff20b66.c4a4248f7568c9e4",
         "toDoRow.js:renderOrderForSort": "2dcdbcb861d2b874.da39a3ee5e6b4b0d"
       }
@@ -442,7 +442,7 @@
         "mockupFlow.js:buildMockupSecondary": "6f448a840ca0b2db.f1007c1ba6ac4ebc",
         "phase.js:derivePhase": "16b8d67aded8810f.cd93ce26a88a7b6c",
         "phaseRail.js:paintPhaseRail": "4a23e59dab0a5fac.529989ddedef22c1",
-        "runState.js": "006e44d30d1171f0.f50356cc29a8dc7a",
+        "runState.js": "006e44d30d1171f0.8551860f5b0b168a",
         "runState.js:emitChange": "15642cf5cdd08f83.da39a3ee5e6b4b0d",
         "toDoRow.js:buildReviewActions": "9a555cbf1a77d148.91be5ad223753378",
         "toDoRow.js:performReviewRevert": "df87ede22086f1a8.da39a3ee5e6b4b0d",
@@ -466,7 +466,7 @@
         "Context comes in two kinds. The 📎 picker made by `createFilePicker` lists the repo's source files, and `addAttachment` turns each pick into a chip; only paths are sent, and the Worker loads the contents for the model. Layout context is measured live: `serializeLayout` captures an element, its parent and its children with the styles the browser actually draws.",
         "Which model answers is a saved setting, not part of the turn. `openModelsPanel` shows each pipeline workflow's model per repo or globally, grouped by who pays for it, and `saveModelSetting` stores a change in the Worker, which uses it the next time that workflow runs. A chat turn only carries the Deep flag.",
         "A reply that drafts an entry in an md fence gets a card. `extractDraftedEntry` finds the fence, `renderDraftedEntryCard` shows it with Inject & run behind an inline confirm, and `shipDraftedEntry` injects the entry, dispatches its run and switches to the Runs tab, where the pipeline chapter already followed it. Iterating starts in `seedIterateSession`, which replaces the thread and sends a shipped entry's id; the id is kept once a reply lands and rides every turn until `clearChatConversation` ends the session.",
-        "Each device also pulls the conversation back. `hydrateChatTurnsFromRemote` merges the server rows by turn id with the server winning, and drops a local turn that `chatTurnWasPersisted` says synced before but is now gone, since another device cleared it. It stands aside while a turn is in flight, because its replay would destroy the pending bubble [src: claudeSheet.js:1227]. The chat-fails, chat-ask, chat-draft-ship, chat-iterate and chat-sync tours walk each of these outcomes."
+        "Each device also pulls the conversation back. `hydrateChatTurnsFromRemote` merges the server rows by turn id with the server winning, and drops a local turn that `chatTurnWasPersisted` says synced before but is now gone, since another device cleared it. It stands aside while a turn is in flight, because its replay would destroy the pending bubble [src: claudeSheet.js:1228]. The chat-fails, chat-ask, chat-draft-ship, chat-iterate and chat-sync tours walk each of these outcomes."
       ],
       "fingerprint": {
         "claudeSheet.js": "288ff13920b5290d.335453940f650c56",

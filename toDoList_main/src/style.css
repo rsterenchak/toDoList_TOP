@@ -5489,6 +5489,7 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
 .agentWorkingMarker {
   display: none;
 }
+.pipelineChip--running .agentWorkingMarker,
 body.agentWorking #viewPillProjects .agentWorkingMarker {
   display: inline-block;
   width: 6px;
@@ -5499,6 +5500,7 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
   vertical-align: middle;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .pipelineChip--running .agentWorkingMarker,
   body.agentWorking #viewPillProjects .agentWorkingMarker,
   #mobileTabRuns.mobileTab--running .agentWorkingMarker,
   body.agentWorking #mobileTabProjects .agentWorkingMarker {
@@ -21421,6 +21423,8 @@ body.row-dragging * { cursor: grabbing !important; }
     flex-direction: row;
     flex: 0 1 auto;
     min-width: 0;
+    /* Without a cap a long name runs on over the view pills. */
+    max-width: 100%;
     min-height: 0;
     gap: 4px;
     align-items: center;
@@ -21931,6 +21935,10 @@ body.row-dragging * { cursor: grabbing !important; }
     --nav-h: 52px;
   }
 
+  /* Hold the header to the shell's width: without this a full row widens it and
+     pushes the menu button off screen instead of shrinking the project name. */
+  #navBar { min-width: 0; }
+
   /* ── View tabs, seated in the top header row ──
      The tablist sits between the workspace pill and the chip cluster. Its base
      margin-right:auto is cleared here so it hugs the pill on the left; the
@@ -21943,6 +21951,8 @@ body.row-dragging * { cursor: grabbing !important; }
     margin-right: 0;
     margin-left: 12px;
     gap: 4px;
+    /* In a tight row the project name gives way, never the pills. */
+    flex-shrink: 0;
   }
 
   /* The STREAM / STRUCTURE tabs keep the base bordered-pill treatment (a thin
@@ -23347,6 +23357,7 @@ html[data-access="local"] #mobileTabStructure,
 html[data-access="local"] #desktopChatPane,
 html[data-access="local"] #chatCollapseButton,
 html[data-access="local"] #assistantToggle,
+html[data-access="local"] #pipelineBar,
 html[data-access="local"] #mobileTabRuns,
 html[data-access="local"] #runBanner,
 html[data-access="local"] #claudeSheet,
@@ -24050,6 +24061,81 @@ body.claudeUnavailable #assistantToggle:hover {
   background: transparent;
   opacity: 0.45;
   cursor: default;
+}
+
+/* ── PIPELINE CHIPS ──
+   Ready / Runs / Repos (pipelineBar.js), right after the view pills in #navBar and
+   quieter than them. Desktop only: the phone has no top bar. */
+#pipelineBar { display: none; }
+
+@media (min-width: 1024px) {
+  #pipelineBar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+  }
+  .pipelineChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 0.5px solid var(--border-bright);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .pipelineChip:hover {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+  }
+  .pipelineChip:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+  .pipelineChip .agentWorkingMarker { margin-left: 0; }
+
+  /* Something to run: the filter bar's "▶ N" amber, on the outline, tint and
+     glyph. The count stays in the text colour, which amber would wash out in Light. */
+  #pipelineReadyChip:not(:disabled) {
+    color: var(--text-primary);
+    border-color: #ffbd5e;
+    background: color-mix(in srgb, #ffbd5e 12%, transparent);
+  }
+  #pipelineReadyChip:not(:disabled):hover { background: color-mix(in srgb, #ffbd5e 24%, transparent); }
+  #pipelineReadyChip:not(:disabled) .pipelineChipGlyph { color: #ffbd5e; }
+
+  /* Nothing to run, or no routed repo to list runs for: dimmed in place, so the
+     bar never shifts. */
+  #pipelineReadyChip:disabled,
+  body.claudeUnavailable #pipelineRunsChip {
+    color: var(--text-secondary);
+    background: transparent;
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .pipelineChipIcon { display: none; }
+}
+/* Too narrow for the words beside a running pomodoro countdown: keep the glyphs
+   and numbers. The names stay on each chip's aria-label and tooltip. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .pipelineChipWord { display: none; }
+  .pipelineChipIcon { display: inline-flex; }
+
+  /* Draw the row in a little too, so an ordinary project name stays whole. */
+  #navBar { gap: 6px; }
+  #navBar #viewSwitcher { margin-left: 4px; }
+  #navBar .viewPill { padding: 4px 9px; }
+  #pipelineBar { margin-left: 2px; }
 }
 
 .musicVizBars {

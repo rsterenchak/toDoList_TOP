@@ -23,6 +23,7 @@
         "todoMdViewer.js",
         "runDeck.js",
         "runBanner.js",
+        "pipelineBar.js",
         "mockupFlow.js",
         "assignmentCoverage.js",
         "seedTasksModal.js",

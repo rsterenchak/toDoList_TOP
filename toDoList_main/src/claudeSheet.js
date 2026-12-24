@@ -805,11 +805,11 @@ export function syncClaudeSheetForProject(projectName) {
 
 // The single source of truth for "the assistant is unusable on this project"
 // (no inject target routed). Rides one body class — `claudeUnavailable` — so the
-// mobile bar's Runs item and the desktop top bar's button share one flag and their
-// dimmed/inert CSS states clear automatically on the next project switch once a
+// mobile bar's Runs item and the desktop top bar's ✦ button and Runs chip share one flag
+// and their dimmed/inert CSS states clear automatically on the next project switch once a
 // repo is routed. Distinct from `chatPaneCollapsed`, which is also the pane's
 // resting state on a repo-backed project, where the button stays live. Also flips
-// `aria-disabled` on both entry points and swaps in an explanatory `title`
+// `aria-disabled` on every entry point and swaps in an explanatory `title`
 // (restoring the original on re-enable) so the state is exposed to assistive tech
 // and to desktop hover.
 export const CLAUDE_UNAVAILABLE_MSG =
@@ -820,6 +820,7 @@ function applyClaudeAvailability(hasRepo) {
     const controls = [
         document.getElementById('mobileTabRuns'),
         document.getElementById('assistantToggle'),
+        document.getElementById('pipelineRunsChip'),
     ];
     for (let i = 0; i < controls.length; i++) {
         const el = controls[i];
@@ -841,7 +842,7 @@ function applyClaudeAvailability(hasRepo) {
     }
 }
 
-// True while the assistant is gated off for the active project. Both entry-point
+// True while the assistant is gated off for the active project. Every entry-point
 // click handlers consult this to turn a tap into a no-op-plus-tooltip.
 export function isClaudeUnavailable() {
     return document.body.classList.contains('claudeUnavailable');
