@@ -587,7 +587,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 469x669, 390x844 → /?cornerGuard=show, /
   <!-- id: b77fbb0b-4a1e-49f5-a0ee-d4ae7ab9b74b -->
 
-- [ ] **[MEDIUM]** Keep dialogs and bottom sheets below the corner guard
+- [x] **[MEDIUM]** Keep dialogs and bottom sheets below the corner guard — Completed: 2026-12-24
   - Type: bug
   - Description: With the corner guard on (class `cornerGuard` on `<html>`, `--corner-guard-h` at 112px), a tall centered dialog or bottom sheet still puts its close button under the status items. At 469x669, `#settingsModal` (`max-height: 80vh` in a backdrop with 24px padding) can start 67px from the top with its close button about 40px from the right edge; `#injectSettingsModal` (`90vh` at 480px and under) can start 33px from the top; the shared bottom sheets (`max-height: 85vh`) start 100px from the top; and `#claudeSheet` (`height: 86%`) starts 94px from the top. Expected: with the guard on, no dialog or sheet starts higher than 120px from the top of the window (the box plus 8px), long content scrolls inside it, and with the guard off nothing changes.
     - Needs: the corner guard entry merged first.
