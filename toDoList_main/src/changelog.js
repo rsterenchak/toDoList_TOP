@@ -6,8 +6,8 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-23',
-        added: [
-            'Starting a run from the run deck now shows a live countdown: the seconds tick down and an amber bar drains along the bottom of the message until the run starts or you press UNDO.',
+        changed: [
+            'The default dark theme is now pure black with neutral greys and a blue accent in place of the violet, and the icons and ghosts turn blue to match.',
         ],
         fixed: [
             'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',
