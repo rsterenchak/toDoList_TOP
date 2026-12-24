@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T09:30:33.517Z",
-  "sha": "8a95cf5932c28849c40a4b3bc43fe3279d96c850",
+  "generatedAt": "2026-12-24T10:17:16.814Z",
+  "sha": "05afe3581985a0513adcdd28d4e62d1848e5e81b",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -458,6 +458,22 @@
       ]
     },
     {
+      "selector": "#assistantToggle",
+      "label": "Assistant Toggle",
+      "file": "main.js",
+      "line": 473,
+      "files": [
+        {
+          "file": "main.js",
+          "line": 473
+        },
+        {
+          "file": "style.css",
+          "line": 22250
+        }
+      ]
+    },
+    {
       "selector": "#authModalCodeForm",
       "label": "Auth Modal Code Form",
       "file": "auth.js",
@@ -517,7 +533,7 @@
         },
         {
           "file": "style.css",
-          "line": 23201
+          "line": 23158
         }
       ]
     },
@@ -693,7 +709,7 @@
         },
         {
           "file": "style.css",
-          "line": 24656
+          "line": 24657
         }
       ]
     },
@@ -709,7 +725,7 @@
         },
         {
           "file": "style.css",
-          "line": 24695
+          "line": 24696
         }
       ]
     },
@@ -725,7 +741,7 @@
         },
         {
           "file": "style.css",
-          "line": 24875
+          "line": 24876
         }
       ]
     },
@@ -741,7 +757,7 @@
         },
         {
           "file": "style.css",
-          "line": 25093
+          "line": 25094
         }
       ]
     },
@@ -757,7 +773,7 @@
         },
         {
           "file": "style.css",
-          "line": 24712
+          "line": 24713
         }
       ]
     },
@@ -773,7 +789,7 @@
         },
         {
           "file": "style.css",
-          "line": 24770
+          "line": 24771
         }
       ]
     },
@@ -781,11 +797,11 @@
       "selector": "#bulkDescActions",
       "label": "Bulk Desc Actions",
       "file": "main.js",
-      "line": 1282,
+      "line": 1291,
       "files": [
         {
           "file": "main.js",
-          "line": 1282
+          "line": 1291
         },
         {
           "file": "style.css",
@@ -813,11 +829,11 @@
       "selector": "#changelogDot",
       "label": "Changelog Dot",
       "file": "main.js",
-      "line": 677,
+      "line": 686,
       "files": [
         {
           "file": "main.js",
-          "line": 677
+          "line": 686
         },
         {
           "file": "style.css",
@@ -1017,31 +1033,15 @@
       "selector": "#chatCollapseButton",
       "label": "Chat Collapse Button",
       "file": "main.js",
-      "line": 590,
+      "line": 611,
       "files": [
         {
           "file": "main.js",
-          "line": 590
+          "line": 611
         },
         {
           "file": "style.css",
-          "line": 22256
-        }
-      ]
-    },
-    {
-      "selector": "#chatExpandButton",
-      "label": "Chat Expand Button",
-      "file": "main.js",
-      "line": 595,
-      "files": [
-        {
-          "file": "main.js",
-          "line": 595
-        },
-        {
-          "file": "style.css",
-          "line": 22257
+          "line": 22255
         }
       ]
     },
@@ -1065,11 +1065,11 @@
       "selector": "#claudeAttachChips",
       "label": "Claude Attach Chips",
       "file": "claudeSheet.js",
-      "line": 3142,
+      "line": 3170,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3142
+          "line": 3170
         }
       ]
     },
@@ -1077,11 +1077,11 @@
       "selector": "#claudeAttachIntro",
       "label": "Claude Attach Intro",
       "file": "claudeSheet.js",
-      "line": 3729,
+      "line": 3757,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3729
+          "line": 3757
         }
       ]
     },
@@ -1089,11 +1089,11 @@
       "selector": "#claudeAttachList",
       "label": "Claude Attach List",
       "file": "claudeSheet.js",
-      "line": 2757,
+      "line": 2785,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2757
+          "line": 2785
         }
       ]
     },
@@ -1101,11 +1101,11 @@
       "selector": "#claudeAttachNotice",
       "label": "Claude Attach Notice",
       "file": "claudeSheet.js",
-      "line": 2792,
+      "line": 2820,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2792
+          "line": 2820
         }
       ]
     },
@@ -1113,11 +1113,11 @@
       "selector": "#claudeAttachPanel",
       "label": "Claude Attach Panel",
       "file": "claudeSheet.js",
-      "line": 2739,
+      "line": 2767,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2739
+          "line": 2767
         }
       ]
     },
@@ -1125,11 +1125,11 @@
       "selector": "#claudeAttachPathAdd",
       "label": "Claude Attach Path Add",
       "file": "claudeSheet.js",
-      "line": 2775,
+      "line": 2803,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2775
+          "line": 2803
         }
       ]
     },
@@ -1137,11 +1137,11 @@
       "selector": "#claudeAttachPathInput",
       "label": "Claude Attach Path Input",
       "file": "claudeSheet.js",
-      "line": 2770,
+      "line": 2798,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2770
+          "line": 2798
         }
       ]
     },
@@ -1149,11 +1149,11 @@
       "selector": "#claudeAttachPathRow",
       "label": "Claude Attach Path Row",
       "file": "claudeSheet.js",
-      "line": 2766,
+      "line": 2794,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2766
+          "line": 2794
         }
       ]
     },
@@ -1161,11 +1161,11 @@
       "selector": "#claudeAttachSearch",
       "label": "Claude Attach Search",
       "file": "claudeSheet.js",
-      "line": 2752,
+      "line": 2780,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2752
+          "line": 2780
         }
       ]
     },
@@ -1173,11 +1173,11 @@
       "selector": "#claudeChatHeader",
       "label": "Claude Chat Header",
       "file": "claudeSheet.js",
-      "line": 3104,
+      "line": 3132,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3104
+          "line": 3132
         }
       ]
     },
@@ -1185,11 +1185,11 @@
       "selector": "#claudeChatIntro",
       "label": "Claude Chat Intro",
       "file": "claudeSheet.js",
-      "line": 1726,
+      "line": 1754,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1726
+          "line": 1754
         }
       ]
     },
@@ -1197,11 +1197,11 @@
       "selector": "#claudeChatSurface",
       "label": "Claude Chat Surface",
       "file": "claudeSheet.js",
-      "line": 3114,
+      "line": 3142,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3114
+          "line": 3142
         },
         {
           "file": "style.css",
@@ -1213,11 +1213,11 @@
       "selector": "#claudeChatView",
       "label": "Claude Chat View",
       "file": "claudeSheet.js",
-      "line": 3093,
+      "line": 3121,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3093
+          "line": 3121
         },
         {
           "file": "style.css",
@@ -1229,11 +1229,11 @@
       "selector": "#claudeClearChat",
       "label": "Claude Clear Chat",
       "file": "claudeSheet.js",
-      "line": 1841,
+      "line": 1869,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1841
+          "line": 1869
         }
       ]
     },
@@ -1241,11 +1241,11 @@
       "selector": "#claudeComposer",
       "label": "Claude Composer",
       "file": "claudeSheet.js",
-      "line": 3155,
+      "line": 3183,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3155
+          "line": 3183
         }
       ]
     },
@@ -1253,11 +1253,11 @@
       "selector": "#claudeComposerAttach",
       "label": "Claude Composer Attach",
       "file": "claudeSheet.js",
-      "line": 2724,
+      "line": 2752,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2724
+          "line": 2752
         }
       ]
     },
@@ -1265,11 +1265,11 @@
       "selector": "#claudeComposerImage",
       "label": "Claude Composer Image",
       "file": "claudeSheet.js",
-      "line": 2830,
+      "line": 2858,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2830
+          "line": 2858
         }
       ]
     },
@@ -1277,11 +1277,11 @@
       "selector": "#claudeComposerInput",
       "label": "Claude Composer Input",
       "file": "claudeSheet.js",
-      "line": 3158,
+      "line": 3186,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3158
+          "line": 3186
         },
         {
           "file": "style.css",
@@ -1293,11 +1293,11 @@
       "selector": "#claudeComposerMic",
       "label": "Claude Composer Mic",
       "file": "claudeSheet.js",
-      "line": 3365,
+      "line": 3393,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3365
+          "line": 3393
         },
         {
           "file": "style.css",
@@ -1309,11 +1309,11 @@
       "selector": "#claudeComposerModeMenu",
       "label": "Claude Composer Mode Menu",
       "file": "claudeSheet.js",
-      "line": 3202,
+      "line": 3230,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3202
+          "line": 3230
         }
       ]
     },
@@ -1321,11 +1321,11 @@
       "selector": "#claudeComposerModelToggle",
       "label": "Claude Composer Model Toggle",
       "file": "claudeSheet.js",
-      "line": 3181,
+      "line": 3209,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3181
+          "line": 3209
         }
       ]
     },
@@ -1333,11 +1333,11 @@
       "selector": "#claudeComposerModelToggleWrap",
       "label": "Claude Composer Model Toggle Wrap",
       "file": "claudeSheet.js",
-      "line": 3236,
+      "line": 3264,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3236
+          "line": 3264
         },
         {
           "file": "style.css",
@@ -1349,11 +1349,11 @@
       "selector": "#claudeComposerSend",
       "label": "Claude Composer Send",
       "file": "claudeSheet.js",
-      "line": 3168,
+      "line": 3196,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3168
+          "line": 3196
         },
         {
           "file": "style.css",
@@ -1365,11 +1365,11 @@
       "selector": "#claudeCoverageView",
       "label": "Claude Coverage View",
       "file": "claudeSheet.js",
-      "line": 5525,
+      "line": 5552,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5525
+          "line": 5552
         }
       ]
     },
@@ -1377,11 +1377,11 @@
       "selector": "#claudeGhostChip",
       "label": "Claude Ghost Chip",
       "file": "claudeSheet.js",
-      "line": 4023,
+      "line": 4051,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4023
+          "line": 4051
         }
       ]
     },
@@ -1389,11 +1389,11 @@
       "selector": "#claudeGhostListening",
       "label": "Claude Ghost Listening",
       "file": "claudeSheet.js",
-      "line": 4035,
+      "line": 4063,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4035
+          "line": 4063
         }
       ]
     },
@@ -1401,11 +1401,11 @@
       "selector": "#claudeGhostThread",
       "label": "Claude Ghost Thread",
       "file": "claudeSheet.js",
-      "line": 3122,
+      "line": 3150,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3122
+          "line": 3150
         }
       ]
     },
@@ -1413,11 +1413,11 @@
       "selector": "#claudeImageInput",
       "label": "Claude Image Input",
       "file": "claudeSheet.js",
-      "line": 2837,
+      "line": 2865,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2837
+          "line": 2865
         }
       ]
     },
@@ -1425,11 +1425,11 @@
       "selector": "#claudeImageRail",
       "label": "Claude Image Rail",
       "file": "claudeSheet.js",
-      "line": 3151,
+      "line": 3179,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3151
+          "line": 3179
         },
         {
           "file": "style.css",
@@ -1441,11 +1441,11 @@
       "selector": "#claudeReaderSheet",
       "label": "Claude Reader Sheet",
       "file": "claudeSheet.js",
-      "line": 4341,
+      "line": 4369,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4341
+          "line": 4369
         }
       ]
     },
@@ -1453,11 +1453,11 @@
       "selector": "#claudeRunsClear",
       "label": "Claude Runs Clear",
       "file": "claudeSheet.js",
-      "line": 5950,
+      "line": 5977,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5950
+          "line": 5977
         }
       ]
     },
@@ -1465,11 +1465,11 @@
       "selector": "#claudeRunsEmpty",
       "label": "Claude Runs Empty",
       "file": "claudeSheet.js",
-      "line": 5924,
+      "line": 5951,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5924
+          "line": 5951
         }
       ]
     },
@@ -1477,11 +1477,11 @@
       "selector": "#claudeRunsList",
       "label": "Claude Runs List",
       "file": "claudeSheet.js",
-      "line": 5565,
+      "line": 5592,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5565
+          "line": 5592
         }
       ]
     },
@@ -1489,11 +1489,11 @@
       "selector": "#claudeRunsNew",
       "label": "Claude Runs New",
       "file": "claudeSheet.js",
-      "line": 5569,
+      "line": 5596,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5569
+          "line": 5596
         }
       ]
     },
@@ -1501,11 +1501,11 @@
       "selector": "#claudeRunsView",
       "label": "Claude Runs View",
       "file": "claudeSheet.js",
-      "line": 5534,
+      "line": 5561,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5534
+          "line": 5561
         }
       ]
     },
@@ -1513,11 +1513,11 @@
       "selector": "#claudeScopeChip",
       "label": "Claude Scope Chip",
       "file": "claudeSheet.js",
-      "line": 3133,
+      "line": 3161,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3133
+          "line": 3161
         },
         {
           "file": "style.css",
@@ -1529,11 +1529,11 @@
       "selector": "#claudeScrollDown",
       "label": "Claude Scroll Down",
       "file": "claudeSheet.js",
-      "line": 3319,
+      "line": 3347,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3319
+          "line": 3347
         }
       ]
     },
@@ -1541,11 +1541,11 @@
       "selector": "#claudeSheet",
       "label": "Claude Sheet",
       "file": "claudeSheet.js",
-      "line": 7138,
+      "line": 7165,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7138
+          "line": 7165
         },
         {
           "file": "style.css",
@@ -1557,11 +1557,11 @@
       "selector": "#claudeSheetBackdrop",
       "label": "Claude Sheet Backdrop",
       "file": "claudeSheet.js",
-      "line": 7317,
+      "line": 7344,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7317
+          "line": 7344
         },
         {
           "file": "style.css",
@@ -1573,11 +1573,11 @@
       "selector": "#claudeSheetBody",
       "label": "Claude Sheet Body",
       "file": "claudeSheet.js",
-      "line": 7222,
+      "line": 7249,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7222
+          "line": 7249
         },
         {
           "file": "style.css",
@@ -1589,11 +1589,11 @@
       "selector": "#claudeSheetClose",
       "label": "Claude Sheet Close",
       "file": "claudeSheet.js",
-      "line": 7157,
+      "line": 7184,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7157
+          "line": 7184
         },
         {
           "file": "style.css",
@@ -1605,11 +1605,11 @@
       "selector": "#claudeSheetCloseRow",
       "label": "Claude Sheet Close Row",
       "file": "claudeSheet.js",
-      "line": 7166,
+      "line": 7193,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7166
+          "line": 7193
         }
       ]
     },
@@ -1617,11 +1617,11 @@
       "selector": "#claudeSheetHandle",
       "label": "Claude Sheet Handle",
       "file": "claudeSheet.js",
-      "line": 7148,
+      "line": 7175,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7148
+          "line": 7175
         },
         {
           "file": "style.css",
@@ -1633,11 +1633,11 @@
       "selector": "#claudeSheetTabs",
       "label": "Claude Sheet Tabs",
       "file": "claudeSheet.js",
-      "line": 7171,
+      "line": 7198,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7171
+          "line": 7198
         },
         {
           "file": "style.css",
@@ -1649,11 +1649,11 @@
       "selector": "#claudeSpendControl",
       "label": "Claude Spend Control",
       "file": "claudeSheet.js",
-      "line": 1912,
+      "line": 1940,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1912
+          "line": 1940
         }
       ]
     },
@@ -1661,11 +1661,11 @@
       "selector": "#claudeTabCoverageBadge",
       "label": "Claude Tab Coverage Badge",
       "file": "claudeSheet.js",
-      "line": 7197,
+      "line": 7224,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7197
+          "line": 7224
         }
       ]
     },
@@ -1673,11 +1673,11 @@
       "selector": "#claudeUpdateNudge",
       "label": "Claude Update Nudge",
       "file": "claudeSheet.js",
-      "line": 5542,
+      "line": 5569,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5542
+          "line": 5569
         }
       ]
     },
@@ -1685,11 +1685,11 @@
       "selector": "#claudeUpdateReload",
       "label": "Claude Update Reload",
       "file": "claudeSheet.js",
-      "line": 5549,
+      "line": 5576,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5549
+          "line": 5576
         }
       ]
     },
@@ -1697,11 +1697,11 @@
       "selector": "#claudeWorkspacePill",
       "label": "Claude Workspace Pill",
       "file": "claudeSheet.js",
-      "line": 1818,
+      "line": 1846,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1818
+          "line": 1846
         }
       ]
     },
@@ -2253,7 +2253,7 @@
         },
         {
           "file": "style.css",
-          "line": 23421
+          "line": 23378
         }
       ]
     },
@@ -2301,11 +2301,11 @@
       "selector": "#descDetailPane",
       "label": "Desc Detail Pane",
       "file": "main.js",
-      "line": 722,
+      "line": 731,
       "files": [
         {
           "file": "main.js",
-          "line": 722
+          "line": 731
         },
         {
           "file": "style.css",
@@ -2849,11 +2849,11 @@
       "selector": "#desktopChatPane",
       "label": "Desktop Chat Pane",
       "file": "main.js",
-      "line": 579,
+      "line": 600,
       "files": [
         {
           "file": "main.js",
-          "line": 579
+          "line": 600
         },
         {
           "file": "style.css",
@@ -2865,11 +2865,11 @@
       "selector": "#drawerFooter",
       "label": "Drawer Footer",
       "file": "main.js",
-      "line": 1678,
+      "line": 1687,
       "files": [
         {
           "file": "main.js",
-          "line": 1678
+          "line": 1687
         },
         {
           "file": "style.css",
@@ -2881,11 +2881,11 @@
       "selector": "#drawerFooterCount",
       "label": "Drawer Footer Count",
       "file": "main.js",
-      "line": 1683,
+      "line": 1692,
       "files": [
         {
           "file": "main.js",
-          "line": 1683
+          "line": 1692
         },
         {
           "file": "style.css",
@@ -2897,11 +2897,11 @@
       "selector": "#drawerFooterVersion",
       "label": "Drawer Footer Version",
       "file": "main.js",
-      "line": 1680,
+      "line": 1689,
       "files": [
         {
           "file": "main.js",
-          "line": 1680
+          "line": 1689
         },
         {
           "file": "style.css",
@@ -2913,11 +2913,11 @@
       "selector": "#drawerSettingsBtn",
       "label": "Drawer Settings Btn",
       "file": "main.js",
-      "line": 1617,
+      "line": 1626,
       "files": [
         {
           "file": "main.js",
-          "line": 1617
+          "line": 1626
         },
         {
           "file": "style.css",
@@ -2929,11 +2929,11 @@
       "selector": "#drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1635,
+      "line": 1644,
       "files": [
         {
           "file": "main.js",
-          "line": 1635
+          "line": 1644
         }
       ]
     },
@@ -2941,11 +2941,11 @@
       "selector": "#drawerSettingsBtnWrap",
       "label": "Drawer Settings Btn Wrap",
       "file": "main.js",
-      "line": 1674,
+      "line": 1683,
       "files": [
         {
           "file": "main.js",
-          "line": 1674
+          "line": 1683
         },
         {
           "file": "style.css",
@@ -3085,7 +3085,7 @@
         },
         {
           "file": "style.css",
-          "line": 24110
+          "line": 24111
         }
       ]
     },
@@ -3109,11 +3109,11 @@
       "selector": "#footCounts",
       "label": "Foot Counts",
       "file": "main.js",
-      "line": 695,
+      "line": 704,
       "files": [
         {
           "file": "main.js",
-          "line": 695
+          "line": 704
         },
         {
           "file": "style.css",
@@ -3125,11 +3125,11 @@
       "selector": "#footDone",
       "label": "Foot Done",
       "file": "main.js",
-      "line": 697,
+      "line": 706,
       "files": [
         {
           "file": "main.js",
-          "line": 697
+          "line": 706
         },
         {
           "file": "style.css",
@@ -3141,11 +3141,11 @@
       "selector": "#footOpen",
       "label": "Foot Open",
       "file": "main.js",
-      "line": 696,
+      "line": 705,
       "files": [
         {
           "file": "main.js",
-          "line": 696
+          "line": 705
         },
         {
           "file": "style.css",
@@ -3157,11 +3157,11 @@
       "selector": "#footVersion",
       "label": "Foot Version",
       "file": "main.js",
-      "line": 666,
+      "line": 675,
       "files": [
         {
           "file": "main.js",
-          "line": 666
+          "line": 675
         },
         {
           "file": "style.css",
@@ -3173,11 +3173,11 @@
       "selector": "#footVersionLabel",
       "label": "Foot Version Label",
       "file": "main.js",
-      "line": 673,
+      "line": 682,
       "files": [
         {
           "file": "main.js",
-          "line": 673
+          "line": 682
         },
         {
           "file": "style.css",
@@ -3337,7 +3337,7 @@
         },
         {
           "file": "style.css",
-          "line": 22951
+          "line": 22908
         }
       ]
     },
@@ -3353,7 +3353,7 @@
         },
         {
           "file": "style.css",
-          "line": 22975
+          "line": 22932
         }
       ]
     },
@@ -3369,7 +3369,7 @@
         },
         {
           "file": "style.css",
-          "line": 22961
+          "line": 22918
         }
       ]
     },
@@ -3385,7 +3385,7 @@
         },
         {
           "file": "style.css",
-          "line": 22979
+          "line": 22936
         }
       ]
     },
@@ -3401,7 +3401,7 @@
         },
         {
           "file": "style.css",
-          "line": 22987
+          "line": 22944
         }
       ]
     },
@@ -3417,7 +3417,7 @@
         },
         {
           "file": "style.css",
-          "line": 23600
+          "line": 23557
         }
       ]
     },
@@ -3433,7 +3433,7 @@
         },
         {
           "file": "style.css",
-          "line": 27952
+          "line": 27954
         }
       ]
     },
@@ -3473,7 +3473,7 @@
         },
         {
           "file": "style.css",
-          "line": 28358
+          "line": 28360
         }
       ]
     },
@@ -3513,7 +3513,7 @@
         },
         {
           "file": "style.css",
-          "line": 28184
+          "line": 28186
         }
       ]
     },
@@ -3529,7 +3529,7 @@
         },
         {
           "file": "style.css",
-          "line": 28228
+          "line": 28230
         }
       ]
     },
@@ -3581,7 +3581,7 @@
         },
         {
           "file": "style.css",
-          "line": 28215
+          "line": 28217
         }
       ]
     },
@@ -3597,7 +3597,7 @@
         },
         {
           "file": "style.css",
-          "line": 28204
+          "line": 28206
         }
       ]
     },
@@ -3613,7 +3613,7 @@
         },
         {
           "file": "style.css",
-          "line": 28193
+          "line": 28195
         }
       ]
     },
@@ -3629,7 +3629,7 @@
         },
         {
           "file": "style.css",
-          "line": 28252
+          "line": 28254
         }
       ]
     },
@@ -3645,7 +3645,7 @@
         },
         {
           "file": "style.css",
-          "line": 28251
+          "line": 28253
         }
       ]
     },
@@ -3673,7 +3673,7 @@
         },
         {
           "file": "style.css",
-          "line": 28290
+          "line": 28292
         }
       ]
     },
@@ -3749,7 +3749,7 @@
         },
         {
           "file": "style.css",
-          "line": 28365
+          "line": 28367
         }
       ]
     },
@@ -3777,7 +3777,7 @@
         },
         {
           "file": "style.css",
-          "line": 28211
+          "line": 28213
         }
       ]
     },
@@ -3793,7 +3793,7 @@
         },
         {
           "file": "style.css",
-          "line": 28377
+          "line": 28379
         }
       ]
     },
@@ -3809,7 +3809,7 @@
         },
         {
           "file": "style.css",
-          "line": 28585
+          "line": 28587
         }
       ]
     },
@@ -3873,7 +3873,7 @@
         },
         {
           "file": "style.css",
-          "line": 27614
+          "line": 27616
         }
       ]
     },
@@ -3889,7 +3889,7 @@
         },
         {
           "file": "style.css",
-          "line": 27471
+          "line": 27473
         }
       ]
     },
@@ -3905,7 +3905,7 @@
         },
         {
           "file": "style.css",
-          "line": 27558
+          "line": 27560
         }
       ]
     },
@@ -3933,7 +3933,7 @@
         },
         {
           "file": "style.css",
-          "line": 27513
+          "line": 27515
         }
       ]
     },
@@ -3949,7 +3949,7 @@
         },
         {
           "file": "style.css",
-          "line": 27494
+          "line": 27496
         }
       ]
     },
@@ -3965,7 +3965,7 @@
         },
         {
           "file": "style.css",
-          "line": 27481
+          "line": 27483
         }
       ]
     },
@@ -3993,7 +3993,7 @@
         },
         {
           "file": "style.css",
-          "line": 27502
+          "line": 27504
         }
       ]
     },
@@ -4009,7 +4009,7 @@
         },
         {
           "file": "style.css",
-          "line": 27527
+          "line": 27529
         }
       ]
     },
@@ -4037,7 +4037,7 @@
         },
         {
           "file": "style.css",
-          "line": 27509
+          "line": 27511
         }
       ]
     },
@@ -4053,7 +4053,7 @@
         },
         {
           "file": "style.css",
-          "line": 27572
+          "line": 27574
         }
       ]
     },
@@ -4129,7 +4129,7 @@
         },
         {
           "file": "style.css",
-          "line": 28090
+          "line": 28092
         }
       ]
     },
@@ -4145,7 +4145,7 @@
         },
         {
           "file": "style.css",
-          "line": 27960
+          "line": 27962
         }
       ]
     },
@@ -4161,7 +4161,7 @@
         },
         {
           "file": "style.css",
-          "line": 28004
+          "line": 28006
         }
       ]
     },
@@ -4189,7 +4189,7 @@
         },
         {
           "file": "style.css",
-          "line": 27991
+          "line": 27993
         }
       ]
     },
@@ -4205,7 +4205,7 @@
         },
         {
           "file": "style.css",
-          "line": 27980
+          "line": 27982
         }
       ]
     },
@@ -4221,7 +4221,7 @@
         },
         {
           "file": "style.css",
-          "line": 27969
+          "line": 27971
         }
       ]
     },
@@ -4249,7 +4249,7 @@
         },
         {
           "file": "style.css",
-          "line": 27987
+          "line": 27989
         }
       ]
     },
@@ -4265,7 +4265,7 @@
         },
         {
           "file": "style.css",
-          "line": 27716
+          "line": 27718
         }
       ]
     },
@@ -4317,7 +4317,7 @@
         },
         {
           "file": "style.css",
-          "line": 28650
+          "line": 28652
         }
       ]
     },
@@ -4333,7 +4333,7 @@
         },
         {
           "file": "style.css",
-          "line": 27571
+          "line": 27573
         }
       ]
     },
@@ -4349,7 +4349,7 @@
         },
         {
           "file": "style.css",
-          "line": 23601
+          "line": 23558
         }
       ]
     },
@@ -4405,11 +4405,11 @@
       "selector": "#mainSplit",
       "label": "Main Split",
       "file": "main.js",
-      "line": 576,
+      "line": 597,
       "files": [
         {
           "file": "main.js",
-          "line": 576
+          "line": 597
         },
         {
           "file": "style.css",
@@ -4549,11 +4549,11 @@
       "selector": "#mobileProjChevCol",
       "label": "Mobile Proj Chev Col",
       "file": "main.js",
-      "line": 820,
+      "line": 829,
       "files": [
         {
           "file": "main.js",
-          "line": 820
+          "line": 829
         },
         {
           "file": "style.css",
@@ -4565,11 +4565,11 @@
       "selector": "#mobileProjChevron",
       "label": "Mobile Proj Chevron",
       "file": "main.js",
-      "line": 845,
+      "line": 854,
       "files": [
         {
           "file": "main.js",
-          "line": 845
+          "line": 854
         }
       ]
     },
@@ -4577,11 +4577,11 @@
       "selector": "#mobileProjCountBadge",
       "label": "Mobile Proj Count Badge",
       "file": "main.js",
-      "line": 866,
+      "line": 875,
       "files": [
         {
           "file": "main.js",
-          "line": 866
+          "line": 875
         }
       ]
     },
@@ -4589,11 +4589,11 @@
       "selector": "#mobileProjCounts",
       "label": "Mobile Proj Counts",
       "file": "main.js",
-      "line": 818,
+      "line": 827,
       "files": [
         {
           "file": "main.js",
-          "line": 818
+          "line": 827
         },
         {
           "file": "style.css",
@@ -4605,11 +4605,11 @@
       "selector": "#mobileProjHeader",
       "label": "Mobile Proj Header",
       "file": "main.js",
-      "line": 811,
+      "line": 820,
       "files": [
         {
           "file": "main.js",
-          "line": 811
+          "line": 820
         },
         {
           "file": "style.css",
@@ -4621,11 +4621,11 @@
       "selector": "#mobileProjLabel",
       "label": "Mobile Proj Label",
       "file": "main.js",
-      "line": 812,
+      "line": 821,
       "files": [
         {
           "file": "main.js",
-          "line": 812
+          "line": 821
         },
         {
           "file": "style.css",
@@ -4637,11 +4637,11 @@
       "selector": "#mobileProjMain",
       "label": "Mobile Proj Main",
       "file": "main.js",
-      "line": 819,
+      "line": 828,
       "files": [
         {
           "file": "main.js",
-          "line": 819
+          "line": 828
         },
         {
           "file": "style.css",
@@ -4653,11 +4653,11 @@
       "selector": "#mobileProjName",
       "label": "Mobile Proj Name",
       "file": "main.js",
-      "line": 815,
+      "line": 824,
       "files": [
         {
           "file": "main.js",
-          "line": 815
+          "line": 824
         },
         {
           "file": "style.css",
@@ -4669,11 +4669,11 @@
       "selector": "#mobileProjNext",
       "label": "Mobile Proj Next",
       "file": "main.js",
-      "line": 816,
+      "line": 825,
       "files": [
         {
           "file": "main.js",
-          "line": 816
+          "line": 825
         }
       ]
     },
@@ -4681,11 +4681,11 @@
       "selector": "#mobileProjPill",
       "label": "Mobile Proj Pill",
       "file": "main.js",
-      "line": 871,
+      "line": 880,
       "files": [
         {
           "file": "main.js",
-          "line": 871
+          "line": 880
         },
         {
           "file": "style.css",
@@ -4697,11 +4697,11 @@
       "selector": "#mobileProjPrev",
       "label": "Mobile Proj Prev",
       "file": "main.js",
-      "line": 814,
+      "line": 823,
       "files": [
         {
           "file": "main.js",
-          "line": 814
+          "line": 823
         }
       ]
     },
@@ -4709,15 +4709,15 @@
       "selector": "#mobileProjRunSpinner",
       "label": "Mobile Proj Run Spinner",
       "file": "main.js",
-      "line": 884,
+      "line": 893,
       "files": [
         {
           "file": "main.js",
-          "line": 884
+          "line": 893
         },
         {
           "file": "style.css",
-          "line": 23390
+          "line": 23347
         }
       ]
     },
@@ -4725,11 +4725,11 @@
       "selector": "#mobileProjStats",
       "label": "Mobile Proj Stats",
       "file": "main.js",
-      "line": 817,
+      "line": 826,
       "files": [
         {
           "file": "main.js",
-          "line": 817
+          "line": 826
         },
         {
           "file": "style.css",
@@ -4741,11 +4741,11 @@
       "selector": "#mobileProjTitleRow",
       "label": "Mobile Proj Title Row",
       "file": "main.js",
-      "line": 813,
+      "line": 822,
       "files": [
         {
           "file": "main.js",
-          "line": 813
+          "line": 822
         },
         {
           "file": "style.css",
@@ -4757,11 +4757,11 @@
       "selector": "#mobileSidebarClose",
       "label": "Mobile Sidebar Close",
       "file": "main.js",
-      "line": 1263,
+      "line": 1272,
       "files": [
         {
           "file": "main.js",
-          "line": 1263
+          "line": 1272
         },
         {
           "file": "style.css",
@@ -4829,7 +4829,7 @@
         },
         {
           "file": "style.css",
-          "line": 23380
+          "line": 23337
         }
       ]
     },
@@ -4845,7 +4845,7 @@
         },
         {
           "file": "style.css",
-          "line": 23379
+          "line": 23336
         }
       ]
     },
@@ -4861,7 +4861,7 @@
         },
         {
           "file": "style.css",
-          "line": 25485
+          "line": 25487
         }
       ]
     },
@@ -5061,7 +5061,7 @@
         },
         {
           "file": "style.css",
-          "line": 24208
+          "line": 24209
         }
       ]
     },
@@ -5077,7 +5077,7 @@
         },
         {
           "file": "style.css",
-          "line": 24140
+          "line": 24141
         }
       ]
     },
@@ -5093,7 +5093,7 @@
         },
         {
           "file": "style.css",
-          "line": 23975
+          "line": 23932
         }
       ]
     },
@@ -5185,7 +5185,7 @@
         },
         {
           "file": "style.css",
-          "line": 30568
+          "line": 30570
         }
       ]
     },
@@ -5201,7 +5201,7 @@
         },
         {
           "file": "style.css",
-          "line": 30471
+          "line": 30473
         }
       ]
     },
@@ -5217,7 +5217,7 @@
         },
         {
           "file": "style.css",
-          "line": 30522
+          "line": 30524
         }
       ]
     },
@@ -5245,7 +5245,7 @@
         },
         {
           "file": "style.css",
-          "line": 30508
+          "line": 30510
         }
       ]
     },
@@ -5273,7 +5273,7 @@
         },
         {
           "file": "style.css",
-          "line": 30496
+          "line": 30498
         }
       ]
     },
@@ -5289,7 +5289,7 @@
         },
         {
           "file": "style.css",
-          "line": 30430
+          "line": 30432
         }
       ]
     },
@@ -5329,7 +5329,7 @@
         },
         {
           "file": "style.css",
-          "line": 30504
+          "line": 30506
         }
       ]
     },
@@ -5369,7 +5369,7 @@
         },
         {
           "file": "style.css",
-          "line": 23806
+          "line": 23763
         }
       ]
     },
@@ -5385,7 +5385,7 @@
         },
         {
           "file": "style.css",
-          "line": 22593
+          "line": 22550
         }
       ]
     },
@@ -5409,11 +5409,11 @@
       "selector": "#projChild",
       "label": "Proj Child",
       "file": "main.js",
-      "line": 2264,
+      "line": 2273,
       "files": [
         {
           "file": "main.js",
-          "line": 2264
+          "line": 2273
         },
         {
           "file": "sidebarFolders.js",
@@ -5445,11 +5445,11 @@
       "selector": "#projInput",
       "label": "Proj Input",
       "file": "main.js",
-      "line": 2272,
+      "line": 2281,
       "files": [
         {
           "file": "main.js",
-          "line": 2272
+          "line": 2281
         },
         {
           "file": "sidebarFolders.js",
@@ -5493,11 +5493,11 @@
       "selector": "#projectPickerDropdown",
       "label": "Project Picker Dropdown",
       "file": "main.js",
-      "line": 927,
+      "line": 936,
       "files": [
         {
           "file": "main.js",
-          "line": 927
+          "line": 936
         },
         {
           "file": "style.css",
@@ -5729,11 +5729,11 @@
       "selector": "#queueResizeHandle",
       "label": "Queue Resize Handle",
       "file": "main.js",
-      "line": 735,
+      "line": 744,
       "files": [
         {
           "file": "main.js",
-          "line": 735
+          "line": 744
         },
         {
           "file": "style.css",
@@ -5777,7 +5777,7 @@
         },
         {
           "file": "style.css",
-          "line": 30016
+          "line": 30018
         }
       ]
     },
@@ -5793,7 +5793,7 @@
         },
         {
           "file": "style.css",
-          "line": 30060
+          "line": 30062
         }
       ]
     },
@@ -5809,7 +5809,7 @@
         },
         {
           "file": "style.css",
-          "line": 30047
+          "line": 30049
         }
       ]
     },
@@ -5825,7 +5825,7 @@
         },
         {
           "file": "style.css",
-          "line": 30113
+          "line": 30115
         }
       ]
     },
@@ -5841,7 +5841,7 @@
         },
         {
           "file": "style.css",
-          "line": 30067
+          "line": 30069
         }
       ]
     },
@@ -5857,7 +5857,7 @@
         },
         {
           "file": "style.css",
-          "line": 30327
+          "line": 30329
         }
       ]
     },
@@ -5885,7 +5885,7 @@
         },
         {
           "file": "style.css",
-          "line": 30036
+          "line": 30038
         }
       ]
     },
@@ -5901,7 +5901,7 @@
         },
         {
           "file": "style.css",
-          "line": 30125
+          "line": 30127
         }
       ]
     },
@@ -5917,7 +5917,7 @@
         },
         {
           "file": "style.css",
-          "line": 30025
+          "line": 30027
         }
       ]
     },
@@ -5945,7 +5945,7 @@
         },
         {
           "file": "style.css",
-          "line": 30107
+          "line": 30109
         }
       ]
     },
@@ -5961,7 +5961,7 @@
         },
         {
           "file": "style.css",
-          "line": 30043
+          "line": 30045
         }
       ]
     },
@@ -6001,7 +6001,7 @@
         },
         {
           "file": "style.css",
-          "line": 30996
+          "line": 30998
         }
       ]
     },
@@ -6017,7 +6017,7 @@
         },
         {
           "file": "style.css",
-          "line": 30984
+          "line": 30986
         }
       ]
     },
@@ -6253,7 +6253,7 @@
         },
         {
           "file": "style.css",
-          "line": 23420
+          "line": 23377
         }
       ]
     },
@@ -6281,7 +6281,7 @@
         },
         {
           "file": "style.css",
-          "line": 22662
+          "line": 22619
         }
       ]
     },
@@ -6393,7 +6393,7 @@
         },
         {
           "file": "style.css",
-          "line": 23419
+          "line": 23376
         }
       ]
     },
@@ -6409,7 +6409,7 @@
         },
         {
           "file": "style.css",
-          "line": 23418
+          "line": 23375
         }
       ]
     },
@@ -6429,15 +6429,15 @@
       "selector": "#settingsToggle",
       "label": "Settings Toggle",
       "file": "main.js",
-      "line": 468,
+      "line": 488,
       "files": [
         {
           "file": "main.js",
-          "line": 468
+          "line": 488
         },
         {
           "file": "style.css",
-          "line": 22591
+          "line": 22548
         }
       ]
     },
@@ -6505,11 +6505,11 @@
       "selector": "#sidebarBottom",
       "label": "Sidebar Bottom",
       "file": "main.js",
-      "line": 776,
+      "line": 785,
       "files": [
         {
           "file": "main.js",
-          "line": 776
+          "line": 785
         },
         {
           "file": "style.css",
@@ -6553,11 +6553,11 @@
       "selector": "#sidebarTop",
       "label": "Sidebar Top",
       "file": "main.js",
-      "line": 775,
+      "line": 784,
       "files": [
         {
           "file": "main.js",
-          "line": 775
+          "line": 784
         },
         {
           "file": "style.css",
@@ -6769,11 +6769,11 @@
       "selector": "#structureView",
       "label": "Structure View",
       "file": "main.js",
-      "line": 1163,
+      "line": 1172,
       "files": [
         {
           "file": "main.js",
-          "line": 1163
+          "line": 1172
         },
         {
           "file": "style.css",
@@ -6813,11 +6813,11 @@
       "selector": "#taskRefreshBtn",
       "label": "Task Refresh Btn",
       "file": "main.js",
-      "line": 3980,
+      "line": 3989,
       "files": [
         {
           "file": "main.js",
-          "line": 3980
+          "line": 3989
         },
         {
           "file": "style.css",
@@ -6829,11 +6829,11 @@
       "selector": "#taskSortBtn",
       "label": "Task Sort Btn",
       "file": "main.js",
-      "line": 1300,
+      "line": 1309,
       "files": [
         {
           "file": "main.js",
-          "line": 1300
+          "line": 1309
         },
         {
           "file": "style.css",
@@ -6845,11 +6845,11 @@
       "selector": "#taskSortBtnMobile",
       "label": "Task Sort Btn Mobile",
       "file": "main.js",
-      "line": 1337,
+      "line": 1346,
       "files": [
         {
           "file": "main.js",
-          "line": 1337
+          "line": 1346
         },
         {
           "file": "style.css",
@@ -6869,7 +6869,7 @@
         },
         {
           "file": "style.css",
-          "line": 22660
+          "line": 22617
         }
       ]
     },
@@ -7265,11 +7265,11 @@
       "selector": "#understandingView",
       "label": "Understanding View",
       "file": "main.js",
-      "line": 1169,
+      "line": 1178,
       "files": [
         {
           "file": "main.js",
-          "line": 1169
+          "line": 1178
         },
         {
           "file": "style.css",
@@ -7281,11 +7281,11 @@
       "selector": "#usageSpendBackdrop",
       "label": "Usage Spend Backdrop",
       "file": "claudeSheet.js",
-      "line": 2536,
+      "line": 2564,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2536
+          "line": 2564
         },
         {
           "file": "style.css",
@@ -7297,11 +7297,11 @@
       "selector": "#usageSpendBody",
       "label": "Usage Spend Body",
       "file": "claudeSheet.js",
-      "line": 2608,
+      "line": 2636,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2608
+          "line": 2636
         },
         {
           "file": "style.css",
@@ -7313,11 +7313,11 @@
       "selector": "#usageSpendBudgetInput",
       "label": "Usage Spend Budget Input",
       "file": "claudeSheet.js",
-      "line": 2593,
+      "line": 2621,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2593
+          "line": 2621
         },
         {
           "file": "style.css",
@@ -7329,11 +7329,11 @@
       "selector": "#usageSpendBudgetLabel",
       "label": "Usage Spend Budget Label",
       "file": "claudeSheet.js",
-      "line": 2589,
+      "line": 2617,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2589
+          "line": 2617
         },
         {
           "file": "style.css",
@@ -7345,11 +7345,11 @@
       "selector": "#usageSpendBudgetRow",
       "label": "Usage Spend Budget Row",
       "file": "claudeSheet.js",
-      "line": 2587,
+      "line": 2615,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2587
+          "line": 2615
         },
         {
           "file": "style.css",
@@ -7361,11 +7361,11 @@
       "selector": "#usageSpendChart",
       "label": "Usage Spend Chart",
       "file": "claudeSheet.js",
-      "line": 2580,
+      "line": 2608,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2580
+          "line": 2608
         },
         {
           "file": "style.css",
@@ -7377,11 +7377,11 @@
       "selector": "#usageSpendClose",
       "label": "Usage Spend Close",
       "file": "claudeSheet.js",
-      "line": 2559,
+      "line": 2587,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2559
+          "line": 2587
         },
         {
           "file": "style.css",
@@ -7393,11 +7393,11 @@
       "selector": "#usageSpendEyebrow",
       "label": "Usage Spend Eyebrow",
       "file": "claudeSheet.js",
-      "line": 2550,
+      "line": 2578,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2550
+          "line": 2578
         },
         {
           "file": "style.css",
@@ -7409,11 +7409,11 @@
       "selector": "#usageSpendHeader",
       "label": "Usage Spend Header",
       "file": "claudeSheet.js",
-      "line": 2545,
+      "line": 2573,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2545
+          "line": 2573
         },
         {
           "file": "style.css",
@@ -7425,11 +7425,11 @@
       "selector": "#usageSpendModal",
       "label": "Usage Spend Modal",
       "file": "claudeSheet.js",
-      "line": 2539,
+      "line": 2567,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2539
+          "line": 2567
         },
         {
           "file": "style.css",
@@ -7441,11 +7441,11 @@
       "selector": "#usageSpendProviders",
       "label": "Usage Spend Providers",
       "file": "claudeSheet.js",
-      "line": 2574,
+      "line": 2602,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2574
+          "line": 2602
         },
         {
           "file": "style.css",
@@ -7457,11 +7457,11 @@
       "selector": "#usageSpendReadout",
       "label": "Usage Spend Readout",
       "file": "claudeSheet.js",
-      "line": 2568,
+      "line": 2596,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2568
+          "line": 2596
         },
         {
           "file": "style.css",
@@ -7473,11 +7473,11 @@
       "selector": "#usageSpendTitle",
       "label": "Usage Spend Title",
       "file": "claudeSheet.js",
-      "line": 2548,
+      "line": 2576,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2548
+          "line": 2576
         },
         {
           "file": "style.css",
@@ -7489,11 +7489,11 @@
       "selector": "#usageSpendTitleText",
       "label": "Usage Spend Title Text",
       "file": "claudeSheet.js",
-      "line": 2553,
+      "line": 2581,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2553
+          "line": 2581
         },
         {
           "file": "style.css",
@@ -7513,7 +7513,7 @@
         },
         {
           "file": "style.css",
-          "line": 23387
+          "line": 23344
         }
       ]
     },
@@ -7521,11 +7521,11 @@
       "selector": "#viewPillProjects",
       "label": "View Pill Projects",
       "file": "main.js",
-      "line": 1051,
+      "line": 1060,
       "files": [
         {
           "file": "main.js",
-          "line": 1051
+          "line": 1060
         },
         {
           "file": "style.css",
@@ -7537,11 +7537,11 @@
       "selector": "#viewPillStructure",
       "label": "View Pill Structure",
       "file": "main.js",
-      "line": 1077,
+      "line": 1086,
       "files": [
         {
           "file": "main.js",
-          "line": 1077
+          "line": 1086
         },
         {
           "file": "style.css",
@@ -7553,11 +7553,11 @@
       "selector": "#viewPillUnderstanding",
       "label": "View Pill Understanding",
       "file": "main.js",
-      "line": 1094,
+      "line": 1103,
       "files": [
         {
           "file": "main.js",
-          "line": 1094
+          "line": 1103
         },
         {
           "file": "style.css",
@@ -7569,11 +7569,11 @@
       "selector": "#viewSwitcher",
       "label": "View Switcher",
       "file": "main.js",
-      "line": 1046,
+      "line": 1055,
       "files": [
         {
           "file": "main.js",
-          "line": 1046
+          "line": 1055
         },
         {
           "file": "style.css",
@@ -8489,7 +8489,7 @@
         },
         {
           "file": "style.css",
-          "line": 26838
+          "line": 26840
         }
       ]
     },
@@ -8505,7 +8505,7 @@
         },
         {
           "file": "style.css",
-          "line": 26848
+          "line": 26850
         }
       ]
     },
@@ -8585,7 +8585,7 @@
         },
         {
           "file": "style.css",
-          "line": 26761
+          "line": 26763
         }
       ]
     },
@@ -8745,7 +8745,7 @@
         },
         {
           "file": "style.css",
-          "line": 26801
+          "line": 26803
         }
       ]
     },
@@ -8849,11 +8849,11 @@
       "selector": ".agentNoRepoMarker",
       "label": "Agent No Repo Marker",
       "file": "main.js",
-      "line": 1086,
+      "line": 1095,
       "files": [
         {
           "file": "main.js",
-          "line": 1086
+          "line": 1095
         },
         {
           "file": "mobileUtilitySheet.js",
@@ -9305,11 +9305,11 @@
       "selector": ".agentWorkingMarker",
       "label": "Agent Working Marker",
       "file": "main.js",
-      "line": 1064,
+      "line": 1073,
       "files": [
         {
           "file": "main.js",
-          "line": 1064
+          "line": 1073
         },
         {
           "file": "mobileUtilitySheet.js",
@@ -9333,7 +9333,7 @@
         },
         {
           "file": "style.css",
-          "line": 30626
+          "line": 30628
         }
       ]
     },
@@ -9349,7 +9349,7 @@
         },
         {
           "file": "style.css",
-          "line": 30653
+          "line": 30655
         }
       ]
     },
@@ -9365,7 +9365,7 @@
         },
         {
           "file": "style.css",
-          "line": 30648
+          "line": 30650
         }
       ]
     },
@@ -9381,7 +9381,7 @@
         },
         {
           "file": "style.css",
-          "line": 30640
+          "line": 30642
         }
       ]
     },
@@ -9397,7 +9397,7 @@
         },
         {
           "file": "style.css",
-          "line": 30644
+          "line": 30646
         }
       ]
     },
@@ -9525,7 +9525,7 @@
         },
         {
           "file": "style.css",
-          "line": 23286
+          "line": 23243
         }
       ]
     },
@@ -9541,7 +9541,7 @@
         },
         {
           "file": "style.css",
-          "line": 23236
+          "line": 23193
         }
       ]
     },
@@ -9557,7 +9557,7 @@
         },
         {
           "file": "style.css",
-          "line": 23293
+          "line": 23250
         }
       ]
     },
@@ -9573,7 +9573,7 @@
         },
         {
           "file": "style.css",
-          "line": 23211
+          "line": 23168
         }
       ]
     },
@@ -9589,7 +9589,7 @@
         },
         {
           "file": "style.css",
-          "line": 23278
+          "line": 23235
         }
       ]
     },
@@ -9605,7 +9605,7 @@
         },
         {
           "file": "style.css",
-          "line": 23191
+          "line": 23148
         }
       ]
     },
@@ -9621,7 +9621,7 @@
         },
         {
           "file": "style.css",
-          "line": 23170
+          "line": 23127
         }
       ]
     },
@@ -9637,7 +9637,7 @@
         },
         {
           "file": "style.css",
-          "line": 23151
+          "line": 23108
         }
       ]
     },
@@ -9653,7 +9653,7 @@
         },
         {
           "file": "style.css",
-          "line": 23349
+          "line": 23306
         }
       ]
     },
@@ -9669,7 +9669,7 @@
         },
         {
           "file": "style.css",
-          "line": 23364
+          "line": 23321
         }
       ]
     },
@@ -9685,7 +9685,7 @@
         },
         {
           "file": "style.css",
-          "line": 23329
+          "line": 23286
         }
       ]
     },
@@ -9701,7 +9701,7 @@
         },
         {
           "file": "style.css",
-          "line": 23298
+          "line": 23255
         }
       ]
     },
@@ -9717,7 +9717,7 @@
         },
         {
           "file": "style.css",
-          "line": 23260
+          "line": 23217
         }
       ]
     },
@@ -9733,7 +9733,7 @@
         },
         {
           "file": "style.css",
-          "line": 23314
+          "line": 23271
         }
       ]
     },
@@ -9869,11 +9869,11 @@
       "selector": ".bookRef",
       "label": "Book Ref",
       "file": "claudeSheet.js",
-      "line": 1676,
+      "line": 1704,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1676
+          "line": 1704
         },
         {
           "file": "codeViewer.js",
@@ -9893,11 +9893,11 @@
       "selector": ".bulkDescBtn",
       "label": "Bulk Desc Btn",
       "file": "main.js",
-      "line": 1301,
+      "line": 1310,
       "files": [
         {
           "file": "main.js",
-          "line": 1301
+          "line": 1310
         },
         {
           "file": "style.css",
@@ -9909,11 +9909,11 @@
       "selector": ".bulkDescCaret",
       "label": "Bulk Desc Caret",
       "file": "main.js",
-      "line": 1307,
+      "line": 1316,
       "files": [
         {
           "file": "main.js",
-          "line": 1307
+          "line": 1316
         },
         {
           "file": "style.css",
@@ -9925,11 +9925,11 @@
       "selector": ".bulkDescLabel",
       "label": "Bulk Desc Label",
       "file": "main.js",
-      "line": 1305,
+      "line": 1314,
       "files": [
         {
           "file": "main.js",
-          "line": 1305
+          "line": 1314
         }
       ]
     },
@@ -10485,11 +10485,11 @@
       "selector": ".claudeAskChip",
       "label": "Claude Ask Chip",
       "file": "claudeSheet.js",
-      "line": 4879,
+      "line": 4907,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4879
+          "line": 4907
         },
         {
           "file": "style.css",
@@ -10501,11 +10501,11 @@
       "selector": ".claudeAskChips",
       "label": "Claude Ask Chips",
       "file": "claudeSheet.js",
-      "line": 4874,
+      "line": 4902,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4874
+          "line": 4902
         },
         {
           "file": "style.css",
@@ -10517,11 +10517,11 @@
       "selector": ".claudeAttach",
       "label": "Claude Attach",
       "file": "claudeSheet.js",
-      "line": 2718,
+      "line": 2746,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2718
+          "line": 2746
         },
         {
           "file": "style.css",
@@ -10533,11 +10533,11 @@
       "selector": ".claudeAttachChip",
       "label": "Claude Attach Chip",
       "file": "claudeSheet.js",
-      "line": 3675,
+      "line": 3703,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3675
+          "line": 3703
         },
         {
           "file": "style.css",
@@ -10549,11 +10549,11 @@
       "selector": ".claudeAttachChipLabel",
       "label": "Claude Attach Chip Label",
       "file": "claudeSheet.js",
-      "line": 3679,
+      "line": 3707,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3679
+          "line": 3707
         },
         {
           "file": "style.css",
@@ -10565,11 +10565,11 @@
       "selector": ".claudeAttachChipRemove",
       "label": "Claude Attach Chip Remove",
       "file": "claudeSheet.js",
-      "line": 3683,
+      "line": 3711,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3683
+          "line": 3711
         },
         {
           "file": "style.css",
@@ -10581,11 +10581,11 @@
       "selector": ".claudeAttachChips",
       "label": "Claude Attach Chips",
       "file": "claudeSheet.js",
-      "line": 3143,
+      "line": 3171,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3143
+          "line": 3171
         },
         {
           "file": "style.css",
@@ -10597,11 +10597,11 @@
       "selector": ".claudeAttachEmpty",
       "label": "Claude Attach Empty",
       "file": "claudeSheet.js",
-      "line": 3563,
+      "line": 3591,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3563
+          "line": 3591
         },
         {
           "file": "style.css",
@@ -10613,11 +10613,11 @@
       "selector": ".claudeAttachIntro",
       "label": "Claude Attach Intro",
       "file": "claudeSheet.js",
-      "line": 3730,
+      "line": 3758,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3730
+          "line": 3758
         },
         {
           "file": "style.css",
@@ -10629,11 +10629,11 @@
       "selector": ".claudeAttachItem",
       "label": "Claude Attach Item",
       "file": "claudeSheet.js",
-      "line": 3571,
+      "line": 3599,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3571
+          "line": 3599
         },
         {
           "file": "style.css",
@@ -10645,11 +10645,11 @@
       "selector": ".claudeAttachList",
       "label": "Claude Attach List",
       "file": "claudeSheet.js",
-      "line": 2758,
+      "line": 2786,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2758
+          "line": 2786
         },
         {
           "file": "style.css",
@@ -10661,11 +10661,11 @@
       "selector": ".claudeAttachNotice",
       "label": "Claude Attach Notice",
       "file": "claudeSheet.js",
-      "line": 2793,
+      "line": 2821,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2793
+          "line": 2821
         },
         {
           "file": "style.css",
@@ -10677,11 +10677,11 @@
       "selector": ".claudeAttachPanel",
       "label": "Claude Attach Panel",
       "file": "claudeSheet.js",
-      "line": 2740,
+      "line": 2768,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2740
+          "line": 2768
         },
         {
           "file": "style.css",
@@ -10693,11 +10693,11 @@
       "selector": ".claudeAttachPathAdd",
       "label": "Claude Attach Path Add",
       "file": "claudeSheet.js",
-      "line": 2777,
+      "line": 2805,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2777
+          "line": 2805
         },
         {
           "file": "style.css",
@@ -10709,11 +10709,11 @@
       "selector": ".claudeAttachPathInput",
       "label": "Claude Attach Path Input",
       "file": "claudeSheet.js",
-      "line": 2771,
+      "line": 2799,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2771
+          "line": 2799
         },
         {
           "file": "style.css",
@@ -10725,11 +10725,11 @@
       "selector": ".claudeAttachPathRow",
       "label": "Claude Attach Path Row",
       "file": "claudeSheet.js",
-      "line": 2767,
+      "line": 2795,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2767
+          "line": 2795
         },
         {
           "file": "style.css",
@@ -10741,11 +10741,11 @@
       "selector": ".claudeAttachSearch",
       "label": "Claude Attach Search",
       "file": "claudeSheet.js",
-      "line": 2753,
+      "line": 2781,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2753
+          "line": 2781
         },
         {
           "file": "style.css",
@@ -10757,11 +10757,11 @@
       "selector": ".claudeChatHeader",
       "label": "Claude Chat Header",
       "file": "claudeSheet.js",
-      "line": 3105,
+      "line": 3133,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3105
+          "line": 3133
         },
         {
           "file": "style.css",
@@ -10773,11 +10773,11 @@
       "selector": ".claudeChatSurface",
       "label": "Claude Chat Surface",
       "file": "claudeSheet.js",
-      "line": 3115,
+      "line": 3143,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3115
+          "line": 3143
         },
         {
           "file": "style.css",
@@ -10789,11 +10789,11 @@
       "selector": ".claudeClearChat",
       "label": "Claude Clear Chat",
       "file": "claudeSheet.js",
-      "line": 1843,
+      "line": 1871,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1843
+          "line": 1871
         },
         {
           "file": "style.css",
@@ -10805,11 +10805,11 @@
       "selector": ".claudeClearChatCancel",
       "label": "Claude Clear Chat Cancel",
       "file": "claudeSheet.js",
-      "line": 1876,
+      "line": 1904,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1876
+          "line": 1904
         },
         {
           "file": "style.css",
@@ -10821,11 +10821,11 @@
       "selector": ".claudeClearChatConfirm",
       "label": "Claude Clear Chat Confirm",
       "file": "claudeSheet.js",
-      "line": 1862,
+      "line": 1890,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1862
+          "line": 1890
         },
         {
           "file": "style.css",
@@ -10837,11 +10837,11 @@
       "selector": ".claudeClearChatConfirmWarn",
       "label": "Claude Clear Chat Confirm Warn",
       "file": "claudeSheet.js",
-      "line": 1866,
+      "line": 1894,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1866
+          "line": 1894
         },
         {
           "file": "style.css",
@@ -10853,11 +10853,11 @@
       "selector": ".claudeClearChatYes",
       "label": "Claude Clear Chat Yes",
       "file": "claudeSheet.js",
-      "line": 1871,
+      "line": 1899,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1871
+          "line": 1899
         },
         {
           "file": "style.css",
@@ -10869,11 +10869,11 @@
       "selector": ".claudeComposer",
       "label": "Claude Composer",
       "file": "claudeSheet.js",
-      "line": 3156,
+      "line": 3184,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3156
+          "line": 3184
         },
         {
           "file": "style.css",
@@ -10885,11 +10885,11 @@
       "selector": ".claudeComposerAttach",
       "label": "Claude Composer Attach",
       "file": "claudeSheet.js",
-      "line": 2726,
+      "line": 2754,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2726
+          "line": 2754
         },
         {
           "file": "style.css",
@@ -10901,11 +10901,11 @@
       "selector": ".claudeComposerControlRow",
       "label": "Claude Composer Control Row",
       "file": "claudeSheet.js",
-      "line": 3253,
+      "line": 3281,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3253
+          "line": 3281
         },
         {
           "file": "style.css",
@@ -10917,11 +10917,11 @@
       "selector": ".claudeComposerImage",
       "label": "Claude Composer Image",
       "file": "claudeSheet.js",
-      "line": 2832,
+      "line": 2860,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2832
+          "line": 2860
         },
         {
           "file": "style.css",
@@ -10933,11 +10933,11 @@
       "selector": ".claudeComposerInput",
       "label": "Claude Composer Input",
       "file": "claudeSheet.js",
-      "line": 3159,
+      "line": 3187,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3159
+          "line": 3187
         },
         {
           "file": "style.css",
@@ -10949,11 +10949,11 @@
       "selector": ".claudeComposerInputRow",
       "label": "Claude Composer Input Row",
       "file": "claudeSheet.js",
-      "line": 3249,
+      "line": 3277,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3249
+          "line": 3277
         },
         {
           "file": "style.css",
@@ -10965,11 +10965,11 @@
       "selector": ".claudeComposerSend",
       "label": "Claude Composer Send",
       "file": "claudeSheet.js",
-      "line": 3170,
+      "line": 3198,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3170
+          "line": 3198
         },
         {
           "file": "style.css",
@@ -11141,11 +11141,11 @@
       "selector": ".claudeDraftActionRow",
       "label": "Claude Draft Action Row",
       "file": "claudeSheet.js",
-      "line": 5324,
+      "line": 5351,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5324
+          "line": 5351
         },
         {
           "file": "style.css",
@@ -11157,11 +11157,11 @@
       "selector": ".claudeDraftActions",
       "label": "Claude Draft Actions",
       "file": "claudeSheet.js",
-      "line": 5128,
+      "line": 5155,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5128
+          "line": 5155
         },
         {
           "file": "style.css",
@@ -11173,11 +11173,11 @@
       "selector": ".claudeDraftCancel",
       "label": "Claude Draft Cancel",
       "file": "claudeSheet.js",
-      "line": 5204,
+      "line": 5231,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5204
+          "line": 5231
         },
         {
           "file": "style.css",
@@ -11189,11 +11189,11 @@
       "selector": ".claudeDraftCard",
       "label": "Claude Draft Card",
       "file": "claudeSheet.js",
-      "line": 5120,
+      "line": 5147,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5120
+          "line": 5147
         },
         {
           "file": "style.css",
@@ -11205,11 +11205,11 @@
       "selector": ".claudeDraftConfirm",
       "label": "Claude Draft Confirm",
       "file": "claudeSheet.js",
-      "line": 5191,
+      "line": 5218,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5191
+          "line": 5218
         }
       ]
     },
@@ -11217,11 +11217,11 @@
       "selector": ".claudeDraftConfirmRow",
       "label": "Claude Draft Confirm Row",
       "file": "claudeSheet.js",
-      "line": 5197,
+      "line": 5224,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5197
+          "line": 5224
         },
         {
           "file": "style.css",
@@ -11233,11 +11233,11 @@
       "selector": ".claudeDraftConfirmWarn",
       "label": "Claude Draft Confirm Warn",
       "file": "claudeSheet.js",
-      "line": 5194,
+      "line": 5221,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5194
+          "line": 5221
         },
         {
           "file": "style.css",
@@ -11249,11 +11249,11 @@
       "selector": ".claudeDraftEntry",
       "label": "Claude Draft Entry",
       "file": "claudeSheet.js",
-      "line": 5123,
+      "line": 5150,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5123
+          "line": 5150
         },
         {
           "file": "style.css",
@@ -11265,11 +11265,11 @@
       "selector": ".claudeDraftError",
       "label": "Claude Draft Error",
       "file": "claudeSheet.js",
-      "line": 5503,
+      "line": 5530,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5503
+          "line": 5530
         },
         {
           "file": "style.css",
@@ -11281,11 +11281,11 @@
       "selector": ".claudeDraftInject",
       "label": "Claude Draft Inject",
       "file": "claudeSheet.js",
-      "line": 5187,
+      "line": 5214,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5187
+          "line": 5214
         },
         {
           "file": "style.css",
@@ -11297,11 +11297,11 @@
       "selector": ".claudeDraftModel",
       "label": "Claude Draft Model",
       "file": "claudeSheet.js",
-      "line": 5139,
+      "line": 5166,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5139
+          "line": 5166
         },
         {
           "file": "style.css",
@@ -11313,11 +11313,11 @@
       "selector": ".claudeDraftModelChip",
       "label": "Claude Draft Model Chip",
       "file": "claudeSheet.js",
-      "line": 5146,
+      "line": 5173,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5146
+          "line": 5173
         },
         {
           "file": "style.css",
@@ -11329,11 +11329,11 @@
       "selector": ".claudeDraftModelClear",
       "label": "Claude Draft Model Clear",
       "file": "claudeSheet.js",
-      "line": 5161,
+      "line": 5188,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5161
+          "line": 5188
         },
         {
           "file": "style.css",
@@ -11345,11 +11345,11 @@
       "selector": ".claudeDraftModelMenu",
       "label": "Claude Draft Model Menu",
       "file": "claudeSheet.js",
-      "line": 5174,
+      "line": 5201,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5174
+          "line": 5201
         },
         {
           "file": "style.css",
@@ -11361,11 +11361,11 @@
       "selector": ".claudeDraftModelName",
       "label": "Claude Draft Model Name",
       "file": "claudeSheet.js",
-      "line": 5150,
+      "line": 5177,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5150
+          "line": 5177
         },
         {
           "file": "style.css",
@@ -11377,11 +11377,11 @@
       "selector": ".claudeDraftModelRow",
       "label": "Claude Draft Model Row",
       "file": "claudeSheet.js",
-      "line": 5142,
+      "line": 5169,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5142
+          "line": 5169
         },
         {
           "file": "style.css",
@@ -11393,11 +11393,11 @@
       "selector": ".claudeDraftModelSub",
       "label": "Claude Draft Model Sub",
       "file": "claudeSheet.js",
-      "line": 5170,
+      "line": 5197,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5170
+          "line": 5197
         },
         {
           "file": "style.css",
@@ -11409,11 +11409,11 @@
       "selector": ".claudeDraftModelTag",
       "label": "Claude Draft Model Tag",
       "file": "claudeSheet.js",
-      "line": 5152,
+      "line": 5179,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5152
+          "line": 5179
         },
         {
           "file": "style.css",
@@ -11425,11 +11425,11 @@
       "selector": ".claudeDraftShip",
       "label": "Claude Draft Ship",
       "file": "claudeSheet.js",
-      "line": 5200,
+      "line": 5227,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5200
+          "line": 5227
         },
         {
           "file": "style.css",
@@ -11441,11 +11441,11 @@
       "selector": ".claudeDraftShippedNote",
       "label": "Claude Draft Shipped Note",
       "file": "claudeSheet.js",
-      "line": 5514,
+      "line": 5541,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5514
+          "line": 5541
         },
         {
           "file": "style.css",
@@ -11457,11 +11457,11 @@
       "selector": ".claudeGhostChip",
       "label": "Claude Ghost Chip",
       "file": "claudeSheet.js",
-      "line": 4025,
+      "line": 4053,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4025
+          "line": 4053
         },
         {
           "file": "style.css",
@@ -11473,11 +11473,11 @@
       "selector": ".claudeGhostListening",
       "label": "Claude Ghost Listening",
       "file": "claudeSheet.js",
-      "line": 4036,
+      "line": 4064,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4036
+          "line": 4064
         },
         {
           "file": "style.css",
@@ -11489,11 +11489,11 @@
       "selector": ".claudeGhostRow",
       "label": "Claude Ghost Row",
       "file": "claudeSheet.js",
-      "line": 4066,
+      "line": 4094,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4066
+          "line": 4094
         },
         {
           "file": "style.css",
@@ -11505,11 +11505,11 @@
       "selector": ".claudeGhostThread",
       "label": "Claude Ghost Thread",
       "file": "claudeSheet.js",
-      "line": 3123,
+      "line": 3151,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3123
+          "line": 3151
         },
         {
           "file": "style.css",
@@ -11521,11 +11521,11 @@
       "selector": ".claudeImageAttach",
       "label": "Claude Image Attach",
       "file": "claudeSheet.js",
-      "line": 2827,
+      "line": 2855,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2827
+          "line": 2855
         },
         {
           "file": "style.css",
@@ -11537,11 +11537,11 @@
       "selector": ".claudeImageInput",
       "label": "Claude Image Input",
       "file": "claudeSheet.js",
-      "line": 2838,
+      "line": 2866,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2838
+          "line": 2866
         },
         {
           "file": "style.css",
@@ -11553,11 +11553,11 @@
       "selector": ".claudeImageRail",
       "label": "Claude Image Rail",
       "file": "claudeSheet.js",
-      "line": 3152,
+      "line": 3180,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3152
+          "line": 3180
         },
         {
           "file": "style.css",
@@ -11569,11 +11569,11 @@
       "selector": ".claudeImageTile",
       "label": "Claude Image Tile",
       "file": "claudeSheet.js",
-      "line": 2889,
+      "line": 2917,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2889
+          "line": 2917
         },
         {
           "file": "style.css",
@@ -11585,11 +11585,11 @@
       "selector": ".claudeImageTileRemove",
       "label": "Claude Image Tile Remove",
       "file": "claudeSheet.js",
-      "line": 2896,
+      "line": 2924,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2896
+          "line": 2924
         },
         {
           "file": "style.css",
@@ -11601,11 +11601,11 @@
       "selector": ".claudeImageTileThumb",
       "label": "Claude Image Tile Thumb",
       "file": "claudeSheet.js",
-      "line": 2891,
+      "line": 2919,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2891
+          "line": 2919
         },
         {
           "file": "style.css",
@@ -11617,11 +11617,11 @@
       "selector": ".claudeInspectAttach",
       "label": "Claude Inspect Attach",
       "file": "claudeSheet.js",
-      "line": 4796,
+      "line": 4824,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4796
+          "line": 4824
         },
         {
           "file": "style.css",
@@ -11633,11 +11633,11 @@
       "selector": ".claudeInspectBtn",
       "label": "Claude Inspect Btn",
       "file": "claudeSheet.js",
-      "line": 4800,
+      "line": 4828,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4800
+          "line": 4828
         },
         {
           "file": "style.css",
@@ -11649,11 +11649,11 @@
       "selector": ".claudeInspectNotice",
       "label": "Claude Inspect Notice",
       "file": "claudeSheet.js",
-      "line": 4804,
+      "line": 4832,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4804
+          "line": 4832
         },
         {
           "file": "style.css",
@@ -11665,11 +11665,11 @@
       "selector": ".claudeInspectReload",
       "label": "Claude Inspect Reload",
       "file": "claudeSheet.js",
-      "line": 4812,
+      "line": 4840,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4812
+          "line": 4840
         },
         {
           "file": "style.css",
@@ -11689,7 +11689,7 @@
         },
         {
           "file": "style.css",
-          "line": 30762
+          "line": 30764
         }
       ]
     },
@@ -11705,7 +11705,7 @@
         },
         {
           "file": "style.css",
-          "line": 30822
+          "line": 30824
         }
       ]
     },
@@ -11721,7 +11721,7 @@
         },
         {
           "file": "style.css",
-          "line": 30810
+          "line": 30812
         }
       ]
     },
@@ -11737,7 +11737,7 @@
         },
         {
           "file": "style.css",
-          "line": 30817
+          "line": 30819
         }
       ]
     },
@@ -11745,11 +11745,11 @@
       "selector": ".claudeModeMenu",
       "label": "Claude Mode Menu",
       "file": "claudeSheet.js",
-      "line": 3203,
+      "line": 3231,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3203
+          "line": 3231
         },
         {
           "file": "style.css",
@@ -11761,11 +11761,11 @@
       "selector": ".claudeModeName",
       "label": "Claude Mode Name",
       "file": "claudeSheet.js",
-      "line": 3219,
+      "line": 3247,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3219
+          "line": 3247
         },
         {
           "file": "style.css",
@@ -11777,11 +11777,11 @@
       "selector": ".claudeModeOption",
       "label": "Claude Mode Option",
       "file": "claudeSheet.js",
-      "line": 3212,
+      "line": 3240,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3212
+          "line": 3240
         },
         {
           "file": "style.css",
@@ -11793,11 +11793,11 @@
       "selector": ".claudeModeStar",
       "label": "Claude Mode Star",
       "file": "claudeSheet.js",
-      "line": 3216,
+      "line": 3244,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3216
+          "line": 3244
         },
         {
           "file": "style.css",
@@ -11809,11 +11809,11 @@
       "selector": ".claudeModelToggle",
       "label": "Claude Model Toggle",
       "file": "claudeSheet.js",
-      "line": 3183,
+      "line": 3211,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3183
+          "line": 3211
         },
         {
           "file": "style.css",
@@ -11825,11 +11825,11 @@
       "selector": ".claudeModelToggleCaret",
       "label": "Claude Model Toggle Caret",
       "file": "claudeSheet.js",
-      "line": 3191,
+      "line": 3219,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3191
+          "line": 3219
         },
         {
           "file": "style.css",
@@ -11841,11 +11841,11 @@
       "selector": ".claudeModelToggleTag",
       "label": "Claude Model Toggle Tag",
       "file": "claudeSheet.js",
-      "line": 3188,
+      "line": 3216,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3188
+          "line": 3216
         },
         {
           "file": "style.css",
@@ -11857,11 +11857,11 @@
       "selector": ".claudeModelToggleWrap",
       "label": "Claude Model Toggle Wrap",
       "file": "claudeSheet.js",
-      "line": 3237,
+      "line": 3265,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3237
+          "line": 3265
         },
         {
           "file": "style.css",
@@ -11873,11 +11873,11 @@
       "selector": ".claudeMsg",
       "label": "Claude Msg",
       "file": "claudeSheet.js",
-      "line": 4137,
+      "line": 4165,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4137
+          "line": 4165
         },
         {
           "file": "style.css",
@@ -11889,11 +11889,11 @@
       "selector": ".claudeMsgActions",
       "label": "Claude Msg Actions",
       "file": "claudeSheet.js",
-      "line": 4291,
+      "line": 4319,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4291
+          "line": 4319
         },
         {
           "file": "style.css",
@@ -11905,11 +11905,11 @@
       "selector": ".claudeMsgCreateTask",
       "label": "Claude Msg Create Task",
       "file": "claudeSheet.js",
-      "line": 4294,
+      "line": 4322,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4294
+          "line": 4322
         },
         {
           "file": "style.css",
@@ -11921,11 +11921,11 @@
       "selector": ".claudeMsgImageThumb",
       "label": "Claude Msg Image Thumb",
       "file": "claudeSheet.js",
-      "line": 4150,
+      "line": 4178,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4150
+          "line": 4178
         },
         {
           "file": "style.css",
@@ -11937,11 +11937,11 @@
       "selector": ".claudeMsgImages",
       "label": "Claude Msg Images",
       "file": "claudeSheet.js",
-      "line": 4146,
+      "line": 4174,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4146
+          "line": 4174
         },
         {
           "file": "style.css",
@@ -11953,15 +11953,15 @@
       "selector": ".claudeMsgKeepChip",
       "label": "Claude Msg Keep Chip",
       "file": "claudeSheet.js",
-      "line": 4582,
+      "line": 4610,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4582
+          "line": 4610
         },
         {
           "file": "style.css",
-          "line": 30877
+          "line": 30879
         }
       ]
     },
@@ -11969,15 +11969,15 @@
       "selector": ".claudeMsgReaderChip",
       "label": "Claude Msg Reader Chip",
       "file": "claudeSheet.js",
-      "line": 4454,
+      "line": 4482,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4454
+          "line": 4482
         },
         {
           "file": "style.css",
-          "line": 30851
+          "line": 30853
         }
       ]
     },
@@ -11985,11 +11985,11 @@
       "selector": ".claudeMsgRendered",
       "label": "Claude Msg Rendered",
       "file": "claudeSheet.js",
-      "line": 4254,
+      "line": 4282,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4254
+          "line": 4282
         },
         {
           "file": "style.css",
@@ -12001,15 +12001,15 @@
       "selector": ".claudeReader",
       "label": "Claude Reader",
       "file": "claudeSheet.js",
-      "line": 4356,
+      "line": 4384,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4356
+          "line": 4384
         },
         {
           "file": "style.css",
-          "line": 30909
+          "line": 30911
         }
       ]
     },
@@ -12017,15 +12017,15 @@
       "selector": ".claudeReaderBody",
       "label": "Claude Reader Body",
       "file": "claudeSheet.js",
-      "line": 4385,
+      "line": 4413,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4385
+          "line": 4413
         },
         {
           "file": "style.css",
-          "line": 30956
+          "line": 30958
         }
       ]
     },
@@ -12033,75 +12033,11 @@
       "selector": ".claudeReaderClose",
       "label": "Claude Reader Close",
       "file": "claudeSheet.js",
-      "line": 4376,
+      "line": 4404,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4376
-        },
-        {
-          "file": "style.css",
-          "line": 30936
-        }
-      ]
-    },
-    {
-      "selector": ".claudeReaderCopy",
-      "label": "Claude Reader Copy",
-      "file": "claudeSheet.js",
-      "line": 4364,
-      "files": [
-        {
-          "file": "claudeSheet.js",
-          "line": 4364
-        },
-        {
-          "file": "style.css",
-          "line": 30935
-        }
-      ]
-    },
-    {
-      "selector": ".claudeReaderFoot",
-      "label": "Claude Reader Foot",
-      "file": "claudeSheet.js",
-      "line": 4388,
-      "files": [
-        {
-          "file": "claudeSheet.js",
-          "line": 4388
-        },
-        {
-          "file": "style.css",
-          "line": 30916
-        }
-      ]
-    },
-    {
-      "selector": ".claudeReaderHead",
-      "label": "Claude Reader Head",
-      "file": "claudeSheet.js",
-      "line": 4359,
-      "files": [
-        {
-          "file": "claudeSheet.js",
-          "line": 4359
-        },
-        {
-          "file": "style.css",
-          "line": 30915
-        }
-      ]
-    },
-    {
-      "selector": ".claudeReaderNext",
-      "label": "Claude Reader Next",
-      "file": "claudeSheet.js",
-      "line": 4397,
-      "files": [
-        {
-          "file": "claudeSheet.js",
-          "line": 4397
+          "line": 4404
         },
         {
           "file": "style.css",
@@ -12110,14 +12046,14 @@
       ]
     },
     {
-      "selector": ".claudeReaderPrev",
-      "label": "Claude Reader Prev",
+      "selector": ".claudeReaderCopy",
+      "label": "Claude Reader Copy",
       "file": "claudeSheet.js",
-      "line": 4391,
+      "line": 4392,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4391
+          "line": 4392
         },
         {
           "file": "style.css",
@@ -12126,18 +12062,82 @@
       ]
     },
     {
-      "selector": ".claudeReaderTitle",
-      "label": "Claude Reader Title",
+      "selector": ".claudeReaderFoot",
+      "label": "Claude Reader Foot",
       "file": "claudeSheet.js",
-      "line": 4361,
+      "line": 4416,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 4361
+          "line": 4416
         },
         {
           "file": "style.css",
-          "line": 30928
+          "line": 30918
+        }
+      ]
+    },
+    {
+      "selector": ".claudeReaderHead",
+      "label": "Claude Reader Head",
+      "file": "claudeSheet.js",
+      "line": 4387,
+      "files": [
+        {
+          "file": "claudeSheet.js",
+          "line": 4387
+        },
+        {
+          "file": "style.css",
+          "line": 30917
+        }
+      ]
+    },
+    {
+      "selector": ".claudeReaderNext",
+      "label": "Claude Reader Next",
+      "file": "claudeSheet.js",
+      "line": 4425,
+      "files": [
+        {
+          "file": "claudeSheet.js",
+          "line": 4425
+        },
+        {
+          "file": "style.css",
+          "line": 30940
+        }
+      ]
+    },
+    {
+      "selector": ".claudeReaderPrev",
+      "label": "Claude Reader Prev",
+      "file": "claudeSheet.js",
+      "line": 4419,
+      "files": [
+        {
+          "file": "claudeSheet.js",
+          "line": 4419
+        },
+        {
+          "file": "style.css",
+          "line": 30939
+        }
+      ]
+    },
+    {
+      "selector": ".claudeReaderTitle",
+      "label": "Claude Reader Title",
+      "file": "claudeSheet.js",
+      "line": 4389,
+      "files": [
+        {
+          "file": "claudeSheet.js",
+          "line": 4389
+        },
+        {
+          "file": "style.css",
+          "line": 30930
         }
       ]
     },
@@ -12145,11 +12145,11 @@
       "selector": ".claudeRunAwaitingPrLink",
       "label": "Claude Run Awaiting Pr Link",
       "file": "claudeSheet.js",
-      "line": 6193,
+      "line": 6220,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6193
+          "line": 6220
         },
         {
           "file": "style.css",
@@ -12161,11 +12161,11 @@
       "selector": ".claudeRunBadge",
       "label": "Claude Run Badge",
       "file": "claudeSheet.js",
-      "line": 6128,
+      "line": 6155,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6128
+          "line": 6155
         },
         {
           "file": "style.css",
@@ -12177,11 +12177,11 @@
       "selector": ".claudeRunChevron",
       "label": "Claude Run Chevron",
       "file": "claudeSheet.js",
-      "line": 6217,
+      "line": 6244,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6217
+          "line": 6244
         },
         {
           "file": "style.css",
@@ -12193,11 +12193,11 @@
       "selector": ".claudeRunFollowUpBtn",
       "label": "Claude Run Follow Up Btn",
       "file": "claudeSheet.js",
-      "line": 6450,
+      "line": 6477,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6450
+          "line": 6477
         },
         {
           "file": "style.css",
@@ -12209,11 +12209,11 @@
       "selector": ".claudeRunModelTag",
       "label": "Claude Run Model Tag",
       "file": "claudeSheet.js",
-      "line": 6147,
+      "line": 6174,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6147
+          "line": 6174
         },
         {
           "file": "style.css",
@@ -12225,11 +12225,11 @@
       "selector": ".claudeRunResultActions",
       "label": "Claude Run Result Actions",
       "file": "claudeSheet.js",
-      "line": 6446,
+      "line": 6473,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6446
+          "line": 6473
         },
         {
           "file": "style.css",
@@ -12241,11 +12241,11 @@
       "selector": ".claudeRunResultLoading",
       "label": "Claude Run Result Loading",
       "file": "claudeSheet.js",
-      "line": 6415,
+      "line": 6442,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6415
+          "line": 6442
         },
         {
           "file": "style.css",
@@ -12257,11 +12257,11 @@
       "selector": ".claudeRunResultLogLink",
       "label": "Claude Run Result Log Link",
       "file": "claudeSheet.js",
-      "line": 6460,
+      "line": 6487,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6460
+          "line": 6487
         },
         {
           "file": "style.css",
@@ -12273,11 +12273,11 @@
       "selector": ".claudeRunResultPanel",
       "label": "Claude Run Result Panel",
       "file": "claudeSheet.js",
-      "line": 6223,
+      "line": 6250,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6223
+          "line": 6250
         },
         {
           "file": "style.css",
@@ -12289,11 +12289,11 @@
       "selector": ".claudeRunResultText",
       "label": "Claude Run Result Text",
       "file": "claudeSheet.js",
-      "line": 6436,
+      "line": 6463,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6436
+          "line": 6463
         },
         {
           "file": "style.css",
@@ -12313,7 +12313,7 @@
         },
         {
           "file": "claudeSheet.js",
-          "line": 6010
+          "line": 6037
         },
         {
           "file": "style.css",
@@ -12333,7 +12333,7 @@
         },
         {
           "file": "claudeSheet.js",
-          "line": 6016
+          "line": 6043
         },
         {
           "file": "style.css",
@@ -12345,11 +12345,11 @@
       "selector": ".claudeRunRow",
       "label": "Claude Run Row",
       "file": "claudeSheet.js",
-      "line": 6114,
+      "line": 6141,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6114
+          "line": 6141
         },
         {
           "file": "style.css",
@@ -12361,11 +12361,11 @@
       "selector": ".claudeRunTitle",
       "label": "Claude Run Title",
       "file": "claudeSheet.js",
-      "line": 6118,
+      "line": 6145,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6118
+          "line": 6145
         },
         {
           "file": "style.css",
@@ -12377,11 +12377,11 @@
       "selector": ".claudeRunVerifyActions",
       "label": "Claude Run Verify Actions",
       "file": "claudeSheet.js",
-      "line": 6384,
+      "line": 6411,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6384
+          "line": 6411
         },
         {
           "file": "style.css",
@@ -12393,11 +12393,11 @@
       "selector": ".claudeRunVerifyChip",
       "label": "Claude Run Verify Chip",
       "file": "claudeSheet.js",
-      "line": 6281,
+      "line": 6308,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6281
+          "line": 6308
         },
         {
           "file": "style.css",
@@ -12409,11 +12409,11 @@
       "selector": ".claudeRunVerifyFlag",
       "label": "Claude Run Verify Flag",
       "file": "claudeSheet.js",
-      "line": 6362,
+      "line": 6389,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6362
+          "line": 6389
         },
         {
           "file": "style.css",
@@ -12425,11 +12425,11 @@
       "selector": ".claudeRunVerifyGrid",
       "label": "Claude Run Verify Grid",
       "file": "claudeSheet.js",
-      "line": 6337,
+      "line": 6364,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6337
+          "line": 6364
         },
         {
           "file": "style.css",
@@ -12441,11 +12441,11 @@
       "selector": ".claudeRunVerifyIcon",
       "label": "Claude Run Verify Icon",
       "file": "claudeSheet.js",
-      "line": 6286,
+      "line": 6313,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6286
+          "line": 6313
         },
         {
           "file": "style.css",
@@ -12457,11 +12457,11 @@
       "selector": ".claudeRunVerifyLink",
       "label": "Claude Run Verify Link",
       "file": "claudeSheet.js",
-      "line": 6387,
+      "line": 6414,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6387
+          "line": 6414
         },
         {
           "file": "style.css",
@@ -12473,11 +12473,11 @@
       "selector": ".claudeRunVerifyMeta",
       "label": "Claude Run Verify Meta",
       "file": "claudeSheet.js",
-      "line": 6356,
+      "line": 6383,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6356
+          "line": 6383
         },
         {
           "file": "style.css",
@@ -12489,11 +12489,11 @@
       "selector": ".claudeRunVerifyMetaLabel",
       "label": "Claude Run Verify Meta Label",
       "file": "claudeSheet.js",
-      "line": 6358,
+      "line": 6385,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6358
+          "line": 6385
         },
         {
           "file": "style.css",
@@ -12505,11 +12505,11 @@
       "selector": ".claudeRunVerifyPanel",
       "label": "Claude Run Verify Panel",
       "file": "claudeSheet.js",
-      "line": 6296,
+      "line": 6323,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6296
+          "line": 6323
         },
         {
           "file": "style.css",
@@ -12521,11 +12521,11 @@
       "selector": ".claudeRunVerifyShot",
       "label": "Claude Run Verify Shot",
       "file": "claudeSheet.js",
-      "line": 6341,
+      "line": 6368,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6341
+          "line": 6368
         },
         {
           "file": "style.css",
@@ -12537,11 +12537,11 @@
       "selector": ".claudeRunVerifyText",
       "label": "Claude Run Verify Text",
       "file": "claudeSheet.js",
-      "line": 6375,
+      "line": 6402,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 6375
+          "line": 6402
         },
         {
           "file": "style.css",
@@ -12553,11 +12553,11 @@
       "selector": ".claudeRunsClearBtn",
       "label": "Claude Runs Clear Btn",
       "file": "claudeSheet.js",
-      "line": 5952,
+      "line": 5979,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5952
+          "line": 5979
         },
         {
           "file": "style.css",
@@ -12569,11 +12569,11 @@
       "selector": ".claudeRunsClearCancel",
       "label": "Claude Runs Clear Cancel",
       "file": "claudeSheet.js",
-      "line": 5971,
+      "line": 5998,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5971
+          "line": 5998
         },
         {
           "file": "style.css",
@@ -12585,11 +12585,11 @@
       "selector": ".claudeRunsClearConfirm",
       "label": "Claude Runs Clear Confirm",
       "file": "claudeSheet.js",
-      "line": 5956,
+      "line": 5983,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5956
+          "line": 5983
         },
         {
           "file": "style.css",
@@ -12601,11 +12601,11 @@
       "selector": ".claudeRunsClearConfirmWarn",
       "label": "Claude Runs Clear Confirm Warn",
       "file": "claudeSheet.js",
-      "line": 5960,
+      "line": 5987,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5960
+          "line": 5987
         },
         {
           "file": "style.css",
@@ -12617,11 +12617,11 @@
       "selector": ".claudeRunsClearWrap",
       "label": "Claude Runs Clear Wrap",
       "file": "claudeSheet.js",
-      "line": 5947,
+      "line": 5974,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5947
+          "line": 5974
         },
         {
           "file": "style.css",
@@ -12633,11 +12633,11 @@
       "selector": ".claudeRunsClearYes",
       "label": "Claude Runs Clear Yes",
       "file": "claudeSheet.js",
-      "line": 5966,
+      "line": 5993,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5966
+          "line": 5993
         },
         {
           "file": "style.css",
@@ -12649,11 +12649,11 @@
       "selector": ".claudeRunsEmpty",
       "label": "Claude Runs Empty",
       "file": "claudeSheet.js",
-      "line": 5925,
+      "line": 5952,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5925
+          "line": 5952
         },
         {
           "file": "style.css",
@@ -12665,11 +12665,11 @@
       "selector": ".claudeRunsList",
       "label": "Claude Runs List",
       "file": "claudeSheet.js",
-      "line": 5566,
+      "line": 5593,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5566
+          "line": 5593
         },
         {
           "file": "style.css",
@@ -12681,11 +12681,11 @@
       "selector": ".claudeRunsNew",
       "label": "Claude Runs New",
       "file": "claudeSheet.js",
-      "line": 5571,
+      "line": 5598,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5571
+          "line": 5598
         },
         {
           "file": "style.css",
@@ -12697,11 +12697,11 @@
       "selector": ".claudeScopeChip",
       "label": "Claude Scope Chip",
       "file": "claudeSheet.js",
-      "line": 3134,
+      "line": 3162,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3134
+          "line": 3162
         },
         {
           "file": "style.css",
@@ -12713,11 +12713,11 @@
       "selector": ".claudeScopeChipLabel",
       "label": "Claude Scope Chip Label",
       "file": "claudeSheet.js",
-      "line": 1408,
+      "line": 1436,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1408
+          "line": 1436
         },
         {
           "file": "style.css",
@@ -12729,11 +12729,11 @@
       "selector": ".claudeScopeChipRemove",
       "label": "Claude Scope Chip Remove",
       "file": "claudeSheet.js",
-      "line": 1414,
+      "line": 1442,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1414
+          "line": 1442
         },
         {
           "file": "style.css",
@@ -12745,11 +12745,11 @@
       "selector": ".claudeScopeChipTag",
       "label": "Claude Scope Chip Tag",
       "file": "claudeSheet.js",
-      "line": 1401,
+      "line": 1429,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1401
+          "line": 1429
         },
         {
           "file": "style.css",
@@ -12761,11 +12761,11 @@
       "selector": ".claudeScrollDown",
       "label": "Claude Scroll Down",
       "file": "claudeSheet.js",
-      "line": 3321,
+      "line": 3349,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3321
+          "line": 3349
         },
         {
           "file": "style.css",
@@ -12777,11 +12777,11 @@
       "selector": ".claudeSheetCloseRow",
       "label": "Claude Sheet Close Row",
       "file": "claudeSheet.js",
-      "line": 7167,
+      "line": 7194,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7167
+          "line": 7194
         },
         {
           "file": "style.css",
@@ -12793,11 +12793,11 @@
       "selector": ".claudeSheetTabs",
       "label": "Claude Sheet Tabs",
       "file": "claudeSheet.js",
-      "line": 7172,
+      "line": 7199,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7172
+          "line": 7199
         },
         {
           "file": "style.css",
@@ -12809,11 +12809,11 @@
       "selector": ".claudeSpendControl",
       "label": "Claude Spend Control",
       "file": "claudeSheet.js",
-      "line": 1914,
+      "line": 1942,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1914
+          "line": 1942
         },
         {
           "file": "style.css",
@@ -12825,11 +12825,11 @@
       "selector": ".claudeTab",
       "label": "Claude Tab",
       "file": "claudeSheet.js",
-      "line": 1798,
+      "line": 1826,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1798
+          "line": 1826
         },
         {
           "file": "style.css",
@@ -12841,11 +12841,11 @@
       "selector": ".claudeTabBadge",
       "label": "Claude Tab Badge",
       "file": "claudeSheet.js",
-      "line": 7198,
+      "line": 7225,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7198
+          "line": 7225
         },
         {
           "file": "style.css",
@@ -12857,11 +12857,11 @@
       "selector": ".claudeTabGroup",
       "label": "Claude Tab Group",
       "file": "claudeSheet.js",
-      "line": 7209,
+      "line": 7236,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 7209
+          "line": 7236
         },
         {
           "file": "style.css",
@@ -12873,11 +12873,11 @@
       "selector": ".claudeUnavailableTooltip",
       "label": "Claude Unavailable Tooltip",
       "file": "claudeSheet.js",
-      "line": 844,
+      "line": 874,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 844
+          "line": 874
         },
         {
           "file": "style.css",
@@ -12889,11 +12889,11 @@
       "selector": ".claudeUpdateNudge",
       "label": "Claude Update Nudge",
       "file": "claudeSheet.js",
-      "line": 5543,
+      "line": 5570,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5543
+          "line": 5570
         },
         {
           "file": "style.css",
@@ -12905,11 +12905,11 @@
       "selector": ".claudeUpdateNudgeText",
       "label": "Claude Update Nudge Text",
       "file": "claudeSheet.js",
-      "line": 5546,
+      "line": 5573,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5546
+          "line": 5573
         },
         {
           "file": "style.css",
@@ -12921,11 +12921,11 @@
       "selector": ".claudeUpdateReload",
       "label": "Claude Update Reload",
       "file": "claudeSheet.js",
-      "line": 5551,
+      "line": 5578,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 5551
+          "line": 5578
         },
         {
           "file": "style.css",
@@ -12937,11 +12937,11 @@
       "selector": ".claudeView",
       "label": "Claude View",
       "file": "claudeSheet.js",
-      "line": 3094,
+      "line": 3122,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 3094
+          "line": 3122
         },
         {
           "file": "style.css",
@@ -12953,11 +12953,11 @@
       "selector": ".claudeWorkspace",
       "label": "Claude Workspace",
       "file": "claudeSheet.js",
-      "line": 1814,
+      "line": 1842,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1814
+          "line": 1842
         },
         {
           "file": "style.css",
@@ -12969,11 +12969,11 @@
       "selector": ".claudeWorkspacePill",
       "label": "Claude Workspace Pill",
       "file": "claudeSheet.js",
-      "line": 1820,
+      "line": 1848,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 1820
+          "line": 1848
         },
         {
           "file": "style.css",
@@ -13005,7 +13005,7 @@
         },
         {
           "file": "style.css",
-          "line": 23790
+          "line": 23747
         }
       ]
     },
@@ -13021,7 +13021,7 @@
         },
         {
           "file": "style.css",
-          "line": 23052
+          "line": 23009
         }
       ]
     },
@@ -13037,7 +13037,7 @@
         },
         {
           "file": "style.css",
-          "line": 23105
+          "line": 23062
         }
       ]
     },
@@ -13053,7 +13053,7 @@
         },
         {
           "file": "style.css",
-          "line": 23099
+          "line": 23056
         }
       ]
     },
@@ -13069,7 +13069,7 @@
         },
         {
           "file": "style.css",
-          "line": 23058
+          "line": 23015
         }
       ]
     },
@@ -13085,7 +13085,7 @@
         },
         {
           "file": "style.css",
-          "line": 23066
+          "line": 23023
         }
       ]
     },
@@ -13101,7 +13101,7 @@
         },
         {
           "file": "style.css",
-          "line": 23007
+          "line": 22964
         }
       ]
     },
@@ -13117,7 +13117,7 @@
         },
         {
           "file": "style.css",
-          "line": 23065
+          "line": 23022
         }
       ]
     },
@@ -13133,7 +13133,7 @@
         },
         {
           "file": "style.css",
-          "line": 23036
+          "line": 22993
         }
       ]
     },
@@ -13149,7 +13149,7 @@
         },
         {
           "file": "style.css",
-          "line": 23045
+          "line": 23002
         }
       ]
     },
@@ -14265,7 +14265,7 @@
         },
         {
           "file": "style.css",
-          "line": 22815
+          "line": 22772
         }
       ]
     },
@@ -14281,7 +14281,7 @@
         },
         {
           "file": "style.css",
-          "line": 22877
+          "line": 22834
         }
       ]
     },
@@ -15389,7 +15389,7 @@
         },
         {
           "file": "style.css",
-          "line": 23394
+          "line": 23351
         }
       ]
     },
@@ -15397,11 +15397,11 @@
       "selector": ".descDetailEmpty",
       "label": "Desc Detail Empty",
       "file": "main.js",
-      "line": 725,
+      "line": 734,
       "files": [
         {
           "file": "main.js",
-          "line": 725
+          "line": 734
         },
         {
           "file": "style.css",
@@ -15533,7 +15533,7 @@
         },
         {
           "file": "style.css",
-          "line": 23410
+          "line": 23367
         }
       ]
     },
@@ -15549,7 +15549,7 @@
         },
         {
           "file": "style.css",
-          "line": 26310
+          "line": 26312
         }
       ]
     },
@@ -15565,7 +15565,7 @@
         },
         {
           "file": "style.css",
-          "line": 26300
+          "line": 26302
         }
       ]
     },
@@ -15645,7 +15645,7 @@
         },
         {
           "file": "style.css",
-          "line": 26967
+          "line": 26969
         }
       ]
     },
@@ -15661,7 +15661,7 @@
         },
         {
           "file": "style.css",
-          "line": 26975
+          "line": 26977
         }
       ]
     },
@@ -15801,7 +15801,7 @@
         },
         {
           "file": "style.css",
-          "line": 23401
+          "line": 23358
         }
       ]
     },
@@ -15817,7 +15817,7 @@
         },
         {
           "file": "style.css",
-          "line": 26131
+          "line": 26133
         }
       ]
     },
@@ -15837,7 +15837,7 @@
         },
         {
           "file": "style.css",
-          "line": 26114
+          "line": 26116
         }
       ]
     },
@@ -15853,7 +15853,7 @@
         },
         {
           "file": "style.css",
-          "line": 26130
+          "line": 26132
         }
       ]
     },
@@ -15869,7 +15869,7 @@
         },
         {
           "file": "style.css",
-          "line": 26122
+          "line": 26124
         }
       ]
     },
@@ -15885,7 +15885,7 @@
         },
         {
           "file": "style.css",
-          "line": 27255
+          "line": 27257
         }
       ]
     },
@@ -15901,7 +15901,7 @@
         },
         {
           "file": "style.css",
-          "line": 23405
+          "line": 23362
         }
       ]
     },
@@ -15917,7 +15917,7 @@
         },
         {
           "file": "style.css",
-          "line": 27249
+          "line": 27251
         }
       ]
     },
@@ -15933,7 +15933,7 @@
         },
         {
           "file": "style.css",
-          "line": 23413
+          "line": 23370
         }
       ]
     },
@@ -15949,7 +15949,7 @@
         },
         {
           "file": "style.css",
-          "line": 26740
+          "line": 26742
         }
       ]
     },
@@ -15981,7 +15981,7 @@
         },
         {
           "file": "style.css",
-          "line": 27131
+          "line": 27133
         }
       ]
     },
@@ -16013,7 +16013,7 @@
         },
         {
           "file": "style.css",
-          "line": 27204
+          "line": 27206
         }
       ]
     },
@@ -16029,7 +16029,7 @@
         },
         {
           "file": "style.css",
-          "line": 23406
+          "line": 23363
         }
       ]
     },
@@ -16045,7 +16045,7 @@
         },
         {
           "file": "style.css",
-          "line": 27186
+          "line": 27188
         }
       ]
     },
@@ -16061,7 +16061,7 @@
         },
         {
           "file": "style.css",
-          "line": 27218
+          "line": 27220
         }
       ]
     },
@@ -16077,7 +16077,7 @@
         },
         {
           "file": "style.css",
-          "line": 27210
+          "line": 27212
         }
       ]
     },
@@ -16109,7 +16109,7 @@
         },
         {
           "file": "style.css",
-          "line": 26623
+          "line": 26625
         }
       ]
     },
@@ -16157,7 +16157,7 @@
         },
         {
           "file": "style.css",
-          "line": 23411
+          "line": 23368
         }
       ]
     },
@@ -16173,7 +16173,7 @@
         },
         {
           "file": "style.css",
-          "line": 26647
+          "line": 26649
         }
       ]
     },
@@ -16205,7 +16205,7 @@
         },
         {
           "file": "style.css",
-          "line": 26457
+          "line": 26459
         }
       ]
     },
@@ -16221,7 +16221,7 @@
         },
         {
           "file": "style.css",
-          "line": 26468
+          "line": 26470
         }
       ]
     },
@@ -16237,7 +16237,7 @@
         },
         {
           "file": "style.css",
-          "line": 26591
+          "line": 26593
         }
       ]
     },
@@ -16253,7 +16253,7 @@
         },
         {
           "file": "style.css",
-          "line": 26380
+          "line": 26382
         }
       ]
     },
@@ -16269,7 +16269,7 @@
         },
         {
           "file": "style.css",
-          "line": 26414
+          "line": 26416
         }
       ]
     },
@@ -16285,7 +16285,7 @@
         },
         {
           "file": "style.css",
-          "line": 26388
+          "line": 26390
         }
       ]
     },
@@ -16301,7 +16301,7 @@
         },
         {
           "file": "style.css",
-          "line": 26402
+          "line": 26404
         }
       ]
     },
@@ -16317,7 +16317,7 @@
         },
         {
           "file": "style.css",
-          "line": 23412
+          "line": 23369
         }
       ]
     },
@@ -16333,7 +16333,7 @@
         },
         {
           "file": "style.css",
-          "line": 26515
+          "line": 26517
         }
       ]
     },
@@ -16349,7 +16349,7 @@
         },
         {
           "file": "style.css",
-          "line": 26554
+          "line": 26556
         }
       ]
     },
@@ -16365,7 +16365,7 @@
         },
         {
           "file": "style.css",
-          "line": 26542
+          "line": 26544
         }
       ]
     },
@@ -16381,7 +16381,7 @@
         },
         {
           "file": "style.css",
-          "line": 26507
+          "line": 26509
         }
       ]
     },
@@ -16397,7 +16397,7 @@
         },
         {
           "file": "style.css",
-          "line": 26565
+          "line": 26567
         }
       ]
     },
@@ -16413,7 +16413,7 @@
         },
         {
           "file": "style.css",
-          "line": 26170
+          "line": 26172
         }
       ]
     },
@@ -16445,7 +16445,7 @@
         },
         {
           "file": "style.css",
-          "line": 26205
+          "line": 26207
         }
       ]
     },
@@ -16461,7 +16461,7 @@
         },
         {
           "file": "style.css",
-          "line": 26212
+          "line": 26214
         }
       ]
     },
@@ -16477,7 +16477,7 @@
         },
         {
           "file": "style.css",
-          "line": 26224
+          "line": 26226
         }
       ]
     },
@@ -16493,7 +16493,7 @@
         },
         {
           "file": "style.css",
-          "line": 23403
+          "line": 23360
         }
       ]
     },
@@ -16509,7 +16509,7 @@
         },
         {
           "file": "style.css",
-          "line": 26213
+          "line": 26215
         }
       ]
     },
@@ -16525,7 +16525,7 @@
         },
         {
           "file": "style.css",
-          "line": 26189
+          "line": 26191
         }
       ]
     },
@@ -16541,7 +16541,7 @@
         },
         {
           "file": "style.css",
-          "line": 26195
+          "line": 26197
         }
       ]
     },
@@ -16573,7 +16573,7 @@
         },
         {
           "file": "style.css",
-          "line": 27317
+          "line": 27319
         }
       ]
     },
@@ -16589,7 +16589,7 @@
         },
         {
           "file": "style.css",
-          "line": 27325
+          "line": 27327
         }
       ]
     },
@@ -16605,7 +16605,7 @@
         },
         {
           "file": "style.css",
-          "line": 23414
+          "line": 23371
         }
       ]
     },
@@ -16621,7 +16621,7 @@
         },
         {
           "file": "style.css",
-          "line": 27342
+          "line": 27344
         }
       ]
     },
@@ -16637,7 +16637,7 @@
         },
         {
           "file": "style.css",
-          "line": 27301
+          "line": 27303
         }
       ]
     },
@@ -16653,7 +16653,7 @@
         },
         {
           "file": "style.css",
-          "line": 27309
+          "line": 27311
         }
       ]
     },
@@ -16669,7 +16669,7 @@
         },
         {
           "file": "style.css",
-          "line": 27350
+          "line": 27352
         }
       ]
     },
@@ -16781,7 +16781,7 @@
         },
         {
           "file": "style.css",
-          "line": 23397
+          "line": 23354
         }
       ]
     },
@@ -16897,11 +16897,11 @@
       "selector": ".drawerSettingsBtnLabel",
       "label": "Drawer Settings Btn Label",
       "file": "main.js",
-      "line": 1623,
+      "line": 1632,
       "files": [
         {
           "file": "main.js",
-          "line": 1623
+          "line": 1632
         },
         {
           "file": "style.css",
@@ -16913,11 +16913,11 @@
       "selector": ".drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1636,
+      "line": 1645,
       "files": [
         {
           "file": "main.js",
-          "line": 1636
+          "line": 1645
         },
         {
           "file": "style.css",
@@ -17721,7 +17721,7 @@
         },
         {
           "file": "style.css",
-          "line": 29007
+          "line": 29009
         }
       ]
     },
@@ -17737,7 +17737,7 @@
         },
         {
           "file": "style.css",
-          "line": 29030
+          "line": 29032
         }
       ]
     },
@@ -17753,7 +17753,7 @@
         },
         {
           "file": "style.css",
-          "line": 29021
+          "line": 29023
         }
       ]
     },
@@ -17769,7 +17769,7 @@
         },
         {
           "file": "style.css",
-          "line": 29059
+          "line": 29061
         }
       ]
     },
@@ -17785,7 +17785,7 @@
         },
         {
           "file": "style.css",
-          "line": 29141
+          "line": 29143
         }
       ]
     },
@@ -17801,7 +17801,7 @@
         },
         {
           "file": "style.css",
-          "line": 29170
+          "line": 29172
         }
       ]
     },
@@ -17817,7 +17817,7 @@
         },
         {
           "file": "style.css",
-          "line": 29711
+          "line": 29713
         }
       ]
     },
@@ -17833,7 +17833,7 @@
         },
         {
           "file": "style.css",
-          "line": 29692
+          "line": 29694
         }
       ]
     },
@@ -17849,7 +17849,7 @@
         },
         {
           "file": "style.css",
-          "line": 28840
+          "line": 28842
         }
       ]
     },
@@ -17865,7 +17865,7 @@
         },
         {
           "file": "style.css",
-          "line": 28853
+          "line": 28855
         }
       ]
     },
@@ -17893,7 +17893,7 @@
         },
         {
           "file": "style.css",
-          "line": 28683
+          "line": 28685
         }
       ]
     },
@@ -17909,7 +17909,7 @@
         },
         {
           "file": "style.css",
-          "line": 29283
+          "line": 29285
         }
       ]
     },
@@ -17925,7 +17925,7 @@
         },
         {
           "file": "style.css",
-          "line": 29300
+          "line": 29302
         }
       ]
     },
@@ -17941,7 +17941,7 @@
         },
         {
           "file": "style.css",
-          "line": 29301
+          "line": 29303
         }
       ]
     },
@@ -17957,7 +17957,7 @@
         },
         {
           "file": "style.css",
-          "line": 28764
+          "line": 28766
         }
       ]
     },
@@ -17973,7 +17973,7 @@
         },
         {
           "file": "style.css",
-          "line": 29150
+          "line": 29152
         }
       ]
     },
@@ -17989,7 +17989,7 @@
         },
         {
           "file": "style.css",
-          "line": 29650
+          "line": 29652
         }
       ]
     },
@@ -18005,7 +18005,7 @@
         },
         {
           "file": "style.css",
-          "line": 29689
+          "line": 29691
         }
       ]
     },
@@ -18021,7 +18021,7 @@
         },
         {
           "file": "style.css",
-          "line": 29688
+          "line": 29690
         }
       ]
     },
@@ -18037,7 +18037,7 @@
         },
         {
           "file": "style.css",
-          "line": 29364
+          "line": 29366
         }
       ]
     },
@@ -18053,7 +18053,7 @@
         },
         {
           "file": "style.css",
-          "line": 29478
+          "line": 29480
         }
       ]
     },
@@ -18069,7 +18069,7 @@
         },
         {
           "file": "style.css",
-          "line": 29473
+          "line": 29475
         }
       ]
     },
@@ -18085,7 +18085,7 @@
         },
         {
           "file": "style.css",
-          "line": 29468
+          "line": 29470
         }
       ]
     },
@@ -18101,7 +18101,7 @@
         },
         {
           "file": "style.css",
-          "line": 29455
+          "line": 29457
         }
       ]
     },
@@ -18117,7 +18117,7 @@
         },
         {
           "file": "style.css",
-          "line": 29463
+          "line": 29465
         }
       ]
     },
@@ -18133,7 +18133,7 @@
         },
         {
           "file": "style.css",
-          "line": 29424
+          "line": 29426
         }
       ]
     },
@@ -18149,7 +18149,7 @@
         },
         {
           "file": "style.css",
-          "line": 29431
+          "line": 29433
         }
       ]
     },
@@ -18165,7 +18165,7 @@
         },
         {
           "file": "style.css",
-          "line": 29409
+          "line": 29411
         }
       ]
     },
@@ -18181,7 +18181,7 @@
         },
         {
           "file": "style.css",
-          "line": 29346
+          "line": 29348
         }
       ]
     },
@@ -18197,7 +18197,7 @@
         },
         {
           "file": "style.css",
-          "line": 28886
+          "line": 28888
         }
       ]
     },
@@ -18213,7 +18213,7 @@
         },
         {
           "file": "style.css",
-          "line": 29795
+          "line": 29797
         }
       ]
     },
@@ -18241,7 +18241,7 @@
         },
         {
           "file": "style.css",
-          "line": 29810
+          "line": 29812
         }
       ]
     },
@@ -18257,7 +18257,7 @@
         },
         {
           "file": "style.css",
-          "line": 29739
+          "line": 29741
         }
       ]
     },
@@ -18273,7 +18273,7 @@
         },
         {
           "file": "style.css",
-          "line": 29776
+          "line": 29778
         }
       ]
     },
@@ -18289,7 +18289,7 @@
         },
         {
           "file": "style.css",
-          "line": 29757
+          "line": 29759
         }
       ]
     },
@@ -18305,7 +18305,7 @@
         },
         {
           "file": "style.css",
-          "line": 29764
+          "line": 29766
         }
       ]
     },
@@ -18321,7 +18321,7 @@
         },
         {
           "file": "style.css",
-          "line": 29771
+          "line": 29773
         }
       ]
     },
@@ -18337,7 +18337,7 @@
         },
         {
           "file": "style.css",
-          "line": 29728
+          "line": 29730
         }
       ]
     },
@@ -18353,7 +18353,7 @@
         },
         {
           "file": "style.css",
-          "line": 28921
+          "line": 28923
         }
       ]
     },
@@ -18369,7 +18369,7 @@
         },
         {
           "file": "style.css",
-          "line": 28948
+          "line": 28950
         }
       ]
     },
@@ -18385,7 +18385,7 @@
         },
         {
           "file": "style.css",
-          "line": 28973
+          "line": 28975
         }
       ]
     },
@@ -18401,7 +18401,7 @@
         },
         {
           "file": "style.css",
-          "line": 28931
+          "line": 28933
         }
       ]
     },
@@ -18417,7 +18417,7 @@
         },
         {
           "file": "style.css",
-          "line": 28958
+          "line": 28960
         }
       ]
     },
@@ -18433,7 +18433,7 @@
         },
         {
           "file": "style.css",
-          "line": 28900
+          "line": 28902
         }
       ]
     },
@@ -18449,7 +18449,7 @@
         },
         {
           "file": "style.css",
-          "line": 28905
+          "line": 28907
         }
       ]
     },
@@ -18465,7 +18465,7 @@
         },
         {
           "file": "style.css",
-          "line": 28724
+          "line": 28726
         }
       ]
     },
@@ -18481,7 +18481,7 @@
         },
         {
           "file": "style.css",
-          "line": 29310
+          "line": 29312
         }
       ]
     },
@@ -18497,7 +18497,7 @@
         },
         {
           "file": "style.css",
-          "line": 29338
+          "line": 29340
         }
       ]
     },
@@ -18513,7 +18513,7 @@
         },
         {
           "file": "style.css",
-          "line": 29339
+          "line": 29341
         }
       ]
     },
@@ -18529,7 +18529,7 @@
         },
         {
           "file": "style.css",
-          "line": 28809
+          "line": 28811
         }
       ]
     },
@@ -18545,7 +18545,7 @@
         },
         {
           "file": "style.css",
-          "line": 28736
+          "line": 28738
         }
       ]
     },
@@ -18561,7 +18561,7 @@
         },
         {
           "file": "style.css",
-          "line": 29163
+          "line": 29165
         }
       ]
     },
@@ -18577,7 +18577,7 @@
         },
         {
           "file": "style.css",
-          "line": 29533
+          "line": 29535
         }
       ]
     },
@@ -18593,7 +18593,7 @@
         },
         {
           "file": "style.css",
-          "line": 29570
+          "line": 29572
         }
       ]
     },
@@ -18609,7 +18609,7 @@
         },
         {
           "file": "style.css",
-          "line": 29638
+          "line": 29640
         }
       ]
     },
@@ -18625,7 +18625,7 @@
         },
         {
           "file": "style.css",
-          "line": 29557
+          "line": 29559
         }
       ]
     },
@@ -18641,7 +18641,7 @@
         },
         {
           "file": "style.css",
-          "line": 29590
+          "line": 29592
         }
       ]
     },
@@ -18657,7 +18657,7 @@
         },
         {
           "file": "style.css",
-          "line": 29528
+          "line": 29530
         }
       ]
     },
@@ -18673,7 +18673,7 @@
         },
         {
           "file": "style.css",
-          "line": 28791
+          "line": 28793
         }
       ]
     },
@@ -18689,7 +18689,7 @@
         },
         {
           "file": "style.css",
-          "line": 29492
+          "line": 29494
         }
       ]
     },
@@ -18705,7 +18705,7 @@
         },
         {
           "file": "style.css",
-          "line": 28825
+          "line": 28827
         }
       ]
     },
@@ -18721,7 +18721,7 @@
         },
         {
           "file": "style.css",
-          "line": 29265
+          "line": 29267
         }
       ]
     },
@@ -18737,7 +18737,7 @@
         },
         {
           "file": "style.css",
-          "line": 29240
+          "line": 29242
         }
       ]
     },
@@ -18753,7 +18753,7 @@
         },
         {
           "file": "style.css",
-          "line": 29212
+          "line": 29214
         }
       ]
     },
@@ -18769,7 +18769,7 @@
         },
         {
           "file": "style.css",
-          "line": 29257
+          "line": 29259
         }
       ]
     },
@@ -18785,7 +18785,7 @@
         },
         {
           "file": "style.css",
-          "line": 29273
+          "line": 29275
         }
       ]
     },
@@ -18801,7 +18801,7 @@
         },
         {
           "file": "style.css",
-          "line": 29246
+          "line": 29248
         }
       ]
     },
@@ -18817,7 +18817,7 @@
         },
         {
           "file": "style.css",
-          "line": 29200
+          "line": 29202
         }
       ]
     },
@@ -18837,15 +18837,15 @@
       "selector": ".gearIcon",
       "label": "Gear Icon",
       "file": "main.js",
-      "line": 480,
+      "line": 500,
       "files": [
         {
           "file": "main.js",
-          "line": 480
+          "line": 500
         },
         {
           "file": "style.css",
-          "line": 22656
+          "line": 22613
         }
       ]
     },
@@ -18861,7 +18861,7 @@
         },
         {
           "file": "style.css",
-          "line": 23396
+          "line": 23353
         }
       ]
     },
@@ -18877,7 +18877,7 @@
         },
         {
           "file": "style.css",
-          "line": 27036
+          "line": 27038
         }
       ]
     },
@@ -18893,7 +18893,7 @@
         },
         {
           "file": "style.css",
-          "line": 27043
+          "line": 27045
         }
       ]
     },
@@ -18909,7 +18909,7 @@
         },
         {
           "file": "style.css",
-          "line": 27047
+          "line": 27049
         }
       ]
     },
@@ -18925,7 +18925,7 @@
         },
         {
           "file": "style.css",
-          "line": 23398
+          "line": 23355
         }
       ]
     },
@@ -18941,7 +18941,7 @@
         },
         {
           "file": "style.css",
-          "line": 27363
+          "line": 27365
         }
       ]
     },
@@ -18957,7 +18957,7 @@
         },
         {
           "file": "style.css",
-          "line": 27357
+          "line": 27359
         }
       ]
     },
@@ -18973,7 +18973,7 @@
         },
         {
           "file": "style.css",
-          "line": 22894
+          "line": 22851
         }
       ]
     },
@@ -19053,7 +19053,7 @@
         },
         {
           "file": "style.css",
-          "line": 23395
+          "line": 23352
         }
       ]
     },
@@ -19069,7 +19069,7 @@
         },
         {
           "file": "style.css",
-          "line": 26036
+          "line": 26038
         }
       ]
     },
@@ -19085,7 +19085,7 @@
         },
         {
           "file": "style.css",
-          "line": 26043
+          "line": 26045
         }
       ]
     },
@@ -19101,7 +19101,7 @@
         },
         {
           "file": "style.css",
-          "line": 27598
+          "line": 27600
         }
       ]
     },
@@ -19121,7 +19121,7 @@
         },
         {
           "file": "style.css",
-          "line": 27564
+          "line": 27566
         }
       ]
     },
@@ -19141,7 +19141,7 @@
         },
         {
           "file": "style.css",
-          "line": 28329
+          "line": 28331
         }
       ]
     },
@@ -19157,7 +19157,7 @@
         },
         {
           "file": "style.css",
-          "line": 28335
+          "line": 28337
         }
       ]
     },
@@ -19173,7 +19173,7 @@
         },
         {
           "file": "style.css",
-          "line": 28105
+          "line": 28107
         }
       ]
     },
@@ -19189,7 +19189,7 @@
         },
         {
           "file": "style.css",
-          "line": 28123
+          "line": 28125
         }
       ]
     },
@@ -19205,7 +19205,7 @@
         },
         {
           "file": "style.css",
-          "line": 28140
+          "line": 28142
         }
       ]
     },
@@ -19221,7 +19221,7 @@
         },
         {
           "file": "style.css",
-          "line": 28130
+          "line": 28132
         }
       ]
     },
@@ -19237,7 +19237,7 @@
         },
         {
           "file": "style.css",
-          "line": 28135
+          "line": 28137
         }
       ]
     },
@@ -19253,7 +19253,7 @@
         },
         {
           "file": "style.css",
-          "line": 28169
+          "line": 28171
         }
       ]
     },
@@ -19269,7 +19269,7 @@
         },
         {
           "file": "style.css",
-          "line": 28257
+          "line": 28259
         }
       ]
     },
@@ -19285,7 +19285,7 @@
         },
         {
           "file": "style.css",
-          "line": 28321
+          "line": 28323
         }
       ]
     },
@@ -19301,7 +19301,7 @@
         },
         {
           "file": "style.css",
-          "line": 28294
+          "line": 28296
         }
       ]
     },
@@ -19317,7 +19317,7 @@
         },
         {
           "file": "style.css",
-          "line": 28234
+          "line": 28236
         }
       ]
     },
@@ -19333,7 +19333,7 @@
         },
         {
           "file": "style.css",
-          "line": 28055
+          "line": 28057
         }
       ]
     },
@@ -19349,7 +19349,7 @@
         },
         {
           "file": "style.css",
-          "line": 28555
+          "line": 28557
         }
       ]
     },
@@ -19365,7 +19365,7 @@
         },
         {
           "file": "style.css",
-          "line": 28533
+          "line": 28535
         }
       ]
     },
@@ -19381,7 +19381,7 @@
         },
         {
           "file": "style.css",
-          "line": 28528
+          "line": 28530
         }
       ]
     },
@@ -19397,7 +19397,7 @@
         },
         {
           "file": "style.css",
-          "line": 28543
+          "line": 28545
         }
       ]
     },
@@ -19413,7 +19413,7 @@
         },
         {
           "file": "style.css",
-          "line": 28459
+          "line": 28461
         }
       ]
     },
@@ -19429,7 +19429,7 @@
         },
         {
           "file": "style.css",
-          "line": 28474
+          "line": 28476
         }
       ]
     },
@@ -19445,7 +19445,7 @@
         },
         {
           "file": "style.css",
-          "line": 28413
+          "line": 28415
         }
       ]
     },
@@ -19461,7 +19461,7 @@
         },
         {
           "file": "style.css",
-          "line": 28550
+          "line": 28552
         }
       ]
     },
@@ -19477,7 +19477,7 @@
         },
         {
           "file": "style.css",
-          "line": 28454
+          "line": 28456
         }
       ]
     },
@@ -19493,7 +19493,7 @@
         },
         {
           "file": "style.css",
-          "line": 28420
+          "line": 28422
         }
       ]
     },
@@ -19509,7 +19509,7 @@
         },
         {
           "file": "style.css",
-          "line": 28426
+          "line": 28428
         }
       ]
     },
@@ -19525,7 +19525,7 @@
         },
         {
           "file": "style.css",
-          "line": 28445
+          "line": 28447
         }
       ]
     },
@@ -19541,7 +19541,7 @@
         },
         {
           "file": "style.css",
-          "line": 28492
+          "line": 28494
         }
       ]
     },
@@ -19557,7 +19557,7 @@
         },
         {
           "file": "style.css",
-          "line": 28507
+          "line": 28509
         }
       ]
     },
@@ -19573,7 +19573,7 @@
         },
         {
           "file": "style.css",
-          "line": 28519
+          "line": 28521
         }
       ]
     },
@@ -19589,7 +19589,7 @@
         },
         {
           "file": "style.css",
-          "line": 28389
+          "line": 28391
         }
       ]
     },
@@ -19605,7 +19605,7 @@
         },
         {
           "file": "style.css",
-          "line": 28480
+          "line": 28482
         }
       ]
     },
@@ -19621,7 +19621,7 @@
         },
         {
           "file": "style.css",
-          "line": 28589
+          "line": 28591
         }
       ]
     },
@@ -19637,7 +19637,7 @@
         },
         {
           "file": "style.css",
-          "line": 28610
+          "line": 28612
         }
       ]
     },
@@ -19653,7 +19653,7 @@
         },
         {
           "file": "style.css",
-          "line": 28600
+          "line": 28602
         }
       ]
     },
@@ -19669,7 +19669,7 @@
         },
         {
           "file": "style.css",
-          "line": 28633
+          "line": 28635
         }
       ]
     },
@@ -19685,7 +19685,7 @@
         },
         {
           "file": "style.css",
-          "line": 28618
+          "line": 28620
         }
       ]
     },
@@ -19701,7 +19701,7 @@
         },
         {
           "file": "style.css",
-          "line": 28595
+          "line": 28597
         }
       ]
     },
@@ -19717,7 +19717,7 @@
         },
         {
           "file": "style.css",
-          "line": 27851
+          "line": 27853
         }
       ]
     },
@@ -19733,7 +19733,7 @@
         },
         {
           "file": "style.css",
-          "line": 27859
+          "line": 27861
         }
       ]
     },
@@ -19749,7 +19749,7 @@
         },
         {
           "file": "style.css",
-          "line": 27877
+          "line": 27879
         }
       ]
     },
@@ -19777,7 +19777,7 @@
         },
         {
           "file": "style.css",
-          "line": 27590
+          "line": 27592
         }
       ]
     },
@@ -19793,7 +19793,7 @@
         },
         {
           "file": "style.css",
-          "line": 27695
+          "line": 27697
         }
       ]
     },
@@ -19809,7 +19809,7 @@
         },
         {
           "file": "style.css",
-          "line": 27621
+          "line": 27623
         }
       ]
     },
@@ -19825,7 +19825,7 @@
         },
         {
           "file": "style.css",
-          "line": 27622
+          "line": 27624
         }
       ]
     },
@@ -19841,7 +19841,7 @@
         },
         {
           "file": "style.css",
-          "line": 27669
+          "line": 27671
         }
       ]
     },
@@ -19857,7 +19857,7 @@
         },
         {
           "file": "style.css",
-          "line": 27707
+          "line": 27709
         }
       ]
     },
@@ -19873,7 +19873,7 @@
         },
         {
           "file": "style.css",
-          "line": 27675
+          "line": 27677
         }
       ]
     },
@@ -19889,7 +19889,7 @@
         },
         {
           "file": "style.css",
-          "line": 27681
+          "line": 27683
         }
       ]
     },
@@ -19905,7 +19905,7 @@
         },
         {
           "file": "style.css",
-          "line": 28037
+          "line": 28039
         }
       ]
     },
@@ -19921,7 +19921,7 @@
         },
         {
           "file": "style.css",
-          "line": 28043
+          "line": 28045
         }
       ]
     },
@@ -19937,7 +19937,7 @@
         },
         {
           "file": "style.css",
-          "line": 28056
+          "line": 28058
         }
       ]
     },
@@ -19953,7 +19953,7 @@
         },
         {
           "file": "style.css",
-          "line": 28065
+          "line": 28067
         }
       ]
     },
@@ -19969,7 +19969,7 @@
         },
         {
           "file": "style.css",
-          "line": 27532
+          "line": 27534
         }
       ]
     },
@@ -19985,7 +19985,7 @@
         },
         {
           "file": "style.css",
-          "line": 27896
+          "line": 27898
         }
       ]
     },
@@ -20001,7 +20001,7 @@
         },
         {
           "file": "style.css",
-          "line": 27903
+          "line": 27905
         }
       ]
     },
@@ -20017,7 +20017,7 @@
         },
         {
           "file": "style.css",
-          "line": 27881
+          "line": 27883
         }
       ]
     },
@@ -20033,7 +20033,7 @@
         },
         {
           "file": "style.css",
-          "line": 27887
+          "line": 27889
         }
       ]
     },
@@ -20049,7 +20049,7 @@
         },
         {
           "file": "style.css",
-          "line": 27781
+          "line": 27783
         }
       ]
     },
@@ -20065,7 +20065,7 @@
         },
         {
           "file": "style.css",
-          "line": 27732
+          "line": 27734
         }
       ]
     },
@@ -20081,7 +20081,7 @@
         },
         {
           "file": "style.css",
-          "line": 27829
+          "line": 27831
         }
       ]
     },
@@ -20097,7 +20097,7 @@
         },
         {
           "file": "style.css",
-          "line": 27817
+          "line": 27819
         }
       ]
     },
@@ -20113,7 +20113,7 @@
         },
         {
           "file": "style.css",
-          "line": 27800
+          "line": 27802
         }
       ]
     },
@@ -20129,7 +20129,7 @@
         },
         {
           "file": "style.css",
-          "line": 27812
+          "line": 27814
         }
       ]
     },
@@ -20145,7 +20145,7 @@
         },
         {
           "file": "style.css",
-          "line": 27902
+          "line": 27904
         }
       ]
     },
@@ -20161,7 +20161,7 @@
         },
         {
           "file": "style.css",
-          "line": 28028
+          "line": 28030
         }
       ]
     },
@@ -20177,7 +20177,7 @@
         },
         {
           "file": "style.css",
-          "line": 28013
+          "line": 28015
         }
       ]
     },
@@ -20193,7 +20193,7 @@
         },
         {
           "file": "style.css",
-          "line": 27921
+          "line": 27923
         }
       ]
     },
@@ -20209,7 +20209,7 @@
         },
         {
           "file": "style.css",
-          "line": 27935
+          "line": 27937
         }
       ]
     },
@@ -20225,7 +20225,7 @@
         },
         {
           "file": "style.css",
-          "line": 27748
+          "line": 27750
         }
       ]
     },
@@ -20241,7 +20241,7 @@
         },
         {
           "file": "style.css",
-          "line": 27758
+          "line": 27760
         }
       ]
     },
@@ -20257,7 +20257,7 @@
         },
         {
           "file": "style.css",
-          "line": 27720
+          "line": 27722
         }
       ]
     },
@@ -20273,7 +20273,7 @@
         },
         {
           "file": "style.css",
-          "line": 27726
+          "line": 27728
         }
       ]
     },
@@ -20345,11 +20345,11 @@
       "selector": ".mobileProjChev",
       "label": "Mobile Proj Chev",
       "file": "main.js",
-      "line": 824,
+      "line": 833,
       "files": [
         {
           "file": "main.js",
-          "line": 824
+          "line": 833
         },
         {
           "file": "style.css",
@@ -20361,11 +20361,11 @@
       "selector": ".mobileProjCountBadge",
       "label": "Mobile Proj Count Badge",
       "file": "main.js",
-      "line": 867,
+      "line": 876,
       "files": [
         {
           "file": "main.js",
-          "line": 867
+          "line": 876
         },
         {
           "file": "style.css",
@@ -20377,11 +20377,11 @@
       "selector": ".mobileProjDropdownChev",
       "label": "Mobile Proj Dropdown Chev",
       "file": "main.js",
-      "line": 846,
+      "line": 855,
       "files": [
         {
           "file": "main.js",
-          "line": 846
+          "line": 855
         },
         {
           "file": "style.css",
@@ -20393,11 +20393,11 @@
       "selector": ".mobileProjRunSpinner",
       "label": "Mobile Proj Run Spinner",
       "file": "main.js",
-      "line": 885,
+      "line": 894,
       "files": [
         {
           "file": "main.js",
-          "line": 885
+          "line": 894
         },
         {
           "file": "style.css",
@@ -20417,7 +20417,7 @@
         },
         {
           "file": "style.css",
-          "line": 25610
+          "line": 25612
         }
       ]
     },
@@ -20433,7 +20433,7 @@
         },
         {
           "file": "style.css",
-          "line": 25697
+          "line": 25699
         }
       ]
     },
@@ -20449,7 +20449,7 @@
         },
         {
           "file": "style.css",
-          "line": 25707
+          "line": 25709
         }
       ]
     },
@@ -20465,7 +20465,7 @@
         },
         {
           "file": "style.css",
-          "line": 25538
+          "line": 25540
         }
       ]
     },
@@ -20481,7 +20481,7 @@
         },
         {
           "file": "style.css",
-          "line": 25510
+          "line": 25512
         }
       ]
     },
@@ -20497,7 +20497,7 @@
         },
         {
           "file": "style.css",
-          "line": 25517
+          "line": 25519
         }
       ]
     },
@@ -20513,7 +20513,7 @@
         },
         {
           "file": "style.css",
-          "line": 25523
+          "line": 25525
         }
       ]
     },
@@ -20529,7 +20529,7 @@
         },
         {
           "file": "style.css",
-          "line": 26895
+          "line": 26897
         }
       ]
     },
@@ -20545,7 +20545,7 @@
         },
         {
           "file": "style.css",
-          "line": 26881
+          "line": 26883
         }
       ]
     },
@@ -20561,7 +20561,7 @@
         },
         {
           "file": "style.css",
-          "line": 26928
+          "line": 26930
         }
       ]
     },
@@ -20577,7 +20577,7 @@
         },
         {
           "file": "style.css",
-          "line": 26913
+          "line": 26915
         }
       ]
     },
@@ -20593,7 +20593,7 @@
         },
         {
           "file": "style.css",
-          "line": 26920
+          "line": 26922
         }
       ]
     },
@@ -21057,7 +21057,7 @@
         },
         {
           "file": "style.css",
-          "line": 24324
+          "line": 24325
         }
       ]
     },
@@ -21073,7 +21073,7 @@
         },
         {
           "file": "style.css",
-          "line": 24176
+          "line": 24177
         }
       ]
     },
@@ -21089,7 +21089,7 @@
         },
         {
           "file": "style.css",
-          "line": 24212
+          "line": 24213
         }
       ]
     },
@@ -21105,7 +21105,7 @@
         },
         {
           "file": "style.css",
-          "line": 24289
+          "line": 24290
         }
       ]
     },
@@ -21121,7 +21121,7 @@
         },
         {
           "file": "style.css",
-          "line": 24320
+          "line": 24321
         }
       ]
     },
@@ -21137,7 +21137,7 @@
         },
         {
           "file": "style.css",
-          "line": 24304
+          "line": 24305
         }
       ]
     },
@@ -21153,7 +21153,7 @@
         },
         {
           "file": "style.css",
-          "line": 24309
+          "line": 24310
         }
       ]
     },
@@ -21169,7 +21169,7 @@
         },
         {
           "file": "style.css",
-          "line": 24283
+          "line": 24284
         }
       ]
     },
@@ -21185,7 +21185,7 @@
         },
         {
           "file": "style.css",
-          "line": 24310
+          "line": 24311
         }
       ]
     },
@@ -21201,7 +21201,7 @@
         },
         {
           "file": "style.css",
-          "line": 24221
+          "line": 24222
         }
       ]
     },
@@ -21217,7 +21217,7 @@
         },
         {
           "file": "style.css",
-          "line": 24228
+          "line": 24229
         }
       ]
     },
@@ -21233,7 +21233,7 @@
         },
         {
           "file": "style.css",
-          "line": 24197
+          "line": 24198
         }
       ]
     },
@@ -21249,7 +21249,7 @@
         },
         {
           "file": "style.css",
-          "line": 24159
+          "line": 24160
         }
       ]
     },
@@ -21265,7 +21265,7 @@
         },
         {
           "file": "style.css",
-          "line": 24168
+          "line": 24169
         }
       ]
     },
@@ -21281,7 +21281,7 @@
         },
         {
           "file": "style.css",
-          "line": 24173
+          "line": 24174
         }
       ]
     },
@@ -21297,7 +21297,7 @@
         },
         {
           "file": "style.css",
-          "line": 24329
+          "line": 24330
         }
       ]
     },
@@ -21313,7 +21313,7 @@
         },
         {
           "file": "style.css",
-          "line": 24261
+          "line": 24262
         }
       ]
     },
@@ -21329,7 +21329,7 @@
         },
         {
           "file": "style.css",
-          "line": 24250
+          "line": 24251
         }
       ]
     },
@@ -21345,7 +21345,7 @@
         },
         {
           "file": "style.css",
-          "line": 24267
+          "line": 24268
         }
       ]
     },
@@ -21361,7 +21361,7 @@
         },
         {
           "file": "style.css",
-          "line": 24236
+          "line": 24237
         }
       ]
     },
@@ -21377,7 +21377,7 @@
         },
         {
           "file": "style.css",
-          "line": 24412
+          "line": 24413
         }
       ]
     },
@@ -21393,7 +21393,7 @@
         },
         {
           "file": "style.css",
-          "line": 24515
+          "line": 24516
         }
       ]
     },
@@ -21409,7 +21409,7 @@
         },
         {
           "file": "style.css",
-          "line": 24500
+          "line": 24501
         }
       ]
     },
@@ -21425,7 +21425,7 @@
         },
         {
           "file": "style.css",
-          "line": 24044
+          "line": 24045
         }
       ]
     },
@@ -21441,7 +21441,7 @@
         },
         {
           "file": "style.css",
-          "line": 24451
+          "line": 24452
         }
       ]
     },
@@ -21457,7 +21457,7 @@
         },
         {
           "file": "style.css",
-          "line": 24362
+          "line": 24363
         }
       ]
     },
@@ -21473,7 +21473,7 @@
         },
         {
           "file": "style.css",
-          "line": 24375
+          "line": 24376
         }
       ]
     },
@@ -21489,7 +21489,7 @@
         },
         {
           "file": "style.css",
-          "line": 24370
+          "line": 24371
         }
       ]
     },
@@ -21505,7 +21505,7 @@
         },
         {
           "file": "style.css",
-          "line": 24546
+          "line": 24547
         }
       ]
     },
@@ -21521,7 +21521,7 @@
         },
         {
           "file": "style.css",
-          "line": 24557
+          "line": 24558
         }
       ]
     },
@@ -21537,7 +21537,7 @@
         },
         {
           "file": "style.css",
-          "line": 24480
+          "line": 24481
         }
       ]
     },
@@ -21553,7 +21553,7 @@
         },
         {
           "file": "style.css",
-          "line": 24353
+          "line": 24354
         }
       ]
     },
@@ -21569,7 +21569,7 @@
         },
         {
           "file": "style.css",
-          "line": 24437
+          "line": 24438
         }
       ]
     },
@@ -21585,7 +21585,7 @@
         },
         {
           "file": "style.css",
-          "line": 24378
+          "line": 24379
         }
       ]
     },
@@ -21601,7 +21601,7 @@
         },
         {
           "file": "style.css",
-          "line": 24390
+          "line": 24391
         }
       ]
     },
@@ -21617,7 +21617,7 @@
         },
         {
           "file": "style.css",
-          "line": 24384
+          "line": 24385
         }
       ]
     },
@@ -21633,7 +21633,7 @@
         },
         {
           "file": "style.css",
-          "line": 24348
+          "line": 24349
         }
       ]
     },
@@ -21649,7 +21649,7 @@
         },
         {
           "file": "style.css",
-          "line": 24343
+          "line": 24344
         }
       ]
     },
@@ -21961,7 +21961,7 @@
         },
         {
           "file": "style.css",
-          "line": 30448
+          "line": 30450
         }
       ]
     },
@@ -21977,7 +21977,7 @@
         },
         {
           "file": "style.css",
-          "line": 30443
+          "line": 30445
         }
       ]
     },
@@ -21993,7 +21993,7 @@
         },
         {
           "file": "style.css",
-          "line": 30576
+          "line": 30578
         }
       ]
     },
@@ -22009,7 +22009,7 @@
         },
         {
           "file": "style.css",
-          "line": 30531
+          "line": 30533
         }
       ]
     },
@@ -22025,7 +22025,7 @@
         },
         {
           "file": "style.css",
-          "line": 30577
+          "line": 30579
         }
       ]
     },
@@ -22041,7 +22041,7 @@
         },
         {
           "file": "style.css",
-          "line": 30561
+          "line": 30563
         }
       ]
     },
@@ -22057,7 +22057,7 @@
         },
         {
           "file": "style.css",
-          "line": 30537
+          "line": 30539
         }
       ]
     },
@@ -22073,7 +22073,7 @@
         },
         {
           "file": "style.css",
-          "line": 30546
+          "line": 30548
         }
       ]
     },
@@ -22089,7 +22089,7 @@
         },
         {
           "file": "style.css",
-          "line": 23916
+          "line": 23873
         }
       ]
     },
@@ -22105,7 +22105,7 @@
         },
         {
           "file": "style.css",
-          "line": 23887
+          "line": 23844
         }
       ]
     },
@@ -22121,7 +22121,7 @@
         },
         {
           "file": "style.css",
-          "line": 23760
+          "line": 23717
         }
       ]
     },
@@ -22137,7 +22137,7 @@
         },
         {
           "file": "style.css",
-          "line": 23901
+          "line": 23858
         }
       ]
     },
@@ -22153,7 +22153,7 @@
         },
         {
           "file": "style.css",
-          "line": 23883
+          "line": 23840
         }
       ]
     },
@@ -22169,7 +22169,7 @@
         },
         {
           "file": "style.css",
-          "line": 23820
+          "line": 23777
         }
       ]
     },
@@ -22185,7 +22185,7 @@
         },
         {
           "file": "style.css",
-          "line": 23920
+          "line": 23877
         }
       ]
     },
@@ -22201,7 +22201,7 @@
         },
         {
           "file": "style.css",
-          "line": 23921
+          "line": 23878
         }
       ]
     },
@@ -22217,7 +22217,7 @@
         },
         {
           "file": "style.css",
-          "line": 23831
+          "line": 23788
         }
       ]
     },
@@ -22233,7 +22233,7 @@
         },
         {
           "file": "style.css",
-          "line": 23856
+          "line": 23813
         }
       ]
     },
@@ -22249,7 +22249,7 @@
         },
         {
           "file": "style.css",
-          "line": 23857
+          "line": 23814
         }
       ]
     },
@@ -22265,7 +22265,7 @@
         },
         {
           "file": "style.css",
-          "line": 23949
+          "line": 23906
         }
       ]
     },
@@ -22281,7 +22281,7 @@
         },
         {
           "file": "style.css",
-          "line": 23946
+          "line": 23903
         }
       ]
     },
@@ -22297,7 +22297,7 @@
         },
         {
           "file": "style.css",
-          "line": 23865
+          "line": 23822
         }
       ]
     },
@@ -22313,7 +22313,7 @@
         },
         {
           "file": "style.css",
-          "line": 23858
+          "line": 23815
         }
       ]
     },
@@ -22321,11 +22321,11 @@
       "selector": ".projBadge",
       "label": "Proj Badge",
       "file": "main.js",
-      "line": 2284,
+      "line": 2293,
       "files": [
         {
           "file": "main.js",
-          "line": 2284
+          "line": 2293
         },
         {
           "file": "style.css",
@@ -22541,11 +22541,11 @@
       "selector": ".projQuestionCount",
       "label": "Proj Question Count",
       "file": "main.js",
-      "line": 3411,
+      "line": 3420,
       "files": [
         {
           "file": "main.js",
-          "line": 3411
+          "line": 3420
         },
         {
           "file": "style.css",
@@ -22565,7 +22565,7 @@
         },
         {
           "file": "claudeSheet.js",
-          "line": 2502
+          "line": 2530
         },
         {
           "file": "modelsPanel.js",
@@ -23429,11 +23429,11 @@
       "selector": ".refreshSplashGlyph",
       "label": "Refresh Splash Glyph",
       "file": "main.js",
-      "line": 3882,
+      "line": 3891,
       "files": [
         {
           "file": "main.js",
-          "line": 3882
+          "line": 3891
         },
         {
           "file": "template.html",
@@ -23453,7 +23453,7 @@
         },
         {
           "file": "style.css",
-          "line": 30243
+          "line": 30245
         }
       ]
     },
@@ -23469,7 +23469,7 @@
         },
         {
           "file": "style.css",
-          "line": 30238
+          "line": 30240
         }
       ]
     },
@@ -23485,7 +23485,7 @@
         },
         {
           "file": "style.css",
-          "line": 30287
+          "line": 30289
         }
       ]
     },
@@ -23501,7 +23501,7 @@
         },
         {
           "file": "style.css",
-          "line": 30208
+          "line": 30210
         }
       ]
     },
@@ -23517,7 +23517,7 @@
         },
         {
           "file": "style.css",
-          "line": 30231
+          "line": 30233
         }
       ]
     },
@@ -23533,7 +23533,7 @@
         },
         {
           "file": "style.css",
-          "line": 30213
+          "line": 30215
         }
       ]
     },
@@ -23549,7 +23549,7 @@
         },
         {
           "file": "style.css",
-          "line": 30333
+          "line": 30335
         }
       ]
     },
@@ -23565,7 +23565,7 @@
         },
         {
           "file": "style.css",
-          "line": 30341
+          "line": 30343
         }
       ]
     },
@@ -23581,7 +23581,7 @@
         },
         {
           "file": "style.css",
-          "line": 30355
+          "line": 30357
         }
       ]
     },
@@ -23597,7 +23597,7 @@
         },
         {
           "file": "style.css",
-          "line": 30351
+          "line": 30353
         }
       ]
     },
@@ -23613,7 +23613,7 @@
         },
         {
           "file": "style.css",
-          "line": 30362
+          "line": 30364
         }
       ]
     },
@@ -23629,7 +23629,7 @@
         },
         {
           "file": "style.css",
-          "line": 30375
+          "line": 30377
         }
       ]
     },
@@ -23645,7 +23645,7 @@
         },
         {
           "file": "style.css",
-          "line": 30119
+          "line": 30121
         }
       ]
     },
@@ -23661,7 +23661,7 @@
         },
         {
           "file": "style.css",
-          "line": 30083
+          "line": 30085
         }
       ]
     },
@@ -23677,7 +23677,7 @@
         },
         {
           "file": "style.css",
-          "line": 30312
+          "line": 30314
         }
       ]
     },
@@ -23693,7 +23693,7 @@
         },
         {
           "file": "style.css",
-          "line": 30307
+          "line": 30309
         }
       ]
     },
@@ -23709,7 +23709,7 @@
         },
         {
           "file": "style.css",
-          "line": 30203
+          "line": 30205
         }
       ]
     },
@@ -23725,7 +23725,7 @@
         },
         {
           "file": "style.css",
-          "line": 30131
+          "line": 30133
         }
       ]
     },
@@ -23741,7 +23741,7 @@
         },
         {
           "file": "style.css",
-          "line": 30196
+          "line": 30198
         }
       ]
     },
@@ -23757,7 +23757,7 @@
         },
         {
           "file": "style.css",
-          "line": 30140
+          "line": 30142
         }
       ]
     },
@@ -23773,7 +23773,7 @@
         },
         {
           "file": "style.css",
-          "line": 30168
+          "line": 30170
         }
       ]
     },
@@ -23789,7 +23789,7 @@
         },
         {
           "file": "style.css",
-          "line": 30161
+          "line": 30163
         }
       ]
     },
@@ -23805,7 +23805,7 @@
         },
         {
           "file": "style.css",
-          "line": 30188
+          "line": 30190
         }
       ]
     },
@@ -23821,7 +23821,7 @@
         },
         {
           "file": "style.css",
-          "line": 30075
+          "line": 30077
         }
       ]
     },
@@ -23837,7 +23837,7 @@
         },
         {
           "file": "style.css",
-          "line": 30300
+          "line": 30302
         }
       ]
     },
@@ -23853,7 +23853,7 @@
         },
         {
           "file": "style.css",
-          "line": 30274
+          "line": 30276
         }
       ]
     },
@@ -23869,7 +23869,7 @@
         },
         {
           "file": "style.css",
-          "line": 30268
+          "line": 30270
         }
       ]
     },
@@ -23885,7 +23885,7 @@
         },
         {
           "file": "style.css",
-          "line": 28253
+          "line": 28255
         }
       ]
     },
@@ -23901,7 +23901,7 @@
         },
         {
           "file": "style.css",
-          "line": 30280
+          "line": 30282
         }
       ]
     },
@@ -23917,7 +23917,7 @@
         },
         {
           "file": "style.css",
-          "line": 30292
+          "line": 30294
         }
       ]
     },
@@ -23933,7 +23933,7 @@
         },
         {
           "file": "style.css",
-          "line": 28258
+          "line": 28260
         }
       ]
     },
@@ -23949,7 +23949,7 @@
         },
         {
           "file": "style.css",
-          "line": 30257
+          "line": 30259
         }
       ]
     },
@@ -24189,7 +24189,7 @@
         },
         {
           "file": "style.css",
-          "line": 22747
+          "line": 22704
         }
       ]
     },
@@ -24205,7 +24205,7 @@
         },
         {
           "file": "style.css",
-          "line": 22709
+          "line": 22666
         }
       ]
     },
@@ -24221,7 +24221,7 @@
         },
         {
           "file": "style.css",
-          "line": 22730
+          "line": 22687
         }
       ]
     },
@@ -24237,7 +24237,7 @@
         },
         {
           "file": "style.css",
-          "line": 22733
+          "line": 22690
         }
       ]
     },
@@ -24253,7 +24253,7 @@
         },
         {
           "file": "style.css",
-          "line": 22769
+          "line": 22726
         }
       ]
     },
@@ -24269,7 +24269,7 @@
         },
         {
           "file": "style.css",
-          "line": 22762
+          "line": 22719
         }
       ]
     },
@@ -24325,7 +24325,7 @@
         },
         {
           "file": "style.css",
-          "line": 24908
+          "line": 24909
         }
       ]
     },
@@ -24341,7 +24341,7 @@
         },
         {
           "file": "style.css",
-          "line": 24996
+          "line": 24997
         }
       ]
     },
@@ -24357,7 +24357,7 @@
         },
         {
           "file": "style.css",
-          "line": 25006
+          "line": 25007
         }
       ]
     },
@@ -24373,7 +24373,7 @@
         },
         {
           "file": "style.css",
-          "line": 25022
+          "line": 25023
         }
       ]
     },
@@ -24389,7 +24389,7 @@
         },
         {
           "file": "style.css",
-          "line": 25021
+          "line": 25022
         }
       ]
     },
@@ -24405,7 +24405,7 @@
         },
         {
           "file": "style.css",
-          "line": 25007
+          "line": 25008
         }
       ]
     },
@@ -24421,7 +24421,7 @@
         },
         {
           "file": "style.css",
-          "line": 25014
+          "line": 25015
         }
       ]
     },
@@ -24437,7 +24437,7 @@
         },
         {
           "file": "style.css",
-          "line": 24728
+          "line": 24729
         }
       ]
     },
@@ -24453,7 +24453,7 @@
         },
         {
           "file": "style.css",
-          "line": 25151
+          "line": 25152
         }
       ]
     },
@@ -24469,7 +24469,7 @@
         },
         {
           "file": "style.css",
-          "line": 25175
+          "line": 25176
         }
       ]
     },
@@ -24485,7 +24485,7 @@
         },
         {
           "file": "style.css",
-          "line": 25160
+          "line": 25161
         }
       ]
     },
@@ -24501,7 +24501,7 @@
         },
         {
           "file": "style.css",
-          "line": 25166
+          "line": 25167
         }
       ]
     },
@@ -24517,7 +24517,7 @@
         },
         {
           "file": "style.css",
-          "line": 25145
+          "line": 25146
         }
       ]
     },
@@ -24533,7 +24533,7 @@
         },
         {
           "file": "style.css",
-          "line": 25167
+          "line": 25168
         }
       ]
     },
@@ -24549,7 +24549,7 @@
         },
         {
           "file": "style.css",
-          "line": 24850
+          "line": 24851
         }
       ]
     },
@@ -24565,7 +24565,7 @@
         },
         {
           "file": "style.css",
-          "line": 24843
+          "line": 24844
         }
       ]
     },
@@ -24581,7 +24581,7 @@
         },
         {
           "file": "style.css",
-          "line": 24862
+          "line": 24863
         }
       ]
     },
@@ -24597,7 +24597,7 @@
         },
         {
           "file": "style.css",
-          "line": 24800
+          "line": 24801
         }
       ]
     },
@@ -24613,7 +24613,7 @@
         },
         {
           "file": "style.css",
-          "line": 24830
+          "line": 24831
         }
       ]
     },
@@ -24629,7 +24629,7 @@
         },
         {
           "file": "style.css",
-          "line": 24818
+          "line": 24819
         }
       ]
     },
@@ -24645,7 +24645,7 @@
         },
         {
           "file": "style.css",
-          "line": 24790
+          "line": 24791
         }
       ]
     },
@@ -24661,7 +24661,7 @@
         },
         {
           "file": "style.css",
-          "line": 24809
+          "line": 24810
         }
       ]
     },
@@ -24677,7 +24677,7 @@
         },
         {
           "file": "style.css",
-          "line": 24835
+          "line": 24836
         }
       ]
     },
@@ -24693,7 +24693,7 @@
         },
         {
           "file": "style.css",
-          "line": 24808
+          "line": 24809
         }
       ]
     },
@@ -24709,7 +24709,7 @@
         },
         {
           "file": "style.css",
-          "line": 24836
+          "line": 24837
         }
       ]
     },
@@ -24725,7 +24725,7 @@
         },
         {
           "file": "style.css",
-          "line": 24826
+          "line": 24827
         }
       ]
     },
@@ -24741,7 +24741,7 @@
         },
         {
           "file": "style.css",
-          "line": 25047
+          "line": 25048
         }
       ]
     },
@@ -24757,7 +24757,7 @@
         },
         {
           "file": "style.css",
-          "line": 25042
+          "line": 25043
         }
       ]
     },
@@ -24773,7 +24773,7 @@
         },
         {
           "file": "style.css",
-          "line": 25058
+          "line": 25059
         }
       ]
     },
@@ -24789,7 +24789,7 @@
         },
         {
           "file": "style.css",
-          "line": 25072
+          "line": 25073
         }
       ]
     },
@@ -24805,7 +24805,7 @@
         },
         {
           "file": "style.css",
-          "line": 24972
+          "line": 24973
         }
       ]
     },
@@ -24821,7 +24821,7 @@
         },
         {
           "file": "style.css",
-          "line": 24979
+          "line": 24980
         }
       ]
     },
@@ -24837,7 +24837,7 @@
         },
         {
           "file": "style.css",
-          "line": 24977
+          "line": 24978
         }
       ]
     },
@@ -24853,7 +24853,7 @@
         },
         {
           "file": "style.css",
-          "line": 24978
+          "line": 24979
         }
       ]
     },
@@ -24869,7 +24869,7 @@
         },
         {
           "file": "style.css",
-          "line": 24956
+          "line": 24957
         }
       ]
     },
@@ -24885,7 +24885,7 @@
         },
         {
           "file": "style.css",
-          "line": 24951
+          "line": 24952
         }
       ]
     },
@@ -24901,7 +24901,7 @@
         },
         {
           "file": "style.css",
-          "line": 24944
+          "line": 24945
         }
       ]
     },
@@ -24917,7 +24917,7 @@
         },
         {
           "file": "style.css",
-          "line": 24930
+          "line": 24931
         }
       ]
     },
@@ -24933,7 +24933,7 @@
         },
         {
           "file": "style.css",
-          "line": 24935
+          "line": 24936
         }
       ]
     },
@@ -24973,7 +24973,7 @@
         },
         {
           "file": "style.css",
-          "line": 25063
+          "line": 25064
         }
       ]
     },
@@ -24989,7 +24989,7 @@
         },
         {
           "file": "style.css",
-          "line": 25131
+          "line": 25132
         }
       ]
     },
@@ -25005,7 +25005,7 @@
         },
         {
           "file": "style.css",
-          "line": 25100
+          "line": 25101
         }
       ]
     },
@@ -25021,7 +25021,7 @@
         },
         {
           "file": "style.css",
-          "line": 25120
+          "line": 25121
         }
       ]
     },
@@ -25037,7 +25037,7 @@
         },
         {
           "file": "style.css",
-          "line": 25136
+          "line": 25137
         }
       ]
     },
@@ -25053,7 +25053,7 @@
         },
         {
           "file": "style.css",
-          "line": 25112
+          "line": 25113
         }
       ]
     },
@@ -25069,7 +25069,7 @@
         },
         {
           "file": "style.css",
-          "line": 25105
+          "line": 25106
         }
       ]
     },
@@ -25085,7 +25085,7 @@
         },
         {
           "file": "style.css",
-          "line": 24749
+          "line": 24750
         }
       ]
     },
@@ -25101,7 +25101,7 @@
         },
         {
           "file": "style.css",
-          "line": 24919
+          "line": 24920
         }
       ]
     },
@@ -25117,7 +25117,7 @@
         },
         {
           "file": "style.css",
-          "line": 25193
+          "line": 25194
         }
       ]
     },
@@ -25133,7 +25133,7 @@
         },
         {
           "file": "style.css",
-          "line": 25248
+          "line": 25249
         }
       ]
     },
@@ -25149,7 +25149,7 @@
         },
         {
           "file": "style.css",
-          "line": 25184
+          "line": 25185
         }
       ]
     },
@@ -25165,7 +25165,7 @@
         },
         {
           "file": "style.css",
-          "line": 25208
+          "line": 25209
         }
       ]
     },
@@ -28225,11 +28225,11 @@
       "selector": ".swipeCompleteFlash",
       "label": "Swipe Complete Flash",
       "file": "main.js",
-      "line": 3125,
+      "line": 3134,
       "files": [
         {
           "file": "main.js",
-          "line": 3125
+          "line": 3134
         },
         {
           "file": "style.css",
@@ -28241,11 +28241,11 @@
       "selector": ".swipeCompleteFlashCheck",
       "label": "Swipe Complete Flash Check",
       "file": "main.js",
-      "line": 3130,
+      "line": 3139,
       "files": [
         {
           "file": "main.js",
-          "line": 3130
+          "line": 3139
         },
         {
           "file": "style.css",
@@ -28257,11 +28257,11 @@
       "selector": ".swipeCompleteFlashRipple",
       "label": "Swipe Complete Flash Ripple",
       "file": "main.js",
-      "line": 3128,
+      "line": 3137,
       "files": [
         {
           "file": "main.js",
-          "line": 3128
+          "line": 3137
         },
         {
           "file": "style.css",
@@ -28309,7 +28309,7 @@
         },
         {
           "file": "style.css",
-          "line": 31312
+          "line": 31314
         }
       ]
     },
@@ -28325,7 +28325,7 @@
         },
         {
           "file": "style.css",
-          "line": 31311
+          "line": 31313
         }
       ]
     },
@@ -28625,11 +28625,11 @@
       "selector": ".taskRefreshBtnGlyph",
       "label": "Task Refresh Btn Glyph",
       "file": "main.js",
-      "line": 3985,
+      "line": 3994,
       "files": [
         {
           "file": "main.js",
-          "line": 3985
+          "line": 3994
         },
         {
           "file": "style.css",
@@ -28657,11 +28657,11 @@
       "selector": ".taskSortBtnMobileGlyph",
       "label": "Task Sort Btn Mobile Glyph",
       "file": "main.js",
-      "line": 1348,
+      "line": 1357,
       "files": [
         {
           "file": "main.js",
-          "line": 1348
+          "line": 1357
         },
         {
           "file": "style.css",
@@ -28681,7 +28681,7 @@
         },
         {
           "file": "style.css",
-          "line": 22680
+          "line": 22637
         }
       ]
     },
@@ -28697,7 +28697,7 @@
         },
         {
           "file": "style.css",
-          "line": 22701
+          "line": 22658
         }
       ]
     },
@@ -28713,7 +28713,7 @@
         },
         {
           "file": "style.css",
-          "line": 22703
+          "line": 22660
         }
       ]
     },
@@ -32021,7 +32021,7 @@
         },
         {
           "file": "style.css",
-          "line": 25410
+          "line": 25411
         }
       ]
     },
@@ -32037,7 +32037,7 @@
         },
         {
           "file": "style.css",
-          "line": 25386
+          "line": 25387
         }
       ]
     },
@@ -32053,7 +32053,7 @@
         },
         {
           "file": "style.css",
-          "line": 25380
+          "line": 25381
         }
       ]
     },
@@ -32069,7 +32069,7 @@
         },
         {
           "file": "style.css",
-          "line": 25427
+          "line": 25428
         }
       ]
     },
@@ -32077,11 +32077,11 @@
       "selector": ".usageSpendAmount",
       "label": "Usage Spend Amount",
       "file": "claudeSheet.js",
-      "line": 2453,
+      "line": 2481,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2453
+          "line": 2481
         },
         {
           "file": "style.css",
@@ -32093,11 +32093,11 @@
       "selector": ".usageSpendBar",
       "label": "Usage Spend Bar",
       "file": "claudeSheet.js",
-      "line": 2461,
+      "line": 2489,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2461
+          "line": 2489
         },
         {
           "file": "style.css",
@@ -32109,11 +32109,11 @@
       "selector": ".usageSpendBarFill",
       "label": "Usage Spend Bar Fill",
       "file": "claudeSheet.js",
-      "line": 2464,
+      "line": 2492,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2464
+          "line": 2492
         },
         {
           "file": "style.css",
@@ -32125,11 +32125,11 @@
       "selector": ".usageSpendChartCaption",
       "label": "Usage Spend Chart Caption",
       "file": "claudeSheet.js",
-      "line": 2434,
+      "line": 2462,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2434
+          "line": 2462
         },
         {
           "file": "style.css",
@@ -32141,11 +32141,11 @@
       "selector": ".usageSpendChartHeading",
       "label": "Usage Spend Chart Heading",
       "file": "claudeSheet.js",
-      "line": 2339,
+      "line": 2367,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2339
+          "line": 2367
         },
         {
           "file": "style.css",
@@ -32157,11 +32157,11 @@
       "selector": ".usageSpendChartTip",
       "label": "Usage Spend Chart Tip",
       "file": "claudeSheet.js",
-      "line": 2388,
+      "line": 2416,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2388
+          "line": 2416
         },
         {
           "file": "style.css",
@@ -32173,11 +32173,11 @@
       "selector": ".usageSpendError",
       "label": "Usage Spend Error",
       "file": "claudeSheet.js",
-      "line": 2519,
+      "line": 2547,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2519
+          "line": 2547
         },
         {
           "file": "style.css",
@@ -32189,11 +32189,11 @@
       "selector": ".usageSpendGoNote",
       "label": "Usage Spend Go Note",
       "file": "claudeSheet.js",
-      "line": 2486,
+      "line": 2514,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2486
+          "line": 2514
         },
         {
           "file": "style.css",
@@ -32205,11 +32205,11 @@
       "selector": ".usageSpendLoading",
       "label": "Usage Spend Loading",
       "file": "claudeSheet.js",
-      "line": 2500,
+      "line": 2528,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2500
+          "line": 2528
         },
         {
           "file": "style.css",
@@ -32221,11 +32221,11 @@
       "selector": ".usageSpendLoadingLabel",
       "label": "Usage Spend Loading Label",
       "file": "claudeSheet.js",
-      "line": 2504,
+      "line": 2532,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2504
+          "line": 2532
         },
         {
           "file": "style.css",
@@ -32237,11 +32237,11 @@
       "selector": ".usageSpendNote",
       "label": "Usage Spend Note",
       "file": "claudeSheet.js",
-      "line": 2476,
+      "line": 2504,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2476
+          "line": 2504
         },
         {
           "file": "style.css",
@@ -32253,11 +32253,11 @@
       "selector": ".usageSpendPct",
       "label": "Usage Spend Pct",
       "file": "claudeSheet.js",
-      "line": 2470,
+      "line": 2498,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2470
+          "line": 2498
         },
         {
           "file": "style.css",
@@ -32269,11 +32269,11 @@
       "selector": ".usageSpendProviderBar",
       "label": "Usage Spend Provider Bar",
       "file": "claudeSheet.js",
-      "line": 2164,
+      "line": 2192,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2164
+          "line": 2192
         },
         {
           "file": "style.css",
@@ -32285,11 +32285,11 @@
       "selector": ".usageSpendProviderDot",
       "label": "Usage Spend Provider Dot",
       "file": "claudeSheet.js",
-      "line": 2180,
+      "line": 2208,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2180
+          "line": 2208
         },
         {
           "file": "style.css",
@@ -32301,11 +32301,11 @@
       "selector": ".usageSpendProviderLegend",
       "label": "Usage Spend Provider Legend",
       "file": "claudeSheet.js",
-      "line": 2166,
+      "line": 2194,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2166
+          "line": 2194
         },
         {
           "file": "style.css",
@@ -32317,11 +32317,11 @@
       "selector": ".usageSpendProviderLegendItem",
       "label": "Usage Spend Provider Legend Item",
       "file": "claudeSheet.js",
-      "line": 2178,
+      "line": 2206,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2178
+          "line": 2206
         },
         {
           "file": "style.css",
@@ -32333,11 +32333,11 @@
       "selector": ".usageSpendProviderLegendText",
       "label": "Usage Spend Provider Legend Text",
       "file": "claudeSheet.js",
-      "line": 2182,
+      "line": 2210,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2182
+          "line": 2210
         },
         {
           "file": "style.css",
@@ -32349,11 +32349,11 @@
       "selector": ".usageSpendProviderSeg",
       "label": "Usage Spend Provider Seg",
       "file": "claudeSheet.js",
-      "line": 2173,
+      "line": 2201,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2173
+          "line": 2201
         },
         {
           "file": "style.css",
@@ -32365,11 +32365,11 @@
       "selector": ".usageSpendRatio",
       "label": "Usage Spend Ratio",
       "file": "claudeSheet.js",
-      "line": 2294,
+      "line": 2322,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2294
+          "line": 2322
         },
         {
           "file": "style.css",
@@ -32381,11 +32381,11 @@
       "selector": ".usageSpendRatioLabel",
       "label": "Usage Spend Ratio Label",
       "file": "claudeSheet.js",
-      "line": 2299,
+      "line": 2327,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2299
+          "line": 2327
         },
         {
           "file": "style.css",
@@ -32397,11 +32397,11 @@
       "selector": ".usageSpendRatioSub",
       "label": "Usage Spend Ratio Sub",
       "file": "claudeSheet.js",
-      "line": 2302,
+      "line": 2330,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2302
+          "line": 2330
         },
         {
           "file": "style.css",
@@ -32413,11 +32413,11 @@
       "selector": ".usageSpendRatioValue",
       "label": "Usage Spend Ratio Value",
       "file": "claudeSheet.js",
-      "line": 2296,
+      "line": 2324,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2296
+          "line": 2324
         },
         {
           "file": "style.css",
@@ -32429,11 +32429,11 @@
       "selector": ".usageSpendRatios",
       "label": "Usage Spend Ratios",
       "file": "claudeSheet.js",
-      "line": 2290,
+      "line": 2318,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2290
+          "line": 2318
         },
         {
           "file": "style.css",
@@ -32445,11 +32445,11 @@
       "selector": ".usageSpendRatiosCaveat",
       "label": "Usage Spend Ratios Caveat",
       "file": "claudeSheet.js",
-      "line": 2315,
+      "line": 2343,
       "files": [
         {
           "file": "claudeSheet.js",
-          "line": 2315
+          "line": 2343
         },
         {
           "file": "style.css",
@@ -32509,11 +32509,11 @@
       "selector": ".viewPill",
       "label": "View Pill",
       "file": "main.js",
-      "line": 1053,
+      "line": 1062,
       "files": [
         {
           "file": "main.js",
-          "line": 1053
+          "line": 1062
         },
         {
           "file": "style.css",
@@ -32645,7 +32645,7 @@
         },
         {
           "file": "style.css",
-          "line": 23541
+          "line": 23498
         }
       ]
     },
@@ -32661,7 +32661,7 @@
         },
         {
           "file": "style.css",
-          "line": 23563
+          "line": 23520
         }
       ]
     },
@@ -32677,7 +32677,7 @@
         },
         {
           "file": "style.css",
-          "line": 23557
+          "line": 23514
         }
       ]
     },
@@ -32693,7 +32693,7 @@
         },
         {
           "file": "style.css",
-          "line": 23549
+          "line": 23506
         }
       ]
     },
@@ -32709,7 +32709,7 @@
         },
         {
           "file": "style.css",
-          "line": 23511
+          "line": 23468
         }
       ]
     },
@@ -32725,7 +32725,7 @@
         },
         {
           "file": "style.css",
-          "line": 23575
+          "line": 23532
         }
       ]
     },
@@ -32741,7 +32741,7 @@
         },
         {
           "file": "style.css",
-          "line": 23459
+          "line": 23416
         }
       ]
     },
@@ -32757,7 +32757,7 @@
         },
         {
           "file": "style.css",
-          "line": 23499
+          "line": 23456
         }
       ]
     },
@@ -32773,7 +32773,7 @@
         },
         {
           "file": "style.css",
-          "line": 23534
+          "line": 23491
         }
       ]
     },
@@ -32789,7 +32789,7 @@
         },
         {
           "file": "style.css",
-          "line": 23491
+          "line": 23448
         }
       ]
     },
@@ -32805,7 +32805,7 @@
         },
         {
           "file": "style.css",
-          "line": 23483
+          "line": 23440
         }
       ]
     },
@@ -32998,7 +32998,7 @@
     },
     {
       "path": "claudeSheet.js",
-      "lines": 7533,
+      "lines": 7560,
       "imports": [
         "agentQueueStore.js",
         "assignmentCoverage.js",
@@ -33315,7 +33315,7 @@
     },
     {
       "path": "main.js",
-      "lines": 4356,
+      "lines": 4365,
       "imports": [
         "aboutVersionCue.js",
         "accessMode.js",
@@ -33545,7 +33545,7 @@
     },
     {
       "path": "prefs.js",
-      "lines": 959,
+      "lines": 958,
       "imports": [
         "accessMode.js",
         "storage.js"
