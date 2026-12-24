@@ -112,9 +112,9 @@ export function setShippedMarkerRefresher(fn) {
 // inject.js at module load (same setter idiom, and for the same TDZ-avoidance
 // reason, as setShippedMarkerRefresher above — the store must not statically
 // import inject.js). The bundle carries `pollRunStatus`, `fetchRunResult`,
-// `resolveEntryByMarker`, `findTargetById`, `refreshShippedMarkersForProject`, and
-// `resolveEntryRunState`. Null until inject registers, so the reconciler degrades
-// to a no-op before then (and under a stub that never registers).
+// `fetchActiveRuns`, `resolveEntryByMarker`, `findTargetById`,
+// `refreshShippedMarkersForProject`, and `resolveEntryRunState`. Null until inject
+// registers, so the reconciler is a no-op before then (and under a bare stub).
 let _reconcilerDeps = null;
 export function setDispatchReconcilerDeps(deps) {
     _reconcilerDeps = (deps && typeof deps === 'object') ? deps : null;
@@ -555,6 +555,12 @@ const _rowGaveUp = new Set();
 // one path (a poll tick) must not be settled again by another (a concurrent
 // backlog pass, or the board's mount kick), so both consult this set.
 const _settleInFlight = new Set();
+// correlation_id → ms GitHub created the run. A row patched for a new run keeps
+// its old `created_at`, so this is the only shared record of when it started.
+const _runStartedAt = new Map();
+// correlation_ids already looked up, whatever the answer. Never pruned: it is
+// what holds the lookup to one call per run per page load.
+const _runStartAsked = new Set();
 
 // Every in-flight (dispatched/running) row across ALL projects, read from the
 // all-projects cache so a run finishing for a project the user is not looking at
@@ -576,6 +582,7 @@ export function getInFlightRuns() {
             projectName: idToName[row.project_id] || '',
             state: row.state,
             createdAt: Date.parse(row.created_at) || 0,
+            startedAt: _runStartedAt.get(row.correlation_id) ?? null,
             correlationId: row.correlation_id || null,
             todoId: row.todo_id || null,
             draft: row.draft || '',
@@ -747,6 +754,26 @@ function reconcileShipped(row, runId) {
     }).then(refreshQueueAndNotify);
 }
 
+// Learn when GitHub started a live run, once per run. The probe reports only the
+// repo's newest run, so any other run is left without a start. Fire-and-forget:
+// the caller never waits on it and no failure reaches it.
+function learnRunStart(correlationId, runId, target) {
+    if (!correlationId || runId == null || _runStartAsked.has(correlationId)) return;
+    if (typeof _reconcilerDeps.fetchActiveRuns !== 'function') return;
+    _runStartAsked.add(correlationId);
+    const fetchActiveRuns = _reconcilerDeps.fetchActiveRuns;
+    Promise.resolve().then(function () {
+        return fetchActiveRuns(target);
+    }).then(function (res) {
+        const newest = res && res.ok !== false && res.newest;
+        if (!newest || String(newest.run_id) !== String(runId)) return;
+        const startedAt = Date.parse(newest.created_at);
+        if (Number.isNaN(startedAt)) return;
+        _runStartedAt.set(correlationId, startedAt);
+        notifyQueueChange();
+    }).catch(function () { /* the row's created_at stands in */ });
+}
+
 // One poll tick for a single dispatched row. Mirrors the board's pollDispatchOnce:
 // completed+success reconciles success against the checkbox proof; a recognized
 // failure conclusion flips to failed with the closing summary; any other completed
@@ -785,6 +812,7 @@ export function reconcileDispatchRow(row) {
             // forward so a healthy long build never ages out. The window only trips
             // after RECONCILE_GIVE_UP_MS with no alive signal.
             _rowStartedAt.set(rowId, Date.now());
+            learnRunStart(row.correlation_id, res.runId, target);
             const desired = res.status === 'queued' ? 'dispatched' : 'running';
             if (row.state !== desired) {
                 return listLogic.setAgentRunState(rowId, { state: desired }).then(refreshQueueAndNotify);
@@ -865,6 +893,14 @@ export function evaluateReconciler(rowsOverride) {
     Array.from(_rowGaveUp).forEach(function (id) {
         if (!liveIds.has(id)) _rowGaveUp.delete(id);
     });
+    // A failed fetch reads as an empty table, and a start dropped here is never
+    // asked for again, so an empty cache prunes nothing.
+    if (getAllQueueRows().length) {
+        const liveRuns = new Set(inFlight.map(function (r) { return r && r.correlation_id; }));
+        Array.from(_runStartedAt.keys()).forEach(function (correlationId) {
+            if (!liveRuns.has(correlationId)) _runStartedAt.delete(correlationId);
+        });
+    }
     const pollable = inFlight.some(function (r) {
         return r && r.correlation_id && r.entry_id && !_rowGaveUp.has(r.id);
     });
@@ -914,6 +950,8 @@ export function stopDispatchReconciler() {
     _rowStartedAt.clear();
     _rowGaveUp.clear();
     _settleInFlight.clear();
+    _runStartedAt.clear();
+    _runStartAsked.clear();
 }
 
 // ── TRIAGE-SWEEP & DERIVE RUN TRACKERS ────────────────────────────────

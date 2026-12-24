@@ -35,6 +35,8 @@ import {
     evaluateReconciler,
     isReconcilePollerActive,
     loadAllQueueRows,
+    getInFlightRuns,
+    onQueueChange,
     stopDispatchReconciler,
 } from '../src/agentQueueStore.js';
 
@@ -296,6 +298,104 @@ describe('evaluateReconciler — the interval follows what is in flight', () => 
     it('does not arm the poller for a row missing its dispatch ids', () => {
         evaluateReconciler([{ id: 'r1', state: 'dispatched' }]);
         expect(isReconcilePollerActive()).toBe(false);
+    });
+});
+
+describe('reconcileDispatchRow — the run\'s real start', () => {
+    const STARTED = '2026-12-24T12:00:00Z';
+    const TARGET = { id: 'tg', repo: 'me/app', file_path: 'TODO.md' };
+    let row;
+    let notified;
+    let unsubscribe;
+
+    const flush = () => new Promise((r) => setTimeout(r, 0));
+    const startedAt = () => getInFlightRuns()[0].startedAt;
+
+    beforeEach(async () => {
+        listLogic.addProject('Alpha');
+        vi.spyOn(listLogic, 'getProjectTargetId').mockReturnValue('tg');
+        row = {
+            id: 'r1', project_id: listLogic.getProjectId('Alpha'), state: 'running',
+            entry_id: 'e1', correlation_id: 'c1', created_at: '2026-12-24T09:00:00Z',
+        };
+        mockDb.rows = [row];
+        await loadAllQueueRows();
+        deps.findTargetById.mockReturnValue(TARGET);
+        deps.pollRunStatus.mockResolvedValue({ ok: true, found: true, status: 'in_progress', runId: 7 });
+        deps.fetchActiveRuns = vi.fn(() => Promise.resolve({
+            ok: true, active: true, count: 1, newest: { run_id: 7, created_at: STARTED },
+        }));
+        notified = vi.fn();
+        unsubscribe = onQueueChange(notified);
+    });
+
+    afterEach(() => unsubscribe());
+
+    it('asks for the start once per run and tells the listeners', async () => {
+        await reconcileDispatchRow(row);
+        await flush();
+        expect(deps.fetchActiveRuns).toHaveBeenCalledWith(TARGET);
+        expect(startedAt()).toBe(Date.parse(STARTED));
+        expect(notified).toHaveBeenCalledTimes(1);
+
+        await reconcileDispatchRow(row);
+        await flush();
+        expect(deps.fetchActiveRuns).toHaveBeenCalledTimes(1);
+        expect(notified).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks again for the row\'s next run', async () => {
+        await reconcileDispatchRow(row);
+        await reconcileDispatchRow({ ...row, correlation_id: 'c2' });
+        await flush();
+        expect(deps.fetchActiveRuns).toHaveBeenCalledTimes(2);
+    });
+
+    it('ignores a newest run that is not this one, and does not ask again', async () => {
+        deps.fetchActiveRuns.mockResolvedValue({ ok: true, active: true, count: 2, newest: { run_id: 8, created_at: STARTED } });
+        await reconcileDispatchRow(row);
+        await flush();
+        await reconcileDispatchRow(row);
+        await flush();
+        expect(startedAt()).toBeNull();
+        expect(notified).not.toHaveBeenCalled();
+        expect(deps.fetchActiveRuns).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ['an ok:false reply', () => Promise.resolve({ ok: false, reason: 'offline' })],
+        ['a rejected call', () => Promise.reject(new Error('boom'))],
+        ['a call that throws', () => { throw new Error('boom'); }],
+        ['a start that does not parse', () => Promise.resolve({ ok: true, newest: { run_id: 7, created_at: '' } })],
+    ])('leaves the run as it was after %s', async (_name, reply) => {
+        deps.fetchActiveRuns.mockImplementation(reply);
+        await reconcileDispatchRow({ ...row, state: 'dispatched' });
+        await flush();
+        expect(findCall('r1', 'running')).toBeTruthy();
+        expect(startedAt()).toBeNull();
+        await reconcileDispatchRow(row);
+        await flush();
+        expect(deps.fetchActiveRuns).toHaveBeenCalledTimes(1);
+    });
+
+    it('never holds the reconcile up', async () => {
+        deps.fetchActiveRuns.mockReturnValue(new Promise(() => {}));
+        await reconcileDispatchRow({ ...row, state: 'dispatched' });
+        expect(findCall('r1', 'running')).toBeTruthy();
+    });
+
+    it('does not ask until the poll says the run is alive and names it', async () => {
+        for (const res of [
+            { ok: false },
+            { ok: true, found: false },
+            { ok: true, found: true, status: 'completed', conclusion: 'neutral', runId: 7 },
+            { ok: true, found: true, status: 'in_progress' },
+        ]) {
+            deps.pollRunStatus.mockResolvedValue(res);
+            await reconcileDispatchRow(row);
+        }
+        await flush();
+        expect(deps.fetchActiveRuns).not.toHaveBeenCalled();
     });
 });
 

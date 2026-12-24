@@ -467,7 +467,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/viewSwitcher.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/viewSwitcherRovingArrowNav.test.js`, `toDoList_main/tests/pipelineBarWiring.test.js`
   <!-- id: 9c0e892c-521a-4806-91ef-87f64d139595 -->
 
-- [ ] **[LOW]** Count the running banner's time from the run's real start on every device
+- [x] **[LOW]** Count the running banner's time from the run's real start on every device — Completed: 2026-12-24
   - Type: bug
   - Description: The phone's running banner counts from `readActiveRun(project).dispatchedAt` on the device that started the run, and from the queue row's `created_at` everywhere else and after that local record expires. `created_at` is the dispatch time only when the row was inserted at dispatch (`insertDispatchedRun`, a first run from the run deck or "Run this entry"). When the todo already had a queue row, the row is patched instead (`recordEntryRunOnQueue` in `todoMdViewer.js`, `dispatchDraft` in `dispatchDraft.js`): a second run of the same entry, or a task that was triaged or drafted before it was dispatched. Then the time reads too long, and once `created_at` is more than 90 minutes old the banner's cutoff hides a run that is still going. `agent_queue` has no dispatch-time column the app writes, and adding one is a database change outside a run. GitHub's own start time is already reachable: the Worker's `active_runs` reply carries `newest.run_id` and `newest.created_at`, and the dispatch reconciler's status poll already returns the run's `runId`. Use those.
     - Behavior:

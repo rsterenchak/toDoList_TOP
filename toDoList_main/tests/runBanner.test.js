@@ -26,6 +26,7 @@ function run(over) {
         projectName: 'Alpha',
         state: 'running',
         createdAt: NOW - 4 * MINUTE,
+        startedAt: null,
         correlationId: 'c1',
         todoId: 't1',
         draft: 'Fix the header',
@@ -147,6 +148,32 @@ describe('what the banner says', () => {
         expect(time(b)).toBe('2m');
         writeActiveRun('Alpha', { correlationId: 'other', dispatchedAt: NOW - 2 * MINUTE });
         expect(time(b)).toBe('1h 00m');
+    });
+
+    it('counts from the run\'s real start when this device did not start it', () => {
+        runs = [run({ createdAt: NOW - 60 * MINUTE, startedAt: NOW - 5 * MINUTE })];
+        writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: NOW - 2 * MINUTE });
+        const b = mount();
+        expect(time(b)).toBe('2m');
+        clearActiveRun('Alpha');
+        expect(time(b)).toBe('5m');
+        runs = [run({ createdAt: NOW - 60 * MINUTE, startedAt: null })];
+        b.refresh();
+        expect(time(b)).toBe('1h 00m');
+    });
+
+    it('shows an old row whose run started recently, and orders by that start', () => {
+        runs = [run({ createdAt: NOW - 180 * MINUTE })];
+        const b = mount();
+        expect(showing(b)).toBe(false);
+        const restarted = run({ createdAt: NOW - 180 * MINUTE, startedAt: NOW - 4 * MINUTE });
+        runs = [restarted];
+        queueListener();
+        expect(showing(b)).toBe(true);
+        expect(time(b)).toBe('4m');
+        runs = [restarted, run({ id: 'q2', projectName: 'Beta', createdAt: NOW - 10 * MINUTE })];
+        b.refresh();
+        expect(text(b)).toBe('2 running · Beta 10m · Alpha 4m');
     });
 
     it('keeps the time out of its accessible name and is no live region', () => {
