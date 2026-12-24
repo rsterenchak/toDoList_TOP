@@ -7,7 +7,7 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-23',
         added: [
-            'If a run starts but its record can\'t be saved, a message now says that its screenshots won\'t show in the Runs tab, and why.',
+            'Starting a run from the run deck now shows a live countdown: the seconds tick down and an amber bar drains along the bottom of the message until the run starts or you press UNDO.',
         ],
         fixed: [
             'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',

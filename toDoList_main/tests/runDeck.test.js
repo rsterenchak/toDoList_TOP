@@ -319,6 +319,104 @@ describe('running an entry', () => {
     });
 });
 
+describe('the countdown toast', () => {
+    const label = () => $('.undoToastLabel').textContent;
+    const LEAVE_MS = 220; // the outgoing card's own timer, which outlives the toast
+
+    it('steps the number once a second, never shows 0, and dispatches once at 5000 ms', async () => {
+        openRunDeck(items('a'));
+        press('ArrowRight');
+        expect(label()).toBe('Run starts in 5s: a');
+        await vi.advanceTimersByTimeAsync(999);
+        expect(label()).toBe('Run starts in 5s: a');
+        for (const n of [4, 3, 2, 1]) {
+            await vi.advanceTimersByTimeAsync(n === 4 ? 1 : 1000);
+            expect(label()).toBe('Run starts in ' + n + 's: a');
+        }
+        await vi.advanceTimersByTimeAsync(999);
+        expect(label()).toBe('Run starts in 1s: a');
+        expect(h.dispatch).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+        expect($('#undoToast')).toBe(null);
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(20000);
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads the seconds from the clock, so a late tick catches up', async () => {
+        openRunDeck(items('a'));
+        press('ArrowRight');
+        vi.setSystemTime(Date.now() + 1500); // the tab slept: the clock moved, the timers did not
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(label()).toBe('Run starts in 3s: a');
+        await vi.advanceTimersByTimeAsync(500);
+        expect(label()).toBe('Run starts in 2s: a');
+    });
+
+    it('drains one bar over the countdown, a fifth per tick when it cannot slide', async () => {
+        openRunDeck(items('a'));
+        press('ArrowRight');
+        expect(document.querySelectorAll('#undoToast .undoToastBar')).toHaveLength(1);
+        const bar = $('.undoToastBar');
+        expect(bar.style.animationDuration).toBe('5000ms');
+        expect(bar.style.width).toBe('100%');
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(bar.style.width).toBe('80%');
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(bar.style.width).toBe('20%');
+    });
+
+    it('tells screen readers the start once and hides the ticking label from them', async () => {
+        openRunDeck(items('a'));
+        press('ArrowRight');
+        expect($('.undoToastLabel').getAttribute('aria-hidden')).toBe('true');
+        expect($('.undoToastSpoken').textContent).toBe('Run starts in 5 seconds: a');
+        await vi.advanceTimersByTimeAsync(2000);
+        expect($('.undoToastSpoken').textContent).toBe('Run starts in 5 seconds: a');
+    });
+
+    it.each([
+        ['UNDO', () => $('.undoToastButton').click()],
+        ['Escape', () => press('Escape')],
+    ])('%s stops the ticker and takes the bar away', async (_, stop) => {
+        openRunDeck(items('a', 'b'));
+        press('ArrowRight');
+        await vi.advanceTimersByTimeAsync(LEAVE_MS);
+        expect(vi.getTimerCount()).toBeGreaterThan(0);
+        stop();
+        expect($('.undoToastBar')).toBe(null);
+        await vi.advanceTimersByTimeAsync(0); // jsdom queues one timer when focus moves
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('a replacing toast stops the ticker and shows no countdown of its own', async () => {
+        const { showUndoToast } = await import('../src/undoToast.js');
+        openRunDeck(items('a'));
+        press('ArrowRight');
+        await vi.advanceTimersByTimeAsync(LEAVE_MS);
+        const ticking = $('.undoToastLabel');
+        showUndoToast({ label: 'Deleted something' });
+        expect($('.undoToastBar')).toBe(null);
+        expect(vi.getTimerCount()).toBe(2); // the deck's dispatch and the new toast's own timer
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(label()).toBe('Deleted something');
+        expect(ticking.textContent).toBe('Run starts in 5s: a');
+    });
+
+    it('a plain toast has no number, bar or hidden line and still lasts five seconds', async () => {
+        const { showUndoToast } = await import('../src/undoToast.js');
+        const toast = showUndoToast({ label: 'Deleted something' });
+        expect(toast.className).toBe('');
+        expect([...toast.children].map((n) => n.className)).toEqual(['undoToastLabel', 'undoToastButton']);
+        expect(toast.textContent).toBe('Deleted somethingUNDO');
+        expect($('.undoToastLabel').hasAttribute('aria-hidden')).toBe(false);
+        await vi.advanceTimersByTimeAsync(4999);
+        expect(toast.isConnected).toBe(true);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(toast.isConnected).toBe(false);
+    });
+});
+
 describe('refresh on open', () => {
     it('forces a marker read and drops cards that are no longer draft', async () => {
         h.phases = { 'e-a': 'accept' };

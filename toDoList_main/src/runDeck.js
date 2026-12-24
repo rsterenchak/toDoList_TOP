@@ -359,8 +359,11 @@ export function openRunDeck(items) {
         mine.timer = setTimeout(function () { dispatchPending(mine); }, COUNTDOWN_MS);
         pending = mine;
         advance('right');
+        const entryTitle = parseDeckCard(item).title || 'Untitled entry';
         showUndoToast({
-            label: 'Run starts in 5s: ' + (parseDeckCard(item).title || 'Untitled entry'),
+            countdownMs: COUNTDOWN_MS,
+            label: function (secondsLeft) { return 'Run starts in ' + secondsLeft + 's: ' + entryTitle; },
+            spokenLabel: 'Run starts in ' + (COUNTDOWN_MS / 1000) + ' seconds: ' + entryTitle,
             onUndo: function () {
                 if (pending !== mine) return;
                 cancelCountdown();

@@ -25459,6 +25459,37 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
   background: var(--bg-hover, rgba(255, 255, 255, 0.05));
   outline: none;
 }
+/* Countdown variant (the run deck's "Run starts in 5s"). undoToast.js sets the
+   drain's length and, for reduced motion, the bar's width on each tick. */
+#undoToast.undoToast--countdown {
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.undoToastBar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: #ffbd5e;
+  pointer-events: none;
+  animation: undoToastDrain linear forwards;
+}
+@keyframes undoToastDrain {
+  from { width: 100%; }
+  to   { width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .undoToastBar { animation: none; }
+}
+/* Read by screen readers, never seen. */
+#undoToast .undoToastSpoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 @media (max-width: 1023px) {
   #undoToast {
     bottom: calc(64px + var(--mobile-bottom-inset, 0px));
