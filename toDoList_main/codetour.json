@@ -6254,7 +6254,7 @@
             "if (scope.repo !== activeChatRepo) swapChatWorkspace(scope.repo);"
           ],
           "title": "Other-repo attachments stop it here.",
-          "why": "Otherwise the chat switches to the chapter's repo, so that attached chips are never dropped silently [src: claudeSheet.js:617]."
+          "why": "Otherwise the chat switches to the chapter's repo, so that attached chips are never dropped silently [src: claudeSheet.js:625]."
         },
         {
           "file": "claudeSheet.js",

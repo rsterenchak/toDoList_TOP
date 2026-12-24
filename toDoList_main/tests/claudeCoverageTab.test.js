@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 // RUNS. It appears only when the active project's assignment.md classifies as
 // unfilled or filled (never for absent, and never before the read resolves),
 // renders the assignment title + edit action + coverage summary + breakdown
-// action, recomputes on a queue change, and falls back to CHAT when a project
+// action, recomputes on a queue change, and falls back to the saved tab when a project
 // without an assignment becomes active. These tests drive the real claudeSheet +
 // assignmentCoverage + agentQueueStore modules with a mocked inject.js (so the
 // assignment read is deterministic) and a stub Supabase client.
@@ -313,16 +313,21 @@ describe('COVERAGE tab — content', () => {
 });
 
 describe('COVERAGE tab — selected-tab fallback', () => {
-    it('falls back to CHAT when switching to a project without an assignment', async () => {
+    it.each([[null, 'runs'], ['chat', 'chat']])('with %s saved, falls back to %s when switching to a project without an assignment', async (saved, landing) => {
+        if (saved) localStorage.setItem('todoapp_assistantTab', saved);
+        else localStorage.removeItem('todoapp_assistantTab');
         const filled = freshProject();
         await switchTo(filled, { ok: true, content: FILLED_WITH_ASPECTS });
         coverageTab().click();
+        // COVERAGE only exists on some projects, so picking it saves nothing.
+        expect(localStorage.getItem('todoapp_assistantTab')).toBe(saved);
         expect(document.querySelector('#claudeSheet').getAttribute('data-tab')).toBe('coverage');
 
         const absent = freshProject();
         await switchTo(absent, { ok: false, reason: 'Not found' });
         expect(coverageTab().hidden).toBe(true);
-        expect(document.querySelector('#claudeSheet').getAttribute('data-tab')).toBe('chat');
+        expect(document.querySelector('#claudeSheet').getAttribute('data-tab')).toBe(landing);
         expect(coverageView().hidden).toBe(true);
+        localStorage.removeItem('todoapp_assistantTab');
     });
 });

@@ -25,6 +25,7 @@ export const PHASE_FILTER_KEY = 'todoapp_phaseFilter';
 export const BLOCKED_FILTER_KEY = 'todoapp_blockedFilter';
 export const TASK_SORT_KEY = 'todoapp_taskSort';
 export const CHAT_PANE_COLLAPSED_KEY = 'todoapp_chatPaneCollapsed';
+export const ASSISTANT_TAB_KEY = 'todoapp_assistantTab';
 export const TODO_MD_SHOW_COMPLETED_KEY = 'todoapp_todoMdShowCompleted';
 export const STRUCTURE_LENS_KEY = 'todoapp_structureLens';
 export const COLLAPSED_FOLDERS_KEY = 'todoapp_collapsedFolders';
@@ -292,6 +293,24 @@ export function isChatPaneCollapsed() {
 export function setChatPaneCollapsed(collapsed) {
     try {
         localStorage.setItem(CHAT_PANE_COLLAPSED_KEY, collapsed ? 'true' : 'false');
+    } catch (e) { /* ignore quota/private-mode */ }
+}
+
+// ── assistant tab (Runs vs. Chat) ──
+// The assistant surface reopens on the tab the user last picked. Default is
+// 'runs'; a missing or unknown value reads as 'runs' too. COVERAGE is never
+// stored, because that tab only exists on some projects.
+export function getAssistantTab() {
+    try {
+        return localStorage.getItem(ASSISTANT_TAB_KEY) === 'chat' ? 'chat' : 'runs';
+    } catch (e) {
+        return 'runs';
+    }
+}
+
+export function setAssistantTab(tab) {
+    try {
+        localStorage.setItem(ASSISTANT_TAB_KEY, tab === 'chat' ? 'chat' : 'runs');
     } catch (e) { /* ignore quota/private-mode */ }
 }
 

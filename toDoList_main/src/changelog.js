@@ -9,12 +9,14 @@ export const changelog = [
         added: [
             'Onyx, a pure black theme with neutral greys and a blue accent, is a new theme you can pick in Settings, and the violet Void theme is the default again.',
         ],
+        changed: [
+            'The assistant opens on Runs, now its first tab, and after that on whichever of Runs or Chat you last picked.',
+        ],
     },
     {
         version: '1.1',
         date: '2026-12-23',
         fixed: [
-            'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',
             'On desktop, the arrow keys work across the whole task filter row again: ← and → step through the filter pills, Accept all, the run deck button and Sort, ↑ goes to the view tabs and ↓ goes into the task list.',
             'On phones, Accept all is now a short "✓ N" button and the task filter row fits the screen, so Sort is no longer cut off at the right edge.',
             'Runs started from the run deck, an entry\'s "Run this entry" button or the prompt after an inject now show their screenshots in the Runs tab, and the task shows Running, or Stuck with a Retry, on every device.',

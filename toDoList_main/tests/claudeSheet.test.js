@@ -94,13 +94,14 @@ function read(relative) {
 
 // The Claude assistant SHELL: a `⋯` launcher (replacing the old help `?` FAB)
 // that opens a bottom sheet on mobile and a docked right-hand panel on wider
-// viewports, with a CHAT | RUNS toggle, an inert Chat composer, and a Runs
+// viewports, with a RUNS | CHAT toggle, an inert Chat composer, and a Runs
 // empty state with a "+ New" affordance. No chat / inject / run logic yet.
 describe('Claude sheet shell + launcher', () => {
     let handles;
 
     beforeEach(() => {
         document.body.innerHTML = '';
+        localStorage.removeItem('todoapp_assistantTab');
         handles = mountClaudeSheet(document.body);
     });
 
@@ -192,18 +193,26 @@ describe('Claude sheet shell + launcher', () => {
         expect(isClaudeSheetOpen()).toBe(false);
     });
 
-    it('renders a CHAT | RUNS segmented toggle defaulting to CHAT', () => {
+    it('renders a RUNS | CHAT segmented toggle defaulting to RUNS', () => {
         const chatTab = document.getElementById('claudeTabChat');
         const runsTab = document.getElementById('claudeTabRuns');
         expect(chatTab.textContent).toBe('CHAT');
         expect(runsTab.textContent).toBe('RUNS');
-        expect(chatTab.getAttribute('aria-selected')).toBe('true');
-        expect(runsTab.getAttribute('aria-selected')).toBe('false');
-        expect(document.getElementById('claudeChatView').hidden).toBe(false);
-        expect(document.getElementById('claudeRunsView').hidden).toBe(true);
+        // RUNS leads: first in the group, selected, its view on screen.
+        expect(Array.from(chatTab.parentElement.children)).toEqual([runsTab, chatTab]);
+        expect(document.getElementById('claudeSheet').getAttribute('data-tab')).toBe('runs');
+        expect(chatTab.getAttribute('aria-selected')).toBe('false');
+        expect(runsTab.getAttribute('aria-selected')).toBe('true');
+        expect(document.getElementById('claudeChatView').hidden).toBe(true);
+        expect(document.getElementById('claudeRunsView').hidden).toBe(false);
     });
 
-    it('switches views when the RUNS tab is selected', () => {
+    it('switches views when a tab is selected', () => {
+        document.getElementById('claudeTabChat').click();
+        expect(document.getElementById('claudeSheet').getAttribute('data-tab')).toBe('chat');
+        expect(document.getElementById('claudeTabChat').getAttribute('aria-selected')).toBe('true');
+        expect(document.getElementById('claudeChatView').hidden).toBe(false);
+        expect(document.getElementById('claudeRunsView').hidden).toBe(true);
         document.getElementById('claudeTabRuns').click();
         expect(document.getElementById('claudeSheet').getAttribute('data-tab')).toBe('runs');
         expect(document.getElementById('claudeTabRuns').getAttribute('aria-selected')).toBe('true');
@@ -214,7 +223,7 @@ describe('Claude sheet shell + launcher', () => {
     it('shows the Runs empty state and a "+ New" affordance', () => {
         const empty = document.getElementById('claudeRunsEmpty');
         const newBtn = document.getElementById('claudeRunsNew');
-        expect(empty.textContent).toBe('No runs yet — tap + New to start');
+        expect(empty.textContent).toBe('No runs yet. Entries you run show up here.');
         expect(newBtn.textContent).toBe('+ New');
     });
 
@@ -267,11 +276,107 @@ describe('Claude sheet shell + launcher', () => {
 
     it('hides the file-picker button on the Runs tab and restores it on Chat', () => {
         const attach = document.getElementById('claudeComposerAttach');
+        document.getElementById('claudeTabChat').click();
         expect(attach.hidden).toBe(false);
         document.getElementById('claudeTabRuns').click();
         expect(attach.hidden).toBe(true);
         document.getElementById('claudeTabChat').click();
         expect(attach.hidden).toBe(false);
+    });
+});
+
+// The assistant opens on the tab the user last picked: Runs until they pick
+// Chat. Only a click on RUNS or CHAT saves a pick — the app's own switches don't.
+describe('Claude sheet — saved tab', () => {
+    const TAB_KEY = 'todoapp_assistantTab';
+    const currentTab = () => document.getElementById('claudeSheet').getAttribute('data-tab');
+
+    function remount() {
+        document.body.innerHTML = '';
+        mountClaudeSheet(document.body);
+    }
+
+    beforeEach(() => {
+        localStorage.clear();
+        remount();
+    });
+
+    afterEach(() => {
+        localStorage.clear();
+        mountClaudeSheet(document.createElement('div'));
+    });
+
+    it('opens on Runs with nothing saved, and saves nothing by opening', () => {
+        expect(currentTab()).toBe('runs');
+        expect(document.getElementById('claudeRunsEmpty')).toBeTruthy();
+        expect(localStorage.getItem(TAB_KEY)).toBeNull();
+    });
+
+    it('opens on Runs for an unknown saved value', () => {
+        ['coverage', 'garbage', ''].forEach(function(value) {
+            localStorage.setItem(TAB_KEY, value);
+            remount();
+            expect(currentTab()).toBe('runs');
+        });
+    });
+
+    it('restores whichever tab was last clicked', () => {
+        document.getElementById('claudeTabChat').click();
+        remount();
+        expect(currentTab()).toBe('chat');
+        expect(document.getElementById('claudeTabChat').getAttribute('aria-selected')).toBe('true');
+        expect(document.getElementById('claudeChatView').hidden).toBe(false);
+        expect(document.getElementById('claudeRunsView').hidden).toBe(true);
+
+        document.getElementById('claudeTabRuns').click();
+        remount();
+        expect(currentTab()).toBe('runs');
+    });
+
+    it('lists stored runs on open from either tab', () => {
+        const stored = JSON.stringify([
+            { entryId: 'e1', correlationId: 'c1', title: 'Stored run', status: 'SHIPPED', dispatchedAt: 1 },
+        ]);
+        ['runs', 'chat'].forEach(function(tab) {
+            localStorage.setItem(TAB_KEY, tab);
+            localStorage.setItem('todoapp_claudeRuns', stored);
+            remount();
+            expect(document.querySelectorAll('.claudeRunRow').length).toBe(1);
+        });
+    });
+
+    it('opens Chat on the newest message when the thread was painted behind Runs', () => {
+        // A hidden log can't scroll, so the pin has to happen as Chat opens —
+        // and only once, or a return to Chat would lose the reader's place.
+        const surface = document.getElementById('claudeChatSurface');
+        const chatView = document.getElementById('claudeChatView');
+        let top = 0;
+        Object.defineProperty(surface, 'scrollHeight', { get: () => (chatView.hidden ? 0 : 900), configurable: true });
+        Object.defineProperty(surface, 'scrollTop', { get: () => top, set: (v) => { top = v; }, configurable: true });
+
+        document.getElementById('claudeTabChat').click();
+        expect(top).toBe(900);
+
+        top = 120;
+        document.getElementById('claudeTabRuns').click();
+        document.getElementById('claudeTabChat').click();
+        expect(top).toBe(120);
+    });
+
+    it('leaves the pick alone when the app itself switches to Chat', () => {
+        const switches = [
+            () => document.getElementById('claudeRunsNew').click(),
+            () => openChatWithSeed('seed text'),
+            () => insertReference('Task list', '#mainList'),
+            () => openClaudeSheet({ possessed: true }),
+        ];
+        switches.forEach(function(go) {
+            document.getElementById('claudeTabRuns').click();
+            go();
+            expect(currentTab()).toBe('chat');
+            expect(localStorage.getItem(TAB_KEY)).toBe('runs');
+        });
+        closeClaudeSheet();
     });
 });
 
@@ -935,6 +1040,7 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
     it('Ship it injects with an id marker, dispatches an entry run, and records it as QUEUED', async () => {
         await sendMessage('draft me an entry');
         const card = document.querySelector('.claudeDraftCard');
+        document.getElementById('claudeTabChat').click();
         card.querySelector('.claudeDraftInject').click();
         card.querySelector('.claudeDraftShip').click();
         await flush();
@@ -961,6 +1067,8 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
         // A QUEUED run record appears in the Runs tab and is persisted.
         const sheet = document.getElementById('claudeSheet');
         expect(sheet.getAttribute('data-tab')).toBe('runs');
+        // The ship lands on Runs, but it isn't the user's pick of tab.
+        expect(localStorage.getItem('todoapp_assistantTab')).toBe('chat');
         const row = document.querySelector('.claudeRunRow');
         expect(row).toBeTruthy();
         expect(row.querySelector('.claudeRunBadge').textContent).toBe('Queued');
@@ -2107,9 +2215,10 @@ describe('Claude sheet — chat → inject integration (end-to-end author path)'
     });
 
     it('walks mount → chat → draft → inject → ship → run record without a broken link', async () => {
-        // (1) Freshly mounted: the Chat tab is active and the composer is usable —
-        // the entry point for the whole flow.
+        // (1) Freshly mounted on Runs; the Chat tab is the entry point for the
+        // whole flow and its composer is usable.
         const sheet = document.getElementById('claudeSheet');
+        document.getElementById('claudeTabChat').click();
         expect(sheet.getAttribute('data-tab')).toBe('chat');
         const input = document.getElementById('claudeComposerInput');
         const send = document.getElementById('claudeComposerSend');
@@ -3745,6 +3854,7 @@ describe('Claude sheet — Clear chat control', () => {
     it('hides the New Chat button on the Runs tab via the chat view', () => {
         const btn = document.getElementById('claudeClearChat');
         const chatView = document.getElementById('claudeChatView');
+        document.getElementById('claudeTabChat').click();
         // The button is inside the chat view, so it's shown/hidden with the view
         // rather than through a per-tab gate on the button itself.
         expect(chatView.hidden).toBe(false);
@@ -5294,6 +5404,7 @@ describe('Claude sheet — image attachments (composer)', () => {
         await flush();
         const btn = document.getElementById('claudeComposerImage');
         const rail = document.getElementById('claudeImageRail');
+        document.getElementById('claudeTabChat').click();
         expect(btn.hidden).toBe(false);
         expect(rail.hidden).toBe(false);
         document.getElementById('claudeTabRuns').click();

@@ -299,7 +299,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 390x844 → /
   <!-- id: 3bbffc68-d523-455f-8db1-1b5d0154031a -->
 
-- [ ] **[MEDIUM]** Open the assistant on Runs and move Chat to its second tab
+- [x] **[MEDIUM]** Open the assistant on Runs and move Chat to its second tab — Completed: 2026-12-24
   - Type: feature
   - Description: The assistant surface (`#claudeSheetBody` in `claudeSheet.js`, shown in the 360px desktop pane and in the phone's slide-up sheet) is built with `data-tab="chat"` and CHAT as its first tab, and the active tab is not saved, so every load lands on Chat and the run list sits one tap behind it. The app is used as a pipeline far more than for chat, so lead with Runs: tab order RUNS then CHAT, Runs selected on a first load, and the tab the user last picked restored after that.
     - Behavior:

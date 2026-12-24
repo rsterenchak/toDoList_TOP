@@ -71,8 +71,9 @@ describe('D2 — desktop chat pane (content relocation)', () => {
     });
 
     it('preserves event handlers across a container move (tab toggle still works)', () => {
-        // Move to desktop, exercise the CHAT/RUNS toggle wired in buildSheet.
+        // Move to desktop, exercise the RUNS/CHAT toggle wired in buildSheet.
         setWidth(1280);
+        document.getElementById('claudeTabChat').click();
         document.getElementById('claudeTabRuns').click();
         expect(document.getElementById('claudeRunsView').hidden).toBe(false);
         expect(document.getElementById('claudeChatView').hidden).toBe(true);
