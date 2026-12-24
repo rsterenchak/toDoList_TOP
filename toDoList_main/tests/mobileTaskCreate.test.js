@@ -80,6 +80,8 @@ vi.mock('../src/dispatchDraft.js', () => ({
 
 import {
     attachMobileCreateChips,
+    createPasteChipTrigger,
+    isCreatePanelOpen,
     resetMobileCreateSession,
 } from '../src/mobileTaskCreate.js';
 
@@ -461,5 +463,64 @@ describe('quick-capture panel — review stage', () => {
         const second = extractTasksFromWorker.mock.calls[1];
         expect(second[0]).toBe('Side quests');
         expect(second[3]).toEqual(['ship the thing']);
+    });
+});
+
+
+// index.js holds automatic redraws back while a panel is open and draws the one
+// it owes on `createPanelClosed`, so both have to follow the panel exactly.
+describe('isCreatePanelOpen / createPanelClosed', () => {
+
+    let closed;
+    let openAtDispatch;
+    const onClosed = () => { closed++; openAtDispatch = isCreatePanelOpen(); };
+
+    beforeEach(() => {
+        closed = 0;
+        openAtDispatch = null;
+        document.addEventListener('createPanelClosed', onClosed);
+    });
+    afterEach(() => {
+        document.removeEventListener('createPanelClosed', onClosed);
+    });
+
+    it('follows the paste panel, with one event per close', () => {
+        const row = makeBlankRow();
+        const chip = createPasteChipTrigger(row, row.__item);
+        expect(isCreatePanelOpen()).toBe(false);
+
+        chip.click();
+        expect(isCreatePanelOpen()).toBe(true);
+        expect(closed).toBe(0);
+        document.querySelector('.pasteEntryCancel').click();
+        expect(isCreatePanelOpen()).toBe(false);
+        expect(closed).toBe(1);
+        // Announced after the panel is gone, not before.
+        expect(openAtDispatch).toBe(false);
+
+        chip.click();
+        chip.click();
+        expect(isCreatePanelOpen()).toBe(false);
+        expect(closed).toBe(2);
+    });
+
+    it('follows the capture panel, with one event per close', () => {
+        const { chip } = openPanelWith('two things');
+        expect(isCreatePanelOpen()).toBe(true);
+        expect(closed).toBe(0);
+        chip.click();
+        expect(isCreatePanelOpen()).toBe(false);
+        expect(closed).toBe(1);
+        expect(openAtDispatch).toBe(false);
+    });
+
+    it('a panel another path already removed reads as closed and announces nothing', () => {
+        const row = makeBlankRow();
+        createPasteChipTrigger(row, row.__item).click();
+        const cancel = document.querySelector('.pasteEntryCancel');
+        document.getElementById('pasteEntryPanel').remove();
+        expect(isCreatePanelOpen()).toBe(false);
+        cancel.click();
+        expect(closed).toBe(0);
     });
 });

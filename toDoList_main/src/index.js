@@ -32,6 +32,7 @@ import { initViewportSettle } from './viewportSettle.js';
 import { enforceAppLockIdle } from './appLock.js';
 import { initInjectTargets } from './inject.js';
 import { isScreenshotPickInFlight } from './entryScreenshot.js';
+import { isCreatePanelOpen } from './mobileTaskCreate.js';
 import Icon from './icon.png';
 import button from './addProj_button.svg';
 
@@ -500,9 +501,12 @@ function isEditableElementFocused() {
 // A screenshot pick backgrounds the page on a phone and moves focus off the
 // textarea, so the editable-focus guard alone would rebuild the list (and the
 // open description) under the native picker; entryScreenshot.js holds the flag.
+// A paste-entry or capture panel holds unsaved work with no field focused, so
+// it blocks the pull for as long as it is open.
 function rehydrateUnlessEditing() {
     if (isEditableElementFocused()) return;
     if (isScreenshotPickInFlight()) return;
+    if (isCreatePanelOpen()) return;
     try {
         listLogic.hydrateFromSupabase();
     } catch (_) { /* hydrate guards its own errors; belt-and-suspenders */ }
@@ -568,7 +572,8 @@ setInterval(rehydrateUnlessEditing, 5 * 60 * 1000);
 // appear or disappear. The row is already in memory, so this only redraws; a
 // Supabase read here could undo a local write still on its way up. One timer
 // covers a burst, so several rows from one push draw once. A redraw that lands
-// mid-edit is owed instead, and paid once focus has left the field.
+// mid-edit, or under an open paste-entry or capture panel, is owed instead, and
+// paid once focus has left the field or the panel has closed.
 const REMOTE_REDRAW_DELAY_MS = 250;
 let remoteRedrawTimer = null;
 let remoteRedrawOwed = false;
@@ -577,7 +582,8 @@ let remoteRedrawOwed = false;
 let pointerHeld = false;
 
 function redrawForRemoteChange() {
-    if (isEditableElementFocused() || isScreenshotPickInFlight() || pointerHeld) {
+    if (isEditableElementFocused() || isScreenshotPickInFlight()
+        || isCreatePanelOpen() || pointerHeld) {
         remoteRedrawOwed = true;
         return;
     }
@@ -586,7 +592,7 @@ function redrawForRemoteChange() {
 }
 
 // One tick later, so focus has settled on its next element and a click that is
-// ending has been delivered.
+// ending, or a commit that closed a panel, has finished.
 function payOwedRemoteRedraw() {
     if (!remoteRedrawOwed) return;
     setTimeout(function () {
@@ -603,6 +609,7 @@ document.addEventListener('listLogicRemoteChange', function () {
 });
 
 document.addEventListener('focusout', payOwedRemoteRedraw);
+document.addEventListener('createPanelClosed', payOwedRemoteRedraw);
 document.addEventListener('pointerdown', function () { pointerHeld = true; }, true);
 ['pointerup', 'pointercancel'].forEach(function (type) {
     document.addEventListener(type, function () {

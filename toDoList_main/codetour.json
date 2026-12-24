@@ -159,7 +159,7 @@
             "window.__clearBootWatchdog();"
           ],
           "title": "markAppBooted stands the watchdog down.",
-          "why": "It sets the success flag, resets the recovery count and clears the overlay, before any data is pulled [src: index.js:81]."
+          "why": "It sets the success flag, resets the recovery count and clears the overlay, before any data is pulled [src: index.js:82]."
         },
         {
           "file": "index.js",
@@ -181,7 +181,7 @@
             "return;"
           ],
           "title": "A throw in the render step is caught here.",
-          "why": "The shell is up but empty. It is reported, then returned, so the sync pipeline never runs [src: index.js:160]."
+          "why": "The shell is up but empty. It is reported, then returned, so the sync pipeline never runs [src: index.js:161]."
         },
         {
           "file": "index.js",
@@ -190,7 +190,7 @@
             "typeof window.__reportBootFailure === 'function'"
           ],
           "title": "reportBootFailure calls the page's hook.",
-          "why": "The watchdog already stood down, so this hands the failure back to its reload ladder [src: index.js:95]."
+          "why": "The watchdog already stood down, so this hands the failure back to its reload ladder [src: index.js:96]."
         },
         {
           "file": "index.js",
@@ -200,7 +200,7 @@
             "if (!rendered) reportBootFailure();"
           ],
           "title": "Only a failure before the paint escalates.",
-          "why": "A failed sync after the paint stays a warning; escalating it would reload-loop you through an outage [src: index.js:202]."
+          "why": "A failed sync after the paint stays a warning; escalating it would reload-loop you through an outage [src: index.js:203]."
         }
       ]
     },
@@ -266,7 +266,7 @@
             "bootWithoutSession();"
           ],
           "title": "A failed session probe goes to bootWithoutSession.",
-          "why": "If the probe itself fails, the sign-in gate renders, or an offline-mode device boots locally [src: index.js:286]."
+          "why": "If the probe itself fails, the sign-in gate renders, or an offline-mode device boots locally [src: index.js:287]."
         },
         {
           "file": "index.js",
@@ -308,7 +308,7 @@
             "wakeRecoverRealtime();"
           ],
           "title": "The online event re-syncs on reconnect.",
-          "why": "The cloud copy is pulled again and live updates are re-subscribed [src: index.js:532]."
+          "why": "The cloud copy is pulled again and live updates are re-subscribed [src: index.js:536]."
         }
       ]
     },
@@ -674,7 +674,7 @@
             "switchToAccountAndReload();"
           ],
           "title": "A session on an offline shell means a reload.",
-          "why": "The running page was built offline, and every surface must remount signed in [src: index.js:250]."
+          "why": "The running page was built offline, and every surface must remount signed in [src: index.js:251]."
         },
         {
           "file": "accessMode.js",
