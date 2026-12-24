@@ -19,8 +19,31 @@ describe('Void violets resolve through theme tokens', () => {
 
     it('defines --accent-strong and --accent-soft with the Void values in :root', () => {
         const root = block(':root');
-        expect(root).toMatch(/--accent-strong:\s*#6C5DF5;/i);
-        expect(root).toMatch(/--accent-soft:\s*#9D93EE;/i);
+        expect(root).toMatch(/--accent-strong:\s*#3270e0;/i);
+        expect(root).toMatch(/--accent-soft:\s*#8db9ff;/i);
+    });
+
+    it('paints :root pure black with the Onyx blue accent', () => {
+        const root = block(':root');
+        expect(root).toMatch(/--bg-base:\s*#000000;/i);
+        expect(root).toMatch(/--accent:\s*#4a88f2;/i);
+    });
+
+    it('lifts the phone rows with the neutral Onyx grey', () => {
+        const phone = css.match(/@media \(max-width: 1023px\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/);
+        expect(phone).not.toBeNull();
+        expect(phone[1]).toMatch(/--bg-row:\s*#111113;/i);
+    });
+
+    it('keeps the mockup preview tokens in step with :root', () => {
+        const source = readFileSync(resolve(here, '../src/mockupFlow.js'), 'utf8');
+        const preview = source.match(/const PREVIEW_TOKENS = \[([\s\S]*?)\n\];/)[1];
+        const root = block(':root');
+        for (const token of ['--bg-base', '--accent', '--text-primary']) {
+            const inRoot = root.match(new RegExp(token + ':\\s*([^;]+);'))[1];
+            const inPreview = preview.match(new RegExp("\\['" + token + "', '([^']+)'\\]"))[1];
+            expect(inPreview, token).toBe(inRoot);
+        }
     });
 
     it('gives both tokens the darker light-theme violets', () => {

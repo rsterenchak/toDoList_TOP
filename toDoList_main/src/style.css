@@ -12,31 +12,32 @@
 }
 
 /* ── VOID THEME (dark — default) ── */
-/* Defines the default dark-mode CSS custom properties consumed throughout the stylesheet. */
+/* Defines the default dark-mode CSS custom properties consumed throughout the stylesheet.
+   The default dark theme carries the Onyx palette: pure black surfaces, neutral greys, blue accent. */
 
 :root {
-  --bg-base:       #0e0f14;
-  --bg-elevated:   #14151b;
-  --bg-raised:     #1c1e27;
-  --bg-surface:    #191a22;
-  --bg-row:        #1b1c25;
-  --bg-hover:      #1f2130;
-  --bg-active:     #1a1c29;
+  --bg-base:       #000000;
+  --bg-elevated:   #070708;
+  --bg-raised:     #141417;
+  --bg-surface:    #0a0a0b;
+  --bg-row:        #0d0d0f;
+  --bg-hover:      #17171b;
+  --bg-active:     #101013;
 
-  --border-dim:    #1d1e26;
-  --border-mid:    #23242e;
-  --border-bright: #2d2f3d;
+  --border-dim:    #141416;
+  --border-mid:    #1d1d21;
+  --border-bright: #2b2b31;
 
-  --accent:        #8b7bff;
-  --accent-dim:    rgba(139, 123, 255, 0.12);
-  --accent-text:   #8b7bff;
-  --accent-glow:   rgba(139, 123, 255, 0.55);
-  --accent-strong: #6C5DF5;
-  --accent-soft:   #9D93EE;
+  --accent:        #4a88f2;
+  --accent-dim:    rgba(74, 136, 242, 0.12);
+  --accent-text:   #4a88f2;
+  --accent-glow:   rgba(74, 136, 242, 0.55);
+  --accent-strong: #3270e0;
+  --accent-soft:   #8db9ff;
 
-  --text-primary:  #e6e7ee;
-  --text-secondary:#8a8d9c;
-  --text-muted:    #5a5d6b;
+  --text-primary:  #eef0f4;
+  --text-secondary:#8b9099;
+  --text-muted:    #5a5e67;
   --text-danger:   #e06a7a;
   --text-warning:  #d9b86a;
   --text-urgent:   #e06a7a;
@@ -30058,9 +30059,9 @@ body.focusVideoOn .musicViz {
    guard with :not([data-theme="light"]). */
 @media (max-width: 1023px) {
   :root:not([data-theme="light"]) {
-    --bg-row:    #20222e;
-    --bg-hover:  #262838;
-    --bg-active: #232535;
+    --bg-row:    #111113;
+    --bg-hover:  #19191d;
+    --bg-active: #141417;
   }
 
   /* Phosphor shares the lift (it matches the :not(light) guard above), so

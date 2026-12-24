@@ -198,9 +198,9 @@ describe('inline boot watchdog — src/template.html', () => {
     });
 
     it('hardcodes the Void palette inline (style.css is absent on a failed boot)', () => {
-        expect(html).toMatch(/#0e0f14/i);
-        expect(html).toMatch(/#8b7bff/i);
-        expect(html).toMatch(/#e6e7ee/i);
+        expect(html).toMatch(/#000000/i);
+        expect(html).toMatch(/#4a88f2/i);
+        expect(html).toMatch(/#eef0f4/i);
     });
 
     it('uses a very high z-index so the overlay sits above any partial chrome', () => {
