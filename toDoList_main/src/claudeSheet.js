@@ -1,9 +1,8 @@
-// In-app Claude assistant. Lives behind a `⋯` launcher pinned to the
-// bottom-right (the slot the old help `?` FAB used to occupy — help moved to
-// the ghost menu's "Help" item and the global `?` keypress). On narrow
-// viewports (≤1023px) the surface is a bottom sheet at ~86% height with a grab
-// handle and a dimming backdrop; on wider viewports it docks as a right-hand
-// panel (~380px, full height) so the app stays visible beside it.
+// In-app Claude assistant. On phones it opens from the Runs item in the bottom
+// tab bar (mobileUtilitySheet.js), which main.js wires to openAssistantOnRuns.
+// On narrow viewports (≤1023px) the surface is a bottom sheet at ~86% height
+// with a grab handle and a dimming backdrop; on wider viewports it docks as a
+// right-hand panel (~380px, full height) so the app stays visible beside it.
 //
 // The Chat tab is functional in author mode: it holds a conversation with the
 // Worker, renders replies, and — when a reply contains a fenced ```md entry —
@@ -154,7 +153,6 @@ const RUN_GIVE_UP_MS = 20 * 60 * 1000;
 const DEFAULT_ATTACH_REPO = 'rsterenchak/toDoList_TOP';
 let attachRepos = [DEFAULT_ATTACH_REPO];
 
-let launcherEl = null;
 let sheetEl = null;
 let backdropEl = null;
 // The movable chat surface (#claudeSheetBody): the tab row + chat/runs views.
@@ -481,7 +479,7 @@ export function openClaudeSheet(options) {
     sheetEl.classList.add('open');
     sheetEl.setAttribute('aria-hidden', 'false');
     if (backdropEl) backdropEl.classList.add('open');
-    if (launcherEl) launcherEl.setAttribute('aria-expanded', 'true');
+    syncRunsItemExpanded();
     // Re-sync the workspace list from the Inject targets on every open so a
     // target added, edited, or removed while the sheet was closed shows up in
     // the pill menu without a page reload. Fire-and-forget: the current list
@@ -525,12 +523,29 @@ export function closeClaudeSheet() {
     sheetEl.classList.remove('open');
     sheetEl.setAttribute('aria-hidden', 'true');
     if (backdropEl) backdropEl.classList.remove('open');
-    if (launcherEl) launcherEl.setAttribute('aria-expanded', 'false');
+    syncRunsItemExpanded();
 }
 
-export function toggleClaudeSheet() {
-    if (isClaudeSheetOpen()) closeClaudeSheet();
-    else openClaudeSheet();
+// Keep the bottom bar's Runs item announcing whether the sheet is open. Every
+// way in and out goes through openClaudeSheet / closeClaudeSheet, so reading the
+// sheet's own state there covers the handle, swipe, backdrop and Escape alike.
+function syncRunsItemExpanded() {
+    const item = document.getElementById('mobileTabRuns');
+    if (item) item.setAttribute('aria-expanded', String(isClaudeSheetOpen()));
+}
+
+// Open the assistant on its Runs tab: the slide-up sheet on a phone, the docked
+// pane (uncollapsed if needed) at desktop widths. The tab is not saved as the
+// user's pick — only a click on the tab itself is (see buildSheet).
+export function openAssistantOnRuns() {
+    if (!sheetEl) return;
+    if (window.innerWidth <= MOBILE_MAX_WIDTH) {
+        if (!isClaudeSheetOpen()) openClaudeSheet();
+    } else {
+        document.body.classList.remove('chatPaneCollapsed');
+        setChatPaneCollapsed(false);
+    }
+    setActiveTab('runs');
 }
 
 // Drop a "reference" into the chat composer: a backticked selector plus a
@@ -760,7 +775,7 @@ export function syncClaudeSheetForProject(projectName) {
 
 // The single source of truth for "the assistant is unusable on this project"
 // (no inject target routed). Rides one body class — `claudeUnavailable` — so the
-// mobile `✦` launcher and the desktop `‹` expand tab share one flag and their
+// mobile bar's Runs item and the desktop `‹` expand tab share one flag and their
 // dimmed/inert CSS states clear automatically on the next project switch once a
 // repo is routed. Distinct from `chatPaneCollapsed`, which the user can also set
 // manually on a repo-backed project (a manual collapse leaves the expand tab
@@ -773,7 +788,7 @@ export const CLAUDE_UNAVAILABLE_MSG =
 function applyClaudeAvailability(hasRepo) {
     document.body.classList.toggle('claudeUnavailable', !hasRepo);
     const controls = [
-        document.getElementById('claudeLauncher'),
+        document.getElementById('mobileTabRuns'),
         document.getElementById('chatExpandButton'),
     ];
     for (let i = 0; i < controls.length; i++) {
@@ -805,10 +820,10 @@ export function isClaudeUnavailable() {
 // A transient tooltip anchored to a dimmed entry point, shown when the user taps
 // it while the assistant is unavailable. This is the touch-equivalent of the
 // desktop `title` hover (there's no hover on touch): a single tap surfaces the
-// reason and auto-dismisses. Positioned to the LEFT of the anchor (both the
-// bottom-right launcher and the right-edge expand tab hug the viewport's right
-// side) via computed fixed coords — the only inline styles here, dynamic by
-// nature. Re-tapping replaces the current bubble rather than stacking.
+// reason and auto-dismisses. Positioned via computed fixed coords — the only
+// inline styles here, dynamic by nature: ABOVE a bottom-bar item, so it covers
+// none of the bar's other tabs, and to the LEFT of the expand tab, which hugs the
+// viewport's right edge. Re-tapping replaces the current bubble, never stacks.
 let unavailableTooltipEl = null;
 let unavailableTooltipTimer = null;
 
@@ -833,9 +848,14 @@ export function showClaudeUnavailableTooltip(anchorEl) {
     if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
         const rect = anchorEl.getBoundingClientRect();
         tip.style.position = 'fixed';
-        tip.style.right = Math.max(8, window.innerWidth - rect.left + 8) + 'px';
-        tip.style.top = (rect.top + rect.height / 2) + 'px';
-        tip.style.transform = 'translateY(-50%)';
+        if (anchorEl.closest('#mobileTabBar')) {
+            tip.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
+            tip.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
+        } else {
+            tip.style.right = Math.max(8, window.innerWidth - rect.left + 8) + 'px';
+            tip.style.top = (rect.top + rect.height / 2) + 'px';
+            tip.style.transform = 'translateY(-50%)';
+        }
     }
     unavailableTooltipEl = tip;
     unavailableTooltipTimer = setTimeout(hideClaudeUnavailableTooltip, 3200);
@@ -1769,28 +1789,6 @@ function projectForRepo(repo) {
         if (target && target.repo === repo) return names[i];
     }
     return null;
-}
-
-function buildLauncher() {
-    const btn = document.createElement('button');
-    btn.id = 'claudeLauncher';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'Open Claude assistant');
-    btn.setAttribute('aria-haspopup', 'dialog');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.title = 'Claude';
-    btn.textContent = '✦';
-    btn.addEventListener('click', function(event) {
-        event.stopPropagation();
-        // Gated off on a project with no routed repo: the tap is a no-op that
-        // surfaces the reason instead of opening a sheet against the wrong repo.
-        if (isClaudeUnavailable()) {
-            showClaudeUnavailableTooltip(btn);
-            return;
-        }
-        toggleClaudeSheet();
-    });
-    return btn;
 }
 
 function buildTab(id, label, selected) {
@@ -7154,7 +7152,7 @@ function buildSheet() {
 
     // Close `×` — surfaced on the desktop panel only (CSS hides it at ≤1023px,
     // where backdrop-tap and swipe-down already dismiss). Reuses the same close
-    // path as the launcher and backdrop; not a second close route.
+    // path as the handle and backdrop; not a second close route.
     const closeX = document.createElement('button');
     closeX.id = 'claudeSheetClose';
     closeX.type = 'button';
@@ -7315,7 +7313,6 @@ export function mountClaudeSheet(parent) {
     // Hydrate the persistent send-mode default before building the composer so the
     // split button paints the saved Fast/Deep choice on first render.
     loadChatMode();
-    launcherEl = buildLauncher();
     backdropEl = document.createElement('div');
     backdropEl.id = 'claudeSheetBackdrop';
     backdropEl.addEventListener('click', closeClaudeSheet);
@@ -7323,7 +7320,6 @@ export function mountClaudeSheet(parent) {
 
     parent.appendChild(backdropEl);
     parent.appendChild(sheetEl);
-    parent.appendChild(launcherEl);
 
     // D2: the desktop chat pane is built by main.js as part of the page shell.
     // Grab it (may be absent in unit mounts) and seat the chat content in the
@@ -7533,5 +7529,5 @@ export function mountClaudeSheet(parent) {
     refreshAssignmentForActiveProject();
     refreshCoverageTab();
 
-    return { launcher: launcherEl, sheet: sheetEl, backdrop: backdropEl };
+    return { sheet: sheetEl, backdrop: backdropEl };
 }

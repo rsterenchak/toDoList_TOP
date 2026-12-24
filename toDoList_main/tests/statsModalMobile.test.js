@@ -134,10 +134,4 @@ describe('recurring-task stats use a full-screen modal on phone viewports', () =
         const fn = extractFunction(modals, 'export function isAnyModalOrPopoverOpen(');
         expect(fn).toMatch(/statsModalBackdrop/);
     });
-
-    it('the Claude launcher hides while the stats modal is open', () => {
-        // The body:has(#statsModalBackdrop) selector must appear in the
-        // launcher hide rule alongside the other modal backdrops.
-        expect(css).toMatch(/body:has\(#statsModalBackdrop\)\s+#claudeLauncher/);
-    });
 });

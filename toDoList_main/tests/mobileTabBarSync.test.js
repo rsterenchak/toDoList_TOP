@@ -112,6 +112,16 @@ describe('mobile tab bar / #mainBar[data-view] sync', () => {
         });
     });
 
+    describe('the Runs item stays out of the view sync', () => {
+        it('applyActiveView never touches #mobileTabRuns', () => {
+            // It opens the assistant sheet over the current view, so it must
+            // never take the .active class the three view tabs share.
+            const start = main.indexOf('function applyActiveView');
+            const end = main.indexOf('\n    }\n', start);
+            expect(main.slice(start, end)).not.toMatch(/mobileTabRuns/);
+        });
+    });
+
     describe('no out-of-band data-view writes on #mainBar', () => {
         it('every data-view write on #mainBar lives in applyActiveView', () => {
             // Sanity guard: any other site that writes data-view to

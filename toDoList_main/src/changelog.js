@@ -11,13 +11,13 @@ export const changelog = [
         ],
         changed: [
             'The assistant opens on Runs, now its first tab, and after that on whichever of Runs or Chat you last picked.',
+            'On phones, the assistant now opens from a Runs tab in the bottom bar, and the floating button over the task list is gone.',
         ],
     },
     {
         version: '1.1',
         date: '2026-12-23',
         fixed: [
-            'On desktop, the arrow keys work across the whole task filter row again: ← and → step through the filter pills, Accept all, the run deck button and Sort, ↑ goes to the view tabs and ↓ goes into the task list.',
             'On phones, Accept all is now a short "✓ N" button and the task filter row fits the screen, so Sort is no longer cut off at the right edge.',
             'Runs started from the run deck, an entry\'s "Run this entry" button or the prompt after an inject now show their screenshots in the Runs tab, and the task shows Running, or Stuck with a Retry, on every device.',
         ],

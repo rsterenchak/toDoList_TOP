@@ -150,12 +150,6 @@ describe('D2 — desktop chat pane (layout source)', () => {
         );
     });
 
-    it('the launcher is hidden at desktop (the persistent pane is always open)', () => {
-        expect(css).toMatch(
-            /@media\s*\(\s*min-width:\s*1024px\s*\)\s*\{[\s\S]*?#claudeLauncher\s*\{\s*display:\s*none\s*;?\s*\}/
-        );
-    });
-
     it('(e) the chat pane is flush with the task pane top — no lift, no z-index raise', () => {
         // The view-tab sub-band is retired (the STREAM / STRUCTURE tabs moved
         // into the header row), so there is no band to align a sub-header

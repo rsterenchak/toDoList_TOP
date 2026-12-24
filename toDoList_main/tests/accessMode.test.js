@@ -196,6 +196,7 @@ describe('offline boot', () => {
         expect(document.getElementById('mobileTabProjects')).not.toBeNull();
         expect(document.getElementById('mobileTabUnderstanding')).toBeNull();
         expect(document.getElementById('mobileTabStructure')).toBeNull();
+        expect(document.getElementById('mobileTabRuns')).toBeNull();
     });
 
     it('a session arriving flips the flag to account and triggers the reload hook', async () => {
@@ -222,6 +223,7 @@ describe('signed-in boot is unchanged', () => {
         expect(localStorage.getItem('todoapp_accessMode')).toBe('account');
         expect(reload).not.toHaveBeenCalled();
         expect(document.getElementById('viewPillStructure')).not.toBeNull();
+        expect(document.getElementById('mobileTabRuns')).not.toBeNull();
     });
 });
 

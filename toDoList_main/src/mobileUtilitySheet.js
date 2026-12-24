@@ -8,9 +8,11 @@
 // Everything the block reads from component()'s scope is injected (never
 // imported back from main.js — that would be circular): the `base` mount
 // target, `main1` / `mainList` for the drawer / empty-state visibility hooks,
-// `applyActiveView` for tab routing, and the `getPomodoroController` /
-// `getMusicController` accessors. The two leaf helpers it calls come straight
-// from their modules, so those are imported here directly.
+// `applyActiveView` for tab routing, the `getPomodoroController` /
+// `getMusicController` accessors, and the assistant hooks the Runs item drives
+// (`openAssistantOnRuns`, `closeAssistant`, `isAssistantOpen`,
+// `isAssistantUnavailable`, `showAssistantUnavailable`). The leaf helpers it
+// calls come straight from their modules, so those are imported here directly.
 //
 // It installs window.bottomSheetRefreshVisibility and
 // window.mobileTabBarRefreshVisibility exactly as component() used to, so the
@@ -21,6 +23,11 @@
 import { nextSuggestedMode } from './pomodoro.js';
 import { parseYouTubeUrl } from './music.js';
 import { hasAccount } from './accessMode.js';
+import {
+    ACTIVE_RUN_CHANGE_EVENT,
+    activeProjectNameForViewer,
+    readActiveRun,
+} from './runState.js';
 
 // ── Bottom-sheet gate ──
 // The pomodoro/music bottom sheet is not mounted. Pomodoro and music are used
@@ -41,11 +48,17 @@ export function createMobileUtilitySheet(deps) {
         main1,
         mainList,
         applyActiveView,
+        openAssistantOnRuns,
+        closeAssistant,
+        isAssistantOpen,
+        isAssistantUnavailable,
+        showAssistantUnavailable,
     } = deps;
 
     // ── Persistent bottom tab bar (mobile only) ──
-    // Three destinations — Stream, Understanding and Structure — pinned to the
-    // bottom of the viewport at ≤1023px. Tapping a tab routes through
+    // Three destinations — Stream, Understanding and Structure — plus the Runs
+    // item that opens the assistant sheet, pinned to the bottom of the viewport
+    // at ≤1023px. Tapping a tab routes through
     // applyActiveView() so the same code path drives mobile tabs and the
     // desktop pill switcher; the active tab class is set in
     // applyActiveView. The bar height is exposed as `--mobile-tab-h` so
@@ -118,6 +131,13 @@ export function createMobileUtilitySheet(deps) {
         '<path d="M21 5.5 C18 4.5 15 4.5 12 6.5 L12 19.5 C15 17.5 18 17.5 21 18.5 Z"/>' +
         '</svg>';
 
+    // Runs — a play triangle in a circle.
+    const ICON_RUNS =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="9"/>' +
+        '<path d="M10 8.2 L16 12 L10 15.8 Z"/>' +
+        '</svg>';
+
     // Three destinations — Stream, Understanding and Structure. The AGENT tab was retired: the
     // Agent board's blocked-on-you states (DRAFTED / STUCK / MOCKUP) now reach
     // the task row's phase badge, so the board is a routed destination reached
@@ -157,11 +177,53 @@ export function createMobileUtilitySheet(deps) {
     mobileTabProjectsWorkingDot.setAttribute('aria-hidden', 'true');
     mobileTabProjects.appendChild(mobileTabProjectsWorkingDot);
 
-    // Offline (no-account) mode has no repo to read, so Stream is the only tab.
+    // RUNS — the phone's door to the assistant sheet. It looks like a tab but is
+    // an action: it opens the sheet over whatever view is showing, so it carries
+    // no data-view, never calls applyActiveView and never goes .active.
+    // claudeSheet.js keeps its aria-expanded and unavailable state current.
+    const mobileTabRuns = document.createElement('button');
+    mobileTabRuns.id = 'mobileTabRuns';
+    mobileTabRuns.type = 'button';
+    mobileTabRuns.className = 'mobileTab';
+    mobileTabRuns.setAttribute('aria-label', 'Runs');
+    mobileTabRuns.setAttribute('aria-haspopup', 'dialog');
+    mobileTabRuns.setAttribute('aria-expanded', 'false');
+    const runsIcon = document.createElement('span');
+    runsIcon.className = 'mobileTabIcon';
+    runsIcon.setAttribute('aria-hidden', 'true');
+    runsIcon.innerHTML = ICON_RUNS;
+    const runsLabel = document.createElement('span');
+    runsLabel.className = 'mobileTabLabel';
+    runsLabel.textContent = 'Runs';
+    const runsWorkingDot = document.createElement('span');
+    runsWorkingDot.className = 'agentWorkingMarker';
+    runsWorkingDot.setAttribute('aria-hidden', 'true');
+    mobileTabRuns.appendChild(runsIcon);
+    mobileTabRuns.appendChild(runsLabel);
+    mobileTabRuns.appendChild(runsWorkingDot);
+    mobileTabRuns.addEventListener('click', function() {
+        // No routed repo: the tap explains why instead of opening anything.
+        if (isAssistantUnavailable()) {
+            showAssistantUnavailable(mobileTabRuns);
+            return;
+        }
+        if (isAssistantOpen()) closeAssistant();
+        else openAssistantOnRuns();
+    });
+
+    // Show the breathing dot while the selected project has a run in flight.
+    // Called on every run start / end, and by main.js on a project switch.
+    function refreshRunsItem() {
+        mobileTabRuns.classList.toggle('mobileTab--running', !!readActiveRun(activeProjectNameForViewer()));
+    }
+
+    // Offline (no-account) mode has no repo to read, so Stream is the only item.
     mobileTabBar.appendChild(mobileTabProjects);
     if (hasAccount()) {
         mobileTabBar.appendChild(mobileTabUnderstanding);
         mobileTabBar.appendChild(mobileTabStructure);
+        mobileTabBar.appendChild(mobileTabRuns);
+        document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, refreshRunsItem);
     }
     base.appendChild(mobileTabBar);
 
@@ -217,6 +279,7 @@ export function createMobileUtilitySheet(deps) {
         mobileTabBar,
         refreshSheetVisibility,
         refreshTabBarVisibility,
+        refreshRunsItem,
         setSheetState,
     };
 }

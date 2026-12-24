@@ -68,6 +68,7 @@ import { hasAccount } from './accessMode.js';
 import { mountBackupNudge } from './backupNudge.js';
 import { syncClaudeSheetForProject, openChatWithTask, openIterateForEntry, setBookRefOpener } from './claudeSheet.js';
 import { openSpendPanel } from './claudeSheet.js';
+import { openAssistantOnRuns, closeClaudeSheet, isClaudeSheetOpen } from './claudeSheet.js';
 import { isClaudeUnavailable, showClaudeUnavailableTooltip } from './claudeSheet.js';
 import { openClaudeSheet, isSheetPossessed, togglePossession, POSSESSION_EVENT } from './claudeSheet.js';
 import { updateCompletedSection, updateEmptyState } from './emptyState.js';
@@ -624,12 +625,8 @@ function component() {
     base.appendChild(foot);
     base.appendChild(sidebarOverlay);
 
-    // Claude assistant launcher + sheet — the `⋯` launcher takes the
-    // bottom-right slot the help `?` FAB used to hold. Help itself stays
-    // reachable through the ghost menu's "Help" item and the global `?`
-    // keypress. The launcher opens a bottom sheet on mobile and a docked
-    // right-hand panel on wider viewports; CSS hides the launcher while
-    // another modal / popover is open via the body:has(...) rules.
+    // Claude assistant sheet — a bottom sheet on mobile, opened from the tab
+    // bar's Runs item below, and the docked #desktopChatPane on wider viewports.
     // Offline (no-account) mode has no assistant: nothing is built, so the
     // sheet never reaches the Worker.
     if (hasAccount()) mountClaudeSheet(base);
@@ -642,13 +639,18 @@ function component() {
     // only while its gate is on) into `base` itself and installs
     // window.bottomSheetRefreshVisibility / window.mobileTabBarRefreshVisibility,
     // so the call site stays a pure wire-up.
-    createMobileUtilitySheet({
+    const { refreshRunsItem } = createMobileUtilitySheet({
         base,
         main1,
         mainList,
         applyActiveView,
         getPomodoroController,
         getMusicController,
+        openAssistantOnRuns,
+        closeAssistant: closeClaudeSheet,
+        isAssistantOpen: isClaudeSheetOpen,
+        isAssistantUnavailable: isClaudeUnavailable,
+        showAssistantUnavailable: showClaudeUnavailableTooltip,
     });
 
     // Footer — version label on the left, open/done counts for the selected
@@ -1328,7 +1330,7 @@ function component() {
 
     // Thin vertical divider between the three filter segments and the Sort
     // trigger. Mobile-only (CSS-gated). It sits at the far RIGHT of the filter
-    // bar as its own chat-launcher-style chip (see the mount below), no longer
+    // bar as its own bordered chip (see the mount below), no longer
     // fused into the segmented surface.
     const mobileSortBtn = document.createElement('button');
     mobileSortBtn.type = 'button';
@@ -2849,6 +2851,8 @@ function component() {
             // routed repo or no in-flight run — then re-poll for the truth.
             mobileProjRunSpinner.classList.remove('mobileProjRunSpinner--active');
             refreshProjRunSpinner();
+            // The tab bar's Runs dot is per project too.
+            refreshRunsItem();
         }
     }
 

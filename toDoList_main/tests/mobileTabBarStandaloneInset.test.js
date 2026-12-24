@@ -112,26 +112,13 @@ describe('mobile bottom chrome — standalone safe-area inset', () => {
         expect(rule).toMatch(/bottom:\s*0\s*;/);
     });
 
-    it('the assistant FAB clears the tab bar\'s full height in both display modes', () => {
-        // The launcher's base rule is effectively mobile-only (display:none
-        // above 1023px), so the offset lives there rather than in a second
-        // media-scoped rule.
-        const base = css.slice(css.indexOf('\n#claudeLauncher {'));
-        const rule = base.slice(0, base.indexOf('}'));
-        expect(rule).toMatch(
-            /bottom:\s*calc\(\s*var\(--mobile-tab-h[^)]*\)\s*\+\s*var\(--mobile-bottom-inset[^)]*\)\s*\)/
+    it('the task list reserves the bar\'s full height and nothing more', () => {
+        // The list's own padding clears the bar. The extra 124px once added under
+        // the TODO.md viewer card existed only for the retired assistant FAB.
+        expect(css).toMatch(
+            /#mainList\s*\{\s*padding-bottom:\s*calc\(\s*var\(--mobile-tab-h[^)]*\)\s*\+\s*var\(--mobile-bottom-inset[^)]*\)\s*\)/
         );
-    });
-
-    it('the TODO.md viewer scroll clearance tracks the FAB it was measured off', () => {
-        // The 124px is derived from the launcher's Safari `bottom` offset, so
-        // it has to carry the same clearance term or the gap between the
-        // viewer card's header controls and the FAB shrinks in standalone.
-        const rule = extractRule(
-            'body:has\\(#mainList #todoMdViewerCard\\) #mainList',
-            '(max-width: 1023px)'
-        );
-        expect(rule).toMatch(/padding-bottom:\s*calc\(\s*124px\s*\+\s*var\(--mobile-bottom-inset[^)]*\)\s*\)/);
+        expect(css).not.toMatch(/:has\(#mainList #todoMdViewerCard\)\s+#mainList/);
     });
 
     it('the undo toast tracks the same token so it never lands on the tabs', () => {

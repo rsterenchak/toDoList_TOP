@@ -5,9 +5,8 @@ import { dirname, resolve } from 'node:path';
 // The task sort was unreachable on mobile: the Sort dropdown (#taskSortBtn)
 // lives only inside #bulkDescActions, the desktop overlay that is display:none
 // at the mobile breakpoint. A compact Sort trigger (#taskSortBtnMobile) rides at
-// the FAR RIGHT of the status-filter row (#taskFilterBar) as its own chip
-// (mirroring the Claude chat launcher), shown ONLY where #bulkDescActions is
-// hidden. On mobile it opens a bottom SHEET (#taskSortSheet) of sort chips
+// the FAR RIGHT of the status-filter row (#taskFilterBar) as its own chip,
+// shown ONLY where #bulkDescActions is hidden. On mobile it opens a bottom SHEET (#taskSortSheet) of sort chips
 // rather than the desktop dropdown, but drives the same getTaskSort/setTaskSort/
 // applyTaskSortChoice/syncTaskSortButton machinery so desktop and mobile share
 // one sort state. The trigger is icon-only: a single ⇅ glyph that tints accent
@@ -129,7 +128,7 @@ describe('mobile Sort trigger — CSS visibility', () => {
         const match = css.match(ruleRe);
         expect(match).not.toBeNull();
         expect(match[1]).toMatch(/display:\s*none/);
-        // Its own chip mirroring #claudeLauncher: a fixed 36×36 square with a
+        // Its own chip: a fixed 36×36 square with a
         // hairline border and 10px radius, position:relative to anchor the
         // active-sort dot. No two-line column, and no longer borderless.
         expect(match[1]).toMatch(/width:\s*36px/);

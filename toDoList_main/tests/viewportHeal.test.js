@@ -1089,7 +1089,6 @@ describe('viewportHeal — wiring and the retired CSS patch', () => {
     it('reseats no bottom-fixed element below the effective viewport', () => {
         [
             '#mobileTabBar',
-            '#claudeLauncher',
             '#bottomSheet\\[data-state="IDLE"\\]',
             '#bottomSheet\\[data-state="PEEK"\\]',
             '#undoToast',

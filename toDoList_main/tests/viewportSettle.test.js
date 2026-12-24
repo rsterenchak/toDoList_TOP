@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-// Cover for the launch slide of the mobile tab bar and FAB in the installed
-// iOS PWA: the layout viewport starts short and grows after first paint, so
-// viewportSettle.js holds `body.viewportSettling` (which makes both
+// Cover for the launch slide of the mobile tab bar in the installed iOS PWA:
+// the layout viewport starts short and grows after first paint, so
+// viewportSettle.js holds `body.viewportSettling` (which makes the bar
 // transparent) until the viewport reaches the screen height, or 3000ms pass.
 // A launch that is already full height must never set the class.
 
