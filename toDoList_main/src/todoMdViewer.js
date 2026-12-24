@@ -125,7 +125,8 @@ export function openViewerAnchoredToEntry(entryId) {
 // correlation id matches, and that row is what every other device reads. The
 // todo's existing row is patched, otherwise one is inserted. Called only after the
 // run is dispatched, and never dispatches anything itself. Best effort — the run
-// is already tracked on this device, so a failure here is logged, not surfaced.
+// is already tracked on this device, so a failed write only costs its screenshots,
+// and a toast says so.
 async function recordEntryRunOnQueue(entryId, correlationId, dispatched) {
     try {
         const info = listLogic.getEntryReviewInfo(entryId);
@@ -151,13 +152,26 @@ async function recordEntryRunOnQueue(entryId, correlationId, dispatched) {
         }
         if (!res || !res.ok) {
             console.warn('dispatchEntryRun: queue row not written: ' + ((res && res.error) || 'unknown error'));
+            toastRowWriteFailure(res && res.error);
             return;
         }
-        // Arm the reconciler for this run so the row settles without a reload.
-        await kickDispatchReconciler();
     } catch (e) {
         console.warn('dispatchEntryRun: could not record the run on the queue', e);
+        toastRowWriteFailure(e && e.message);
+        return;
     }
+    // Arm the reconciler for this run so the row settles without a reload. The row
+    // is saved by now, so a failed kick is not worth a toast.
+    try {
+        await kickDispatchReconciler();
+    } catch (e) {
+        console.warn('dispatchEntryRun: could not kick the reconciler', e);
+    }
+}
+
+function toastRowWriteFailure(error) {
+    const reason = error ? String(error).slice(0, 80) : 'unknown error';
+    showInjectToast('Run started, but its screenshots won\'t show here: ' + reason, 'error');
 }
 
 // ── SHARED SINGLE-ENTRY RUN DISPATCH ──
@@ -230,9 +244,10 @@ export async function dispatchEntryRun(options) {
         dispatchedAt: dispatchedAt,
         ownsRunGuard: true,
     });
-    // Not awaited: a slow row write must not hold up the pill or the run deck.
-    recordEntryRunOnQueue(entryId, correlationId, res);
     showInjectToast('Entry run dispatched');
+    // Not awaited: a slow row write must not hold up the pill or the run deck.
+    // After the toast above, so a failed write's toast replaces it, never the reverse.
+    recordEntryRunOnQueue(entryId, correlationId, res);
     return { ok: true, correlationId: correlationId };
 }
 

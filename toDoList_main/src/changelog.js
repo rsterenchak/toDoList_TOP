@@ -7,7 +7,7 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-23',
         added: [
-            'An inject target now shows its shape, and the shape can be changed in its Edit dialog after a preview of which files a refresh would create or replace.',
+            'If a run starts but its record can\'t be saved, a message now says that its screenshots won\'t show in the Runs tab, and why.',
         ],
         fixed: [
             'On desktop, the blocked-on-you count above the task list is no longer hidden behind the Sort button: it sits at the left of that row, next to the run deck button, where it can be seen and clicked.',
