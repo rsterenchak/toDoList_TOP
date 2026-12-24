@@ -188,6 +188,7 @@ describe('desktop possession — the companion is the door', () => {
         hit().click();
 
         expect(document.body.classList.contains('chatPaneCollapsed')).toBe(false);
+        expect(localStorage.getItem('todoapp_assistantPaneOpen')).toBe('true');
         expect(isSheetPossessed()).toBe(true);
     });
 

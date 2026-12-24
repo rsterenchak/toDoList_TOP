@@ -69,7 +69,7 @@ import { mountBackupNudge } from './backupNudge.js';
 import { syncClaudeSheetForProject, openChatWithTask, openIterateForEntry, setBookRefOpener } from './claudeSheet.js';
 import { openSpendPanel } from './claudeSheet.js';
 import { openAssistantOnRuns, closeClaudeSheet, isClaudeSheetOpen } from './claudeSheet.js';
-import { isClaudeUnavailable, showClaudeUnavailableTooltip } from './claudeSheet.js';
+import { isClaudeUnavailable, showClaudeUnavailableTooltip, syncAssistantToggle } from './claudeSheet.js';
 import { openClaudeSheet, isSheetPossessed, togglePossession, POSSESSION_EVENT } from './claudeSheet.js';
 import { updateCompletedSection, updateEmptyState } from './emptyState.js';
 import { applyProjectAccent } from './projectMenu.js';
@@ -464,6 +464,26 @@ function component() {
         openSpendPanel(spendToggle);
     });
 
+    // ── Assistant button (sits between API spend and the menu trigger) ──
+    // The desktop assistant pane's one door: a click opens it, another closes
+    // it. aria-expanded and the "Open / Close assistant" label are written by
+    // syncAssistantToggle, which reads body.chatPaneCollapsed. Desktop-only via
+    // CSS; phones open the assistant from the bottom bar's Runs item.
+    const assistantToggle = document.createElement('button');
+    assistantToggle.id = 'assistantToggle';
+    assistantToggle.type = 'button';
+    assistantToggle.setAttribute('aria-controls', 'desktopChatPane');
+    assistantToggle.textContent = '✦';
+    assistantToggle.addEventListener('click', function() {
+        // On a project with no routed repo the pane is unavailable, not merely
+        // closed: the click opens nothing and explains why instead.
+        if (isClaudeUnavailable()) {
+            showClaudeUnavailableTooltip(assistantToggle);
+            return;
+        }
+        applyChatPaneCollapsed(!document.body.classList.contains('chatPaneCollapsed'));
+    });
+
     const settingsToggle = document.createElement('button');
     settingsToggle.id = 'settingsToggle';
     settingsToggle.type = 'button';
@@ -506,12 +526,13 @@ function component() {
     nav.appendChild(musicToggle);
     nav.appendChild(focusModeToggle);
     nav.appendChild(spendToggle);
+    nav.appendChild(assistantToggle);
     nav.appendChild(settingsToggle);
 
     // Header arrow-key navigation. ArrowLeft / ArrowRight walk focus
     // across the header controls (sidebarToggle → viewPillProjects
     // → pomodoroToggle → musicToggle → focusModeToggle → spendToggle
-    // → settingsToggle)
+    // → assistantToggle → settingsToggle)
     // so keyboard users can flow across the chrome without tabbing. The
     // pill references resolve at handler execution time, by which point
     // component() has finished initialising them. Bails when any
@@ -523,7 +544,7 @@ function component() {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
-        const order = [sidebarToggle, viewPillProjects, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, settingsToggle];
+        const order = [sidebarToggle, viewPillProjects, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle];
         const idx = order.indexOf(e.target);
         if (idx === -1) return;
         const nextIdx = e.key === 'ArrowRight' ? idx + 1 : idx - 1;
@@ -579,9 +600,9 @@ function component() {
     desktopChatPane.id = 'desktopChatPane';
     desktopChatPane.setAttribute('aria-label', 'Claude assistant');
 
-    // D3 — collapse/expand for the desktop chat pane. The collapse `›` seats at
-    // the top-left of the pane (ahead of the relocated chat content); the expand
-    // `‹` is a fixed tab on the right viewport edge, shown only while collapsed.
+    // D3 — open/close for the desktop chat pane. The collapse `›` seats at the
+    // top-left of the pane (ahead of the relocated chat content); the top bar's
+    // assistantToggle opens and closes it. The pane rests closed until opened.
     // State rides body.chatPaneCollapsed and persists via prefs. Both controls
     // and the collapsed layout are desktop-only via CSS, so the class is inert at
     // mobile widths (the slide-up sheet ignores it). No resize handler is needed —
@@ -591,28 +612,17 @@ function component() {
     chatCollapseBtn.type = 'button';
     chatCollapseBtn.setAttribute('aria-label', 'Collapse chat pane');
     chatCollapseBtn.textContent = '›';
-    const chatExpandBtn = document.createElement('button');
-    chatExpandBtn.id = 'chatExpandButton';
-    chatExpandBtn.type = 'button';
-    chatExpandBtn.setAttribute('aria-label', 'Expand chat pane');
-    chatExpandBtn.textContent = '‹';
     function applyChatPaneCollapsed(collapsed) {
         document.body.classList.toggle('chatPaneCollapsed', collapsed);
         setChatPaneCollapsed(collapsed);
+        syncAssistantToggle(assistantToggle);
     }
     chatCollapseBtn.addEventListener('click', function() { applyChatPaneCollapsed(true); });
-    chatExpandBtn.addEventListener('click', function() {
-        // On a project with no routed repo the pane is unavailable, not merely
-        // collapsed: re-opening it is a no-op that explains why instead.
-        if (isClaudeUnavailable()) {
-            showClaudeUnavailableTooltip(chatExpandBtn);
-            return;
-        }
-        applyChatPaneCollapsed(false);
-    });
     // Seed the body class from the persisted pref before first paint so a
-    // collapsed pane doesn't flash open on reload.
+    // closed pane doesn't flash open on reload. The button is passed in because
+    // the page shell isn't in the document yet.
     document.body.classList.toggle('chatPaneCollapsed', isChatPaneCollapsed());
+    syncAssistantToggle(assistantToggle);
 
     desktopChatPane.appendChild(chatCollapseBtn);
     mainSplit.appendChild(main);
@@ -621,7 +631,6 @@ function component() {
     base.appendChild(nav);
     base.appendChild(musicUI.nowPlayingStrip);
     base.appendChild(mainSplit);
-    base.appendChild(chatExpandBtn);
     base.appendChild(foot);
     base.appendChild(sidebarOverlay);
 
@@ -2521,8 +2530,8 @@ function component() {
                         }
                         focusBlankToDoInputIfDesktop();
 
-                        // Auto-open the Claude sheet for repo-backed projects,
-                        // auto-close it for projects with no repo configured.
+                        // Re-point the assistant at this project; one with no
+                        // repo configured shows its pane closed.
                         syncClaudeSheetForProject(innerValue);
                         // Recompute the shared repo-availability flag in lockstep —
                         // same repo test, one shared body flag as the Claude gate.
@@ -3693,8 +3702,8 @@ function restoreFromStorage(opts) {
                 }
                 focusBlankToDoInputIfDesktop();
 
-                // Auto-open the Claude sheet for repo-backed projects,
-                // auto-close it for projects with no repo configured.
+                // Re-point the assistant at this project; one with no repo
+                // configured shows its pane closed.
                 syncClaudeSheetForProject(name);
                 // Gate the AGENT tab off in lockstep (this handler already
                 // switched to PROJECTS above, so no dead-board fallback needed).

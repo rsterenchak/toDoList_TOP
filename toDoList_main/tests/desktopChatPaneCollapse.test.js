@@ -6,7 +6,7 @@ import { dirname, resolve } from 'node:path';
 import {
     isChatPaneCollapsed,
     setChatPaneCollapsed,
-    CHAT_PANE_COLLAPSED_KEY,
+    ASSISTANT_PANE_OPEN_KEY,
 } from '../src/prefs.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -17,10 +17,10 @@ function read(relative) {
 }
 
 // Pins the D3 contract: at desktop widths (>=1024px) the persistent chat pane
-// (D2) can be collapsed so the task pane fills the viewport, with the state
-// persisted in localStorage (todoapp_chatPaneCollapsed, default expanded). A
-// collapse `›` button sits in the pane; a fixed `‹` expand tab returns it. At
-// mobile widths the preference has no visual effect — the slide-up sheet is
+// (D2) rests closed so the task pane fills the viewport, with the state
+// persisted in localStorage (todoapp_assistantPaneOpen, default closed). The top
+// bar's #assistantToggle opens and closes it; a collapse `›` button also sits in
+// the pane. At mobile widths the preference has no visual effect — the slide-up sheet is
 // untouched. The button + body-class wiring lives in main.js, which is too
 // large to instantiate in jsdom (per CLAUDE.md), so that half is verified by
 // source inspection; the persistence half runs against the real prefs module.
@@ -31,26 +31,33 @@ describe('D3 — chat pane collapse preference (prefs)', () => {
         try { localStorage.clear(); } catch (e) { /* ignore */ }
     });
 
-    it('defaults to expanded (false) when nothing is stored', () => {
-        expect(isChatPaneCollapsed()).toBe(false);
+    it('defaults to closed when nothing is stored', () => {
+        expect(isChatPaneCollapsed()).toBe(true);
     });
 
     it('uses the todoapp_-prefixed key', () => {
-        expect(CHAT_PANE_COLLAPSED_KEY).toBe('todoapp_chatPaneCollapsed');
+        expect(ASSISTANT_PANE_OPEN_KEY).toBe('todoapp_assistantPaneOpen');
     });
 
-    it('round-trips true and false through localStorage', () => {
-        setChatPaneCollapsed(true);
-        expect(localStorage.getItem(CHAT_PANE_COLLAPSED_KEY)).toBe('true');
-        expect(isChatPaneCollapsed()).toBe(true);
+    it('round-trips open and closed through localStorage', () => {
         setChatPaneCollapsed(false);
-        expect(localStorage.getItem(CHAT_PANE_COLLAPSED_KEY)).toBe('false');
+        expect(localStorage.getItem(ASSISTANT_PANE_OPEN_KEY)).toBe('true');
         expect(isChatPaneCollapsed()).toBe(false);
+        setChatPaneCollapsed(true);
+        expect(localStorage.getItem(ASSISTANT_PANE_OPEN_KEY)).toBe('false');
+        expect(isChatPaneCollapsed()).toBe(true);
     });
 
-    it('reads any non-"true" stored value as expanded (stale/hand-edited safe)', () => {
-        localStorage.setItem(CHAT_PANE_COLLAPSED_KEY, 'garbage');
-        expect(isChatPaneCollapsed()).toBe(false);
+    it('reads any non-"true" stored value as closed (stale/hand-edited safe)', () => {
+        localStorage.setItem(ASSISTANT_PANE_OPEN_KEY, 'garbage');
+        expect(isChatPaneCollapsed()).toBe(true);
+    });
+
+    it('ignores the retired todoapp_chatPaneCollapsed key whatever it holds', () => {
+        ['true', 'false', 'garbage'].forEach((old) => {
+            localStorage.setItem('todoapp_chatPaneCollapsed', old);
+            expect(isChatPaneCollapsed()).toBe(true);
+        });
     });
 });
 
@@ -68,10 +75,8 @@ describe('D3 — chat pane collapse (layout source)', () => {
         return css.slice(start, end);
     }
 
-    it('(a) both buttons are display:none by default (outside the desktop media query)', () => {
-        expect(d3Block()).toMatch(
-            /#chatCollapseButton,\s*#chatExpandButton\s*\{\s*display:\s*none\s*;?\s*\}/
-        );
+    it('(a) the collapse button is display:none by default (outside the desktop media query)', () => {
+        expect(d3Block()).toMatch(/#chatCollapseButton\s*\{\s*display:\s*none\s*;?\s*\}/);
     });
 
     it('(b) the collapse button is shown (inline-flex) at >=1024px', () => {
@@ -92,14 +97,13 @@ describe('D3 — chat pane collapse (layout source)', () => {
         );
     });
 
-    it('(e) the expand tab is surfaced only while collapsed, inside the desktop media query', () => {
-        expect(d3Block()).toMatch(
-            /@media\s*\(\s*min-width:\s*1024px\s*\)\s*\{[\s\S]*?body\.chatPaneCollapsed\s+#chatExpandButton\s*\{[^}]*display:\s*inline-flex/
-        );
+    it('(e) the right-edge expand tab is gone from the page and the stylesheet', () => {
+        expect(css).not.toMatch(/chatExpandButton/);
+        expect(read('main.js')).not.toMatch(/chatExpand/);
     });
 
     it('(f) the collapsed-state rules are desktop-scoped — the mobile sheet is never gated by the class', () => {
-        // The collapsed-pane and expand-tab rules must only exist inside the
+        // The collapsed-pane rules must only exist inside the
         // 1024px media query, so applying the class at mobile does nothing.
         const block = d3Block();
         const mediaIdx = block.indexOf('@media');
@@ -122,25 +126,62 @@ describe('D3 — chat pane collapse (main.js wiring)', () => {
         expect(main).toMatch(/chatCollapseBtn\.setAttribute\(\s*['"]aria-label['"]\s*,\s*['"]Collapse chat pane['"]\s*\)/);
     });
 
-    it('builds an expand button with the documented id and aria-label', () => {
-        expect(main).toMatch(/chatExpandBtn\.id\s*=\s*['"]chatExpandButton['"]/);
-        expect(main).toMatch(/chatExpandBtn\.setAttribute\(\s*['"]aria-label['"]\s*,\s*['"]Expand chat pane['"]\s*\)/);
+    it('builds the assistant button in the top bar, just before the menu trigger', () => {
+        expect(main).toMatch(/assistantToggle\.id\s*=\s*['"]assistantToggle['"]/);
+        expect(main).toMatch(/assistantToggle\.setAttribute\(\s*['"]aria-controls['"]\s*,\s*['"]desktopChatPane['"]\s*\)/);
+        expect(main).toMatch(/nav\.appendChild\(assistantToggle\);\s*nav\.appendChild\(settingsToggle\)/);
     });
 
-    it('seats the collapse button inside the chat pane and the expand button in the shell', () => {
+    it('seats the collapse button inside the chat pane', () => {
         expect(main).toMatch(/desktopChatPane\.appendChild\(chatCollapseBtn\)/);
-        expect(main).toMatch(/base\.appendChild\(chatExpandBtn\)/);
     });
 
-    it('toggles the body class and persists on click', () => {
-        // A single helper flips the class and persists, wired to both buttons.
-        expect(main).toMatch(/document\.body\.classList\.toggle\(\s*['"]chatPaneCollapsed['"]\s*,\s*collapsed\s*\)/);
-        expect(main).toMatch(/setChatPaneCollapsed\(collapsed\)/);
+    it('toggles the body class, persists and syncs the button on click', () => {
+        // A single helper flips the class, persists, and is wired to both buttons.
+        const helper = main.match(/function applyChatPaneCollapsed\(collapsed\) \{([\s\S]*?)\n    \}/)[1];
+        expect(helper).toMatch(/document\.body\.classList\.toggle\(\s*['"]chatPaneCollapsed['"]\s*,\s*collapsed\s*\)/);
+        expect(helper).toMatch(/setChatPaneCollapsed\(collapsed\)/);
+        expect(helper).toMatch(/syncAssistantToggle\(assistantToggle\)/);
         expect(main).toMatch(/chatCollapseBtn\.addEventListener\(\s*['"]click['"][\s\S]*?applyChatPaneCollapsed\(true\)/);
-        expect(main).toMatch(/chatExpandBtn\.addEventListener\(\s*['"]click['"][\s\S]*?applyChatPaneCollapsed\(false\)/);
+    });
+
+    it('explains itself instead of opening while the assistant is unavailable', () => {
+        const click = main.match(/assistantToggle\.addEventListener\('click', function\(\) \{([\s\S]*?)\n    \}\);/)[1];
+        const gate = click.indexOf('isClaudeUnavailable()');
+        const tip = click.indexOf('showClaudeUnavailableTooltip(assistantToggle)');
+        const bail = click.indexOf('return;');
+        const apply = click.indexOf("applyChatPaneCollapsed(!document.body.classList.contains('chatPaneCollapsed'))");
+        expect(gate).toBeGreaterThan(-1);
+        expect(tip).toBeGreaterThan(gate);
+        expect(bail).toBeGreaterThan(tip);
+        expect(apply).toBeGreaterThan(bail);
     });
 
     it('seeds the body class from the persisted pref on mount (no flash on reload)', () => {
         expect(main).toMatch(/document\.body\.classList\.toggle\(\s*['"]chatPaneCollapsed['"]\s*,\s*isChatPaneCollapsed\(\)\s*\)/);
+    });
+});
+
+// ── CSS: the top-bar button itself.
+describe('assistant button (style source)', () => {
+    const css = read('style.css');
+
+    it('is a 36x36 kin of #usageSpendToggle', () => {
+        const rule = (sel) => css.match(new RegExp('^' + sel + ' \\{([^}]*)\\}', 'm'))[1];
+        const mine = rule('#assistantToggle');
+        const spend = rule('#usageSpendToggle');
+        ['width', 'height', 'border', 'border-radius', 'background', 'color', 'transition'].forEach((prop) => {
+            const read = (body) => body.match(new RegExp('^\\s*' + prop + ':\\s*([^;]+);', 'm'))[1];
+            expect(read(mine)).toBe(read(spend));
+        });
+    });
+
+    it('takes the pressed look while the pane is open, and dims while unavailable', () => {
+        expect(css).toMatch(/#assistantToggle\[aria-expanded="true"\]\s*\{[^}]*border-color:\s*var\(--accent\)/);
+        expect(css).toMatch(/body\.claudeUnavailable #assistantToggle:hover\s*\{[^}]*opacity:/);
+    });
+
+    it('is hidden below 1024px', () => {
+        expect(css).toMatch(/@media \(max-width:\s*1023px\)\s*\{[\s\S]*?#pomodoroToggle,\s*#assistantToggle,[^{]*\{\s*display:\s*none/);
     });
 });

@@ -24,11 +24,11 @@ export const LOCAL_HIDDEN_SELECTORS = [
     '#viewPillStructure',
     '#mobileTabUnderstanding',
     '#mobileTabStructure',
-    // The Claude assistant: desktop chat pane, its collapse / expand controls,
-    // and the bottom bar's Runs item that opens the slide-up sheet.
+    // The Claude assistant: desktop chat pane, its collapse control, the top
+    // bar button that opens it, and the bottom bar's Runs item that opens the slide-up sheet.
     '#desktopChatPane',
     '#chatCollapseButton',
-    '#chatExpandButton',
+    '#assistantToggle',
     '#mobileTabRuns',
     '#claudeSheet',
     '#claudeSheetBackdrop',

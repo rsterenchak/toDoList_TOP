@@ -254,9 +254,10 @@ describe('focus mode — main.js nav wiring', () => {
     });
 
     it('includes focusModeToggle in the header arrow-key navigation order', () => {
-        // The API-spend nav button sits between focus-mode and settings in the
-        // right cluster, so it appears in the arrow-key order between them too.
-        expect(js).toMatch(/musicToggle,\s*focusModeToggle,\s*spendToggle,\s*settingsToggle/);
+        // The API-spend and assistant nav buttons sit between focus-mode and
+        // settings in the right cluster, so they appear in the arrow-key order
+        // between them too.
+        expect(js).toMatch(/musicToggle,\s*focusModeToggle,\s*spendToggle,\s*assistantToggle,\s*settingsToggle/);
     });
 });
 

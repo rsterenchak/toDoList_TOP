@@ -10,6 +10,13 @@ import {
     openAssistantOnRuns,
     closeClaudeSheet,
     showClaudeUnavailableTooltip,
+    openClaudeSheet,
+    openChatWithSeed,
+    openChatWithTask,
+    openChatWithBookScope,
+    openChatWithSelection,
+    openIterateForEntry,
+    insertReference,
     CLAUDE_UNAVAILABLE_MSG,
 } from '../src/claudeSheet.js';
 import { createMobileUtilitySheet } from '../src/mobileUtilitySheet.js';
@@ -70,75 +77,192 @@ function seedProject(name, targetId) {
     if (targetId) listLogic.setProjectTargetId(name, targetId);
 }
 
+// Stand-in for the top bar's button, which main.js builds.
+function addAssistantToggle() {
+    const btn = document.createElement('button');
+    btn.id = 'assistantToggle';
+    document.body.appendChild(btn);
+    return btn;
+}
+
+const paneOpen = () => !document.body.classList.contains('chatPaneCollapsed');
+
 // The Claude chat surface on desktop is the docked pane (#desktopChatPane),
-// shown/hidden by the `chatPaneCollapsed` body class that the chat expand /
-// collapse buttons drive — NOT the mobile slide-up sheet. So a project switch
-// must toggle that pane: repo-backed projects expand it, repo-less projects
-// collapse it, and the choice persists via setChatPaneCollapsed.
-describe('syncClaudeSheetForProject — auto-expand/collapse chat pane on project switch', () => {
+// shown/hidden by the `chatPaneCollapsed` body class — NOT the mobile slide-up
+// sheet. The pane belongs to the user: a project switch restores their saved
+// choice on a repo-backed project, shows it closed on a repo-less one, and never
+// writes the preference either way.
+describe('syncClaudeSheetForProject — the pane keeps the saved choice', () => {
+    let toggle;
+
+    beforeEach(() => {
+        localStorage.clear();
+        document.body.innerHTML = '';
+        document.body.className = 'chatPaneCollapsed';
+        listLogic._reset();
+        toggle = addAssistantToggle();
+        mountClaudeSheet(document.body);
+        setInjectConfigured(true);
+        seedProject('Repo', 'tgt-1');
+        seedProject('Other', 'tgt-2');
+        seedProject('NoRepo', null);
+    });
+
+    it('stays closed by default when a repo-backed project becomes active', () => {
+        syncClaudeSheetForProject('Repo');
+        expect(paneOpen()).toBe(false);
+        expect(localStorage.getItem('todoapp_assistantPaneOpen')).toBeNull();
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(toggle.getAttribute('aria-label')).toBe('Open assistant');
+    });
+
+    it('stays closed across switches after the user closes it', () => {
+        setChatPaneCollapsed(true);
+        syncClaudeSheetForProject('Repo');
+        syncClaudeSheetForProject('Other');
+        expect(paneOpen()).toBe(false);
+        expect(isChatPaneCollapsed()).toBe(true);
+    });
+
+    it('stays open across switches between repo-backed projects', () => {
+        setChatPaneCollapsed(false);
+        syncClaudeSheetForProject('Repo');
+        expect(paneOpen()).toBe(true);
+        syncClaudeSheetForProject('Other');
+        expect(paneOpen()).toBe(true);
+        expect(isChatPaneCollapsed()).toBe(false);
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        expect(toggle.getAttribute('aria-label')).toBe('Close assistant');
+    });
+
+    it('shows a no-repo project closed without overwriting the saved state', () => {
+        setChatPaneCollapsed(false);
+        syncClaudeSheetForProject('Repo');
+
+        syncClaudeSheetForProject('NoRepo');
+        expect(paneOpen()).toBe(false);
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(isChatPaneCollapsed()).toBe(false);
+
+        syncClaudeSheetForProject('Repo');
+        expect(paneOpen()).toBe(true);
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('shows the pane closed when inject is unconfigured even if the project has a target', () => {
+        setInjectConfigured(false);
+        setChatPaneCollapsed(false);
+        syncClaudeSheetForProject('Repo');
+        expect(paneOpen()).toBe(false);
+        expect(isChatPaneCollapsed()).toBe(false);
+    });
+
+    it('dims the button with a reason on a no-repo project and restores its own title after', () => {
+        setChatPaneCollapsed(false);
+        syncClaudeSheetForProject('Repo');
+        expect(toggle.title).toBe('Close assistant');
+
+        syncClaudeSheetForProject('NoRepo');
+        expect(toggle.getAttribute('aria-disabled')).toBe('true');
+        expect(toggle.title).toBe(CLAUDE_UNAVAILABLE_MSG);
+
+        setChatPaneCollapsed(true);
+        syncClaudeSheetForProject('Repo');
+        expect(toggle.hasAttribute('aria-disabled')).toBe(false);
+        expect(toggle.title).toBe('Open assistant');
+    });
+
+    it('anchors the unavailable tooltip below the button', () => {
+        toggle.getBoundingClientRect = () => ({ left: 900, right: 936, top: 6, bottom: 42, width: 36, height: 36 });
+        showClaudeUnavailableTooltip(toggle);
+        const tip = document.querySelector('.claudeUnavailableTooltip');
+        expect(tip.textContent).toBe(CLAUDE_UNAVAILABLE_MSG);
+        expect(tip.style.top).toBe('50px');
+    });
+});
+
+// Every path that opens the pane from code saves it as open and leaves the top
+// bar's button reading "expanded".
+describe('programmatic opens keep the assistant button in step', () => {
+    const originalWidth = window.innerWidth;
+    let toggle;
+
     beforeEach(() => {
         localStorage.clear();
         document.body.innerHTML = '';
         document.body.className = '';
         listLogic._reset();
+        window.innerWidth = 1300;
+        toggle = addAssistantToggle();
         mountClaudeSheet(document.body);
-    });
-
-    it('expands the chat pane when a repo-backed project becomes active', () => {
         setInjectConfigured(true);
         seedProject('Repo', 'tgt-1');
-        // Start from a collapsed pane to prove the switch expands it.
+        syncClaudeSheetForProject('Repo');
+    });
+
+    afterEach(() => {
+        closeClaudeSheet();
+        window.innerWidth = originalWidth;
+    });
+
+    const opens = {
+        openChatWithSeed: () => openChatWithSeed('Look at this task'),
+        openChatWithTask: () => {
+            listLogic.addToDo('Repo', 'A task');
+            openChatWithTask(listLogic.listItems('Repo').find((t) => t.tit === 'A task').id);
+        },
+        openChatWithBookScope: () => openChatWithBookScope({
+            repo: 'o/r', chapter: { id: 'c1', title: 'One', index: 1, total: 2 }, prose: ['p'], refs: [],
+        }),
+        openChatWithSelection: () => openChatWithSelection({
+            repo: 'o/r', filePath: 'src/a.js', start: 1, end: 2, text: ['a', 'b'],
+        }),
+        openIterateForEntry: () => { openIterateForEntry('11111111-1111-4111-8111-111111111111').catch(() => {}); },
+        insertReference: () => insertReference('Task list', '#mainList'),
+        openAssistantOnRuns: () => openAssistantOnRuns(),
+        'openClaudeSheet({ possessed: true })': () => openClaudeSheet({ possessed: true }),
+    };
+
+    Object.keys(opens).forEach((name) => {
+        it(name, () => {
+            expect(paneOpen()).toBe(false);
+            expect(toggle.getAttribute('aria-expanded')).toBe('false');
+            opens[name]();
+            expect(paneOpen()).toBe(true);
+            expect(isChatPaneCollapsed()).toBe(false);
+            expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        });
+    });
+
+    it('shows the newest message when a thread painted behind the closed pane is revealed', () => {
+        // A log inside a hidden pane can't scroll, so the pin waits for the open.
+        document.body.innerHTML = '';
+        toggle = addAssistantToggle();
+        localStorage.setItem('todoapp_assistantTab', 'chat');
         document.body.classList.add('chatPaneCollapsed');
-        setChatPaneCollapsed(true);
+        mountClaudeSheet(document.body);
+        const surface = document.getElementById('claudeChatSurface');
+        let top = 0;
+        Object.defineProperty(surface, 'scrollHeight', { get: () => (paneOpen() ? 900 : 0), configurable: true });
+        Object.defineProperty(surface, 'scrollTop', { get: () => top, set: (v) => { top = v; }, configurable: true });
 
+        setChatPaneCollapsed(false);
         syncClaudeSheetForProject('Repo');
-        expect(document.body.classList.contains('chatPaneCollapsed')).toBe(false);
-        expect(isChatPaneCollapsed()).toBe(false);
+        expect(document.getElementById('claudeSheet').getAttribute('data-tab')).toBe('chat');
+        expect(top).toBe(900);
     });
 
-    it('collapses the chat pane when the new project has no repo configured', () => {
-        setInjectConfigured(true);
-        seedProject('NoRepo', null);
-        expect(document.body.classList.contains('chatPaneCollapsed')).toBe(false);
-
-        syncClaudeSheetForProject('NoRepo');
-        expect(document.body.classList.contains('chatPaneCollapsed')).toBe(true);
-        expect(isChatPaneCollapsed()).toBe(true);
-    });
-
-    it('collapses the pane when inject is unconfigured even if the project has a target', () => {
-        // No bolt shows without global inject config, so no auto-expand either.
-        setInjectConfigured(false);
-        seedProject('Repo', 'tgt-1');
-
-        syncClaudeSheetForProject('Repo');
-        expect(document.body.classList.contains('chatPaneCollapsed')).toBe(true);
-        expect(isChatPaneCollapsed()).toBe(true);
-    });
-
-    it('keeps an already-expanded repo-backed pane expanded (idempotent re-switch)', () => {
-        setInjectConfigured(true);
-        seedProject('Repo', 'tgt-1');
-        syncClaudeSheetForProject('Repo');
-        expect(document.body.classList.contains('chatPaneCollapsed')).toBe(false);
-
-        syncClaudeSheetForProject('Repo');
-        expect(document.body.classList.contains('chatPaneCollapsed')).toBe(false);
-        expect(isChatPaneCollapsed()).toBe(false);
-    });
-
-    it('persists the collapsed preference so the pane state survives reload', () => {
-        setInjectConfigured(true);
-        seedProject('NoRepo', null);
-
-        syncClaudeSheetForProject('NoRepo');
-        expect(isChatPaneCollapsed()).toBe(true);
+    it('leaves the pane and its saved state alone on a phone', () => {
+        window.innerWidth = 390;
+        openChatWithSeed('Look at this task');
+        expect(isClaudeSheetOpen()).toBe(true);
+        expect(localStorage.getItem('todoapp_assistantPaneOpen')).toBeNull();
     });
 });
 
 // A project with no routed repo must present the assistant's entry points as
 // visible-but-inert: one `claudeUnavailable` body flag drives the dimmed CSS on
-// the bottom bar's Runs item and the expand tab, flips their aria-disabled, and makes a tap a
+// the bottom bar's Runs item and the top bar's button, flips their aria-disabled, and makes a tap a
 // no-op-plus-tooltip instead of opening a chat against the wrong repo. The flag
 // clears the moment a repo-backed project becomes active.
 describe('syncClaudeSheetForProject — gate the assistant off with no repo', () => {
@@ -279,7 +403,7 @@ describe('project-switch auto-sync wiring', () => {
         expect(calls.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('main.js gates the chat expand tab through isClaudeUnavailable', () => {
+    it('main.js gates the assistant button through isClaudeUnavailable', () => {
         const main = read('main.js');
         expect(main)
             .toMatch(/import\s*\{[^}]*isClaudeUnavailable[^}]*\}\s*from\s*['"]\.\/claudeSheet\.js['"]/);
