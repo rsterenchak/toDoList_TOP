@@ -29,6 +29,8 @@ export const LOCAL_HIDDEN_SELECTORS = [
     '#desktopChatPane',
     '#chatCollapseButton',
     '#assistantToggle',
+    // The top bar's Ready / Runs / Repos chips.
+    '#pipelineBar',
     '#mobileTabRuns',
     '#runBanner',
     '#claudeSheet',

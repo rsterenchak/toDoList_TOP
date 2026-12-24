@@ -7,8 +7,8 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-24',
         added: [
-            'Onyx, a pure black theme with neutral greys and a blue accent, is a new theme you can pick in Settings, and the violet Void theme is the default again.',
             'On phones, a banner above the bottom bar names the run in progress, its project and how long it has been going, and tapping it opens Runs.',
+            'On desktop, the top bar has chips for entries ready to run, the assistant\'s Runs and your linked repos, each one click away from any view.',
         ],
         changed: [
             'The assistant opens on Runs, now its first tab, and after that on whichever of Runs or Chat you last picked.',

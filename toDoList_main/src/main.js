@@ -95,6 +95,7 @@ import { createMobileProjSwipeNav } from './mobileProjSwipeNav.js';
 import { createSettingsMenu } from './settingsMenu.js';
 import { createMobileUtilitySheet } from './mobileUtilitySheet.js';
 import { createRunBanner } from './runBanner.js';
+import { createPipelineBar } from './pipelineBar.js';
 import { activeProjectNameForViewer, readActiveRun } from './runState.js';
 import {
     addAllToDo_DOM,
@@ -113,7 +114,7 @@ import {
 import { resetMobileCreateSession } from './mobileTaskCreate.js';
 import { createMobileUpdatePill } from './mobileUpdatePill.js';
 import { wireStatusLabelDelegation, setReviewBadgeTapHandler, setAgentRouteBadgeTapHandler } from './todoStatus.js';
-import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler } from './taskFilter.js';
+import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler, setDraftCountListener, triggerRunDeck } from './taskFilter.js';
 import { openRunDeck } from './runDeck.js';
 import { dropFocusIntoMainView } from './viewFocusNav.js';
 import { updateAllProjectBadges, navigateToProjectByIndex, navigateToProjectByName } from './projectBadges.js';
@@ -144,6 +145,9 @@ import { maybeStartFirstRunTour } from './coachmark.js';
 import {
     initInjectConfig,
     initInjectTargets,
+    getCachedTargets,
+    loadInjectTargets,
+    showInjectSettingsModal,
     showInjectToast,
     setOnboardCreatedHook,
 } from './inject.js';
@@ -534,8 +538,8 @@ function component() {
 
     // Header arrow-key navigation. ArrowLeft / ArrowRight walk focus
     // across the header controls (sidebarToggle → viewPillProjects
-    // → pomodoroToggle → musicToggle → focusModeToggle → spendToggle
-    // → assistantToggle → settingsToggle)
+    // → the pipeline chips → pomodoroToggle → musicToggle → focusModeToggle
+    // → spendToggle → assistantToggle → settingsToggle)
     // so keyboard users can flow across the chrome without tabbing. The
     // pill references resolve at handler execution time, by which point
     // component() has finished initialising them. Bails when any
@@ -547,7 +551,9 @@ function component() {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
-        const order = [sidebarToggle, viewPillProjects, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle];
+        // The Ready chip is disabled at zero and can't take focus, so it is skipped.
+        const chips = Array.from(nav.querySelectorAll('.pipelineChip:not(:disabled)'));
+        const order = [sidebarToggle, viewPillProjects, ...chips, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle];
         const idx = order.indexOf(e.target);
         if (idx === -1) return;
         const nextIdx = e.key === 'ArrowRight' ? idx + 1 : idx - 1;
@@ -1206,6 +1212,27 @@ function component() {
     // owns navigation), so this single permanent home in the header is correct
     // at every breakpoint.
     nav.insertBefore(viewSwitcher, pomodoroToggle);
+
+    // Pipeline chips (Ready / Runs / Repos), seated right after the view tabs so
+    // they are in reach from every view. Built before the first applyTaskFilter()
+    // below, which is what feeds the Ready count. Offline mode has no pipeline.
+    let refreshPipelineBar = function() {};
+    if (hasAccount()) {
+        const pipelineBar = createPipelineBar({
+            onReadyCount: setDraftCountListener,
+            openRunDeck: triggerRunDeck,
+            readActiveRun,
+            getSelectedProjectName: activeProjectNameForViewer,
+            openAssistantOnRuns,
+            isAssistantUnavailable: isClaudeUnavailable,
+            showAssistantUnavailable: showClaudeUnavailableTooltip,
+            getTargets: getCachedTargets,
+            reloadTargets: loadInjectTargets,
+            openInjectSettings: showInjectSettingsModal,
+        });
+        refreshPipelineBar = pipelineBar.refresh;
+        nav.insertBefore(pipelineBar.el, pomodoroToggle);
+    }
     const taskFilterBar = buildTaskFilterBar();
 
     main2.appendChild(structureView);
@@ -2884,6 +2911,10 @@ function component() {
             refreshRunsItem();
             // The running banner says whether a tap leaves this project.
             refreshRunBanner();
+            // The top bar's Runs chip is per project too. Deleting the last project
+            // clears the list without a render, so recount the Ready chip here.
+            refreshPipelineBar();
+            if (!activeName) applyTaskFilter();
         }
     }
 

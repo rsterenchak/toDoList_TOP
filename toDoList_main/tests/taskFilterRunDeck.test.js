@@ -7,6 +7,8 @@ import {
     applyTaskFilter,
     setItemPhaseResolver,
     setRunDeckHandler,
+    setDraftCountListener,
+    triggerRunDeck,
     firstFocusableInTaskFilterBar,
     taskFilterArrowTarget,
 } from '../src/taskFilter.js';
@@ -45,6 +47,7 @@ beforeEach(() => {
 afterEach(() => {
     setItemPhaseResolver(null);
     setRunDeckHandler(null);
+    setDraftCountListener(null);
     vi.restoreAllMocks();
 });
 
@@ -126,5 +129,48 @@ describe('run deck button', () => {
         document.getElementById('mainList').innerHTML = '';
         applyTaskFilter();
         expect(firstFocusableInTaskFilterBar()).toBe(null);
+    });
+});
+
+describe('triggerRunDeck', () => {
+    it('hands the handler the same entries as the button', () => {
+        const handler = vi.fn();
+        setRunDeckHandler(handler);
+        const rows = [makeRow('a', 'draft'), makeRow('b', 'running'), makeRow('c', 'draft')];
+        const bar = mount(rows);
+        deckBtn(bar).click();
+        triggerRunDeck();
+        expect(handler).toHaveBeenCalledTimes(2);
+        expect(handler.mock.calls[1][0]).toEqual([rows[0].__item, rows[2].__item]);
+        expect(handler.mock.calls[1]).toEqual(handler.mock.calls[0]);
+    });
+
+    it('is a no-op with nothing to run, and without a handler', () => {
+        const handler = vi.fn();
+        setRunDeckHandler(handler);
+        mount([makeRow('a', 'done')]);
+        triggerRunDeck();
+        expect(handler).not.toHaveBeenCalled();
+        setRunDeckHandler(null);
+        document.getElementById('mainList').appendChild(makeRow('b', 'draft'));
+        expect(() => triggerRunDeck()).not.toThrow();
+    });
+});
+
+describe('draft count listener', () => {
+    it("hears the button's count on every pass, zero included", () => {
+        const heard = [];
+        setDraftCountListener((n) => heard.push(n));
+        const bar = mount([makeRow('a', 'draft'), makeRow('b', 'draft'), makeRow('c', 'draft', { completed: true })]);
+        expect(heard).toEqual([2]);
+        expect(deckBtn(bar).textContent).toBe('▶\uFE0E 2');
+        document.getElementById('mainList').replaceChildren();
+        applyTaskFilter();
+        expect(heard).toEqual([2, 0]);
+    });
+
+    it('is optional', () => {
+        setDraftCountListener(null);
+        expect(() => mount([makeRow('a', 'draft')])).not.toThrow();
     });
 });

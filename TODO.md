@@ -372,7 +372,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 390x844, 360x740 → /
   <!-- id: b37cca0f-9c92-42ed-8d64-b7eb2f609612 -->
 
-- [ ] **[MEDIUM]** Add pipeline chips to the desktop top bar: Ready, Runs and Repos
+- [x] **[MEDIUM]** Add pipeline chips to the desktop top bar: Ready, Runs and Repos — Completed: 2026-12-24
   - Type: feature
   - Description: The pipeline's three surfaces are scattered: the run deck opens from a "▶ N" button that only shows in the Stream view's filter bar, the run list sits inside the assistant pane, and Inject settings is two levels down the gear menu under "Configure inject". Put one chip for each in `#navBar`, between the view pills and the right-hand buttons, so all three are one click away from Stream, Understanding and Structure. Desktop only (1024px and wider): the phone has no top bar (`#navBar` collapses to height 0 there).
     - Behavior:
