@@ -28681,7 +28681,9 @@ body:has(#musicPopover.open) #claudeLauncher { display: none; }
   max-width: 90vw;
 }
 #injectToast.injectToast--ok    { border-color: var(--type-feature); color: var(--type-feature); }
-#injectToast.injectToast--error { border-color: var(--text-danger);  color: var(--text-danger);  }
+/* max-content: at left: 50% the default width stops at half the screen, which
+   wraps an error's reason over many lines on a phone. max-width still caps it. */
+#injectToast.injectToast--error { border-color: var(--text-danger);  color: var(--text-danger);  width: max-content; }
 
 /* ══════════════════════════════════════════
    MOBILE CLAUDE LAUNCHER FACE

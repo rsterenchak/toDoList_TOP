@@ -66,6 +66,19 @@ vi.mock('../src/inject.js', async (importOriginal) => ({
     refreshShippedMarkers: () => Promise.resolve(),
 }));
 
+// The real reconciler, unless a test makes its kick fail.
+const kick = vi.hoisted(() => ({ fails: false }));
+
+vi.mock('../src/agentQueueStore.js', async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        kickDispatchReconciler: () => (kick.fails
+            ? Promise.reject(new Error('kick failed'))
+            : actual.kickDispatchReconciler()),
+    };
+});
+
 const { listLogic } = await import('../src/listLogic.js');
 const { dispatchEntryRun } = await import('../src/todoMdViewer.js');
 const { getDisplayRunRecords, mountClaudeSheet } = await import('../src/claudeSheet.js');
@@ -84,6 +97,12 @@ function run(over) {
     return dispatchEntryRun({
         entryId: ENTRY, projectName: PROJECT, target: TARGET, title: 'Do the thing', ...over,
     });
+}
+
+const ROW_WRITE_FAILED = "Run started, but its screenshots won't show here: ";
+
+function errorToasts() {
+    return worker.showInjectToast.mock.calls.filter((c) => c[1] === 'error').map((c) => c[0]);
 }
 
 // Let the un-awaited row write and the reconciler kick behind it finish.
@@ -105,6 +124,7 @@ beforeEach(async () => {
     db.inserts = [];
     db.updates = [];
     db.failWrites = false;
+    kick.fails = false;
     worker.dispatchRun = vi.fn(() => Promise.resolve({ ok: true }));
     worker.injectEntry = vi.fn(() => Promise.resolve({ ok: true }));
     worker.pollRunStatus = vi.fn(() => Promise.resolve({ ok: true, found: false }));
@@ -172,7 +192,7 @@ describe('dispatchEntryRun — the queue row', () => {
         });
     });
 
-    it('stays a tracked, successful dispatch with no error toast when the row write fails', async () => {
+    it('stays a tracked, successful dispatch and says why when the row write fails', async () => {
         db.failWrites = true;
         const res = await run();
         await settle();
@@ -180,15 +200,69 @@ describe('dispatchEntryRun — the queue row', () => {
         expect(res).toEqual({ ok: true, correlationId: expect.any(String) });
         expect(readActiveRun(PROJECT).correlationId).toBe(res.correlationId);
         expect(getDisplayRunRecords().map((r) => r.correlationId)).toEqual([res.correlationId]);
+        expect(errorToasts()).toEqual([ROW_WRITE_FAILED + 'offline']);
+        // Raised last, so it is the toast left on screen.
+        expect(worker.showInjectToast.mock.lastCall[1]).toBe('error');
+        expect(console.warn).toHaveBeenCalled();
+    });
+
+    it('says why when patching the existing row fails', async () => {
+        db.rows = [{ id: 'old', project_id: listLogic.getProjectId(PROJECT), todo_id: todoId, state: 'failed' }];
+        await loadRows();
+        db.failWrites = true;
+
+        expect((await run()).ok).toBe(true);
+        await settle();
+        expect(db.inserts).toEqual([]);
+        expect(errorToasts()).toEqual([ROW_WRITE_FAILED + 'offline']);
+    });
+
+    it.each([
+        ['rejects', () => Promise.reject(new Error('socket closed'))],
+        ['throws before returning', () => { throw new Error('socket closed'); }],
+    ])('says why when the write %s', async (_how, write) => {
+        vi.spyOn(listLogic, 'insertDispatchedRun').mockImplementation(write);
+        const res = await run();
+        await settle();
+
+        expect(res).toEqual({ ok: true, correlationId: expect.any(String) });
+        expect(errorToasts()).toEqual([ROW_WRITE_FAILED + 'socket closed']);
+        expect(worker.showInjectToast.mock.lastCall[1]).toBe('error');
+    });
+
+    it.each([
+        ['cuts a long reason to 80 characters', { ok: false, error: 'x'.repeat(200) }, 'x'.repeat(80)],
+        ['falls back when there is no reason', { ok: false }, 'unknown error'],
+    ])('%s', async (_what, result, reason) => {
+        vi.spyOn(listLogic, 'insertDispatchedRun').mockResolvedValue(result);
+        await run();
+        await settle();
+        expect(errorToasts()).toEqual([ROW_WRITE_FAILED + reason]);
+    });
+
+    it('raises no error toast after a good write', async () => {
+        await run();
+        await settle();
+        expect(db.rows).toHaveLength(1);
         expect(worker.showInjectToast.mock.calls).toEqual([['Entry run dispatched']]);
     });
 
-    it('writes nothing for an entry that resolves to no todo', async () => {
+    it('raises no error toast when only the reconciler kick fails', async () => {
+        kick.fails = true;
+        await run();
+        await settle();
+        expect(db.rows).toHaveLength(1);
+        expect(worker.showInjectToast.mock.calls).toEqual([['Entry run dispatched']]);
+        expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('reconciler'), expect.anything());
+    });
+
+    it('writes nothing, silently, for an entry that resolves to no todo', async () => {
         const res = await run({ entryId: 'someone-elses-entry' });
         await settle();
         expect(res.ok).toBe(true);
         expect(db.inserts).toEqual([]);
         expect(db.updates).toEqual([]);
+        expect(errorToasts()).toEqual([]);
     });
 
     it('writes nothing when the dispatch fails or a guard refuses it', async () => {
