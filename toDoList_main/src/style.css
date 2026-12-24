@@ -31651,3 +31651,43 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
     max-height: calc(var(--corner-guard-room) - var(--mobile-bottom-inset) - 10px);
   }
 }
+
+/* ── CORNER GUARD: MAIN HEADER, STRUCTURE AND UNDERSTANDING ──
+   The rows that reach into the corner box end left of it. The full-screen code
+   sheet is shared chrome, so the header of each thing it hosts (the code viewer,
+   All tours, the reply reader) is inset too; its bottom-sheet variants open well
+   below the box. */
+@media (max-width: 1023px) {
+  /* Tall enough that the filter bar under it starts below the box. */
+  html.cornerGuard #mobileProjHeader {
+    min-height: calc(var(--corner-guard-h) + 4px);
+    padding-right: calc(16px + var(--corner-guard-w));
+  }
+  html.cornerGuard .structureHeader,
+  html.cornerGuard .structureToolbar,
+  html.cornerGuard .understandingHeader,
+  html.cornerGuard .understandingReaderTop { padding-right: var(--corner-guard-w); }
+  /* The step segments under the title row sit beside the box as well. */
+  html.cornerGuard .tourPlayer--sheet .tourPlayerHead { padding-right: calc(16px + var(--corner-guard-w)); }
+  html.cornerGuard .structureCodeSheetPanel .codeViewerHeader,
+  html.cornerGuard .structureCodeSheetPanel .tourAllHead { padding-right: var(--corner-guard-w); }
+  /* The shelf under the header scrolls on its own, so it starts below the box:
+     60px is the view's 48px top inset and its 12px row gap. */
+  html.cornerGuard .understandingHeader { min-height: calc(var(--corner-guard-h) - 60px); }
+  /* In what width is left, a long path or line count would wrap the ✕ to the
+     start of the next row. The path takes a row of its own, and the count fills
+     the second up to the link and the ✕ (two 28px controls and their gaps).
+     The three rows also put the trail, banner and source below the box. */
+  html.cornerGuard .structureCodeSheetPanel .codeViewerPath { flex-basis: 100%; }
+  html.cornerGuard .structureCodeSheetPanel .codeViewerMeta { flex: 1 0 calc(100% - 72px); }
+  html.cornerGuard .structureCodeSheetPanel .claudeReaderHead { padding-right: calc(12px + var(--corner-guard-w)); }
+}
+/* The reader's five buttons barely fit beside the box at phone widths, so the
+   repo name (cut to a letter or two there anyway) gives up its place. */
+@media (max-width: 480px) {
+  html.cornerGuard .understandingReaderTop {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  html.cornerGuard .understandingReaderTop .understandingRepoChip { display: none; }
+}
