@@ -738,7 +738,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: 534af08c-7c3b-4f3b-8897-03e105f4700d -->
 
-- [ ] **[MEDIUM]** Replace the phone's Runs item with the Pipeline tab
+- [x] **[MEDIUM]** Replace the phone's Runs item with the Pipeline tab — Completed: 2026-12-24
   - Type: feature
   - Description: With the Pipeline view showing what is ready, running and finished, the phone's bottom bar holds two doors to the same thing: the Pipeline tab and the Runs item that opens the assistant sheet. Remove the Runs item so the bar is four tabs again (Pipeline, Stream, Understanding, Structure), move its running dot to the Pipeline tab, give the assistant a button inside the Pipeline view, and send a tap on the running banner to Pipeline. Phone only: nothing here changes at 1024px and wider.
     - Needs: the Pipeline view, Running and Finished entries merged first.
