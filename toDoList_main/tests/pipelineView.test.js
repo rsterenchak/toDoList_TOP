@@ -471,7 +471,7 @@ describe('the Finished section', () => {
     const eight = () => Array.from({ length: 8 }, (_, i) => record('r' + i, 'SHIPPED'));
 
     it('sits after Ready and lists every run that is over, in the order given', () => {
-        expect($('.pipelineColumns').lastElementChild).toBe(section());
+        expect($('.pipelineColumns').children[1]).toBe(section());
         show([
             record('queued', 'QUEUED'),
             record('going', 'RUNNING'),
@@ -676,7 +676,8 @@ describe('the Repos row', () => {
     it('comes last, with a chip for each enabled target in the cache order, then Manage', () => {
         targets = targets.concat(target('t4', 'me/off', { enabled: false }));
         view.render();
-        expect($('.pipelineViewColumn').lastElementChild).toBe($('.pipelineRepos'));
+        expect($('.pipelineViewColumn').lastElementChild).toBe($('.pipelineColumns'));
+        expect($('.pipelineColumns').lastElementChild).toBe($('.pipelineRepos'));
         expect(heading()).toBe('Repos 3');
         expect(names()).toEqual(['one', 'two', 'three']);
         expect(chips()[2].title).toBe('org/three');
@@ -764,6 +765,49 @@ describe('the Repos row', () => {
         await Promise.resolve();
         expect(heading()).toBe('Repos 0');
         expect($('.pipelineRepoRow').children).toHaveLength(1);
+    });
+
+    it('keeps Manage in the heading from 1280px, and in the chip row below that', async () => {
+        const queries = {};
+        vi.stubGlobal('matchMedia', (text) => {
+            queries[text] = queries[text]
+                || { matches: true, addEventListener: (_, fn) => { queries[text].change = fn; } };
+            return queries[text];
+        });
+        view = createPipelineView(deps);
+        vi.unstubAllGlobals();
+        document.body.replaceChildren(view.el);
+        const button = $('.pipelineManageBtn');
+        const head = $('#pipelineReposTitle').parentElement;
+        const inHeading = () => head.lastElementChild === button && !$('.pipelineRepoRow').contains(button);
+        const inRow = () => manage() === button && !head.contains(button);
+        const wide = queries['(min-width: 1280px)'];
+        const change = async (list) => {
+            storedTargets = list;
+            document.dispatchEvent(new CustomEvent('injectTargetsChanged'));
+            await Promise.resolve();
+            await Promise.resolve();
+        };
+
+        expect(inHeading()).toBe(true);
+        await change(targets.slice(0, 2));
+        expect(names()).toEqual(['one', 'two']);
+        expect(inHeading()).toBe(true);
+
+        const chip = chips()[0];
+        wide.matches = false;
+        wide.change();
+        expect(inRow()).toBe(true);
+        expect(chips()[0]).toBe(chip);
+        await change(targets.slice(0, 1));
+        expect(names()).toEqual(['one']);
+        expect(inRow()).toBe(true);
+
+        wide.matches = true;
+        wide.change();
+        expect(inHeading()).toBe(true);
+        button.click();
+        expect(deps.openInjectSettings).toHaveBeenCalledTimes(1);
     });
 
     it('wraps the chips and gives the current one the accent border', () => {

@@ -1007,7 +1007,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1300x900, 1100x800, 1300x560, 469x669, 390x844 → /
   <!-- id: 8c757fbe-5540-46ff-88a9-756744265d86 -->
 
-- [ ] **[MEDIUM]** Show the Pipeline view's repos as a third column of rows on wide desktops
+- [x] **[MEDIUM]** Show the Pipeline view's repos as a third column of rows on wide desktops — Completed: 2026-12-25
   - Type: feature
   - Description: The Pipeline view ends with a Repos section (`.pipelineRepos` in `pipelineView.js`): a wrapping row of chips (`.pipelineRepoChip` inside `.pipelineRepoRow`), one for each enabled inject target, with a quiet "Manage" button (`.pipelineManageBtn`) as the row's last item. From 1280px wide, make Repos a third full-height panel beside Ready and Finished, with each repo as a row. Nothing about what a repo does on a tap changes, and below 1280px the section looks as it does today. This builds on the full-height panels of the entry "Stretch the Pipeline view's Ready and Finished lists to fill the desktop window"; run it after that one has merged.
     - Behavior:
