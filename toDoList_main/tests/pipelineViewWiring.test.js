@@ -101,6 +101,50 @@ describe('the Pipeline view in the app', () => {
         expect(counts()).toEqual(['2', '2', '2']);
     });
 
+    describe('the view a restore lands on, with Structure stored', () => {
+        function restore(opts) {
+            $('viewPillStructure').click();
+            expect(localStorage.getItem('todoapp_active_view')).toBe('structure');
+            $('sideMa').replaceChildren();
+            $('mainList').replaceChildren();
+            main.restoreFromStorage(opts);
+        }
+
+        const realGetEntries = performance.getEntriesByType;
+        const navigatedBy = (entries) => { performance.getEntriesByType = entries; };
+
+        afterEach(() => navigatedBy(realGetEntries));
+
+        it.each([
+            ['no navigation entry', () => []],
+            ['a throwing Performance API', () => { throw new Error('unsupported'); }],
+            ['a plain navigation', () => [{ type: 'navigate' }]],
+        ])('a launch goes to Pipeline (%s)', async (_, entries) => {
+            navigatedBy(entries);
+            restore({ launch: true });
+            await settle();
+            expect(view()).toBe('pipeline');
+            expect(document.body.getAttribute('data-view')).toBe('pipeline');
+            expect(localStorage.getItem('todoapp_active_view')).toBe('pipeline');
+            expect($('viewPillPipeline').classList.contains('active')).toBe(true);
+            expect($('mobileTabPipeline').classList.contains('active')).toBe(true);
+            expect(titles()).toHaveLength(2);
+        });
+
+        it('a reload stays on Structure', () => {
+            navigatedBy(() => [{ type: 'reload' }]);
+            restore({ launch: true });
+            expect(view()).toBe('structure');
+        });
+
+        it('a restore that is not the launch stays on Structure', () => {
+            restore({ fromSync: true });
+            expect(view()).toBe('structure');
+            restore();
+            expect(view()).toBe('structure');
+        });
+    });
+
     it('stays on Pipeline and lists the picked project', async () => {
         projectRow('Beta').click();
         await settle();

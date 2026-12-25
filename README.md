@@ -48,6 +48,8 @@ The sign-in gate has two doors, and which one you take decides how much of the a
 
 ## The four tabs
 
+The app opens on Pipeline (offline, or before there is a project, it opens on Stream), and a reload comes back to the view you were on.
+
 ### Pipeline — what is ready, running and finished
 
 - **Running** — every run in flight across all projects, with how long each has been going and a link to its GitHub run; tap one from another project to switch to it.

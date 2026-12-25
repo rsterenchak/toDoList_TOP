@@ -79,7 +79,7 @@ describe('boot-signal contract — src/index.js', () => {
         expect(body).not.toBeNull();
         const render = body.slice(body.indexOf('try {'));
         expect(render).toMatch(
-            /restoreFromStorage\(\)[\s\S]*maybeStartFirstRunCarousel\([\s\S]*?\}\s*catch\s*\([\s\S]{0,200}?reportBootFailure\(\s*\)/
+            /restoreFromStorage\(\{ launch: true \}\)[\s\S]*maybeStartFirstRunCarousel\([\s\S]*?\}\s*catch\s*\([\s\S]{0,200}?reportBootFailure\(\s*\)/
         );
     });
 

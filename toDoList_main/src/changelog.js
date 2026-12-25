@@ -9,12 +9,14 @@ export const changelog = [
         added: [
             'Finished runs now show their pull request number, a link that opens the pull request, in the Pipeline view and the assistant\'s Runs tab.',
         ],
+        changed: [
+            'The app now opens on the Pipeline view at every launch, while a reload comes back to the view you were on.',
+        ],
     },
     {
         version: '1.1',
         date: '2026-12-24',
         fixed: [
-            'A task or project deleted right after being edited no longer reappears for a moment on a slow connection.',
             'On a foldable iPhone, the close buttons of the run deck, TODO.md, the projects drawer and dictation now stay clear of the clock and status icons, with a Corner spacing choice in Settings.',
             'On a foldable iPhone, dialogs and bottom sheets such as Settings, the changelog and the assistant now open below the clock and status icons, so their close buttons stay reachable.',
             'On a foldable iPhone, the project header, Structure, Understanding, code tours and the code viewer now keep their buttons and long project names clear of the clock and status icons.',

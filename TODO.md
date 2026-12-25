@@ -808,7 +808,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: 58507126-ce88-40e9-8786-3c13a7a2354f -->
 
-- [ ] **[LOW]** Open the app on the Pipeline view at every fresh launch
+- [x] **[LOW]** Open the app on the Pipeline view at every fresh launch — Completed: 2026-12-25
   - Type: feature
   - Description: The app reopens on whichever of the four views was on screen last, because the first render applies the stored `todoapp_active_view`. Make a fresh launch always open on Pipeline, which is where entries are run from, while a reload keeps the view that was showing. Booting into Pipeline already works today (a stored `pipeline` is restored by `restoreFromStorage`), so this only changes which view the first render of a launch asks for. The stored value keeps tracking the current view for everything else.
     - Behavior:
