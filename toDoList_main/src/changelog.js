@@ -11,13 +11,13 @@ export const changelog = [
         ],
         changed: [
             'The app now opens on the Pipeline view at every launch, while a reload comes back to the view you were on.',
+            'Run on a Ready entry in the Pipeline view now starts that run after a five-second countdown you can undo, and tapping the entry\'s text opens the run deck on it.',
         ],
     },
     {
         version: '1.1',
         date: '2026-12-24',
         fixed: [
-            'On a foldable iPhone, the close buttons of the run deck, TODO.md, the projects drawer and dictation now stay clear of the clock and status icons, with a Corner spacing choice in Settings.',
             'On a foldable iPhone, dialogs and bottom sheets such as Settings, the changelog and the assistant now open below the clock and status icons, so their close buttons stay reachable.',
             'On a foldable iPhone, the project header, Structure, Understanding, code tours and the code viewer now keep their buttons and long project names clear of the clock and status icons.',
         ],

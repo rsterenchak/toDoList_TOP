@@ -14,7 +14,8 @@
 // reloads. A `todoapp:activeRunChange` CustomEvent fires on `document`
 // (detail.project) whenever a project's entry is written or cleared, so a
 // viewer that is already mounted for that project can attach or detach its
-// pill the instant a run starts or ends elsewhere.
+// pill the instant a run starts or ends elsewhere. The redeploy flag below fires
+// it too, since a redeploy locks and unlocks the same run buttons.
 
 const ACTIVE_RUN_PREFIX = 'todoapp_activeRun:';
 
@@ -26,8 +27,8 @@ const ACTIVE_RUN_PREFIX = 'todoapp_activeRun:';
 // entry, chat ship) while a redeploy owns the project.
 const ACTIVE_REDEPLOY_PREFIX = 'todoapp_activeRedeploy:';
 
-// Change-event name fired on `document` when a project's active-run entry is
-// written or cleared. detail = { project }.
+// Change-event name fired on `document` when a project's active-run entry or
+// redeploy flag is written or cleared. detail = { project }.
 export const ACTIVE_RUN_CHANGE_EVENT = 'todoapp:activeRunChange';
 
 // A run that has been in flight this long without a confirmed terminal outcome
@@ -116,12 +117,14 @@ export function writeActiveRedeploy(project, rec) {
     try {
         localStorage.setItem(activeRedeployKey(project), JSON.stringify(rec || {}));
     } catch (e) { /* private mode */ }
+    emitChange(project);
 }
 
 export function clearActiveRedeploy(project) {
     try {
         localStorage.removeItem(activeRedeployKey(project));
     } catch (e) { /* private mode */ }
+    emitChange(project);
 }
 
 // The selected project's name, read from the sidebar's selected-project input.

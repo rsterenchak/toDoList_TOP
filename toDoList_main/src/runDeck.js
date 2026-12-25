@@ -1,10 +1,12 @@
 // The run deck: a dialog that shows the project's unrun entries one card at a time, to run or save for later.
 // Right (swipe, ▶, ArrowRight) starts a five-second countdown and then
 // dispatches the entry through the viewer's dispatchEntryRun; left moves the
-// card to the back of the deck. The countdown belongs to this module, not to the
-// undo toast: undoToast.js also fires its onDismiss when a toast is replaced, so
-// only the timer here ever dispatches. main.js registers openRunDeck as the
-// filter bar's "▶ N" handler.
+// card to the back of the deck. The Pipeline view's Run button starts the same
+// countdown with no dialog, through runEntryAfterCountdown, and the app has one
+// countdown at a time. It belongs to this module, not to the undo toast:
+// undoToast.js also fires its onDismiss when a toast is replaced, so only the
+// timer here ever dispatches. main.js registers openRunDeck as the filter bar's
+// "▶ N" handler and hands runEntryAfterCountdown to the Pipeline view.
 
 import { listLogic } from './listLogic.js';
 import { hasAccount } from './accessMode.js';
@@ -32,7 +34,7 @@ const VISIBLE_CARDS = 3;
 const RUN_GLYPH = '▶\uFE0E';
 
 const HINT_DEFAULT = '← later · run → · tap the card for the full text';
-const HINT_LOCKED = 'One run per project at a time. Run unlocks when this one lands.';
+export const HINT_LOCKED = 'One run per project at a time. Run unlocks when this one lands.';
 export const EMPTY_TEXT = 'Nothing waiting. Injected entries show up here.';
 
 const ENTRY_TYPES = ['feature', 'bug', 'modify'];
@@ -200,6 +202,94 @@ function clampBody(card) {
 }
 
 
+// ── THE COUNTDOWN ──
+
+// The one countdown in the app, whichever surface started it, from the tap until
+// its dispatch has settled. `timer` is null once the dispatch has begun.
+let countdown = null;
+
+// Set while the deck is open, so it repaints on a countdown it did not start.
+let repaintOpenDeck = null;
+
+export function isCountdownPending() {
+    return !!countdown;
+}
+
+function setCountdown(next) {
+    countdown = next;
+    if (repaintOpenDeck) repaintOpenDeck();
+}
+
+function isRunOrRedeployActive(projectName) {
+    return !!readActiveRun(projectName) || !!readActiveRedeploy(projectName);
+}
+
+// Show the toast and dispatch `item` for `projectName` when the time is up. Ends
+// in exactly one of hooks.onUndo, onStarted and onFailed, unless it is cancelled.
+function startCountdown(item, projectName, hooks) {
+    const mine = { projectName: projectName, timer: null };
+    mine.timer = setTimeout(function () {
+        mine.timer = null;
+        setCountdown(mine); // an open deck says the run is starting
+        startRun(item, projectName).then(function (ok) {
+            setCountdown(null);
+            if (ok) hooks.onStarted();
+            else hooks.onFailed();
+        });
+    }, COUNTDOWN_MS);
+    setCountdown(mine);
+
+    const entryTitle = parseDeckCard(item).title || 'Untitled entry';
+    showUndoToast({
+        countdownMs: COUNTDOWN_MS,
+        label: function (secondsLeft) { return 'Run starts in ' + secondsLeft + 's: ' + entryTitle; },
+        spokenLabel: 'Run starts in ' + (COUNTDOWN_MS / 1000) + ' seconds: ' + entryTitle,
+        onUndo: function () {
+            if (cancelCountdown(mine)) hooks.onUndo();
+        },
+    });
+    return mine;
+}
+
+// False when `mine` is no longer counting down, so there is nothing to cancel.
+function cancelCountdown(mine) {
+    if (countdown !== mine || !mine.timer) return false;
+    clearTimeout(mine.timer);
+    setCountdown(null);
+    return true;
+}
+
+// Resolves true once the run is dispatched. dispatchEntryRun raises its own
+// toast for every refusal, so a false only has to undo what the tap changed.
+function startRun(item, projectName) {
+    const targetId = hasAccount() ? listLogic.getProjectTargetId(projectName) : null;
+    const target = targetId ? findTargetById(targetId) : null;
+    if (!target) {
+        showInjectToast('This project has no TODO.md target', 'error');
+        return Promise.resolve(false);
+    }
+    return Promise.resolve(dispatchEntryRun({
+        entryId: item.entryId,
+        projectName: projectName,
+        target: target,
+        title: item.tit,
+    })).then(function (res) { return !!(res && res.ok); }, function () { return false; });
+}
+
+// Run one entry of the selected project without the deck: the countdown toast,
+// then the dispatch. The project is the one selected at the tap, whatever is on
+// screen five seconds later. `hooks` are { onUndo, onStarted, onFailed }.
+export function runEntryAfterCountdown(item, hooks) {
+    const projectName = activeProjectNameForViewer();
+    if (countdown || isRunOrRedeployActive(projectName)) {
+        showInjectToast(HINT_LOCKED);
+        hooks.onFailed();
+        return;
+    }
+    startCountdown(item, projectName, hooks);
+}
+
+
 // ── THE DECK ──
 
 // Open the deck over `items` (the filter bar passes the project's `draft`
@@ -211,9 +301,8 @@ export function openRunDeck(items) {
     const opener = document.activeElement;
 
     let deck = (items || []).filter(Boolean);
-    let pending = null;      // { item, timer } while a countdown runs
-    let dispatching = false; // the Worker call after a countdown elapsed
-    let expanded = false;    // the top card shows its full text
+    let pending = null;   // { item, countdown } while a countdown of this deck runs
+    let expanded = false; // the top card shows its full text
     let closed = false;
 
     const backdrop = el('div');
@@ -268,6 +357,7 @@ export function openRunDeck(items) {
     // card under the finger.
     function paintChrome() {
         const running = !!readActiveRun(projectName);
+        const dispatching = !!countdown && !countdown.timer && countdown.projectName === projectName;
         count.textContent = deck.length + ' left';
         spinner.hidden = !running && !dispatching;
         statusText.textContent = running ? 'A run is in progress'
@@ -342,8 +432,7 @@ export function openRunDeck(items) {
     // ── actions ──
 
     function isLocked() {
-        return !!pending || dispatching
-            || !!readActiveRun(projectName) || !!readActiveRedeploy(projectName);
+        return isCountdownPending() || isRunOrRedeployActive(projectName);
     }
 
     function later() {
@@ -360,63 +449,32 @@ export function openRunDeck(items) {
             return false;
         }
         const item = deck.shift();
-        const mine = { item: item, timer: null };
-        mine.timer = setTimeout(function () { dispatchPending(mine); }, COUNTDOWN_MS);
-        pending = mine;
+        const settle = function (ok) {
+            pending = null;
+            if (!ok && !closed) putBack(item);
+        };
+        pending = {
+            item: item,
+            countdown: startCountdown(item, projectName, {
+                onUndo: function () { settle(false); },
+                onStarted: function () { settle(true); },
+                onFailed: function () { settle(false); },
+            }),
+        };
         advance('right');
-        const entryTitle = parseDeckCard(item).title || 'Untitled entry';
-        showUndoToast({
-            countdownMs: COUNTDOWN_MS,
-            label: function (secondsLeft) { return 'Run starts in ' + secondsLeft + 's: ' + entryTitle; },
-            spokenLabel: 'Run starts in ' + (COUNTDOWN_MS / 1000) + ' seconds: ' + entryTitle,
-            onUndo: function () {
-                if (pending !== mine) return;
-                cancelCountdown();
-                putBack(item);
-            },
-        });
         return true;
     }
 
-    function cancelCountdown() {
+    // Take back this deck's own countdown, never one started outside it.
+    function cancelPending() {
         if (!pending) return;
-        clearTimeout(pending.timer);
+        if (cancelCountdown(pending.countdown)) dismissUndoToast();
         pending = null;
     }
 
     function putBack(item) {
         deck.unshift(item);
         paint();
-    }
-
-    function dispatchPending(mine) {
-        if (pending !== mine) return;
-        pending = null;
-        dispatching = true;
-        paintChrome();
-        startRun(mine.item).then(function (ok) {
-            dispatching = false;
-            if (closed) return;
-            if (ok) paintChrome();
-            else putBack(mine.item);
-        });
-    }
-
-    // Resolves true once the run is dispatched. dispatchEntryRun raises its own
-    // toast for every refusal, so a false only has to put the card back.
-    function startRun(item) {
-        const targetId = hasAccount() ? listLogic.getProjectTargetId(projectName) : null;
-        const target = targetId ? findTargetById(targetId) : null;
-        if (!target) {
-            showInjectToast('This project has no TODO.md target', 'error');
-            return Promise.resolve(false);
-        }
-        return Promise.resolve(dispatchEntryRun({
-            entryId: item.entryId,
-            projectName: projectName,
-            target: target,
-            title: item.tit,
-        })).then(function (res) { return !!(res && res.ok); }, function () { return false; });
     }
 
     // ── input ──
@@ -533,10 +591,8 @@ export function openRunDeck(items) {
         closeButtons: [closeBtn],
         onClose: function () {
             closed = true;
-            if (pending) {
-                cancelCountdown();
-                dismissUndoToast();
-            }
+            repaintOpenDeck = null;
+            cancelPending();
             document.removeEventListener('keydown', onKeydown, true);
             document.removeEventListener(ACTIVE_RUN_CHANGE_EVENT, onRunChange);
             window.removeEventListener('resize', onResize);
@@ -544,6 +600,7 @@ export function openRunDeck(items) {
         },
     });
 
+    repaintOpenDeck = paintChrome;
     paint();
     (topCard() || closeBtn).focus();
 
@@ -553,10 +610,7 @@ export function openRunDeck(items) {
     Promise.resolve(refreshShippedMarkersForProject(projectName, true)).then(function () {
         if (closed) return;
         const isDraft = function (item) { return derivePhase(item) === PHASE.DRAFT; };
-        if (pending && !isDraft(pending.item)) {
-            cancelCountdown();
-            dismissUndoToast();
-        }
+        if (pending && !isDraft(pending.item)) cancelPending();
         const kept = deck.filter(isDraft);
         if (kept.length !== deck.length) {
             deck = kept;

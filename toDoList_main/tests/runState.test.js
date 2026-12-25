@@ -136,6 +136,16 @@ describe('runState — per-project redeploy flag', () => {
         expect(localStorage.getItem('todoapp_activeRun:' + encodeURIComponent('Pro/ject A'))).toBeNull();
     });
 
+    it('fires the change event on write and on clear, as a run does', () => {
+        const seen = [];
+        const handler = (e) => seen.push(e.detail.project);
+        document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, handler);
+        writeActiveRedeploy('Alpha', { startedAt: Date.now() });
+        clearActiveRedeploy('Alpha');
+        document.removeEventListener(ACTIVE_RUN_CHANGE_EVENT, handler);
+        expect(seen).toEqual(['Alpha', 'Alpha']);
+    });
+
     it('clearActiveRedeploy removes the project flag', () => {
         writeActiveRedeploy('Alpha', { startedAt: Date.now() });
         clearActiveRedeploy('Alpha');

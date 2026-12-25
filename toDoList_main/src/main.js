@@ -99,7 +99,7 @@ import { createMobileUtilitySheet } from './mobileUtilitySheet.js';
 import { createRunBanner } from './runBanner.js';
 import { createPipelineBar } from './pipelineBar.js';
 import { createPipelineView } from './pipelineView.js';
-import { activeProjectNameForViewer, readActiveRun } from './runState.js';
+import { activeProjectNameForViewer, readActiveRedeploy, readActiveRun } from './runState.js';
 import {
     addAllToDo_DOM,
     addToDos_restore,
@@ -118,7 +118,7 @@ import { resetMobileCreateSession } from './mobileTaskCreate.js';
 import { createMobileUpdatePill } from './mobileUpdatePill.js';
 import { wireStatusLabelDelegation, setReviewBadgeTapHandler, setAgentRouteBadgeTapHandler } from './todoStatus.js';
 import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler, addDraftCountListener, getDraftItems, triggerRunDeck } from './taskFilter.js';
-import { openRunDeck } from './runDeck.js';
+import { openRunDeck, runEntryAfterCountdown } from './runDeck.js';
 import { dropFocusIntoMainView } from './viewFocusNav.js';
 import { updateAllProjectBadges, navigateToProjectByIndex, navigateToProjectByName } from './projectBadges.js';
 import { prefersReducedMotion } from './dragDrop.js';
@@ -1262,6 +1262,10 @@ function component() {
             getReadyItems: getDraftItems,
             onReadyCount: addDraftCountListener,
             openRunDeck: triggerRunDeck,
+            runEntry: runEntryAfterCountdown,
+            isRunLocked: function(name) {
+                return !!readActiveRun(name) || !!readActiveRedeploy(name);
+            },
             hasLinkedRepo: function() {
                 return !!listLogic.getProjectTargetId(activeProjectNameForViewer());
             },

@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 // The Pipeline view as main.js wires it: the real shell, rows, filter and run
 // deck. It covers what the dep-level pipelineView.test.js can't — that picking a
 // project keeps the view and repaints it, that the three Ready counts agree, and
-// that Run opens the real deck on the right entry, and that a repo chip selects the
+// that a tap on an entry's text opens the real deck on it while Run only counts down, and that a repo chip selects the
 // project routed to it.
 
 localStorage.setItem('todoapp_onboardingComplete', 'true');
@@ -166,13 +166,25 @@ describe('the Pipeline view in the app', () => {
 
     it('opens the deck with the second row on top and the first behind it', () => {
         const [first, second] = titles();
-        const run = document.querySelectorAll('#pipelineView .pipelineBtn--run')[1];
-        run.focus();
-        run.click();
+        const text = document.querySelectorAll('#pipelineView .pipelineRowText')[1];
+        text.focus();
+        text.click();
         expect(document.querySelector('.runDeckCard--top .runDeckCardTitle').textContent).toBe(second);
         expect(document.querySelector('.runDeckCard--behind1 .runDeckCardTitle').textContent).toBe(first);
         press('Escape');
         expect(document.getElementById('runDeckBackdrop')).toBeNull();
+        expect(document.activeElement).toBe(text);
+    });
+
+    it('Run counts down in a toast with no deck, and UNDO hands the button back', () => {
+        const run = document.querySelectorAll('#pipelineView .pipelineBtn--run')[1];
+        run.click();
+        expect(document.getElementById('runDeckBackdrop')).toBeNull();
+        expect(document.querySelector('#undoToast .undoToastLabel').textContent).toBe('Run starts in 5s: ' + titles()[1]);
+        expect(run.textContent).toBe('Starting…');
+        document.querySelector('.undoToastButton').click();
+        expect($('undoToast')).toBeNull();
+        expect(run.textContent).toBe('Run');
         expect(document.activeElement).toBe(run);
     });
 
