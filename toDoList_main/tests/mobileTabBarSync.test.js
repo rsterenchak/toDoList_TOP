@@ -117,21 +117,11 @@ describe('mobile tab bar / #mainBar[data-view] sync', () => {
 
     describe('tab order', () => {
         it('puts Pipeline first, and only with an account', () => {
-            const order = ['Pipeline', 'Projects', 'Understanding', 'Structure', 'Runs']
+            const order = ['Pipeline', 'Projects', 'Understanding', 'Structure']
                 .map((name) => sheet.indexOf('mobileTabBar.appendChild(mobileTab' + name + ')'));
             expect(order.every((i) => i > -1)).toBe(true);
             expect(order).toEqual([...order].sort((a, b) => a - b));
             expect(sheet).toMatch(/if \(hasAccount\(\)\) mobileTabBar\.appendChild\(mobileTabPipeline\)/);
-        });
-    });
-
-    describe('the Runs item stays out of the view sync', () => {
-        it('applyActiveView never touches #mobileTabRuns', () => {
-            // It opens the assistant sheet over the current view, so it must
-            // never take the .active class the three view tabs share.
-            const start = main.indexOf('function applyActiveView');
-            const end = main.indexOf('\n    }\n', start);
-            expect(main.slice(start, end)).not.toMatch(/mobileTabRuns/);
         });
     });
 

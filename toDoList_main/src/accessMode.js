@@ -29,13 +29,13 @@ export const LOCAL_HIDDEN_SELECTORS = [
     '#mobileTabUnderstanding',
     '#mobileTabStructure',
     // The Claude assistant: desktop chat pane, its collapse control, the top
-    // bar button that opens it, and the bottom bar's Runs item that opens the slide-up sheet.
+    // bar button that opens it, and the Pipeline view's button that opens the slide-up sheet.
     '#desktopChatPane',
     '#chatCollapseButton',
     '#assistantToggle',
     // The top bar's Ready / Runs / Repos chips.
     '#pipelineBar',
-    '#mobileTabRuns',
+    '#pipelineAssistantBtn',
     '#runBanner',
     '#claudeSheet',
     '#claudeSheetBackdrop',

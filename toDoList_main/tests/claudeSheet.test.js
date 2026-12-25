@@ -96,20 +96,20 @@ function read(relative) {
     return readFileSync(resolve(srcDir, relative), 'utf8');
 }
 
-// The Claude assistant SHELL: a bottom sheet on mobile (opened from the tab bar's
-// Runs item) and a docked right-hand pane on wider viewports, with a RUNS | CHAT
+// The Claude assistant SHELL: a bottom sheet on mobile (opened from the Pipeline
+// view's Assistant button) and a docked right-hand pane on wider viewports, with a RUNS | CHAT
 // toggle, a Chat composer, and a Runs empty state with a "+ New" affordance.
 describe('Claude sheet shell', () => {
-    let runsItem;
+    let assistantBtn;
 
     beforeEach(() => {
         document.body.innerHTML = '';
         localStorage.removeItem('todoapp_assistantTab');
         mountClaudeSheet(document.body);
-        runsItem = document.createElement('button');
-        runsItem.id = 'mobileTabRuns';
-        runsItem.setAttribute('aria-expanded', 'false');
-        document.body.appendChild(runsItem);
+        assistantBtn = document.createElement('button');
+        assistantBtn.id = 'pipelineAssistantBtn';
+        assistantBtn.setAttribute('aria-expanded', 'false');
+        document.body.appendChild(assistantBtn);
     });
 
     it('mounts the sheet and backdrop into the parent, and no floating launcher', () => {
@@ -119,7 +119,7 @@ describe('Claude sheet shell', () => {
         expect(isClaudeSheetOpen()).toBe(false);
     });
 
-    it('open/close drive the sheet class, aria-hidden, backdrop, and the Runs item state', () => {
+    it('open/close drive the sheet class, aria-hidden, backdrop, and the Assistant button state', () => {
         const sheet = document.getElementById('claudeSheet');
         const backdrop = document.getElementById('claudeSheetBackdrop');
 
@@ -127,25 +127,25 @@ describe('Claude sheet shell', () => {
         expect(sheet.classList.contains('open')).toBe(true);
         expect(sheet.getAttribute('aria-hidden')).toBe('false');
         expect(backdrop.classList.contains('open')).toBe(true);
-        expect(runsItem.getAttribute('aria-expanded')).toBe('true');
+        expect(assistantBtn.getAttribute('aria-expanded')).toBe('true');
 
         closeClaudeSheet();
         expect(sheet.classList.contains('open')).toBe(false);
         expect(sheet.getAttribute('aria-hidden')).toBe('true');
         expect(backdrop.classList.contains('open')).toBe(false);
-        expect(runsItem.getAttribute('aria-expanded')).toBe('false');
+        expect(assistantBtn.getAttribute('aria-expanded')).toBe('false');
     });
 
-    it('the Runs item aria-expanded follows the handle, the backdrop and Escape', () => {
+    it('the Assistant button aria-expanded follows the handle, the backdrop and Escape', () => {
         [
             () => document.getElementById('claudeSheetHandle').click(),
             () => document.getElementById('claudeSheetBackdrop').click(),
             () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
         ].forEach((close) => {
             openClaudeSheet();
-            expect(runsItem.getAttribute('aria-expanded')).toBe('true');
+            expect(assistantBtn.getAttribute('aria-expanded')).toBe('true');
             close();
-            expect(runsItem.getAttribute('aria-expanded')).toBe('false');
+            expect(assistantBtn.getAttribute('aria-expanded')).toBe('false');
         });
     });
 

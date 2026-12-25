@@ -2945,8 +2945,8 @@ body {
 
 /* The touch-equivalent of the desktop hover title: a small bubble surfaced when
    a dimmed entry point is tapped while the assistant is unavailable. Positioned
-   via computed fixed coords in JS (above a bottom-bar item, otherwise below the
-   anchor); non-interactive. */
+   via computed fixed coords in JS (above or below the anchor, whichever half of
+   the window has room); non-interactive. */
 .claudeUnavailableTooltip {
   position: fixed;
   z-index: 95;
@@ -5528,7 +5528,7 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
 @media (prefers-reduced-motion: no-preference) {
   .pipelineChip--running .agentWorkingMarker,
   body.agentWorking #viewPillProjects .agentWorkingMarker,
-  #mobileTabRuns.mobileTab--running .agentWorkingMarker,
+  #mobileTabPipeline.mobileTab--running .agentWorkingMarker,
   body.agentWorking #mobileTabProjects .agentWorkingMarker {
     animation: agentDotBreathe 1.8s ease-in-out infinite;
   }
@@ -20317,6 +20317,12 @@ body.row-dragging * { cursor: grabbing !important; }
     padding: 16px 16px calc(96px + var(--run-banner-h, 0px));
   }
   .pipelineBtn { min-height: 44px; }
+  /* No routed repo: a tap says why instead of opening the assistant. */
+  body.claudeUnavailable #pipelineAssistantBtn {
+    background: transparent;
+    opacity: 0.45;
+    cursor: default;
+  }
   /* Understanding is the topmost chrome on this breakpoint for the same reason. */
   #understandingView {
     padding-top: calc(max(env(safe-area-inset-top, 0px), 24px) + 24px);
@@ -23612,7 +23618,7 @@ html[data-access="local"] #desktopChatPane,
 html[data-access="local"] #chatCollapseButton,
 html[data-access="local"] #assistantToggle,
 html[data-access="local"] #pipelineBar,
-html[data-access="local"] #mobileTabRuns,
+html[data-access="local"] #pipelineAssistantBtn,
 html[data-access="local"] #runBanner,
 html[data-access="local"] #claudeSheet,
 html[data-access="local"] #claudeSheetBackdrop,
@@ -24307,7 +24313,7 @@ body:has(#pomodoroPopover) #helpFab { display: none; }
   box-shadow: 0 0 0 2px var(--accent);
 }
 /* Unavailable — the active project has no routed repo. Visible but inert: dimmed
-   like the bottom bar's Runs item, with no hover-brighten. */
+   like the Pipeline view's Assistant button, with no hover-brighten. */
 body.claudeUnavailable #assistantToggle,
 body.claudeUnavailable #assistantToggle:hover {
   border-color: var(--border-bright);
@@ -24381,6 +24387,8 @@ body.claudeUnavailable #assistantToggle:hover {
 
   /* The Pipeline view: Ready on the left, Finished on the right. */
   .pipelineColumns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  /* The top bar has its own (#assistantToggle). */
+  #pipelineAssistantBtn { display: none; }
 }
 /* Too narrow for the words beside a running pomodoro countdown: keep the glyphs
    and numbers. The names stay on each chip's aria-label and tooltip. */
@@ -26031,12 +26039,12 @@ body.claudeUnavailable #assistantToggle:hover {
     opacity: 0.85;
   }
 
-  /* STREAM tab "agent working" dot on mobile, and the RUNS item's while the
-     selected project has a run in flight — pinned to the top-right corner of the
-     vertical icon/label stack, mirroring the no-repo marker's placement. The
-     breathing animation is added by the top-level prefers-reduced-motion:
-     no-preference block, which also covers these selectors. */
-  #mobileTabRuns.mobileTab--running .agentWorkingMarker,
+  /* STREAM tab "agent working" dot on mobile, and the PIPELINE tab's while a run
+     is in flight — pinned to the top-right corner of the vertical icon/label
+     stack, mirroring the no-repo marker's placement. The breathing animation is
+     added by the top-level prefers-reduced-motion: no-preference block, which
+     also covers these selectors. */
+  #mobileTabPipeline.mobileTab--running .agentWorkingMarker,
   body.agentWorking #mobileTabProjects .agentWorkingMarker {
     display: block;
     position: absolute;
@@ -26046,13 +26054,6 @@ body.claudeUnavailable #assistantToggle:hover {
     height: 6px;
     border-radius: 50%;
     background: #2ea043;
-  }
-
-  /* RUNS item, unavailable — the active project has no routed repo. Visible but
-     inert: a tap surfaces the reason instead of opening the sheet. */
-  body.claudeUnavailable #mobileTabRuns {
-    opacity: 0.45;
-    cursor: default;
   }
 
   .mobileTab:focus-visible {

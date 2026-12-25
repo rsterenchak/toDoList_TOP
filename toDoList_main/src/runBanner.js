@@ -2,7 +2,7 @@
 //
 // createRunBanner() builds the #runBanner button and keeps it painted from the
 // all-projects queue cache. It shows only while a row is queued or running, and
-// a tap opens the assistant on Runs. The Pipeline view lists the same runs, so
+// a tap opens the Pipeline view. That view lists the same runs, so
 // style.css hides the banner there. Whatever it needs from the app arrives as
 // deps (main.js wires them), so this module imports neither main.js nor
 // claudeSheet.js. style.css also keeps it off screen at 1024px and wider.
@@ -64,7 +64,7 @@ export function describeRun(entry, title, now) {
 //   readActiveRun(project)    — runState's record of the run this device started
 //   getSelectedProjectName()
 //   switchProject(name)       — select a project; false when it has no row
-//   openRuns()                — open the assistant on its Runs tab
+//   openPipeline()            — show the Pipeline view
 export function createRunBanner(deps) {
     const el = document.createElement('button');
     el.id = 'runBanner';
@@ -110,9 +110,7 @@ export function createRunBanner(deps) {
         // The time stays out of the name, so the ticking is never read out.
         const count = shown.length + (shown.length === 1 ? ' run' : ' runs') + ' in progress';
         const target = switchTarget();
-        el.setAttribute('aria-label', target
-            ? count + ' in ' + target + ', open its runs'
-            : count + ', open Runs');
+        el.setAttribute('aria-label', count + (target ? ' in ' + target : '') + ', open Pipeline');
     }
 
     function syncTicker() {
@@ -135,11 +133,11 @@ export function createRunBanner(deps) {
     }
 
     el.addEventListener('click', function() {
-        // The Runs list holds only the selected project's runs, so go to the
-        // named run's project first. A failed switch still opens Runs.
+        // Most of the Pipeline view is about the selected project, so go to the
+        // named run's project first. A failed switch still opens the view.
         const target = switchTarget();
         if (target) deps.switchProject(target);
-        deps.openRuns();
+        deps.openPipeline();
     });
 
     deps.onQueueChange(refresh);

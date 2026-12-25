@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { createMobileUtilitySheet } from '../src/mobileUtilitySheet.js';
-import { clearActiveRun, writeActiveRun } from '../src/runState.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(here, '../src');
@@ -27,9 +26,6 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
     let routedViews;
     let pomodoroCalls;
     let musicCalls;
-    let assistantOpen;
-    let assistantUnavailable;
-    let assistantCalls;
 
     function mount() {
         return createMobileUtilitySheet({
@@ -39,11 +35,6 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             applyActiveView(viewKey) { routedViews.push(viewKey); },
             getPomodoroController() { pomodoroCalls++; return null; },
             getMusicController() { musicCalls++; return null; },
-            openAssistantOnRuns() { assistantOpen = true; assistantCalls.push('open'); },
-            closeAssistant() { assistantOpen = false; assistantCalls.push('close'); },
-            isAssistantOpen() { return assistantOpen; },
-            isAssistantUnavailable() { return assistantUnavailable; },
-            showAssistantUnavailable(el) { assistantCalls.push('tooltip:' + el.id); },
         });
     }
 
@@ -68,9 +59,6 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
         routedViews = [];
         pomodoroCalls = 0;
         musicCalls = 0;
-        assistantOpen = false;
-        assistantUnavailable = false;
-        assistantCalls = [];
         localStorage.clear();
         delete window.bottomSheetRefreshVisibility;
         delete window.mobileTabBarRefreshVisibility;
@@ -212,70 +200,32 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
         });
     });
 
-    describe('the Runs item', () => {
-        const runs = () => document.querySelector('#mobileTabRuns');
-
-        function selectProject(name) {
-            const row = document.createElement('div');
-            row.className = 'selectedProject';
-            row.innerHTML = '<input id="projInput">';
-            row.querySelector('#projInput').value = name;
-            document.body.querySelectorAll('.selectedProject').forEach((el) => el.remove());
-            document.body.appendChild(row);
-        }
-
-        it('is the last item: a dialog button with the tabs\' markup, not a tab', () => {
-            const api = mount();
-            const items = Array.from(api.mobileTabBar.children);
+    describe('what the bar holds', () => {
+        it('is four tabs and nothing else', () => {
+            const items = Array.from(mount().mobileTabBar.children);
             expect(items.map((el) => el.querySelector('.mobileTabLabel').textContent))
-                .toEqual(['Pipeline', 'Stream', 'Understanding', 'Structure', 'Runs']);
-            expect(items[4]).toBe(runs());
-            expect(runs().classList.contains('mobileTab')).toBe(true);
-            expect(runs().querySelector('.mobileTabIcon svg')).not.toBeNull();
-            expect(runs().hasAttribute('role')).toBe(false);
-            expect(runs().hasAttribute('data-view')).toBe(false);
-            expect(runs().getAttribute('aria-haspopup')).toBe('dialog');
-            expect(runs().getAttribute('aria-expanded')).toBe('false');
+                .toEqual(['Pipeline', 'Stream', 'Understanding', 'Structure']);
+            expect(items.every((el) => el.getAttribute('role') === 'tab')).toBe(true);
         });
 
-        it('opens the assistant on Runs, closes it on a second tap, and never changes the view', () => {
-            mount();
-            runs().click();
-            runs().click();
-            expect(assistantCalls).toEqual(['open', 'close']);
-            expect(routedViews).toEqual([]);
-            expect(runs().classList.contains('active')).toBe(false);
-        });
-
-        it('is inert with a tooltip while the assistant is unavailable', () => {
-            assistantUnavailable = true;
-            mount();
-            runs().click();
-            expect(assistantCalls).toEqual(['tooltip:mobileTabRuns']);
-        });
-
-        it('is absent without an account', () => {
+        it('is Stream alone without an account', () => {
             localStorage.setItem('todoapp_accessMode', 'local');
-            const api = mount();
-            expect(runs()).toBeNull();
-            expect(api.mobileTabBar.children).toHaveLength(1);
+            const items = Array.from(mount().mobileTabBar.children);
+            expect(items.map((el) => el.id)).toEqual(['mobileTabProjects']);
         });
 
-        it('shows the working dot only while the selected project has an active run', () => {
+        it('shows the running dot on the Pipeline tab when told of a run', () => {
             const api = mount();
-            const running = () => runs().classList.contains('mobileTab--running');
-            expect(runs().querySelector('.agentWorkingMarker')).not.toBeNull();
-            selectProject('Alpha');
-            writeActiveRun('Beta', { correlationId: 'b', dispatchedAt: Date.now() });
-            expect(running()).toBe(false);
-            writeActiveRun('Alpha', { correlationId: 'a', dispatchedAt: Date.now() });
-            expect(running()).toBe(true);
-            clearActiveRun('Alpha');
-            expect(running()).toBe(false);
-            // main.js calls this on a project switch.
-            selectProject('Beta');
-            api.refreshRunsItem();
-            expect(running()).toBe(true);
+            const tab = document.querySelector('#mobileTabPipeline');
+            expect(tab.querySelector('.agentWorkingMarker')).not.toBeNull();
+            expect(tab.classList.contains('mobileTab--running')).toBe(false);
+            api.setPipelineRunning(true);
+            expect(tab.classList.contains('mobileTab--running')).toBe(true);
+            api.setPipelineRunning(false);
+            expect(tab.classList.contains('mobileTab--running')).toBe(false);
+            expect(read('style.css')).toMatch(
+                /#mobileTabPipeline\.mobileTab--running \.agentWorkingMarker,\s*body\.agentWorking #mobileTabProjects \.agentWorkingMarker \{\s*display: block;/
+            );
         });
     });
 

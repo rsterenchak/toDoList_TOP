@@ -1,5 +1,5 @@
-// In-app Claude assistant. On phones it opens from the Runs item in the bottom
-// tab bar (mobileUtilitySheet.js), which main.js wires to openAssistantOnRuns.
+// In-app Claude assistant. On phones it opens from the Assistant button in the
+// Pipeline view (pipelineView.js), which main.js wires to openClaudeSheet.
 // On narrow viewports (≤1023px) the surface is a bottom sheet at ~86% height
 // with a grab handle and a dimming backdrop; on wider viewports it docks as a
 // right-hand panel (~380px, full height) so the app stays visible beside it.
@@ -493,7 +493,7 @@ export function openClaudeSheet(options) {
     sheetEl.classList.add('open');
     sheetEl.setAttribute('aria-hidden', 'false');
     if (backdropEl) backdropEl.classList.add('open');
-    syncRunsItemExpanded();
+    syncAssistantBtnExpanded();
     // Re-sync the workspace list from the Inject targets on every open so a
     // target added, edited, or removed while the sheet was closed shows up in
     // the pill menu without a page reload. Fire-and-forget: the current list
@@ -531,15 +531,15 @@ export function closeClaudeSheet() {
     sheetEl.classList.remove('open');
     sheetEl.setAttribute('aria-hidden', 'true');
     if (backdropEl) backdropEl.classList.remove('open');
-    syncRunsItemExpanded();
+    syncAssistantBtnExpanded();
 }
 
-// Keep the bottom bar's Runs item announcing whether the sheet is open. Every
+// Keep the Pipeline view's Assistant button announcing whether the sheet is open. Every
 // way in and out goes through openClaudeSheet / closeClaudeSheet, so reading the
 // sheet's own state there covers the handle, swipe, backdrop and Escape alike.
-function syncRunsItemExpanded() {
-    const item = document.getElementById('mobileTabRuns');
-    if (item) item.setAttribute('aria-expanded', String(isClaudeSheetOpen()));
+function syncAssistantBtnExpanded() {
+    const btn = document.getElementById('pipelineAssistantBtn');
+    if (btn) btn.setAttribute('aria-expanded', String(isClaudeSheetOpen()));
 }
 
 // Open the desktop pane from code and remember it as open, the same as a click on
@@ -804,7 +804,7 @@ export function syncClaudeSheetForProject(projectName) {
 
 // The single source of truth for "the assistant is unusable on this project"
 // (no inject target routed). Rides one body class — `claudeUnavailable` — so the
-// mobile bar's Runs item and the desktop top bar's ✦ button and Runs chip share one flag
+// Pipeline view's Assistant button and the desktop top bar's ✦ button and Runs chip share one flag
 // and their dimmed/inert CSS states clear automatically on the next project switch once a
 // repo is routed. Distinct from `chatPaneCollapsed`, which is also the pane's
 // resting state on a repo-backed project, where the button stays live. Also flips
@@ -817,7 +817,7 @@ export const CLAUDE_UNAVAILABLE_MSG =
 function applyClaudeAvailability(hasRepo) {
     document.body.classList.toggle('claudeUnavailable', !hasRepo);
     const controls = [
-        document.getElementById('mobileTabRuns'),
+        document.getElementById('pipelineAssistantBtn'),
         document.getElementById('assistantToggle'),
         document.getElementById('pipelineRunsChip'),
     ];
@@ -851,9 +851,9 @@ export function isClaudeUnavailable() {
 // it while the assistant is unavailable. This is the touch-equivalent of the
 // desktop `title` hover (there's no hover on touch): a single tap surfaces the
 // reason and auto-dismisses. Positioned via computed fixed coords — the only
-// inline styles here, dynamic by nature: ABOVE a bottom-bar item, so it covers
-// none of the bar's other tabs, and BELOW the top bar's button for the same
-// reason. Re-tapping replaces the current bubble, never stacks.
+// inline styles here, dynamic by nature: BELOW the anchor in the top half of the
+// window and ABOVE it in the bottom half, so it stays on screen wherever the view
+// is scrolled. Re-tapping replaces the current bubble, never stacks.
 let unavailableTooltipEl = null;
 let unavailableTooltipTimer = null;
 
@@ -879,7 +879,7 @@ export function showClaudeUnavailableTooltip(anchorEl) {
         const rect = anchorEl.getBoundingClientRect();
         tip.style.position = 'fixed';
         tip.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
-        if (anchorEl.closest('#mobileTabBar')) {
+        if (rect.top > window.innerHeight / 2) {
             tip.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
         } else {
             tip.style.top = (rect.bottom + 8) + 'px';

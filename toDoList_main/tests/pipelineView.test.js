@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPipelineView } from '../src/pipelineView.js';
 import { clearActiveRun, readActiveRun, writeActiveRun } from '../src/runState.js';
@@ -22,6 +24,7 @@ let view;
 let runs;
 let selected;
 let active;
+let unavailable;
 let queueListener;
 let runsListener;
 let records;
@@ -54,6 +57,7 @@ beforeEach(() => {
     records = [];
     selected = 'Alpha';
     active = true;
+    unavailable = false;
     ready = [entry('First thing', 'HIGH', 'feature'), entry('Second thing', 'LOW', 'bug')];
     linked = true;
     deps = {
@@ -69,6 +73,7 @@ beforeEach(() => {
         getSelectedProjectName: () => selected,
         switchProject: vi.fn(),
         isActive: () => active,
+        onRunningChange: vi.fn(),
         getRunRecords: () => records.slice(),
         buildFinishedRow: vi.fn((record) => {
             const row = document.createElement('div');
@@ -79,6 +84,9 @@ beforeEach(() => {
         }),
         onRunsChange: (fn) => { runsListener = fn; },
         refreshShippedMarkers: vi.fn(),
+        openAssistant: vi.fn(),
+        isAssistantUnavailable: () => unavailable,
+        showAssistantUnavailable: vi.fn(),
     };
     view = createPipelineView(deps);
     document.body.replaceChildren(view.el);
@@ -136,6 +144,18 @@ describe('the Running strip', () => {
             ['Gamma', '<1m'],
         ]);
         expect(rows().map(green)).toEqual([true, false, true]);
+    });
+
+    it('says when it starts and stops listing runs, also while hidden', () => {
+        const told = () => deps.onRunningChange.mock.calls.map(([any]) => any);
+        expect(told()).toEqual([false]);
+        active = false;
+        show([run({ projectName: 'Beta' })]);
+        expect(told().at(-1)).toBe(true);
+        show([]);
+        expect(told().at(-1)).toBe(false);
+        writeActiveRun('Alpha', { correlationId: 'backlog', dispatchedAt: NOW });
+        expect(told().at(-1)).toBe(true);
     });
 
     it('offers the switch only on another project\'s run', () => {
@@ -281,7 +301,7 @@ describe('the Finished section', () => {
     const lines = () => rows().map((r) => r.textContent);
     const section = () => $('[aria-labelledby="pipelineFinishedTitle"]');
     const empty = () => section().querySelector('.pipelineEmpty');
-    const more = () => section().querySelector('.pipelineBtn');
+    const more = () => section().querySelector(':scope > .pipelineBtn');
 
     function record(title, status, over) {
         return Object.assign({ entryId: 'e-' + title, correlationId: 'c-' + title, title, status }, over);
@@ -392,6 +412,34 @@ describe('the Finished section', () => {
         expect(calls()).toEqual(['Alpha', 'Beta', 'Beta']);
         document.dispatchEvent(new CustomEvent('injectTargetsLoaded'));
         expect(calls()).toEqual(['Alpha', 'Beta', 'Beta', 'Beta']);
+    });
+});
+
+describe('the Assistant button', () => {
+    const css = readFileSync(resolve(__dirname, '../src/style.css'), 'utf8');
+
+    it('sits in the Finished heading and opens the assistant', () => {
+        const btn = $('#pipelineAssistantBtn');
+        expect(btn.parentElement).toBe($('#pipelineFinishedTitle').parentElement);
+        expect(btn.textContent).toBe('Assistant');
+        expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
+        expect(btn.getAttribute('aria-expanded')).toBe('false');
+        btn.click();
+        expect(deps.openAssistant).toHaveBeenCalledTimes(1);
+        expect(deps.showAssistantUnavailable).not.toHaveBeenCalled();
+    });
+
+    it('opens nothing and says why while the assistant is unavailable', () => {
+        unavailable = true;
+        $('#pipelineAssistantBtn').click();
+        expect(deps.openAssistant).not.toHaveBeenCalled();
+        expect(deps.showAssistantUnavailable).toHaveBeenCalledWith($('#pipelineAssistantBtn'));
+    });
+
+    it('is phone only, and dimmed while unavailable', () => {
+        const wide = css.slice(css.lastIndexOf('@media', css.indexOf('  #pipelineAssistantBtn { display: none; }')));
+        expect(wide).toMatch(/^@media \(min-width: 1024px\) \{/);
+        expect(css).toMatch(/body\.claudeUnavailable #pipelineAssistantBtn \{[^}]*opacity: 0\.45;/);
     });
 });
 

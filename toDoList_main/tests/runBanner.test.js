@@ -46,7 +46,7 @@ function mount() {
             if (switchResult) selected = name;
             return switchResult;
         },
-        openRuns() { calls.push('open'); },
+        openPipeline() { calls.push('open'); },
     });
     document.body.appendChild(banner.el);
     banner.refresh();
@@ -180,13 +180,13 @@ describe('what the banner says', () => {
         runs = [run()];
         const b = mount();
         expect(b.el.tagName).toBe('BUTTON');
-        expect(b.el.getAttribute('aria-label')).toBe('1 run in progress, open Runs');
+        expect(b.el.getAttribute('aria-label')).toBe('1 run in progress, open Pipeline');
         selected = 'Beta';
         b.refresh();
-        expect(b.el.getAttribute('aria-label')).toBe('1 run in progress in Alpha, open its runs');
+        expect(b.el.getAttribute('aria-label')).toBe('1 run in progress in Alpha, open Pipeline');
         runs = [run(), run({ id: 'q2', projectName: 'Gamma' })];
         b.refresh();
-        expect(b.el.getAttribute('aria-label')).toBe('2 runs in progress, open Runs');
+        expect(b.el.getAttribute('aria-label')).toBe('2 runs in progress, open Pipeline');
         expect(b.el.hasAttribute('aria-live')).toBe(false);
         expect(b.el.hasAttribute('role')).toBe(false);
     });
@@ -245,13 +245,13 @@ describe('when it repaints', () => {
 });
 
 describe('a tap', () => {
-    it('selects the run\'s project first, then opens Runs', () => {
+    it('selects the run\'s project first, then opens Pipeline', () => {
         runs = [run({ projectName: 'Beta' })];
         mount().el.click();
         expect(calls).toEqual(['switch:Beta', 'open']);
     });
 
-    it('still opens Runs when the switch finds no such project', () => {
+    it('still opens Pipeline when the switch finds no such project', () => {
         switchResult = false;
         runs = [run({ projectName: 'Beta' })];
         mount().el.click();

@@ -1,10 +1,11 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearActiveRun, writeActiveRun } from '../src/runState.js';
 
 // The banner as main.js wires it: the real shell, the real project rows and the
-// real Runs sheet, with only the agent_queue reads faked. It covers what the
+// real Pipeline view, with only the agent_queue reads faked. It covers what the
 // dep-level runBanner.test.js can't — that a tap really moves the app to the
-// run's project, keeps Structure or Understanding on screen, and that the open
-// Runs list then shows the run the banner named.
+// run's project and to the Pipeline view, which then lists the run the banner
+// named, and that the Pipeline tab's dot follows the same runs.
 
 localStorage.setItem('todoapp_onboardingComplete', 'true');
 
@@ -83,7 +84,7 @@ beforeEach(async () => {
 afterEach(() => { window.innerWidth = realInnerWidth; });
 
 describe('the running banner in the app', () => {
-    it('takes one run in another project to that project and lists it in Runs', async () => {
+    it('takes one run in another project to that project\'s Pipeline view', async () => {
         window.innerWidth = 390;
         await show([row('Beta')]);
         expect(selected()).toBe('Alpha');
@@ -93,22 +94,21 @@ describe('the running banner in the app', () => {
         banner().click();
         await settle();
         expect(selected()).toBe('Beta');
-        expect(view()).toBe('projects');
-        expect(document.getElementById('claudeSheet').classList.contains('open')).toBe(true);
-        expect(document.getElementById('claudeSheet').getAttribute('data-tab')).toBe('runs');
-        expect(document.querySelector('#claudeRunsList .claudeRunTitle').textContent).toBe('Ship Beta');
-        // The run is now in the selected project, so a second tap goes nowhere.
-        expect(banner().getAttribute('aria-label')).toBe('1 run in progress, open Runs');
+        expect(view()).toBe('pipeline');
+        expect(document.getElementById('claudeSheet').classList.contains('open')).toBe(false);
+        expect(document.querySelector('#pipelineView .pipelineRun .runBannerText').textContent).toBe('Beta · Ship Beta');
+        // The run is now in the selected project, so another tap switches nothing.
+        expect(banner().getAttribute('aria-label')).toBe('1 run in progress, open Pipeline');
     });
 
-    it.each(['Understanding', 'Structure'])('leaves %s on screen', async (name) => {
+    it.each(['Understanding', 'Structure'])('goes to Pipeline from %s too', async (name) => {
         window.innerWidth = 390;
         document.getElementById('mobileTab' + name).click();
         await show([row('Beta')]);
         banner().click();
         await settle();
         expect(selected()).toBe('Beta');
-        expect(view()).toBe(name.toLowerCase());
+        expect(view()).toBe('pipeline');
     });
 
     it('is repeated by the Pipeline view, where a tap on the run stays put', async () => {
@@ -145,5 +145,31 @@ describe('the running banner in the app', () => {
         banner().click();
         await settle();
         expect(selected()).toBe('Alpha');
+        expect(view()).toBe('pipeline');
+    });
+});
+
+describe('the Pipeline tab\'s dot', () => {
+    const dotted = () => document.getElementById('mobileTabPipeline').classList.contains('mobileTab--running');
+
+    it('shows in every view while a run is in flight in any project', async () => {
+        await show([]);
+        expect(dotted()).toBe(false);
+        await show([row('Beta')]);
+        for (const name of ['Projects', 'Understanding', 'Structure', 'Pipeline']) {
+            document.getElementById('mobileTab' + name).click();
+            expect(selected()).toBe('Alpha');
+            expect(dotted()).toBe(true);
+        }
+        await show([]);
+        expect(dotted()).toBe(false);
+    });
+
+    it('covers a Run backlog run, which has no queue row', async () => {
+        await show([]);
+        writeActiveRun('Alpha', { correlationId: 'backlog', dispatchedAt: Date.now() });
+        expect(dotted()).toBe(true);
+        clearActiveRun('Alpha');
+        expect(dotted()).toBe(false);
     });
 });
