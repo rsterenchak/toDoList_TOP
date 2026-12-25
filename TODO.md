@@ -1006,3 +1006,28 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `CLAUDE.md`
   - Verify: 1400x1250, 1300x900, 1100x800, 1300x560, 469x669, 390x844 → /
   <!-- id: 8c757fbe-5540-46ff-88a9-756744265d86 -->
+
+- [ ] **[MEDIUM]** Show the Pipeline view's repos as a third column of rows on wide desktops
+  - Type: feature
+  - Description: The Pipeline view ends with a Repos section (`.pipelineRepos` in `pipelineView.js`): a wrapping row of chips (`.pipelineRepoChip` inside `.pipelineRepoRow`), one for each enabled inject target, with a quiet "Manage" button (`.pipelineManageBtn`) as the row's last item. From 1280px wide, make Repos a third full-height panel beside Ready and Finished, with each repo as a row. Nothing about what a repo does on a tap changes, and below 1280px the section looks as it does today. This builds on the full-height panels of the entry "Stretch the Pipeline view's Ready and Finished lists to fill the desktop window"; run it after that one has merged.
+    - Behavior:
+      1. One home in the DOM. Append the `repos` section into `.pipelineColumns` after `finished`, instead of into `.pipelineViewColumn` after the grid, and drop `.pipelineRepos { margin-top: 32px }` (the grid's 32px row gap replaces it). Below 1024px the grid is one column, so Repos still comes last, the same distance under Finished. From 1024px to 1279px the grid keeps `3fr 2fr`, its rows become `minmax(0, 1fr) auto`, and Repos spans both columns on the second row (`grid-column: 1 / -1`) as the chip row it is today.
+      2. From 1280px (a new `@media (min-width: 1280px)` rule after the 1024px block): `.pipelineColumns` is `minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr)` on one row, and Repos sits in the third column as a panel with the same border, corners, padding and inner scrolling as the other two.
+      3. Rows. In that layout `.pipelineRepoRow` is a column (`flex-direction: column; flex-wrap: nowrap; gap: 8px`) that scrolls inside the panel, and each `.pipelineRepoChip` is a full-width row: `min-height: 44px`, `padding: 0 12px`, `background: var(--bg-row)`, the name at the left and cut with an ellipsis when it does not fit, the running dot right after the name. It is the same button with the same class, click handler, `title`, `aria-label` and `aria-current`, so the selected project's repo keeps its accent border and a tap still selects that repo's project or opens Inject settings when no project is routed to it. Give the list 64px of bottom padding so its last row can scroll clear of the floating ghost.
+      4. Manage. From 1280px the "Manage" button sits at the right of the Repos heading, where "Run deck" sits in Ready's. Below 1280px it stays the last item of the chip row. It is one button: `pipelineView.js` moves it between `reposHead` and `reposRow` on `window.matchMedia('(min-width: 1280px)')` and on that query's `change`, and `renderRepos` puts it back in the right place when it rebuilds the chips.
+      5. The heading still reads "Repos N", and the running dot still follows the Running strip.
+    - Acceptance criteria:
+      - At 1400x1250 and 1300x900 the view shows three panels, Ready, Finished and Repos, with level top and bottom edges, and nothing is left under them but the 24px above the footer line.
+      - The Repos panel lists one row for each linked repo in the chips' order, the selected project's repo has the accent border, and a row with a run in flight shows the breathing dot. With more repos than fit, the list scrolls inside the panel and its heading with "Manage" stays in view.
+      - A click on a row switches to that repo's project and stays on Pipeline. "Manage" opens Inject settings.
+      - At 1100x800 the view shows two panels with the chip row and "Manage" under them, exactly as after the earlier entry.
+      - At 469x669 and 390x844 nothing changes: Repos is the last section, a wrapping row of chips ending in "Manage".
+      - Tab order follows what is on screen: Ready, then Finished, then Repos.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `pipelineView.test.js` and `pipelineViewWiring.test.js` find the chips by `.pipelineRepoChip` and `.pipelineRepoName`, which stay. Add cases for Repos being inside `.pipelineColumns`, for "Manage" sitting in the heading while the 1280px query matches and in the chip row while it does not, and CSS-rule cases for the three-column grid and the row styling. Every other existing case must still pass.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with eight linked repos, one of them with a run in flight.
+    - Docs, asked for explicitly here: the `pipelineView.js` line in `CLAUDE.md`.
+    - Out of scope: a count on each repo row (its own entry), the Ready and Finished panels, the phone layout, and Inject settings itself.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `CLAUDE.md`
+  - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
+  <!-- id: f06b1745-3261-4198-9eb7-98989efa1113 -->
