@@ -423,6 +423,16 @@ describe('starting a run from Ready', () => {
         });
     });
 
+    it('locks and unlocks on a queue change alone, for a run from another device', () => {
+        let locked = true;
+        deps.isRunLocked = () => locked;
+        queueListener();
+        expect(disabled()).toEqual([true, true]);
+        locked = false;
+        queueListener();
+        expect(disabled()).toEqual([false, false]);
+    });
+
     it('is not locked by another project\'s run, and shows no reason with nothing to run', () => {
         writeActiveRun('Beta', { correlationId: 'c1', dispatchedAt: Date.now() });
         expect(disabled()).toEqual([false, false]);

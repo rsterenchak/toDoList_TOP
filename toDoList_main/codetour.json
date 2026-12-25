@@ -3626,14 +3626,14 @@
           "symbol": "dispatchDraft",
           "match": [
             "const target = resolveDispatchTarget();",
-            "const res = await shipEntryForTodo({"
+            "const res = await withRunSlot(target, function () {"
           ],
           "title": "Find the repo, then ship.",
-          "why": "The selected project's target picks the repo. The real work is in shipEntryForTodo."
+          "why": "The selected project's target picks the repo. While that repo has a run in flight, it stops here with nothing written."
         },
         {
           "file": "shipEntry.js",
-          "symbol": "shipEntryForTodo",
+          "symbol": "shipEntryInSlot",
           "match": [
             "const entryId = existingEntryId || mintEntryId();",
             "const entry = embedEntryMarker(entryText, entryId);",
@@ -3644,7 +3644,7 @@
         },
         {
           "file": "shipEntry.js",
-          "symbol": "shipEntryForTodo",
+          "symbol": "shipEntryInSlot",
           "match": [
             "read = await readTodoMdFromWorker(target);",
             "read.content.indexOf(marker) !== -1",
@@ -3655,7 +3655,7 @@
         },
         {
           "file": "shipEntry.js",
-          "symbol": "shipEntryForTodo",
+          "symbol": "shipEntryInSlot",
           "match": [
             "const correlationId = mintEntryId();",
             "mode: 'entry',"
@@ -3675,7 +3675,7 @@
         },
         {
           "file": "dispatchDraft.js",
-          "symbol": "dispatchDraft",
+          "symbol": "dispatchDraftInSlot",
           "match": [
             "state: 'dispatched',",
             "await listLogic.setAgentRunState(rowId, patch);"
@@ -3685,7 +3685,7 @@
         },
         {
           "file": "dispatchDraft.js",
-          "symbol": "dispatchDraft",
+          "symbol": "dispatchDraftInSlot",
           "match": [
             "sheet.trackDispatchedRun({"
           ],
@@ -3829,7 +3829,7 @@
       "steps": [
         {
           "file": "dispatchDraft.js",
-          "symbol": "dispatchDraft",
+          "symbol": "dispatchDraftInSlot",
           "match": [
             "Promise.resolve(kickDispatchReconciler()).catch(function () {});"
           ],
@@ -5027,7 +5027,7 @@
         },
         {
           "file": "claudeSheet.js",
-          "symbol": "shipDraftedEntry",
+          "symbol": "shipDraftedEntryInSlot",
           "match": [
             "const injectResult = await injectEntry(",
             "markDraftCardError(card, 'Inject failed — '"
@@ -5037,7 +5037,7 @@
         },
         {
           "file": "claudeSheet.js",
-          "symbol": "shipDraftedEntry",
+          "symbol": "shipDraftedEntryInSlot",
           "match": [
             "const dispatchResult = await dispatchRun({",
             "markDraftCardError(card, 'Run failed — '"
@@ -5047,7 +5047,7 @@
         },
         {
           "file": "claudeSheet.js",
-          "symbol": "shipDraftedEntry",
+          "symbol": "shipDraftedEntryInSlot",
           "match": [
             "runRecords.unshift(record);",
             "startRunPoller(record);",

@@ -359,6 +359,16 @@ async function pushCandidate(card, repo, row, cand, projectName, pushBtn, skipBt
         entryText: created.desc,
         target: target,
     });
+    if (shipRes && shipRes.locked && !shipRes.entryId) {
+        // A run started since the probe above and nothing was injected, so take
+        // the todo back too. A run this page just dispatched lands here as well,
+        // since GitHub does not list it for the first few seconds.
+        listLogic.removeToDoById(created.id);
+        pushBtn.disabled = false;
+        skipBtn.disabled = false;
+        showPushError(card, shipRes.error);
+        return;
+    }
     if (!shipRes || shipRes.ok === false) {
         // The todo was already created and carries the entry — only the ship
         // failed. Don't dismiss the candidate; the user can retry from the row's

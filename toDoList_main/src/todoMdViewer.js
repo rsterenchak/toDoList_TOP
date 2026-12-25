@@ -29,6 +29,7 @@ import {
     activeProjectNameForViewer,
     ACTIVE_RUN_CHANGE_EVENT,
 } from './runState.js';
+import { describeProjectRunLock } from './runLock.js';
 import {
     findTargetById,
     readTodoMdFromWorker,
@@ -174,6 +175,13 @@ function toastRowWriteFailure(error) {
     showInjectToast('Run started, but its screenshots won\'t show here: ' + reason, 'error');
 }
 
+// A refusal because the repo already has a run is a notice, not a failure.
+function toastRunNotStarted(res) {
+    const reason = (res && res.reason) || 'unknown error';
+    if (res && res.locked) showInjectToast(reason);
+    else showInjectToast('Run failed — ' + reason, 'error');
+}
+
 // ── SHARED SINGLE-ENTRY RUN DISPATCH ──
 // The dispatch body behind every "run exactly this TODO.md entry" surface: the
 // viewer's per-entry "Run this entry" control and the post-inject prompt below.
@@ -199,14 +207,10 @@ export async function dispatchEntryRun(options) {
     const target = opts.target || null;
 
     // Per-project single-run guard: never dispatch a second run while this
-    // project already has a fresh active run (here or shipped from chat).
-    if (readActiveRun(projectName)) {
-        showInjectToast('A run is already in progress for this project');
-        return { ok: false };
-    }
-    // Mutual exclusion with a manual redeploy on this project.
-    if (readActiveRedeploy(projectName)) {
-        showInjectToast('A redeploy is in progress for this project');
+    // project has one in flight (from any device), or a manual redeploy.
+    const lock = describeProjectRunLock(projectName);
+    if (lock) {
+        showInjectToast(lock);
         return { ok: false };
     }
 
@@ -221,7 +225,7 @@ export async function dispatchEntryRun(options) {
         target: target,
     });
     if (!res || !res.ok) {
-        showInjectToast('Run failed — ' + ((res && res.reason) || 'unknown error'), 'error');
+        toastRunNotStarted(res);
         return { ok: false };
     }
 
@@ -2244,15 +2248,11 @@ function buildTodoMdViewerCard(projectName, target) {
     async function runBacklog() {
         if (runBacklogBtn.disabled) return;
         // Per-project single-run guard: refuse a dispatch when this project
-        // already has a fresh active run (started here or shipped from chat).
-        if (readActiveRun(projectName)) {
-            showInjectToast('A run is already in progress for this project');
-            return;
-        }
-        // Mutual exclusion with a manual redeploy: a merged run kicks off its
-        // own deploy, so the two must never overlap on the same project.
-        if (readActiveRedeploy(projectName)) {
-            showInjectToast('A redeploy is in progress for this project');
+        // already has a run in flight (from any device), or a manual redeploy: a
+        // merged run kicks off its own deploy, so the two must never overlap.
+        const lock = describeProjectRunLock(projectName);
+        if (lock) {
+            showInjectToast(lock);
             return;
         }
         runBacklogBtn.disabled = true;
@@ -2302,7 +2302,7 @@ function buildTodoMdViewerCard(projectName, target) {
                 });
                 showInjectToast('Backlog run dispatched');
             } else {
-                showInjectToast('Run failed — ' + (res.reason || 'unknown error'), 'error');
+                toastRunNotStarted(res);
             }
         } finally {
             runBacklogBtn.disabled = false;

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // Regression test for shipEntry.js surfacing a stamp failure instead of
 // swallowing it. The dispatch path injects a drafted entry into TODO.md and
@@ -29,7 +29,10 @@ const readTodoMdFromWorker = vi.fn(function (t) {
 const markEntryPresentLocally = vi.fn(function () {});
 const refreshShippedMarkers = vi.fn(function () {});
 
+let slotRefusal = null;
+
 vi.mock('../src/inject.js', () => ({
+    withRunSlot: (target, work) => (slotRefusal ? Promise.resolve(slotRefusal) : work()),
     mintEntryId: () => 'fixed-entry-id',
     embedEntryMarker: (text, id) => String(text) + '\n  <!-- id: ' + id + ' -->',
     injectEntry: (...a) => injectEntry(...a),
@@ -89,5 +92,30 @@ describe('shipEntry — surfaces a stamp failure instead of swallowing it', () =
         await flush();
         expect(showInjectToast).toHaveBeenCalledTimes(1);
         expect(showInjectToast.mock.calls[0][0]).toMatch(/link/i);
+    });
+});
+
+describe('shipEntry — a repo that already has a run', () => {
+    const refusal = { ok: false, locked: true, reason: 'A run is already in progress for this repo' };
+
+    beforeEach(() => {
+        injectEntry.mockClear();
+        stampTodoEntryId.mockClear();
+    });
+
+    afterEach(() => { slotRefusal = null; });
+
+    it('injects and stamps nothing', async () => {
+        slotRefusal = refusal;
+        const res = await shipEntryForTodo({ todoId: 'todo-1', entryText: 'Do it', target });
+        expect(res).toEqual({ ok: false, locked: true, error: refusal.reason });
+        expect(injectEntry).not.toHaveBeenCalled();
+        expect(stampTodoEntryId).not.toHaveBeenCalled();
+    });
+
+    it('shows the bare reason, and the injected id, when the dispatch itself is refused', async () => {
+        dispatchRun.mockImplementationOnce(() => Promise.resolve(refusal));
+        const res = await shipEntryForTodo({ todoId: 'todo-1', entryText: 'Do it', target });
+        expect(res).toEqual({ ok: false, locked: true, error: refusal.reason, entryId: 'fixed-entry-id' });
     });
 });

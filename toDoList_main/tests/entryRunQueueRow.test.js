@@ -59,6 +59,7 @@ const worker = vi.hoisted(() => ({}));
 vi.mock('../src/inject.js', async (importOriginal) => ({
     ...(await importOriginal()),
     dispatchRun: (...a) => worker.dispatchRun(...a),
+    withRunSlot: (target, work) => work(),
     injectEntry: (...a) => worker.injectEntry(...a),
     pollRunStatus: (...a) => worker.pollRunStatus(...a),
     readTodoMdFromWorker: (...a) => worker.readTodoMdFromWorker(...a),
@@ -112,7 +113,7 @@ async function settle() {
 
 // The reload a realtime push triggers for the on-screen project.
 async function loadRows() {
-    await store.loadQueueRows(PROJECT);
+    await Promise.all([store.loadQueueRows(PROJECT), store.loadAllQueueRows()]);
     store.notifyQueueChange();
 }
 

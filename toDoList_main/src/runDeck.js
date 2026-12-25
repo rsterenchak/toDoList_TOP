@@ -15,8 +15,9 @@ import { wireModalDismiss } from './modalDismiss.js';
 import { showUndoToast, dismissUndoToast } from './undoToast.js';
 import { findTargetById, refreshShippedMarkersForProject, showInjectToast } from './inject.js';
 import { dispatchEntryRun } from './todoMdViewer.js';
+import { onQueueChange } from './agentQueueStore.js';
+import { isProjectRunLocked } from './runLock.js';
 import {
-    readActiveRun,
     readActiveRedeploy,
     activeProjectNameForViewer,
     ACTIVE_RUN_CHANGE_EVENT,
@@ -220,10 +221,6 @@ function setCountdown(next) {
     if (repaintOpenDeck) repaintOpenDeck();
 }
 
-function isRunOrRedeployActive(projectName) {
-    return !!readActiveRun(projectName) || !!readActiveRedeploy(projectName);
-}
-
 // Show the toast and dispatch `item` for `projectName` when the time is up. Ends
 // in exactly one of hooks.onUndo, onStarted and onFailed, unless it is cancelled.
 function startCountdown(item, projectName, hooks) {
@@ -281,7 +278,7 @@ function startRun(item, projectName) {
 // screen five seconds later. `hooks` are { onUndo, onStarted, onFailed }.
 export function runEntryAfterCountdown(item, hooks) {
     const projectName = activeProjectNameForViewer();
-    if (countdown || isRunOrRedeployActive(projectName)) {
+    if (countdown || isProjectRunLocked(projectName)) {
         showInjectToast(HINT_LOCKED);
         hooks.onFailed();
         return;
@@ -356,15 +353,18 @@ export function openRunDeck(items) {
     // Everything outside the stack. Safe to run mid-swipe: it never rebuilds the
     // card under the finger.
     function paintChrome() {
-        const running = !!readActiveRun(projectName);
+        const running = isProjectRunLocked(projectName);
         const dispatching = !!countdown && !countdown.timer && countdown.projectName === projectName;
         count.textContent = deck.length + ' left';
         spinner.hidden = !running && !dispatching;
-        statusText.textContent = running ? 'A run is in progress'
+        statusText.textContent = running
+            ? (readActiveRedeploy(projectName) ? 'A redeploy is in progress' : 'A run is in progress')
             : (dispatching ? 'Starting the run…' : 'No run in progress');
         laterBtn.disabled = deck.length === 0;
         runBtn.disabled = deck.length === 0 || running;
-        if (!isLocked()) setHint(HINT_DEFAULT);
+        // During a countdown the hint stays as it is, until a tap is refused.
+        if (running) setHint(HINT_LOCKED);
+        else if (!isCountdownPending()) setHint(HINT_DEFAULT);
     }
 
     function topCard() {
@@ -432,7 +432,7 @@ export function openRunDeck(items) {
     // ── actions ──
 
     function isLocked() {
-        return isCountdownPending() || isRunOrRedeployActive(projectName);
+        return isCountdownPending() || isProjectRunLocked(projectName);
     }
 
     function later() {
@@ -585,6 +585,8 @@ export function openRunDeck(items) {
     document.addEventListener('keydown', onKeydown, true);
     document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, onRunChange);
     window.addEventListener('resize', onResize);
+    // A run started on another device shows up, and lands, in the queue store.
+    const stopQueueListening = onQueueChange(paintChrome);
 
     wireModalDismiss({
         backdrop: backdrop,
@@ -596,6 +598,7 @@ export function openRunDeck(items) {
             document.removeEventListener('keydown', onKeydown, true);
             document.removeEventListener(ACTIVE_RUN_CHANGE_EVENT, onRunChange);
             window.removeEventListener('resize', onResize);
+            stopQueueListening();
             if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
         },
     });

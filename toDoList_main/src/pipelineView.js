@@ -55,7 +55,7 @@ function rowKey(record) {
 //   openRunDeck(item)    — open the run deck, with `item` on top when one is given
 //   runEntry(item, hooks) — start its run behind the countdown toast; ends in one of
 //                          hooks.onUndo, onStarted and onFailed
-//   isRunLocked(project) — true while it has a run or a redeploy in flight
+//   isRunLocked(project) — true while it has a run, from any device, or a redeploy in flight
 //   hasLinkedRepo()      — true when the selected project has a routed inject target
 //   openInjectSettings()
 //   getInFlightRuns()    — agentQueueStore's plain in-flight run objects
@@ -447,7 +447,7 @@ export function createPipelineView(deps) {
 
     deps.onReadyCount(renderRuns);
     deps.onRunsChange(renderFinished);
-    deps.onQueueChange(renderRunning);
+    deps.onQueueChange(renderRuns);
     document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, renderRuns);
     document.addEventListener('visibilitychange', renderRunning);
     // On a cold start the rows can land before the projects they belong to do.

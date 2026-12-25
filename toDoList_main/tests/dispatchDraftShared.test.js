@@ -28,6 +28,7 @@ vi.mock('../src/shipEntry.js', () => ({
 }));
 
 vi.mock('../src/inject.js', () => ({
+    withRunSlot: (target, work) => work(),
     // resolveDispatchTarget only reaches findTargetById when a target id resolves;
     // these tests run project-less, so it returns null before ever calling this.
     findTargetById: () => null,

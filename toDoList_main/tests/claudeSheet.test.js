@@ -25,7 +25,7 @@ import {
     loadManifest,
     manifestUrlForRepo,
 } from '../src/claudeSheet.js';
-import { initInjectConfig, refreshShippedMarkers } from '../src/inject.js';
+import { initInjectConfig, refreshShippedMarkers, resetRunSlotsForTests } from '../src/inject.js';
 import { listLogic } from '../src/listLogic.js';
 import { notifyUpdateAvailable } from '../src/modals.js';
 import { getAssistantTab } from '../src/prefs.js';
@@ -702,6 +702,7 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
     let readJson;
     let resultJson;
     let dispatchJson;
+    let activeRunsJson;
 
     function makeFetch() {
         // Track ids of entries injected this test so the `read` route can reflect
@@ -713,6 +714,8 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
             let json = { ok: true };
             if (body.chat) {
                 json = { reply: 'Sure:\n```md\n- [ ] **[LOW]** Add a sparkle\n  - Type: feature\n```' };
+            } else if (body.active_runs) {
+                json = activeRunsJson;
             } else if (body.dispatch) {
                 json = dispatchJson;
             } else if (body.status) {
@@ -750,11 +753,13 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
         localStorage.setItem('todoapp_injectSharedSecret', 'secret-token');
         initInjectConfig();
         statusJson = { found: false };
+        activeRunsJson = { active: false };
         resolveJson = { found: false };
         readJson = null;
         resultJson = { result: 'The entry’s premise was already handled by later code, so nothing changed.' };
         dispatchJson = { dispatched: true, runUrl: 'https://github.com/x/y/actions/runs/1' };
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         mountClaudeSheet(document.body);
@@ -1044,6 +1049,28 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
         card.querySelector('.claudeDraftCancel').click();
         expect(confirm.hidden).toBe(true);
         expect(injectBtn.hidden).toBe(false);
+    });
+
+    it('Ship it injects nothing while the repo has a run in flight, and can be tried again', async () => {
+        const sent = (key) => fetchSpy.mock.calls.filter((c) => JSON.parse(c[1].body)[key]).length;
+        activeRunsJson = { active: true };
+        await sendMessage('draft me an entry');
+        const card = document.querySelector('.claudeDraftCard');
+        const ship = card.querySelector('.claudeDraftShip');
+        card.querySelector('.claudeDraftInject').click();
+        ship.click();
+        expect(ship.disabled).toBe(true);
+        await flush();
+        expect(sent('entry')).toBe(0);
+        expect(sent('dispatch')).toBe(0);
+        expect(document.getElementById('injectToast').textContent)
+            .toContain('A run is already in progress for this repo');
+        expect(ship.disabled).toBe(false);
+
+        activeRunsJson = { active: false };
+        ship.click();
+        await flush();
+        expect(sent('dispatch')).toBe(1);
     });
 
     it('Ship it injects with an id marker, dispatches an entry run, and records it as QUEUED', async () => {
@@ -1429,6 +1456,7 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
     it('flips to FAILED for cancelled and timed_out conclusions (positive failure signals)', async () => {
         for (const conclusion of ['cancelled', 'timed_out']) {
             localStorage.clear();
+            resetRunSlotsForTests();
             document.body.innerHTML = '';
             mountClaudeSheet(document.body);
             statusJson = { found: true, status: 'completed', conclusion };
@@ -2212,6 +2240,7 @@ describe('Claude sheet — chat → inject integration (end-to-end author path)'
         localStorage.setItem('todoapp_injectSharedSecret', 'secret-token');
         initInjectConfig();
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         mountClaudeSheet(document.body);
@@ -2336,6 +2365,7 @@ describe('Claude sheet — ship targets the active workspace repo', () => {
         // repo this block switches to.
         setInjectTargets([DEFAULT_REPO, OTHER_REPO]);
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         mountClaudeSheet(document.body);
@@ -2475,6 +2505,7 @@ describe('Claude sheet — iterate from a shipped run', () => {
         localStorage.setItem('todoapp_injectSharedSecret', 'secret-token');
         initInjectConfig();
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
     });
@@ -2740,6 +2771,7 @@ describe('Claude sheet — revert a shipped run', () => {
         localStorage.setItem('todoapp_injectSharedSecret', 'secret-token');
         initInjectConfig();
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         revertResponse = { merged: true };
@@ -2983,6 +3015,7 @@ describe('Claude sheet — file attachments', () => {
         localStorage.setItem('todoapp_injectSharedSecret', 'secret-token');
         initInjectConfig();
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         mountClaudeSheet(document.body);
@@ -3176,6 +3209,7 @@ describe('Claude sheet — worker file suggestions (Lever 4)', () => {
         localStorage.setItem('todoapp_injectSharedSecret', 'secret-token');
         initInjectConfig();
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         mountClaudeSheet(document.body);
@@ -3309,6 +3343,7 @@ describe('Claude sheet — consolidated composer chip area', () => {
         localStorage.setItem('todoapp_injectSharedSecret', 'secret-token');
         initInjectConfig();
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         mountClaudeSheet(document.body);
@@ -4442,6 +4477,7 @@ describe('Claude sheet — layout inspector attach flow', () => {
         initInjectConfig();
         replyText = 'Where is the message?\nINSPECT: #target';
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         mountClaudeSheet(document.body);
@@ -4538,6 +4574,7 @@ describe('Claude sheet — ASK directive chip flow', () => {
         initInjectConfig();
         replyText = 'Happy to — one thing first.\nASK: Which breakpoint? :: 420px | 768px | 1024px';
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         mountClaudeSheet(document.body);
@@ -4664,6 +4701,7 @@ describe('Claude sheet — freshness gate (SW update after ship)', () => {
         resolveJson = { found: true, pr_number: 7, merge_commit_sha: 'abc' };
         replyText = 'Where is it?\nINSPECT: #target';
         realFetch = globalThis.fetch;
+        resetRunSlotsForTests();
         fetchSpy = makeFetch();
         globalThis.fetch = fetchSpy;
         mountClaudeSheet(document.body);

@@ -33,6 +33,7 @@ import {
     mintEntryId,
     embedEntryMarker,
     dispatchRun,
+    withRunSlot,
     pollRunStatus,
     resolveEntryByMarker,
     revertEntry,
@@ -55,13 +56,8 @@ import {
 // module — a cycle ESM resolves fine here, because every one of these bindings
 // is a hoisted function declaration read at call time, never at module-eval time.
 import { buildPickerList, providerForModel, readAutoMerge3p, resolveSurfaceChip } from './modelsPanel.js';
-import {
-    readActiveRun,
-    writeActiveRun,
-    clearActiveRun,
-    readActiveRedeploy,
-    activeProjectNameForViewer,
-} from './runState.js';
+import { writeActiveRun, clearActiveRun, activeProjectNameForViewer } from './runState.js';
+import { describeProjectRunLock } from './runLock.js';
 import {
     GHOST_PLACEHOLDER,
     askGhost,
@@ -5402,30 +5398,39 @@ async function shipDraftedEntry(entryText, card, modelOverride) {
     // Per-project single-run guard: the chat workspace tracks the open project,
     // so a chat ship lands under that project's active-run key — the same key
     // the viewer reads and writes. Refuse only when THIS project already has a
-    // fresh active run (here or from the viewer); a run on another project must
-    // not block. The viewer mirrors this guard for its own dispatches.
+    // run in flight (from any device) or a manual redeploy, which owns the same
+    // per-project slot; a run on another project must not block. The viewer
+    // mirrors this guard for its own dispatches.
     const project = activeProjectNameForViewer();
-    if (readActiveRun(project)) {
-        showInjectToast('A run is already in progress for this project');
-        return;
-    }
-    // Mutual exclusion with a manual redeploy on this project: the viewer's
-    // Redeploy owns the same per-project slot while a publish is in flight, so
-    // a chat ship must not dispatch a run on top of it.
-    if (readActiveRedeploy(project)) {
-        showInjectToast('A redeploy is in progress for this project');
+    const lock = describeProjectRunLock(project);
+    if (lock) {
+        showInjectToast(lock);
         return;
     }
 
     if (shipBtn) shipBtn.disabled = true;
     if (cancelBtn) cancelBtn.disabled = true;
 
-    const entryId = mintEntryId();
-    const entry = embedEntryMarker(entryText, entryId);
     // Ship to the active workspace repo, not the Worker's default. Both calls
     // carry the same target so the entry lands in the selected repo's TODO.md
     // and the run dispatches against that same repo.
     const target = { repo: activeChatRepo, file_path: 'TODO.md' };
+    const refusal = await withRunSlot(target, function() {
+        return shipDraftedEntryInSlot(entryText, card, modelOverride, project, target);
+    });
+    // Nothing was injected, so the card stays ready for another try.
+    if (refusal) {
+        showInjectToast(refusal.reason);
+        if (shipBtn) shipBtn.disabled = false;
+        if (cancelBtn) cancelBtn.disabled = false;
+    }
+}
+
+// Inject, create the task, dispatch, and hand the run to the Runs tab. Every
+// outcome is shown on the card, so there is nothing to return.
+async function shipDraftedEntryInSlot(entryText, card, modelOverride, project, target) {
+    const entryId = mintEntryId();
+    const entry = embedEntryMarker(entryText, entryId);
     const injectResult = await injectEntry({ entry: entry, id: entryId, target: target });
     if (!injectResult.ok) {
         markDraftCardError(card, 'Inject failed — ' + (injectResult.reason || 'error'));
@@ -5482,7 +5487,12 @@ async function shipDraftedEntry(entryText, card, modelOverride) {
         correlationId: correlationId,
         target: target,
         model: modelOverride || undefined,
+        holdsRunSlot: true,
     });
+    if (dispatchResult.locked) {
+        markDraftCardError(card, dispatchResult.reason);
+        return;
+    }
     if (!dispatchResult.ok) {
         markDraftCardError(card, 'Run failed — ' + (dispatchResult.reason || 'error'));
         return;

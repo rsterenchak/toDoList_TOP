@@ -18,6 +18,7 @@
         "shipEntry.js",
         "entryParse.js",
         "runState.js",
+        "runLock.js",
         "phase.js",
         "phaseRail.js",
         "todoMdViewer.js",

@@ -14,6 +14,7 @@ import {
     embedEntryMarker,
     injectEntry,
     dispatchRun,
+    withRunSlot,
     readTodoMdFromWorker,
     markEntryPresentLocally,
     refreshShippedMarkers,
@@ -37,11 +38,23 @@ const ENTRY_VISIBLE_DELAY_MS = 1000;
 // billing each omitted when the dispatch didn't return one); on failure returns
 // { ok:false, error } so the caller can surface a non-blocking failure.
 //
+// While the repo has a run in flight it returns { ok:false, locked:true, error }
+// before anything is written. When a run started elsewhere only while this one was
+// being injected, the entry is in TODO.md by then and the refusal carries its
+// `entryId`. A caller that is already inside withRunSlot sets `holdsRunSlot`.
+//
 // `existingEntryId` powers the Stuck-card Retry: passing the row's stored
 // entry_id reuses the marker already in TODO.md, so injectEntry dedup-skips
 // instead of appending a second copy of the entry. When omitted (the normal
 // Dispatch path) a fresh id is minted.
 export async function shipEntryForTodo(options) {
+    if (options.holdsRunSlot) return shipEntryInSlot(options);
+    const res = await withRunSlot(options.target, function () { return shipEntryInSlot(options); });
+    // Only withRunSlot's own refusal has a `reason`.
+    return res.reason ? { ok: false, locked: true, error: res.reason } : res;
+}
+
+async function shipEntryInSlot(options) {
     const todoId = options.todoId;
     const entryText = options.entryText;
     const target = options.target;
@@ -129,7 +142,11 @@ export async function shipEntryForTodo(options) {
         entryId: entryId,
         correlationId: correlationId,
         target: target,
+        holdsRunSlot: true,
     });
+    if (dispatchResult && dispatchResult.locked) {
+        return { ok: false, locked: true, error: dispatchResult.reason, entryId: entryId };
+    }
     if (!dispatchResult || !dispatchResult.ok) {
         return { ok: false, error: 'Run failed — ' + ((dispatchResult && dispatchResult.reason) || 'error') };
     }
