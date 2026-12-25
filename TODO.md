@@ -1089,7 +1089,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: 6728ac5c-1a48-4201-a2ee-9005f3508cc7 -->
 
-- [ ] **[MEDIUM]** Show a run that left its pull request open as Held for review instead of Stuck
+- [x] **[MEDIUM]** Show a run that left its pull request open as Held for review instead of Stuck — Completed: 2026-12-25
   - Type: feature
   - Description: A run can finish green and leave its pull request open on purpose: its entry says to hold for review (Anchor_Habits' `CLAUDE.md` has the routine leave the PR open then), or it was dispatched with auto-merge off. The entry is then still unticked on main, so `reconcileShipped` in `agentQueueStore.js` settles the queue row to `no_change`, `derivePhase` in `phase.js` reads `stuck`, and the task shows "⌁ STUCK" with a Retry, though the work is done and only waits on a merge. Nothing moves the row on afterwards either: once the pull request is merged by hand the task still reads Stuck, because `stuck` is checked ahead of the entry's tick. Give this state its own phase, `held`, shown as "Held for review" with a link to the pull request and no Retry, and move a settled row on when its pull request is merged or closed. The app cannot tell a held run from a skipped one with what it receives today: the Worker's `resolve` route only looks at merged pull requests, and `resolveEntryByMarker` in `inject.js` names no repo, so the Worker only ever looks in its default repo. This entry reads one new field on the `resolve` answer, `open_pr`, which the Worker does not send yet; that change lands in the Worker's own repo, separately. Until it arrives every row must settle exactly as it does today.
     - Behavior:
