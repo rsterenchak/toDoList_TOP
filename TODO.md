@@ -783,3 +783,27 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
     - Out of scope: the Understanding code book's chapters, `project.md`, and any change to how the Pipeline view works.
   - File: `toDoList_main/src/changelog.js`, `CLAUDE.md`, `README.md`, `toDoList_main/src/style.css`
   <!-- id: c837ae39-f1d7-4c34-aa64-d4db4182c79f -->
+
+- [ ] **[LOW]** Show the pull request number on finished run rows
+  - Type: feature
+  - Description: The Run desk design showed each shipped run with its pull request number, but a finished row shows only its title, the screenshots chip, its status and Revert. The pull request is reachable only from inside the screenshots panel ("Open PR ↗"), so a run that kept no screenshots has no door to it at all. Add a small link with the pull request number to the run row. The row is built in one place, `buildRunRow` in `claudeSheet.js`, for both the Pipeline view's Finished section and the assistant's Runs tab, so the link appears in both.
+    - Behavior:
+      1. In `buildRunRow`, when the record has a `pr_url` and its status is not AWAITING (that row already ends in "Open PR ↗"), add a link `a.claudeRunPrLink` after the title and the model tag and before the screenshots chip. Its text is "PR 1274", from `pr_number`, or "PR" when the record has a url and no number. It opens in a new tab with `rel="noopener"`, and its `aria-label` is "Open pull request 1274".
+      2. Pass it through `isolateFromRunRow`, so a click, Enter or Space on it never starts an iterate chat, never toggles a No change row and never reaches Revert.
+      3. A record with no `pr_url` (a local record, or an entry known only from its shipped marker) gets no link and no placeholder. Look nothing up: no new Worker call and no new stored field.
+      4. Looks: `flex: none`, 12px, `var(--text-secondary)`, underlined only on hover, with a `:focus-visible` outline in `var(--accent)`. At 480px wide and below the text is "#1274", so the title keeps its room. Existing tokens only, no per-theme rules.
+      5. The "Open PR ↗" link inside the screenshots panel stays as it is.
+      6. The Pipeline view keys its finished rows on the whole record, so a row whose record gains `pr_url` after it was drawn is rebuilt with the link. That needs no change in `pipelineView.js`; cover it with a test.
+    - Acceptance criteria:
+      - A shipped row whose record has `pr_number` 1274 and a `pr_url` shows "PR 1274" between the title and the status. A tap opens that pull request in a new tab and starts no chat.
+      - Failed and No change rows that carry a `pr_url` show the link too. An Awaiting merge row still shows only "Open PR ↗".
+      - A row with no `pr_url` looks exactly as it does today.
+      - At 469x669 and 390x844 every Finished row stays on one line: the title ends in an ellipsis, then "#1274", the screenshots chip when there is one, the status and Revert, and nothing scrolls sideways.
+      - The assistant's Runs tab shows the same link on the same rows.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: extend `runsTabOrdering.test.js` (the link's text and href from `pr_number` and `pr_url`, "PR" alone without a number, no link without a url, no link on an AWAITING row, a click on the link not starting iterate) and `pipelineView.test.js` (a finished row is rebuilt when its record gains `pr_url`). `runsTabVerifyPanel.test.js` and `runsTabShippedSpine.test.js` must still pass.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with queue rows in states `shipped` (one with screenshots, one without, both with a `pr_number` and `pr_url`), `failed` and `no_change` for the selected project. At 1300x900 capture the Pipeline view: "PR" and the number on each shipped row. At 469x669 with `?cornerGuard=show`, and at 390x844, capture the Finished section, each row on one line with "#" and the number, and the assistant's Runs tab showing the same rows.
+    - Out of scope: finding a pull request for a record that has none, the Running strip, and a link to a failed run's GitHub log.
+  - File: `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/runsTabOrdering.test.js`, `toDoList_main/tests/pipelineView.test.js`
+  - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
+  <!-- id: 58507126-ce88-40e9-8786-3c13a7a2354f -->
