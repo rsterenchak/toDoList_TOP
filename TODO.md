@@ -784,7 +784,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/changelog.js`, `CLAUDE.md`, `README.md`, `toDoList_main/src/style.css`
   <!-- id: c837ae39-f1d7-4c34-aa64-d4db4182c79f -->
 
-- [ ] **[LOW]** Show the pull request number on finished run rows
+- [x] **[LOW]** Show the pull request number on finished run rows — Completed: 2026-12-25
   - Type: feature
   - Description: The Run desk design showed each shipped run with its pull request number, but a finished row shows only its title, the screenshots chip, its status and Revert. The pull request is reachable only from inside the screenshots panel ("Open PR ↗"), so a run that kept no screenshots has no door to it at all. Add a small link with the pull request number to the run row. The row is built in one place, `buildRunRow` in `claudeSheet.js`, for both the Pipeline view's Finished section and the assistant's Runs tab, so the link appears in both.
     - Behavior:
