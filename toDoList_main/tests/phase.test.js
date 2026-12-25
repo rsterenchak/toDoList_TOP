@@ -6,8 +6,9 @@ import {
     refreshShippedMarkers,
     initInjectConfig,
 } from '../src/inject.js';
-import { derivePhase, PHASE, PHASE_RAIL_ORDER, PHASE_RAIL_LABELS, isBlockedPhase } from '../src/phase.js';
-import { setQueueRows } from '../src/agentQueueStore.js';
+import { countReadyItems, derivePhase, PHASE, PHASE_RAIL_ORDER, PHASE_RAIL_LABELS, isBlockedPhase } from '../src/phase.js';
+import { loadAllQueueRows, setQueueRows } from '../src/agentQueueStore.js';
+import { supabase } from '../src/supabaseClient.js';
 
 // derivePhase is the single source of truth for a task row's pipeline phase:
 // the status badge and the run glyph both read it so they can never drift. It
@@ -425,5 +426,50 @@ describe('derivePhase — entryReviewedAt is its own terminal proof-of-ship gate
         await refreshShippedMarkers(freshTarget());
         expect(derivePhase({ id: 'todo-marker-noreview', entryId: 'phase-marker-noreview' }))
             .toBe(PHASE.ACCEPT);
+    });
+});
+
+describe('countReadyItems — how many of a project\'s items are ready to run', () => {
+    it('counts titled, unchecked items in DRAFT and no other phase', async () => {
+        mockTodoMd([
+            '- [ ] one\n  <!-- id: count-a -->',
+            '- [ ] two\n  <!-- id: count-b -->',
+            '- [x] shipped\n  <!-- id: count-shipped -->',
+        ].join('\n\n'));
+        await refreshShippedMarkers(freshTarget());
+        const queueStates = ['needs_words', 'drafted', 'failed', 'no_change', 'needs_mockup', 'dispatched', 'running'];
+        setQueueRows(queueStates.map((state) => ({ id: 'q-' + state, todo_id: 't-' + state, state })));
+        const draft = (over) => Object.assign({ tit: 'Task', entryId: 'count-a' }, over);
+        const others = [
+            draft({ tit: '' }),
+            draft({ completed: true }),
+            draft({ entryId: '' }),
+            draft({ entryId: 'count-shipped' }),
+            draft({ shippedAt: '2026-07-22T00:00:00.000Z' }),
+            draft({ entryReviewedAt: '2026-07-22T00:00:00.000Z' }),
+            ...queueStates.map((state) => draft({ id: 't-' + state })),
+        ];
+        expect(countReadyItems(others)).toBe(0);
+        expect(countReadyItems([draft(), ...others, draft({ entryId: 'count-b' })])).toBe(2);
+    });
+
+    // The task rows' own lookup knows only the selected project's queue rows.
+    it('leaves out an entry that is running or parked in a project that is not open', async () => {
+        markEntryPresentLocally('owner/elsewhere', 'elsewhere-id');
+        const items = [{ id: 't-elsewhere', tit: 'Task', entryId: 'elsewhere-id' }];
+        const load = async (rows) => {
+            const from = vi.spyOn(supabase, 'from').mockReturnValue({ select: async () => ({ data: rows, error: null }) });
+            await loadAllQueueRows();
+            from.mockRestore();
+        };
+        expect(countReadyItems(items)).toBe(1);
+        await load([{ id: 'q1', todo_id: 't-elsewhere', state: 'running' }]);
+        expect(countReadyItems(items)).toBe(0);
+        await load([]);
+        expect(countReadyItems(items)).toBe(1);
+    });
+
+    it('is 0 for a project that does not exist', () => {
+        expect(countReadyItems(undefined)).toBe(0);
     });
 });

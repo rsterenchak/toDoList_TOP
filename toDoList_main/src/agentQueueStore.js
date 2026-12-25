@@ -161,8 +161,17 @@ function queueRowRecency(row) {
 // so the current run wins; a strictly-greater comparison keeps the
 // first-encountered row on a tie, so the single-row common case is unchanged.
 export function getQueueRowForTodo(todoId) {
+    return newestRowForTodo(getQueueRows(), todoId);
+}
+
+// The same lookup for a todo in any project, on screen or not. The selected
+// project's own cache still answers first, so for that project the two agree.
+export function getQueueRowForTodoAnywhere(todoId) {
+    return getQueueRowForTodo(todoId) || newestRowForTodo(getAllQueueRows(), todoId);
+}
+
+function newestRowForTodo(rows, todoId) {
     if (!todoId) return null;
-    const rows = getQueueRows();
     let best = null;
     let bestTs = -Infinity;
     for (let i = 0; i < rows.length; i++) {

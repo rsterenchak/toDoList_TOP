@@ -13,13 +13,15 @@
 // panels that fill the window and scroll inside, so Finished lists every run there;
 // below that it stops at five rows behind "Show all". The Repos section at the end has
 // a button for each linked repo that selects its project: a row in a third panel on a
-// wide desktop, a chip below that. Whatever the view needs from the app arrives as deps
-// (main.js wires them), so this module imports neither main.js, toDoRow.js, listLogic.js
-// nor claudeSheet.js.
+// wide desktop, a chip below that. A row also shows how many entries its repo has
+// ready. Whatever the view needs from the app arrives as deps (main.js wires them), so
+// this module imports none of main.js, toDoRow.js, listLogic.js, claudeSheet.js and
+// phase.js.
 import { countEnabledRepos, enabledTargets } from './pipelineBar.js';
 import { parseDeckCard, buildEntryChips, EMPTY_TEXT, HINT_LOCKED } from './runDeck.js';
 import { describeRun, formatElapsed, selectShownRuns } from './runBanner.js';
 import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
+import { SHIPPED_MARKERS_TTL_MS, TODO_RUN_STATUS_EVENT } from './inject.js';
 
 const REPAINT_MS = 30 * 1000;
 const NOTHING_RUNNING_TEXT = 'Nothing running';
@@ -28,7 +30,7 @@ const NO_RUNS_TEXT = 'No runs yet. Entries you run show up here.';
 const FINISHED_LIMIT = 5;
 // Where style.css turns Ready and Finished into panels that scroll inside.
 const PANELS_QUERY = '(min-width: 1024px)';
-// Where style.css makes Repos a third panel, with a row for each repo.
+// Where style.css makes Repos a third panel, with a row and a ready count for each repo.
 const REPOS_PANEL_QUERY = '(min-width: 1280px)';
 
 function el(tag, className, text) {
@@ -83,6 +85,9 @@ function rowKey(record) {
 //   getTargets()         — the cached inject targets
 //   reloadTargets()      — read them again; resolves once the cache is fresh
 //   projectsForTarget(id) — names of the projects routed to a target, in sidebar order
+//   countReady(project)  — how many of its entries are ready to run
+//   hasMarkersForRepo(repo) — true once its TODO.md has been read, which that count needs
+//   refreshTargetMarkers(target) — read it, at most once a minute
 export function createPipelineView(deps) {
     const root = el('div');
     root.id = 'pipelineView';
@@ -398,10 +403,15 @@ export function createPipelineView(deps) {
         const home = reposPanelMq && reposPanelMq.matches ? reposHead : reposRow;
         if (manageBtn.parentElement !== home) home.append(manageBtn);
     }
-    if (reposPanelMq) reposPanelMq.addEventListener('change', placeManageBtn);
+    if (reposPanelMq) {
+        reposPanelMq.addEventListener('change', function() {
+            placeManageBtn();
+            renderRepos();
+        });
+    }
 
-    // The chips on screen as { id, name, chip }, and the targets they were built
-    // from.
+    // The chips on screen as { id, repo, name, chip, count }, and the targets they
+    // were built from.
     let repoChips = [];
     let paintedTargets = null;
 
@@ -418,12 +428,60 @@ export function createPipelineView(deps) {
         const name = String(target.repo || '').split('/').pop();
         const chip = buildButton('pipelineBtn pipelineRepoChip', null, function() { openRepo(target.id); });
         chip.title = target.repo || '';
-        chip.append(el('span', 'pipelineRepoName', name), el('span', 'agentWorkingMarker'));
-        return { id: target.id, name: name, chip: chip };
+        const count = el('span', 'pipelineRepoCount');
+        count.setAttribute('aria-hidden', 'true'); // the chip's label says it
+        chip.append(el('span', 'pipelineRepoName', name), el('span', 'agentWorkingMarker'), count);
+        return { id: target.id, repo: target.repo, name: name, chip: chip, count: count };
+    }
+
+    function countsShown() {
+        return deps.isActive() && !!reposPanelMq && reposPanelMq.matches;
+    }
+
+    // The targets whose markers were asked for since the counts came on screen. Each
+    // is asked for once, also when it or its project only lands during the visit.
+    const askedFor = new Set();
+
+    function refreshRepoMarkers(targets) {
+        if (!countsShown()) {
+            askedFor.clear();
+            return;
+        }
+        targets.forEach(function(target) {
+            const key = JSON.stringify([target.id, target.repo]);
+            if (askedFor.has(key) || !deps.projectsForTarget(target.id).length) return;
+            askedFor.add(key);
+            deps.refreshTargetMarkers(target);
+        });
+    }
+
+    function renderAskingAgain() {
+        askedFor.clear();
+        renderRepos();
+    }
+
+    // A row pushed from another device can be an entry whose marker is not in the
+    // cache yet. Markers read less than a minute ago are not read again right away,
+    // so ask once more when they no longer count as fresh.
+    let recheck = null;
+    function followRemoteChange() {
+        renderAskingAgain();
+        if (recheck || !countsShown()) return;
+        recheck = setTimeout(function() {
+            recheck = null;
+            renderAskingAgain();
+        }, SHIPPED_MARKERS_TTL_MS);
+    }
+
+    // null while there is nothing to say, which is not the same as none ready.
+    function readyCount(entry, projects) {
+        if (!countsShown() || !projects.length || !deps.hasMarkersForRepo(entry.repo)) return null;
+        return projects.reduce(function(sum, name) { return sum + deps.countReady(name); }, 0);
     }
 
     function renderRepos() {
         const targets = enabledTargets(deps);
+        refreshRepoMarkers(targets);
         // The marks change on the chips in place, so a tapped chip keeps focus.
         const next = JSON.stringify(targets.map(function(t) { return [t.id, t.repo]; }));
         if (next !== paintedTargets) {
@@ -438,7 +496,13 @@ export function createPipelineView(deps) {
             const projects = deps.projectsForTarget(entry.id);
             const isRunning = projects.some(function(name) { return runningProjects.includes(name); });
             entry.chip.classList.toggle('pipelineRepoChip--running', isRunning);
-            entry.chip.setAttribute('aria-label', entry.name + (isRunning ? ', running' : ''));
+            const count = readyCount(entry, projects);
+            const countText = count === null ? '' : count + ' ready';
+            entry.count.textContent = countText;
+            entry.count.hidden = count === null;
+            entry.count.classList.toggle('pipelineRepoCount--ready', count > 0);
+            entry.chip.setAttribute('aria-label',
+                [entry.name, countText, isRunning ? 'running' : ''].filter(Boolean).join(', '));
             if (projects.includes(selected)) entry.chip.setAttribute('aria-current', 'true');
             else entry.chip.removeAttribute('aria-current');
         });
@@ -465,6 +529,7 @@ export function createPipelineView(deps) {
 
     function renderForTargets() {
         markersProject = '';
+        askedFor.clear();
         render();
     }
 
@@ -476,6 +541,9 @@ export function createPipelineView(deps) {
     document.addEventListener('visibilitychange', renderRunning);
     // On a cold start the rows can land before the projects they belong to do.
     document.addEventListener('listLogicHydrated', renderRunning);
+    // Fires when a read of a repo's markers lands, which only the counts wait for.
+    document.addEventListener(TODO_RUN_STATUS_EVENT, renderRepos);
+    document.addEventListener('listLogicRemoteChange', followRemoteChange);
     // Linking or unlinking a repo leaves the task list, and so the filter, alone.
     // That event comes before the target cache is read again, so the chips wait for it.
     document.addEventListener('injectTargetsChanged', function() {

@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 // set `deep_think: true` on the payload (the Worker routes that turn to its
 // heavier model); when omitted the field must not appear at all, preserving
 // today's fast-default behavior for every other chat turn.
-import { dispatchRun, withRunSlot, resetRunSlotsForTests, chatWithWorker, rewriteTodoMd, dispatchTriage, dispatchDerive, extractTasksFromWorker, generateMockupsFromWorker, fetchActiveRuns, onboardRepo, readAssignmentFromWorker, readRepoFile, writeAssignmentToWorker, initInjectConfig, classifyTargetError } from '../src/inject.js';
+import { dispatchRun, withRunSlot, resetRunSlotsForTests, chatWithWorker, rewriteTodoMd, dispatchTriage, dispatchDerive, extractTasksFromWorker, generateMockupsFromWorker, fetchActiveRuns, onboardRepo, readAssignmentFromWorker, readRepoFile, writeAssignmentToWorker, initInjectConfig, classifyTargetError, hasMarkersForRepo, markEntryPresentLocally, refreshShippedMarkers, resolveEntryRunState, TODO_RUN_STATUS_EVENT } from '../src/inject.js';
 
 let fetchSpy;
 let realFetch;
@@ -979,5 +979,54 @@ describe('dispatchRun — one run per repo', () => {
     it('frees the slot when the work throws', async () => {
         await expect(withRunSlot(TARGET, () => { throw new Error('boom'); })).rejects.toThrow('boom');
         expect((await start()).ok).toBe(true);
+    });
+});
+
+describe('the per-repo marker cache', () => {
+    const target = (repo) => ({ repo, file_path: 'TODO.md' });
+    const answerWith = (content) => {
+        fetchSpy.mockImplementation(async () => ({ ok: true, json: async () => ({ content }) }));
+    };
+    const reads = () => fetchSpy.mock.calls.map((c) => JSON.parse(c[1].body)).filter((b) => b.read).map((b) => b.repo);
+
+    it('hasMarkersForRepo is true after a good read, and stays true when a later one fails', async () => {
+        expect(hasMarkersForRepo('me/good')).toBe(false);
+        answerWith('- [ ] waiting\n  <!-- id: good-id -->');
+        await refreshShippedMarkers(target('me/good'));
+        expect(hasMarkersForRepo('me/good')).toBe(true);
+
+        fetchSpy.mockRejectedValue(new Error('offline'));
+        await refreshShippedMarkers(target('me/good'), true);
+        expect(hasMarkersForRepo('me/good')).toBe(true);
+        expect(resolveEntryRunState('good-id')).toBe('pending');
+    });
+
+    it('hasMarkersForRepo is false after a failed first read or an optimistic mark, until a read works', async () => {
+        fetchSpy.mockRejectedValue(new Error('offline'));
+        await refreshShippedMarkers(target('me/failed'));
+        expect(hasMarkersForRepo('me/failed')).toBe(false);
+        markEntryPresentLocally('me/marked', 'marked-id');
+        expect(hasMarkersForRepo('me/marked')).toBe(false);
+
+        answerWith('');
+        await refreshShippedMarkers(target('me/failed'), true);
+        expect(hasMarkersForRepo('me/failed')).toBe(true);
+    });
+
+    // The task rows force a read of the open project's repo on every status event.
+    it('a landed read does not cost another repo a forced read inside its minute', async () => {
+        answerWith('');
+        await refreshShippedMarkers(target('me/open'));
+        const force = () => { refreshShippedMarkers(target('me/open'), true); };
+        document.addEventListener(TODO_RUN_STATUS_EVENT, force);
+        await refreshShippedMarkers(target('me/other-1'));
+        await refreshShippedMarkers(target('me/other-2'));
+        expect(reads()).toEqual(['me/open', 'me/other-1', 'me/other-2']);
+
+        // An event with any other cause still gets its forced read.
+        markEntryPresentLocally('me/open', 'fresh-id');
+        document.removeEventListener(TODO_RUN_STATUS_EVENT, force);
+        await refreshShippedMarkers(target('me/open'), true);
+        expect(reads()).toEqual(['me/open', 'me/other-1', 'me/other-2', 'me/open']);
     });
 });

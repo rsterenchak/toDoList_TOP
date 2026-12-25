@@ -1032,7 +1032,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: f06b1745-3261-4198-9eb7-98989efa1113 -->
 
-- [ ] **[MEDIUM]** Show each repo's ready count on the Pipeline view's repo rows
+- [x] **[MEDIUM]** Show each repo's ready count on the Pipeline view's repo rows — Completed: 2026-12-25
   - Type: feature
   - Description: On wide desktops the Pipeline view lists the linked repos as rows in a third panel, but only the selected project's ready count is on screen (the "Ready N" heading), so seeing whether another repo has entries waiting takes a switch to its project. Put that count on every repo row. The app can already work it out, but today it only does so for the open project: Ready counts rows in the DOM (`getDraftItems` in `taskFilter.js`), and an entry's phase comes from `derivePhase` in `phase.js`, which reads a per-repo cache of TODO.md markers (`shippedMarkerCache` in `inject.js`) that is only filled for the selected project's repo. Run this after the entry "Show the Pipeline view's repos as a third column of rows on wide desktops" has merged.
     - Behavior:

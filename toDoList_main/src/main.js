@@ -99,6 +99,7 @@ import { createSettingsMenu } from './settingsMenu.js';
 import { createMobileUtilitySheet } from './mobileUtilitySheet.js';
 import { createRunBanner } from './runBanner.js';
 import { createPipelineView } from './pipelineView.js';
+import { countReadyItems } from './phase.js';
 import { activeProjectNameForViewer, readActiveRun } from './runState.js';
 import { isProjectRunLocked } from './runLock.js';
 import {
@@ -151,7 +152,10 @@ import {
     initInjectTargets,
     getCachedTargets,
     loadInjectTargets,
+    refreshShippedMarkers,
     refreshShippedMarkersForProject,
+    hasMarkersForRepo,
+    isInjectConfigured,
     showInjectSettingsModal,
     showInjectToast,
     setOnboardCreatedHook,
@@ -1251,6 +1255,11 @@ function component() {
                 return listLogic.listProjectsArray().filter(function(name) {
                     return listLogic.getProjectTargetId(name) === targetId;
                 });
+            },
+            countReady: function(name) { return countReadyItems(listLogic.listItems(name)); },
+            hasMarkersForRepo,
+            refreshTargetMarkers: function(target) {
+                if (isInjectConfigured()) refreshShippedMarkers(target);
             },
         });
         renderPipelineView = pipelineView.render;

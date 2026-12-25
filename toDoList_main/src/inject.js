@@ -272,18 +272,19 @@ export const TODO_RUN_STATUS_EVENT = 'todoapp:todoRunStatusChange';
 
 // Per-repo cache of TODO.md marker ids — the cross-device source of truth for
 // the row status glyph. Keyed by `target.repo` → `{ present: Set<markerId>,
-// shipped: Set<markerId>, fetchedAt: ms }`, populated by refreshShippedMarkers,
-// which reads the routed target's TODO.md through the Worker and records, for
+// shipped: Set<markerId>, fetchedAt: ms, read: bool }`, populated by
+// refreshShippedMarkers, which reads the routed target's TODO.md through the Worker and records, for
 // every top-level entry, its `<!-- id -->` marker in `present` and — when that
 // entry's checkbox is `[x]` — also in `shipped`. So a marker in `present` but
 // not `shipped` is injected-but-unshipped; a marker absent from `present`
 // altogether means the entry is no longer in TODO.md (never injected, or
-// deleted/reverted). Every device that syncs the entry id agrees — unlike the
-// old device-local todoapp_claudeRuns scan, whose freshly-minted ids never
+// deleted/reverted). `read` is true once the sets came from a successful read; an
+// entry seeded by a failed read or an optimistic mark lacks it. Every device that
+// syncs the entry id agrees — unlike the old device-local todoapp_claudeRuns scan, whose freshly-minted ids never
 // intersected a row's injected entry id.
 const shippedMarkerCache = new Map();
 const shippedMarkersInFlight = new Map();
-const SHIPPED_MARKERS_TTL_MS = 60 * 1000;
+export const SHIPPED_MARKERS_TTL_MS = 60 * 1000;
 
 // True once the entry's `<!-- id -->` marker has been seen on a CHECKED
 // top-level TODO.md entry (i.e. its run merged). Reads the in-memory cache
@@ -335,6 +336,13 @@ export function getShippedMarkersForRepo(repo) {
     return Array.from(entry.shipped);
 }
 
+// True once `repo`'s TODO.md has been read successfully, so its cached sets can be
+// counted. False before that, and after a first read that failed.
+export function hasMarkersForRepo(repo) {
+    const entry = shippedMarkerCache.get(repo);
+    return !!(entry && entry.read);
+}
+
 // Optimistically record a just-injected entry's marker as present (unshipped)
 // in the target repo's cache so the amber pending glyph appears immediately,
 // before the next TODO.md read confirms it. Does NOT bump `fetchedAt`, so the
@@ -374,6 +382,11 @@ export function emitTodoRunStatusChange() {
         document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
     } catch (e) { /* CustomEvent unsupported */ }
 }
+
+// True while listeners are being told that a marker read has landed. The task rows
+// answer every status event with a forced read of the open project's repo, so
+// without this each landed read of another repo would cost one more.
+let announcingRead = false;
 
 async function injectDescription(item, target) {
     if (!item || !item.desc) return { ok: false, reason: 'No description' };
@@ -876,8 +889,8 @@ function parseTodoMdMarkers(text) {
 // status glyph. Cached with a ~60s TTL keyed by `target.repo` (a fresh call
 // inside the window is a no-op unless `force` is set) and coalesced so
 // overlapping callers share one read. Pass `force` after an inject/delete so the
-// real file reconciles promptly instead of waiting out the TTL. On a resolved
-// read it dispatches TODO_RUN_STATUS_EVENT so rendered glyphs re-evaluate; a
+// real file reconciles promptly instead of waiting out the TTL; it is ignored for a
+// call made in answer to another read landing. On a resolved read it dispatches TODO_RUN_STATUS_EVENT so rendered glyphs re-evaluate; a
 // missing/malformed read stores two empty sets (no glyph) and never throws. A
 // resolved read also stamps `shippedAt` on any todo whose entry is newly observed
 // as shipped (see stampNewlyShippedEntries), which is the only ship timestamp
@@ -936,7 +949,7 @@ export function refreshShippedMarkers(target, force) {
     if (!target || !target.repo || !target.file_path) return Promise.resolve();
     const repo = target.repo;
     const cached = shippedMarkerCache.get(repo);
-    if (!force && cached && (Date.now() - cached.fetchedAt) < SHIPPED_MARKERS_TTL_MS) {
+    if ((!force || announcingRead) && cached && (Date.now() - cached.fetchedAt) < SHIPPED_MARKERS_TTL_MS) {
         return Promise.resolve();
     }
     const inFlight = shippedMarkersInFlight.get(repo);
@@ -945,7 +958,9 @@ export function refreshShippedMarkers(target, force) {
         if (!res || !res.ok || typeof res.content !== 'string') {
             // Failed read: preserve any good cache (see seedEmptyMarkersIfAbsent).
             seedEmptyMarkersIfAbsent(repo);
+            announcingRead = true;
             emitTodoRunStatusChange();
+            announcingRead = false;
             return;
         }
         const markers = parseTodoMdMarkers(res.content);
@@ -953,11 +968,14 @@ export function refreshShippedMarkers(target, force) {
             present: markers.present,
             shipped: markers.shipped,
             fetchedAt: Date.now(),
+            read: true,
         });
         // Stamp before the emit so the repaint the event triggers (the Runs list
         // re-sorts on it) already sees the fresh `shippedAt` values.
         stampNewlyShippedEntries(markers.shipped);
+        announcingRead = true;
         emitTodoRunStatusChange();
+        announcingRead = false;
     }).catch(function() {
         seedEmptyMarkersIfAbsent(repo);
     }).then(function() {

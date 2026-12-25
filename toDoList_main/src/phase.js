@@ -33,7 +33,7 @@
 // states are mutually exclusive, so relative order among them does not matter.
 
 import { resolveEntryRunState } from './inject.js';
-import { getQueueRowForTodo } from './agentQueueStore.js';
+import { getQueueRowForTodo, getQueueRowForTodoAnywhere } from './agentQueueStore.js';
 
 
 // The pipeline phases a task row can occupy, exported so both the badge and the
@@ -104,9 +104,12 @@ export const PHASE = Object.freeze({
 // three-way run state resolver as the FALLBACK for pre-stamp ships — 'pending' →
 // draft, 'shipped' splits on the acknowledgement stamp into accept (unreviewed) or
 // done (reviewed), and both the falsy-id and cache-miss cases collapse to 'none'.
-export function derivePhase(item) {
+//
+// `queueRowFor` finds the item's queue row. The default knows only the selected
+// project's rows, which is all the row layer ever asks about.
+export function derivePhase(item, queueRowFor = getQueueRowForTodo) {
     if (!item) return PHASE.NONE;
-    const queueRow = item.id ? getQueueRowForTodo(item.id) : null;
+    const queueRow = item.id ? queueRowFor(item.id) : null;
     if (queueRow && queueRow.state === 'needs_words') return PHASE.ASKING;
     if (queueRow && queueRow.state === 'drafted' && !item.draftSeenAt) return PHASE.DRAFTED;
     if (queueRow && (queueRow.state === 'failed' || queueRow.state === 'no_change')) return PHASE.STUCK;
@@ -148,6 +151,17 @@ export function isBlockedPhase(phase) {
     return phase === PHASE.ACCEPT || phase === PHASE.ASKING
         || phase === PHASE.DRAFTED || phase === PHASE.STUCK
         || phase === PHASE.MOCKUP;
+}
+
+
+// How many of a project's items are ready to run: titled, not checked off, and in
+// DRAFT. The same rule as the task filter's unrun count, read from the items rather
+// than the rows on screen, so it also answers for a project that is not open.
+export function countReadyItems(items) {
+    return (items || []).filter(function(item) {
+        return !!item.tit && !item.completed
+            && derivePhase(item, getQueueRowForTodoAnywhere) === PHASE.DRAFT;
+    }).length;
 }
 
 
