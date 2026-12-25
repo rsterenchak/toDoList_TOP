@@ -147,6 +147,13 @@ describe('phone rules', () => {
         expect(css).toMatch(/\.pipelineBtn\s*\{\s*min-height: 44px;/);
     });
 
+    it('stacks Ready and Finished, and sets them side by side from 1024px', () => {
+        expect(css).toMatch(/\n\.pipelineColumns\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
+        const wide = css.slice(css.lastIndexOf('@media', css.indexOf('  .pipelineColumns {')));
+        expect(wide).toMatch(/^@media \(min-width: 1024px\) \{/);
+        expect(wide).toMatch(/\.pipelineColumns \{ grid-template-columns: minmax\(0, 3fr\) minmax\(0, 2fr\); \}/);
+    });
+
     it('cuts a tab label that does not fit instead of wrapping it', () => {
         expect(css).toMatch(/\.mobileTabLabel\s*\{\s*max-width: 100%;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
     });

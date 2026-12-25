@@ -69,6 +69,7 @@ import { mountBackupNudge } from './backupNudge.js';
 import { syncClaudeSheetForProject, openChatWithTask, openIterateForEntry, setBookRefOpener } from './claudeSheet.js';
 import { openSpendPanel } from './claudeSheet.js';
 import { openAssistantOnRuns, closeClaudeSheet, isClaudeSheetOpen, resolveRunTitle } from './claudeSheet.js';
+import { getDisplayRunRecords, buildRunRow, onRunsChange } from './claudeSheet.js';
 import { isClaudeUnavailable, showClaudeUnavailableTooltip, syncAssistantToggle } from './claudeSheet.js';
 import { openClaudeSheet, isSheetPossessed, togglePossession, POSSESSION_EVENT } from './claudeSheet.js';
 import { updateCompletedSection, updateEmptyState } from './emptyState.js';
@@ -148,6 +149,7 @@ import {
     initInjectTargets,
     getCachedTargets,
     loadInjectTargets,
+    refreshShippedMarkersForProject,
     showInjectSettingsModal,
     showInjectToast,
     setOnboardCreatedHook,
@@ -1275,6 +1277,10 @@ function component() {
             getSelectedProjectName: activeProjectNameForViewer,
             switchProject: switchProjectInPlace,
             isActive: function() { return getActiveView() === 'pipeline'; },
+            getRunRecords: getDisplayRunRecords,
+            buildFinishedRow: buildRunRow,
+            onRunsChange,
+            refreshShippedMarkers: refreshShippedMarkersForProject,
         });
         renderPipelineView = pipelineView.render;
         main2.appendChild(pipelineView.el);
@@ -4012,7 +4018,7 @@ function restoreFromStorage(opts) {
 // before component() finishes wiring).
 export function firstFocusableInActiveMainView() {
     if (getActiveView() === 'pipeline') {
-        return document.querySelector('#pipelineView button:not(:disabled)');
+        return document.querySelector('#pipelineView button:not(:disabled), #pipelineView .claudeRunRow[tabindex]');
     }
     // PROJECTS view (default) — prefer the empty-state input when the
     // project has no todos, then the blank-placeholder row's #toDoInput,

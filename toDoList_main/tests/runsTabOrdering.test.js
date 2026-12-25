@@ -1,6 +1,8 @@
 import { vi } from 'vitest';
-import { mountClaudeSheet } from '../src/claudeSheet.js';
-import { setQueueRows } from '../src/agentQueueStore.js';
+import { buildRunRow, getDisplayRunRecords, mountClaudeSheet, onRunsChange } from '../src/claudeSheet.js';
+import { notifyQueueChange, setQueueRows } from '../src/agentQueueStore.js';
+import { TODO_RUN_STATUS_EVENT } from '../src/inject.js';
+import { createPipelineView } from '../src/pipelineView.js';
 
 // claudeSheet → inject → supabaseClient, and agentQueueStore → supabaseClient.
 // Stub the shared client so importing these modules never reaches the network;
@@ -120,5 +122,90 @@ describe('Runs tab — one ordering (newest-first) for every combination of sour
         const last = list.lastElementChild;
         expect(last.classList.contains('claudeRunsClearWrap')).toBe(true);
         expect(titles()).toEqual(['Newest run', 'Oldest run']);
+    });
+});
+
+// The Pipeline view's Finished section draws the same records with the same
+// builder, on the same signal, so the two lists can't drift.
+describe('the runs listed outside the sheet', () => {
+    const ROWS = [
+        { id: 'r1', project_id: 1, state: 'shipped', entry_id: 'e1', correlation_id: 'c1', draft: draftFor('Shipped run'), created_at: '2026-08-01T12:00:00Z', verify: { ok: true, shots: [{ url: 'https://x.test/a.png' }] } },
+        { id: 'r2', project_id: 1, state: 'running', entry_id: 'e2', correlation_id: 'c2', draft: draftFor('Running run'), created_at: '2026-08-01T11:00:00Z' },
+        { id: 'r3', project_id: 1, state: 'no_change', entry_id: 'e3', correlation_id: 'c3', draft: draftFor('No change run'), created_at: '2026-08-01T10:00:00Z', failure_reason: 'Nothing to do.' },
+        { id: 'r4', project_id: 1, state: 'failed', entry_id: 'e4', correlation_id: 'c4', draft: draftFor('Failed run'), created_at: '2026-08-01T09:00:00Z' },
+    ];
+    const listed = () => Array.from(document.querySelectorAll('#claudeRunsList .claudeRunRow'), (r) => r.outerHTML);
+    const finishedView = () => createPipelineView({
+        getReadyItems: () => [], onReadyCount() {}, openRunDeck() {}, hasLinkedRepo: () => true,
+        openInjectSettings() {}, getInFlightRuns: () => [], onQueueChange() {}, resolveRunTitle: () => '',
+        readActiveRun: () => null, getSelectedProjectName: () => 'ProjA', switchProject() {}, isActive: () => true,
+        getRunRecords: getDisplayRunRecords, buildFinishedRow: buildRunRow, onRunsChange, refreshShippedMarkers() {},
+    }).el;
+
+    beforeEach(() => {
+        document.body.innerHTML = '';
+        localStorage.clear();
+        setQueueRows(ROWS, 'ProjA');
+        mountClaudeSheet(document.body);
+    });
+
+    afterEach(() => {
+        localStorage.clear();
+        document.body.className = '';
+        setQueueRows([], null);
+        mountClaudeSheet(document.createElement('div'));
+    });
+
+    it('come from the builder that draws the Runs tab', () => {
+        expect(listed()).toHaveLength(4);
+        expect(getDisplayRunRecords().map((rec) => buildRunRow(rec).outerHTML)).toEqual(listed());
+    });
+
+    it('are told of every repaint, even with the Runs tab hidden', () => {
+        const heard = vi.fn();
+        onRunsChange(heard);
+        notifyQueueChange();
+        expect(heard).toHaveBeenCalledTimes(1);
+        document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
+        expect(heard).toHaveBeenCalledTimes(2);
+        document.getElementById('claudeTabChat').click();
+        notifyQueueChange();
+        expect(heard).toHaveBeenCalledTimes(3);
+    });
+
+    it('match the tab minus the runs in flight, and keep an open panel through a repaint', () => {
+        const el = finishedView();
+        const rows = () => Array.from(el.querySelectorAll('.claudeRunRow'));
+        expect(rows().map((r) => r.outerHTML)).toEqual(listed().filter((html) => !html.includes('Running run')));
+
+        const noChange = rows()[1];
+        noChange.click();
+        setQueueRows(ROWS.map((r) => (r.id === 'r2' ? Object.assign({}, r, { state: 'shipped' }) : Object.assign({}, r))), 'ProjA');
+        notifyQueueChange();
+        expect(rows().map((r) => r.querySelector('.claudeRunTitle').textContent))
+            .toEqual(['Shipped run', 'Running run', 'No change run', 'Failed run']);
+        expect(rows()[2]).toBe(noChange);
+        expect(noChange.querySelector('.claudeRunResultText').textContent).toBe('Nothing to do.');
+        expect(noChange.querySelector('.claudeRunResultPanel').hidden).toBe(false);
+    });
+
+    it('open the assistant on Chat from a shipped row, though its pane was closed', () => {
+        const row = finishedView().querySelector('.claudeRunRow--iterable');
+        const width = window.innerWidth;
+        window.innerWidth = 1300;
+        document.body.classList.add('chatPaneCollapsed');
+        const sheet = document.getElementById('claudeSheet');
+
+        row.querySelector('.claudeRunVerifyChip').click();
+        row.querySelector('.claudeRunVerifyPanel').click();
+        row.querySelector('.claudeRunRevertBtn').click();
+        expect(sheet.getAttribute('data-tab')).toBe('runs');
+        expect(document.body.classList.contains('chatPaneCollapsed')).toBe(true);
+
+        row.click();
+        expect(sheet.getAttribute('data-tab')).toBe('chat');
+        expect(document.body.classList.contains('chatPaneCollapsed')).toBe(false);
+        expect(document.getElementById('claudeChatSurface').textContent).toContain('Iterating on “Shipped run”');
+        window.innerWidth = width;
     });
 });

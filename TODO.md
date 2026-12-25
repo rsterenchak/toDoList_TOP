@@ -685,7 +685,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: 6f095081-5f48-4a6e-8447-ba8471b09349 -->
 
-- [ ] **[MEDIUM]** List finished runs in the Pipeline view
+- [x] **[MEDIUM]** List finished runs in the Pipeline view — Completed: 2026-12-24
   - Type: feature
   - Description: To see what shipped, the assistant has to be opened on its Runs tab. Add a Finished section to `#pipelineView` that shows the selected project's finished runs with the same rows the Runs tab draws, so the status, the pull request state, the screenshots chip, Iterate and Revert are all there without opening the assistant. The Runs tab itself stays as it is.
     - Needs: the Pipeline view entry merged first.
