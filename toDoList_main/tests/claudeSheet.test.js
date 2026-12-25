@@ -7,6 +7,8 @@ import {
     openClaudeSheet,
     closeClaudeSheet,
     isClaudeSheetOpen,
+    buildRunRow,
+    getDisplayRunRecords,
     openAssistantOnRuns,
     syncClaudeSheetForProject,
     extractDraftedEntry,
@@ -2795,6 +2797,18 @@ describe('Claude sheet — revert a shipped run', () => {
         const stored = JSON.parse(localStorage.getItem('todoapp_claudeRuns'));
         expect(stored[0].reverted).toBe(true);
         expect(document.querySelector('.claudeRunRevertBtn')).toBeFalsy();
+    });
+
+    it('keeps the double-revert guard when the records were re-read after the row was built', async () => {
+        seedShipped({ repo: 'rsterenchak/toDoList_TOP' });
+        mountClaudeSheet(document.body);
+        const row = buildRunRow(getDisplayRunRecords()[0]);
+        document.getElementById('claudeTabRuns').click();
+        row.querySelector('.claudeRunRevertBtn').click();
+        document.getElementById('confirmModalConfirm').click();
+        await flush();
+        expect(JSON.parse(localStorage.getItem('todoapp_claudeRuns'))[0].reverted).toBe(true);
+        expect(getDisplayRunRecords()[0].reverted).toBe(true);
     });
 
     it('on merged:false persists the revert PR url and switches to opening it', async () => {

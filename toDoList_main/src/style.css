@@ -5611,9 +5611,9 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
 }
 
 /* ── PIPELINE VIEW ──
-   Every run in flight, then the selected project's entries ready to run
-   (pipelineView.js). It hides the same Stream chrome as Structure, except the
-   phone's project header, which stays on top. With no project at all, the list's own "create a project" state
+   Every run in flight, then the selected project's entries ready to run and its
+   finished runs (pipelineView.js). It hides the same Stream chrome as Structure,
+   except the phone's project header, which stays on top. With no project at all, the list's own "create a project" state
    shows in its place, since the phone hides every other way out there. */
 #pipelineView {
   grid-row: 1 / -1;
@@ -5701,11 +5701,21 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+/* Ready, then Finished. The desktop rule beside the pipeline chips sets them side
+   by side. */
+.pipelineColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 24px;
+  align-items: start;
+}
 .pipelineSectionHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  /* As tall as the button in Ready's, so both lists start level. */
+  min-height: 32px;
   margin-bottom: 12px;
 }
 .pipelineSectionTitle {
@@ -24368,6 +24378,9 @@ body.claudeUnavailable #assistantToggle:hover {
   }
 
   .pipelineChipIcon { display: none; }
+
+  /* The Pipeline view: Ready on the left, Finished on the right. */
+  .pipelineColumns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
 /* Too narrow for the words beside a running pomodoro countdown: keep the glyphs
    and numbers. The names stay on each chip's aria-label and tooltip. */

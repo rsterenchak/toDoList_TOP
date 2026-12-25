@@ -415,7 +415,7 @@ function setActiveTab(tab) {
         // resumeRunPollers() then attaches a live poller to any freshly-appeared
         // QUEUED/RUNNING record so it doesn't sit stale until the next reload.
         loadRunRecords();
-        renderRunsList();
+        notifyRunsChange();
         resumeRunPollers();
         renderUpdateNudge();
         // Refresh the shipped-marker cache the Runs list's spine reads (the
@@ -1047,7 +1047,7 @@ export function trackDispatchedRun(opts) {
     if (opts.ownsRunGuard) record.ownsRunGuard = true;
     runRecords.unshift(record);
     saveRunRecords();
-    renderRunsList();
+    notifyRunsChange();
     startRunPoller(record);
     return record;
 }
@@ -4984,12 +4984,21 @@ async function seedIterateSession(entryId, noteLabel) {
     await requestAssistantReply(entryId);
 }
 
-// Seed an iterate chat from a SHIPPED run record (the RUNS tab entry point). The
+// A run row can be tapped outside the sheet, so bring up the chat it is about to
+// seed: the desktop pane may be closed, and the ghost may be wearing it. On a phone
+// the seed opens the sheet itself.
+function showChatForRun() {
+    setPossessed(false);
+    if (window.innerWidth > MOBILE_MAX_WIDTH) openChatPane();
+}
+
+// Seed an iterate chat from a SHIPPED run record (a tap on its run row). The
 // record's run is always the active workspace's project, so no workspace swap is
 // needed here. Tapping a non-shipped or id-less run is a no-op — iterate needs a
 // merged change to build on.
 async function startIterateFromRun(rec) {
     if (!rec || rec.status !== 'SHIPPED' || !rec.entryId) return;
+    showChatForRun();
     await seedIterateSession(rec.entryId, 'Iterating on “' + (rec.title || 'this run') + '” — pulling the shipped change…');
 }
 
@@ -5527,7 +5536,7 @@ async function shipDraftedEntry(entryText, card, modelOverride) {
         target: { repo: activeChatRepo, file_path: 'TODO.md' },
         dispatchedAt: dispatchedAt,
     });
-    renderRunsList();
+    notifyRunsChange();
     startRunPoller(record);
 
     markDraftCardShipped(card);
@@ -5960,6 +5969,20 @@ export function getDisplayRunRecords() {
     return queueRecords.concat(shippedRecords).concat(localRecords).sort(byDispatchedDesc);
 }
 
+// The Pipeline view's Finished section, or anything else that lists these runs.
+const runsChangeListeners = new Set();
+
+export function onRunsChange(listener) {
+    runsChangeListeners.add(listener);
+}
+
+// The one signal that the runs may have changed, for the Runs tab and every other
+// list of them. A hidden Runs tab is skipped: opening it draws it afresh.
+function notifyRunsChange() {
+    if (sheetEl && sheetEl.getAttribute('data-tab') === 'runs') renderRunsList();
+    runsChangeListeners.forEach(function(listener) { listener(); });
+}
+
 function renderRunsList() {
     const list = sheetQuery('#claudeRunsList');
     if (!list) return;
@@ -6044,7 +6067,7 @@ function buildClearCompleted(count) {
 function clearCompletedRuns() {
     runRecords = runRecords.filter(function(rec) { return !isClearableRun(rec); });
     saveRunRecords();
-    renderRunsList();
+    notifyRunsChange();
 }
 
 // Build the per-row Revert control shown on SHIPPED rows. It's its own button
@@ -6115,6 +6138,12 @@ function persistRunRevertGuard(rec) {
         }
         return;
     }
+    // The records may have been re-read since this row was built.
+    const live = rec && rec.correlationId && findRunRecord(rec.correlationId);
+    if (live) {
+        live.reverted = rec.reverted;
+        live.revertPrUrl = rec.revertPrUrl;
+    }
     saveRunRecords();
 }
 
@@ -6137,7 +6166,7 @@ async function performRevertRun(rec, btn) {
         showInjectToast(revertToastMessage(unship));
         rec.reverted = true;
         persistRunRevertGuard(rec);
-        renderRunsList();
+        notifyRunsChange();
         return;
     }
     if (res && res.ok && res.merged === false) {
@@ -6149,7 +6178,7 @@ async function performRevertRun(rec, btn) {
         showInjectToast(res.reason
             ? ('Revert needs attention: ' + res.reason)
             : 'Revert PR opened — finish it in GitHub');
-        renderRunsList();
+        notifyRunsChange();
         return;
     }
     // ok === false → surface the error and restore the control so it can retry.
@@ -6158,7 +6187,9 @@ async function performRevertRun(rec, btn) {
     btn.classList.remove('claudeRunRevertBtn--loading');
 }
 
-function buildRunRow(rec) {
+// The row for one display record. The Pipeline view lists finished runs with it
+// too, so nothing in here may assume the sheet is on screen.
+export function buildRunRow(rec) {
     const row = document.createElement('div');
     row.className = 'claudeRunRow';
     row.dataset.correlationId = rec.correlationId;
@@ -6530,6 +6561,7 @@ function renderRunResultPanel(rec, panel) {
 // the Worker auto-loads CLAUDE.md + manifest as on any author turn.
 async function startFollowUpFromRun(rec) {
     if (!rec || rec.status !== 'NOCHANGE' || !rec.entryId) return;
+    showChatForRun();
     setActiveTab('chat');
     if (!isClaudeSheetOpen()) openClaudeSheet();
 
@@ -6643,7 +6675,7 @@ function setRunRecordStatus(correlationId, status) {
     }
     if (changed) {
         saveRunRecords();
-        renderRunsList();
+        notifyRunsChange();
         // A run reaching SHIPPED means a new build just deployed. Force an
         // immediate SW update check now so the installed PWA discovers the new
         // worker rather than waiting for the next hourly/visibility poll —
@@ -6683,7 +6715,7 @@ function markRunRecordUnconfirmed(correlationId) {
     }
     if (changed) {
         saveRunRecords();
-        renderRunsList();
+        notifyRunsChange();
     }
 }
 
@@ -7009,7 +7041,7 @@ async function reconcileSuccessConclusion(correlationId, project, runUrl, target
         // never be diffed again, so don't leave it sitting in localStorage.
         live.openTitles = null;
         saveRunRecords();
-        renderRunsList();
+        notifyRunsChange();
         if (noChange) {
             setRunRecordStatus(correlationId, 'NOCHANGE');
             // Inert for a backlog record as things stand — logConceiveRun gates
@@ -7115,7 +7147,7 @@ async function attachAwaitingPrUrl(correlationId, entryId) {
     if (!live || live.status !== 'AWAITING') return;
     live.awaitingPrUrl = url;
     saveRunRecords();
-    renderRunsList();
+    notifyRunsChange();
 }
 
 // Promote a single AWAITING record once its entry turns up in the repo's shipped
@@ -7178,7 +7210,7 @@ function resumeRunPollers() {
     });
     if (changed) {
         saveRunRecords();
-        renderRunsList();
+        notifyRunsChange();
     }
 }
 
@@ -7528,7 +7560,7 @@ export function mountClaudeSheet(parent) {
     const startTab = getAssistantTab();
     if (startTab !== 'runs') {
         loadRunRecords();
-        renderRunsList();
+        notifyRunsChange();
         resumeRunPollers();
     }
     setActiveTab(startTab);
@@ -7551,9 +7583,7 @@ export function mountClaudeSheet(parent) {
             // Keep the Runs tab tracking queue rows arriving and settling live —
             // the same subscription the coverage tab and the row badges use — so a
             // run dispatched or settled on another device appears without a reload.
-            if (sheetEl && sheetEl.getAttribute('data-tab') === 'runs') {
-                renderRunsList();
-            }
+            notifyRunsChange();
         });
         // The Runs list's shipped spine is sourced from the TODO.md marker cache,
         // which onQueueChange does NOT cover: an entry shipped via Run backlog or
@@ -7567,9 +7597,7 @@ export function mountClaudeSheet(parent) {
                 // repaint — otherwise the row would paint amber one more time
                 // and only flip on the following refresh.
                 promoteAwaitingRecords();
-                if (sheetEl && sheetEl.getAttribute('data-tab') === 'runs') {
-                    renderRunsList();
-                }
+                notifyRunsChange();
             });
         }
     }

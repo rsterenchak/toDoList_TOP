@@ -251,6 +251,20 @@ describe('loadQueueRows', () => {
         expect(getQueueRowForTodo('t1').state).toBe('needs_words');
     });
 
+    it('drops the last project\'s rows at once, showing the new one\'s from the all-projects cache', async () => {
+        listLogic.addProject('Alpha');
+        listLogic.addProject('Beta');
+        const own = { id: 'b1', project_id: listLogic.getProjectId('Beta'), state: 'shipped' };
+        allRows = [{ id: 'a1', project_id: listLogic.getProjectId('Alpha'), state: 'shipped' }, own];
+        await loadAllQueueRows();
+        setQueueRows([allRows[0]], 'Alpha');
+        queueRows = [Object.assign({}, own, { state: 'failed' })];
+        const load = loadQueueRows('Beta');
+        expect(getQueueRows()).toEqual([own]);
+        await load;
+        expect(getQueueRows()).toEqual(queueRows);
+    });
+
     it('clears the cache and never fetches when the project has no id', async () => {
         setQueueRows([{ id: 'stale', todo_id: 'x' }], 'Old');
         const before = queueFetches;

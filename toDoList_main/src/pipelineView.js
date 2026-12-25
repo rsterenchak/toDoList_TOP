@@ -1,12 +1,14 @@
-// The Pipeline view: every run in flight on top, then the selected project's entries that are ready to run, each with a Run button that opens the run deck on it.
+// The Pipeline view: every run in flight on top, then the selected project's entries that are ready to run beside its finished runs.
 //
 // createPipelineView() builds #pipelineView. The Running strip follows the queue
 // store and shows the same runs as the phone's running banner. The Ready section
 // repaints on every pass of the task filter, which is the one place that knows the
-// unrun entries. Nothing here starts a run: the deck keeps its countdown and its
-// one-run-per-project lock. Whatever the view needs from the app arrives as deps
-// (main.js wires them), so this module imports neither main.js, toDoRow.js nor
-// claudeSheet.js.
+// unrun entries. Each has a Run button that opens the run deck on it; nothing here
+// starts a run, so the deck keeps its countdown and its one-run-per-project lock.
+// The Finished section lists the assistant's Runs tab rows, built by its own row
+// builder, and repaints on the same signal as that tab. Whatever the view needs
+// from the app arrives as deps (main.js wires them), so this module imports neither
+// main.js, toDoRow.js nor claudeSheet.js.
 import { parseDeckCard, buildEntryChips, EMPTY_TEXT } from './runDeck.js';
 import { describeRun, formatElapsed, selectShownRuns } from './runBanner.js';
 import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
@@ -14,6 +16,8 @@ import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
 const REPAINT_MS = 30 * 1000;
 const NOTHING_RUNNING_TEXT = 'Nothing running';
 const UNLINKED_TEXT = 'This project has no repo linked.';
+const NO_RUNS_TEXT = 'No runs yet. Entries you run show up here.';
+const FINISHED_LIMIT = 5;
 
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -29,6 +33,17 @@ function buildButton(className, text, onClick) {
     return btn;
 }
 
+// A run whose outcome could not be confirmed keeps its last status, but is over.
+function isFinished(record) {
+    return !!record.unconfirmed || !['QUEUED', 'RUNNING'].includes(record.status || 'QUEUED');
+}
+
+// Everything a finished row shows or acts on. The summary is left out: an open row
+// fetches its own, and saving it must not rebuild that row closed.
+function rowKey(record) {
+    return JSON.stringify(Object.assign({}, record, { result: undefined }));
+}
+
 // deps:
 //   getReadyItems()      — the selected project's unrun entries, in list order
 //   onReadyCount(fn)     — register for every pass of the filter that counts them
@@ -42,6 +57,10 @@ function buildButton(className, text, onClick) {
 //   getSelectedProjectName()
 //   switchProject(name)  — select a project, staying on this view
 //   isActive()           — true while this is the view on screen
+//   getRunRecords()      — the selected project's runs, newest first, as the Runs tab lists them
+//   buildFinishedRow(record) — the Runs tab's row for one of those
+//   onRunsChange(fn)     — register for every change the Runs tab repaints on
+//   refreshShippedMarkers(project) — re-read which of its entries have shipped
 export function createPipelineView(deps) {
     const root = el('div');
     root.id = 'pipelineView';
@@ -157,10 +176,6 @@ export function createPipelineView(deps) {
     const readyBody = el('div', 'pipelineSectionBody');
     ready.append(readyHead, readyBody);
 
-    const column = el('div', 'pipelineViewColumn');
-    column.append(running, ready);
-    root.append(column);
-
     // The items behind the rows on screen, and what those rows were built from.
     let items = [];
     let painted = null;
@@ -210,20 +225,101 @@ export function createPipelineView(deps) {
         readyBody.replaceChildren(...buildBody(cards, linked));
     }
 
+    // ── finished ──
+
+    const finished = el('section', 'pipelineSection');
+    finished.setAttribute('aria-labelledby', 'pipelineFinishedTitle');
+    const finishedHead = el('div', 'pipelineSectionHead');
+    const finishedTitle = el('h2', 'pipelineSectionTitle');
+    finishedTitle.id = 'pipelineFinishedTitle';
+    finishedHead.append(finishedTitle);
+    const finishedList = el('div');
+    const finishedEmpty = el('p', 'pipelineEmpty', NO_RUNS_TEXT);
+    const moreBtn = buildButton('pipelineBtn', null, function() {
+        expanded = !expanded;
+        renderFinished();
+    });
+    finished.append(finishedHead, finishedList, finishedEmpty, moreBtn);
+
+    // The rows on screen by what they show, so an unchanged row stays the same
+    // element, with its open panel, when the runs around it change.
+    let finishedRows = new Map();
+    let finishedProject = null;
+    let expanded = false;
+
+    // Hidden, it waits: main.js renders the view on the way in.
+    function renderFinished() {
+        if (!deps.isActive()) return;
+        const project = deps.getSelectedProjectName();
+        if (project !== finishedProject) {
+            finishedProject = project;
+            expanded = false;
+        }
+        const records = deps.getRunRecords().filter(isFinished);
+        const rows = new Map();
+        records.slice(0, expanded ? records.length : FINISHED_LIMIT).forEach(function(record) {
+            const key = rowKey(record);
+            rows.set(key, finishedRows.get(key) || deps.buildFinishedRow(record));
+        });
+        finishedRows = rows;
+
+        // Putting the same rows back would drop focus from the one that has it.
+        const next = Array.from(rows.values());
+        const current = Array.from(finishedList.children);
+        if (next.length !== current.length || next.some(function(row, i) { return row !== current[i]; })) {
+            finishedList.replaceChildren(...next);
+        }
+        finishedTitle.textContent = 'Finished ' + records.length;
+        finishedEmpty.hidden = records.length > 0;
+        moreBtn.hidden = records.length <= FINISHED_LIMIT;
+        moreBtn.textContent = expanded ? 'Show fewer' : 'Show all ' + records.length;
+        moreBtn.setAttribute('aria-expanded', String(expanded));
+    }
+
+    // The project whose shipped entries were last re-read, '' while hidden. Once
+    // for each visit, as entering the Runs tab does.
+    let markersProject = '';
+
+    function syncShippedMarkers() {
+        const project = deps.isActive() ? deps.getSelectedProjectName() : '';
+        if (project === markersProject) return;
+        markersProject = project;
+        if (project) deps.refreshShippedMarkers(project);
+    }
+
+    const columns = el('div', 'pipelineColumns');
+    columns.append(ready, finished);
+    const column = el('div', 'pipelineViewColumn');
+    column.append(running, columns);
+    root.append(column);
+
     // main.js also calls this on leaving the view, which stops the ticker.
     function render() {
         renderRunning();
         renderReady();
+        renderFinished();
+        syncShippedMarkers();
     }
 
-    deps.onReadyCount(render);
+    function renderForTargets() {
+        markersProject = '';
+        render();
+    }
+
+    deps.onReadyCount(function() {
+        renderRunning();
+        renderReady();
+    });
+    deps.onRunsChange(renderFinished);
     deps.onQueueChange(renderRunning);
     document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, renderRunning);
     document.addEventListener('visibilitychange', renderRunning);
     // On a cold start the rows can land before the projects they belong to do.
     document.addEventListener('listLogicHydrated', renderRunning);
     // Linking or unlinking a repo leaves the task list, and so the filter, alone.
-    document.addEventListener('injectTargetsChanged', render);
+    document.addEventListener('injectTargetsChanged', renderForTargets);
+    // On a cold start the shipped entries can only be read once the targets are in.
+    document.addEventListener('injectTargetsLoaded', renderForTargets);
     render();
 
     return { el: root, render };

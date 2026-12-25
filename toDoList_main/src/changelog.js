@@ -7,7 +7,7 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-24',
         added: [
-            'The Pipeline view shows every run in progress at the top, in any project, with how long it has been going, and a tap on another project\'s run switches to that project.',
+            'The Pipeline view lists the project\'s finished runs too, with their status, screenshots and Revert, and a tap on a shipped one opens a chat about it.',
         ],
         fixed: [
             'A task or project deleted right after being edited no longer reappears for a moment on a slow connection.',

@@ -349,14 +349,20 @@ export function loadAllQueueRows() {
 // Re-scope and reload the cache for a project. Sets `_loadedProjectName`
 // synchronously (the stale-guard anchor) and applies the fetched rows only when
 // that project is still the loaded one, so a stale in-flight fetch from a
-// since-abandoned project can't clobber a newer load. Resolves to the cached
-// rows. Does NOT repaint or notify — the caller decides what to re-render.
+// since-abandoned project can't clobber a newer load. Until they arrive, a newly
+// loaded project shows its rows from the all-projects cache, never the previous
+// project's. Resolves to the cached rows. Does NOT repaint or notify — the caller
+// decides what to re-render.
 export function loadQueueRows(projectName) {
+    const switched = projectName !== _loadedProjectName;
     _loadedProjectName = projectName;
     const projectId = projectName ? listLogic.getProjectId(projectName) : null;
     if (!projectId) {
         _rows = [];
         return Promise.resolve(getQueueRows());
+    }
+    if (switched) {
+        _rows = getAllQueueRows().filter(function (row) { return row && row.project_id === projectId; });
     }
     return fetchQueueRows(projectId).then(function (rows) {
         if (_loadedProjectName === projectName) {

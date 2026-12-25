@@ -3,7 +3,7 @@ import { createPipelineView } from '../src/pipelineView.js';
 import { clearActiveRun, readActiveRun, writeActiveRun } from '../src/runState.js';
 
 // The Pipeline view against stub deps: its Running strip, the rows it builds from the unrun entries,
-// what each button asks for, and when it repaints. pipelineViewWiring.test.js
+// its Finished section, what each button asks for, and when it repaints. pipelineViewWiring.test.js
 // covers the same view inside the real app.
 
 function entry(title, priority, type) {
@@ -23,6 +23,8 @@ let runs;
 let selected;
 let active;
 let queueListener;
+let runsListener;
+let records;
 let documentListeners;
 
 const MINUTE = 60 * 1000;
@@ -49,6 +51,7 @@ beforeEach(() => {
     localStorage.clear();
     documentListeners = vi.spyOn(document, 'addEventListener');
     runs = [];
+    records = [];
     selected = 'Alpha';
     active = true;
     ready = [entry('First thing', 'HIGH', 'feature'), entry('Second thing', 'LOW', 'bug')];
@@ -66,6 +69,16 @@ beforeEach(() => {
         getSelectedProjectName: () => selected,
         switchProject: vi.fn(),
         isActive: () => active,
+        getRunRecords: () => records.slice(),
+        buildFinishedRow: vi.fn((record) => {
+            const row = document.createElement('div');
+            row.className = 'claudeRunRow';
+            row.tabIndex = 0;
+            row.textContent = record.title + ' ' + record.status;
+            return row;
+        }),
+        onRunsChange: (fn) => { runsListener = fn; },
+        refreshShippedMarkers: vi.fn(),
     };
     view = createPipelineView(deps);
     document.body.replaceChildren(view.el);
@@ -260,6 +273,125 @@ describe('the Ready section', () => {
         expect(document.activeElement).toBe(runButtons()[1]);
         document.activeElement.click();
         expect(deps.openRunDeck.mock.calls[0][0]).toBe(replaced);
+    });
+});
+
+describe('the Finished section', () => {
+    const rows = () => Array.from(view.el.querySelectorAll('.claudeRunRow'));
+    const lines = () => rows().map((r) => r.textContent);
+    const section = () => $('[aria-labelledby="pipelineFinishedTitle"]');
+    const empty = () => section().querySelector('.pipelineEmpty');
+    const more = () => section().querySelector('.pipelineBtn');
+
+    function record(title, status, over) {
+        return Object.assign({ entryId: 'e-' + title, correlationId: 'c-' + title, title, status }, over);
+    }
+
+    function show(list) {
+        records = list;
+        runsListener();
+    }
+
+    const eight = () => Array.from({ length: 8 }, (_, i) => record('r' + i, 'SHIPPED'));
+
+    it('sits after Ready and lists every run that is over, in the order given', () => {
+        expect($('.pipelineColumns').lastElementChild).toBe(section());
+        show([
+            record('queued', 'QUEUED'),
+            record('going', 'RUNNING'),
+            record('new', undefined),
+            record('a', 'SHIPPED'),
+            record('b', 'FAILED'),
+            record('c', 'NOCHANGE'),
+            record('d', 'AWAITING'),
+            record('lost', 'RUNNING', { unconfirmed: true }),
+        ]);
+        expect(lines()).toEqual(['a SHIPPED', 'b FAILED', 'c NOCHANGE', 'd AWAITING', 'lost RUNNING']);
+        expect($('#pipelineFinishedTitle').textContent).toBe('Finished 5');
+        expect(empty().hidden).toBe(true);
+        expect(more().hidden).toBe(true);
+    });
+
+    it('says so when nothing has run', () => {
+        show([record('going', 'RUNNING')]);
+        expect($('#pipelineFinishedTitle').textContent).toBe('Finished 0');
+        expect(empty().hidden).toBe(false);
+        expect(empty().textContent).toBe('No runs yet. Entries you run show up here.');
+        expect(more().hidden).toBe(true);
+    });
+
+    it('caps the list at five rows until Show all, and folds back', () => {
+        show(eight());
+        expect(rows()).toHaveLength(5);
+        expect($('#pipelineFinishedTitle').textContent).toBe('Finished 8');
+        expect(more().textContent).toBe('Show all 8');
+        more().click();
+        expect(lines()).toEqual(eight().map((r) => r.title + ' SHIPPED'));
+        expect(more().textContent).toBe('Show fewer');
+        expect(more().getAttribute('aria-expanded')).toBe('true');
+        more().click();
+        expect(rows()).toHaveLength(5);
+
+        more().click();
+        selected = 'Beta';
+        view.render();
+        expect(rows()).toHaveLength(5);
+    });
+
+    it('takes a run that ships from Running to the top, leaving the other rows alone', () => {
+        runs = [run()];
+        queueListener();
+        show([record('new', 'RUNNING'), record('old', 'NOCHANGE')]);
+        const old = rows()[0];
+        old.focus();
+        runs = [];
+        queueListener();
+        show([record('new', 'SHIPPED'), record('old', 'NOCHANGE')]);
+        expect(view.el.querySelectorAll('.pipelineRun')).toHaveLength(0);
+        expect(lines()).toEqual(['new SHIPPED', 'old NOCHANGE']);
+        expect(rows()[1]).toBe(old);
+    });
+
+    it('keeps a row, and focus on it, while nothing it shows has changed', () => {
+        show([record('a', 'NOCHANGE')]);
+        const row = rows()[0];
+        row.focus();
+        // An opened row caches the summary it fetched on its record.
+        show([record('a', 'NOCHANGE', { result: 'Nothing to do.' })]);
+        expect(rows()[0]).toBe(row);
+        expect(document.activeElement).toBe(row);
+        show([record('a', 'SHIPPED')]);
+        expect(rows()[0]).not.toBe(row);
+        const shipped = rows()[0];
+        show([record('a', 'SHIPPED', { reverted: true })]);
+        expect(rows()[0]).not.toBe(shipped);
+    });
+
+    it('waits while hidden and catches up on the way in', () => {
+        active = false;
+        show([record('a', 'SHIPPED')]);
+        expect(rows()).toHaveLength(0);
+        active = true;
+        view.render();
+        expect(lines()).toEqual(['a SHIPPED']);
+    });
+
+    it('re-reads the shipped entries once per visit, project and target change', () => {
+        const calls = () => deps.refreshShippedMarkers.mock.calls.map((c) => c[0]);
+        expect(calls()).toEqual(['Alpha']);
+        view.render();
+        expect(calls()).toEqual(['Alpha']);
+        selected = 'Beta';
+        view.render();
+        expect(calls()).toEqual(['Alpha', 'Beta']);
+        active = false;
+        view.render();
+        expect(calls()).toHaveLength(2);
+        active = true;
+        view.render();
+        expect(calls()).toEqual(['Alpha', 'Beta', 'Beta']);
+        document.dispatchEvent(new CustomEvent('injectTargetsLoaded'));
+        expect(calls()).toEqual(['Alpha', 'Beta', 'Beta', 'Beta']);
     });
 });
 
