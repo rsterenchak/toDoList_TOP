@@ -827,7 +827,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/prefs.js`, `toDoList_main/src/index.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/activeViewDefault.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `README.md`
   <!-- id: 7a302255-07a7-40bc-8ead-515c8b74aa82 -->
 
-- [ ] **[MEDIUM]** Start a run straight from the Run button on a Ready entry in the Pipeline view
+- [x] **[MEDIUM]** Start a run straight from the Run button on a Ready entry in the Pipeline view — Completed: 2026-12-25
   - Type: feature
   - Description: In the Pipeline view's Ready section, each entry's Run button opens the run deck with that entry on top, so starting one run takes a tap and then a swipe or a second tap in the deck. Make Run start that entry's run directly, behind the same five-second "Run starts in 5s" toast with UNDO that the deck shows, so a mis-tap can be taken back. The run deck stays: the heading's "Run deck" button, the top bar's Ready chip and the Stream's "▶ N" button open it as they do today, and a tap on an entry's text now opens it on that entry, which is how the full text is read before running.
     - Behavior:
