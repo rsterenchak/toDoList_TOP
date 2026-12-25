@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The banner as main.js wires it: the real shell, the real project rows and the
 // real Runs sheet, with only the agent_queue reads faked. It covers what the
@@ -109,6 +109,34 @@ describe('the running banner in the app', () => {
         await settle();
         expect(selected()).toBe('Beta');
         expect(view()).toBe(name.toLowerCase());
+    });
+
+    it('is repeated by the Pipeline view, where a tap on the run stays put', async () => {
+        document.getElementById('mobileTabPipeline').click();
+        await show([row('Beta')]);
+        const strip = () => document.querySelector('#pipelineView .pipelineRun');
+        expect(strip().querySelector('.runBannerText').textContent).toBe('Beta · Ship Beta');
+        strip().querySelector('button').click();
+        await settle();
+        expect(selected()).toBe('Beta');
+        expect(view()).toBe('pipeline');
+        expect(strip().querySelector('button')).toBeNull();
+
+        await show([]);
+        expect(document.querySelector('.pipelineRunning').textContent).toBe('Nothing running');
+    });
+
+    it('stops the Pipeline view\'s clock when that view is left', async () => {
+        document.getElementById('mobileTabProjects').click();
+        await show([row('Alpha')]);
+        const started = vi.spyOn(window, 'setInterval');
+        const stopped = vi.spyOn(window, 'clearInterval');
+        document.getElementById('mobileTabPipeline').click();
+        expect(started).toHaveBeenCalledTimes(1);
+        document.getElementById('mobileTabStructure').click();
+        expect(stopped).toHaveBeenCalledWith(started.mock.results[0].value);
+        started.mockRestore();
+        stopped.mockRestore();
     });
 
     it('changes no selection with two runs', async () => {

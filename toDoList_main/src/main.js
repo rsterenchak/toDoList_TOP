@@ -1268,6 +1268,13 @@ function component() {
                 return !!listLogic.getProjectTargetId(activeProjectNameForViewer());
             },
             openInjectSettings: showInjectSettingsModal,
+            getInFlightRuns,
+            onQueueChange,
+            resolveRunTitle,
+            readActiveRun,
+            getSelectedProjectName: activeProjectNameForViewer,
+            switchProject: switchProjectInPlace,
+            isActive: function() { return getActiveView() === 'pipeline'; },
         });
         renderPipelineView = pipelineView.render;
         main2.appendChild(pipelineView.el);
@@ -2953,6 +2960,8 @@ function component() {
             refreshRunsItem();
             // The running banner says whether a tap leaves this project.
             refreshRunBanner();
+            // So does each row of the Pipeline view's Running strip.
+            renderPipelineView();
             // The top bar's Runs chip is per project too. Deleting the last project
             // clears the list without a render, so recount the Ready chip here.
             refreshPipelineBar();
@@ -3010,7 +3019,7 @@ function component() {
     // those paths — NOT via a sidebar MutationObserver, whose childList signal
     // the paint's own span insertion would re-trigger into a hang.
     startAgentQueueSubscription();
-    loadAllQueueRows().then(updateAllProjectQuestionCounts).then(refreshRunBanner);
+    loadAllQueueRows().then(updateAllProjectQuestionCounts).then(refreshRunBanner).then(renderPipelineView);
     onQueueChange(updateAllProjectQuestionCounts);
 
     // Start the persistent, mount-independent dispatch reconciler. It settles a
@@ -4284,8 +4293,8 @@ function selectedProjectForView() {
     return input ? (input.value || '').trim() : '';
 }
 
-// Select a project through its row without leaving Structure or Understanding: a
-// restored row's click takes those two to Stream, so put the view back afterwards.
+// Select a project through its row without leaving the current view: a restored
+// row's click takes Structure and Understanding to Stream, so put the view back afterwards.
 function switchProjectInPlace(name) {
     const view = getActiveView();
     const switched = navigateToProjectByName(name);
@@ -4384,6 +4393,7 @@ function applyActiveView(view) {
     // a re-apply.
     const project = selectedProjectForView();
     const reapplied = safe === lastAppliedView && project === lastAppliedProject;
+    const leavingPipeline = lastAppliedView === 'pipeline' && safe !== 'pipeline';
     lastAppliedView = safe;
     lastAppliedProject = project;
 
@@ -4409,7 +4419,8 @@ function applyActiveView(view) {
         exitUnderstandingView();
     }
 
-    if (safe === 'pipeline' && !reapplied) renderPipelineView();
+    // On leaving it too, which stops the clock of its Running strip.
+    if (!reapplied && (safe === 'pipeline' || leavingPipeline)) renderPipelineView();
 
 }
 

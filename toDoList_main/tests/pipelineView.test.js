@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPipelineView } from '../src/pipelineView.js';
+import { clearActiveRun, readActiveRun, writeActiveRun } from '../src/runState.js';
 
-// The Pipeline view against stub deps: the rows it builds from the unrun entries,
+// The Pipeline view against stub deps: its Running strip, the rows it builds from the unrun entries,
 // what each button asks for, and when it repaints. pipelineViewWiring.test.js
 // covers the same view inside the real app.
 
@@ -18,12 +19,38 @@ let linked;
 let deps;
 let countListener;
 let view;
+let runs;
+let selected;
+let active;
+let queueListener;
+let documentListeners;
+
+const MINUTE = 60 * 1000;
+const NOW = Date.parse('2026-12-24T12:00:00Z');
+
+function run(over) {
+    return Object.assign({
+        id: 'q1',
+        projectName: 'Alpha',
+        state: 'running',
+        createdAt: NOW - 4 * MINUTE,
+        startedAt: null,
+        correlationId: 'c1',
+        draft: 'Fix the header',
+        runUrl: '',
+    }, over);
+}
 
 const $ = (sel) => view.el.querySelector(sel);
 const titles = () => Array.from(view.el.querySelectorAll('.pipelineRowTitle'), (n) => n.textContent);
 const runButtons = () => Array.from(view.el.querySelectorAll('.pipelineBtn--run'));
 
 beforeEach(() => {
+    localStorage.clear();
+    documentListeners = vi.spyOn(document, 'addEventListener');
+    runs = [];
+    selected = 'Alpha';
+    active = true;
     ready = [entry('First thing', 'HIGH', 'feature'), entry('Second thing', 'LOW', 'bug')];
     linked = true;
     deps = {
@@ -32,9 +59,164 @@ beforeEach(() => {
         openRunDeck: vi.fn(),
         hasLinkedRepo: () => linked,
         openInjectSettings: vi.fn(),
+        getInFlightRuns: () => runs,
+        onQueueChange: (fn) => { queueListener = fn; },
+        resolveRunTitle: (r) => r.draft,
+        readActiveRun,
+        getSelectedProjectName: () => selected,
+        switchProject: vi.fn(),
+        isActive: () => active,
     };
     view = createPipelineView(deps);
     document.body.replaceChildren(view.el);
+});
+
+// The view lives as long as the page and never unhooks itself.
+afterEach(() => {
+    documentListeners.mock.calls.forEach(([type, fn]) => document.removeEventListener(type, fn));
+    documentListeners.mockRestore();
+    delete document.visibilityState;
+    vi.useRealTimers();
+});
+
+describe('the Running strip', () => {
+    const rows = () => Array.from(view.el.querySelectorAll('.pipelineRun'));
+    const lines = () => rows().map((r) => [
+        r.querySelector('.runBannerText').textContent,
+        r.querySelector('.runBannerTime').textContent,
+    ]);
+    const green = (r) => r.querySelector('.runBannerDot').classList.contains('runBannerDot--running');
+
+    function show(list) {
+        runs = list;
+        queueListener();
+    }
+
+    function setVisibility(state) {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: state });
+        document.dispatchEvent(new Event('visibilitychange'));
+    }
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+    });
+
+    it('sits above Ready and is one quiet line with nothing in flight', () => {
+        expect($('.pipelineViewColumn').firstElementChild).toBe($('.pipelineRunning'));
+        expect($('.pipelineRunning').textContent).toBe('Nothing running');
+        show([run()]);
+        expect($('.pipelineRunning').textContent).not.toContain('Nothing running');
+        show([]);
+        expect($('.pipelineRunning').textContent).toBe('Nothing running');
+    });
+
+    it('names each run oldest first, with a green dot only while it runs', () => {
+        show([
+            run({ id: 'q2', projectName: 'Beta', correlationId: 'c2', state: 'dispatched', createdAt: NOW - 3 * MINUTE }),
+            run(),
+            run({ id: 'q3', projectName: 'Gamma', correlationId: 'c3', createdAt: NOW, draft: '' }),
+        ]);
+        expect(lines()).toEqual([
+            ['Alpha · Fix the header', '4m'],
+            ['Beta · Fix the header', 'queued 3m'],
+            ['Gamma', '<1m'],
+        ]);
+        expect(rows().map(green)).toEqual([true, false, true]);
+    });
+
+    it('offers the switch only on another project\'s run', () => {
+        show([run(), run({ id: 'q2', projectName: 'Beta', correlationId: 'c2', createdAt: NOW })]);
+        const [own, other] = rows();
+        expect(own.querySelector('button')).toBeNull();
+        own.querySelector('.pipelineRunMain').click();
+        expect(deps.switchProject).not.toHaveBeenCalled();
+        other.querySelector('button').click();
+        expect(deps.switchProject.mock.calls).toEqual([['Beta']]);
+
+        selected = 'Beta';
+        view.render();
+        expect(rows().map((r) => !!r.querySelector('button'))).toEqual([true, false]);
+    });
+
+    it('ends in a GitHub link when the run has a url, which leaves the row alone', () => {
+        show([run({ projectName: 'Beta', runUrl: 'https://github.com/me/r/actions/runs/1' })]);
+        const link = rows()[0].querySelector('a');
+        expect(link.textContent).toBe('GitHub ↗');
+        expect(link.getAttribute('href')).toBe('https://github.com/me/r/actions/runs/1');
+        expect(link.target).toBe('_blank');
+        expect(link.rel).toBe('noopener');
+        link.addEventListener('click', (e) => e.preventDefault());
+        link.click();
+        expect(deps.switchProject).not.toHaveBeenCalled();
+        show([run({ projectName: 'Beta' })]);
+        expect(rows()[0].querySelector('a')).toBeNull();
+    });
+
+    it('shows a Run backlog run, which has no queue row, until it is cleared', () => {
+        writeActiveRun('Alpha', { correlationId: 'b1', dispatchedAt: NOW - 2 * MINUTE });
+        expect(lines()).toEqual([['Alpha · Run in progress', '2m']]);
+        expect(rows()[0].querySelector('button')).toBeNull();
+        writeActiveRun('Alpha', { correlationId: 'b1' });
+        expect(lines()).toEqual([['Alpha · Run in progress', '']]);
+
+        show([run({ id: 'q2', projectName: 'Beta', correlationId: 'c2' })]);
+        expect(lines().map((l) => l[0])).toEqual(['Beta · Fix the header', 'Alpha · Run in progress']);
+        show([run()]);
+        expect(lines().map((l) => l[0])).toEqual(['Alpha · Fix the header']);
+        show([]);
+        clearActiveRun('Alpha');
+        expect(rows()).toHaveLength(0);
+    });
+
+    it('does not bring a settled run back while this device still holds its record', () => {
+        writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: NOW - MINUTE });
+        show([run()]);
+        expect(lines()).toEqual([['Alpha · Fix the header', '1m']]);
+        show([]);
+        expect(readActiveRun('Alpha')).not.toBeNull();
+        expect($('.pipelineRunning').textContent).toBe('Nothing running');
+    });
+
+    it('moves the time in place, keeping focus on the row', () => {
+        show([run({ projectName: 'Beta', createdAt: NOW })]);
+        const button = rows()[0].querySelector('button');
+        button.focus();
+        vi.advanceTimersByTime(30 * 1000);
+        expect(lines()[0][1]).toBe('<1m');
+        vi.advanceTimersByTime(30 * 1000);
+        expect(lines()[0][1]).toBe('1m');
+        expect(document.activeElement).toBe(button);
+    });
+
+    it('ticks only while the view is active, the page visible and a run shows', () => {
+        expect(vi.getTimerCount()).toBe(0);
+        show([run()]);
+        expect(vi.getTimerCount()).toBe(1);
+        active = false;
+        view.render();
+        expect(vi.getTimerCount()).toBe(0);
+        queueListener();
+        expect(vi.getTimerCount()).toBe(0);
+        active = true;
+        view.render();
+        expect(vi.getTimerCount()).toBe(1);
+
+        setVisibility('hidden');
+        expect(vi.getTimerCount()).toBe(0);
+        vi.setSystemTime(NOW + 10 * MINUTE);
+        setVisibility('visible');
+        expect(lines()[0][1]).toBe('14m');
+        expect(vi.getTimerCount()).toBe(1);
+        show([]);
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('repaints once the projects have landed', () => {
+        runs = [run()];
+        document.dispatchEvent(new CustomEvent('listLogicHydrated'));
+        expect(rows()).toHaveLength(1);
+    });
 });
 
 describe('the Ready section', () => {

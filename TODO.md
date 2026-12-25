@@ -657,7 +657,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: cd19fd3d-f9b0-4c19-b6ac-3088044c2841 -->
 
-- [ ] **[MEDIUM]** Show what is running at the top of the Pipeline view
+- [x] **[MEDIUM]** Show what is running at the top of the Pipeline view — Completed: 2026-12-24
   - Type: feature
   - Description: The Pipeline view lists what is ready but not what is running. Add a Running section at the top of `#pipelineView` that names every run in flight across all projects, with its project and how long it has been going, from the same data the phone's running banner uses. A project runs one entry at a time, so this is a short strip and not a column.
     - Needs: the Pipeline view entry merged first.

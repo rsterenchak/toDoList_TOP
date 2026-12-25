@@ -7,7 +7,7 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-24',
         added: [
-            'A Pipeline view, first in the view tabs and the bottom bar, lists the selected project\'s entries that are ready to run, each with a Run button that opens the run deck on it.',
+            'The Pipeline view shows every run in progress at the top, in any project, with how long it has been going, and a tap on another project\'s run switches to that project.',
         ],
         fixed: [
             'A task or project deleted right after being edited no longer reappears for a moment on a slow connection.',
