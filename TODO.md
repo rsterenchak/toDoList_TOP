@@ -1059,7 +1059,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1300x900, 1100x800, 390x844 → /
   <!-- id: 1f09491b-6225-4da0-91d8-1cfb4caa98e6 -->
 
-- [ ] **[MEDIUM]** Keep stuck entries on the Pipeline view's Ready list with a Retry button
+- [x] **[MEDIUM]** Keep stuck entries on the Pipeline view's Ready list with a Retry button — Completed: 2026-12-25
   - Type: feature
   - Description: When a run of an injected entry fails, or finishes without merging anything, its queue row settles to `failed` or `no_change` and the task's phase becomes `stuck` (`derivePhase` in `phase.js`). The Pipeline view's Ready section only lists entries in the `draft` phase (`getDraftItems` in `taskFilter.js`), so a stuck entry vanishes from the page: its only Retry is in the task's open description panel in Stream, and the Pipeline view gives no sign that anything needs attention. List the selected project's stuck entries at the top of Ready, each with the run's reason and a Retry button that starts the entry's run the same way Run does.
     - Behavior:
