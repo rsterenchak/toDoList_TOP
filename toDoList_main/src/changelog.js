@@ -7,7 +7,7 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-25',
         added: [
-            'On wide desktops each linked repo in the Pipeline view shows how many of its entries are ready to run.',
+            'Entries whose run failed or merged nothing now stay at the top of Ready in the Pipeline view, with the reason and a Retry button.',
         ],
         changed: [
             'On desktop the Pipeline, Stream, Understanding and Structure tabs moved from the top bar to the center of the footer line, so views switch from the bottom edge as they do on the phone.',
