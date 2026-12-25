@@ -146,7 +146,7 @@ export function getDraftItems() {
 }
 
 // Open the run deck over every unrun entry in the list — the button's own path,
-// so the top bar's Ready chip and the Pipeline view get the same deck. `first`
+// so the Pipeline view gets the same deck. `first`
 // is the entry to put on top; the others keep their order behind it. A no-op when
 // no handler is registered or nothing is waiting to run.
 export function triggerRunDeck(first) {
@@ -158,8 +158,8 @@ export function triggerRunDeck(first) {
     runDeckHandler(drafts);
 }
 
-// applyTaskFilter is the one place that counts the unrun entries. The top bar's
-// Ready chip and the Pipeline view hear that count here, on every pass, rather
+// applyTaskFilter is the one place that counts the unrun entries. The Pipeline
+// tab and the Pipeline view hear that count here, on every pass, rather
 // than counting again.
 const draftCountListeners = new Set();
 

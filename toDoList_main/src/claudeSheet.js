@@ -800,7 +800,7 @@ export function syncClaudeSheetForProject(projectName) {
 
 // The single source of truth for "the assistant is unusable on this project"
 // (no inject target routed). Rides one body class — `claudeUnavailable` — so the
-// Pipeline view's Assistant button and the desktop top bar's ✦ button and Runs chip share one flag
+// Pipeline view's Assistant button and the desktop top bar's ✦ button share one flag
 // and their dimmed/inert CSS states clear automatically on the next project switch once a
 // repo is routed. Distinct from `chatPaneCollapsed`, which is also the pane's
 // resting state on a repo-backed project, where the button stays live. Also flips
@@ -815,7 +815,6 @@ function applyClaudeAvailability(hasRepo) {
     const controls = [
         document.getElementById('pipelineAssistantBtn'),
         document.getElementById('assistantToggle'),
-        document.getElementById('pipelineRunsChip'),
     ];
     for (let i = 0; i < controls.length; i++) {
         const el = controls[i];

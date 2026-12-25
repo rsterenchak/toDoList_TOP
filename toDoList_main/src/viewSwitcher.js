@@ -17,6 +17,9 @@
 // The factory closes over the `viewSwitcherPills` array (the four pill
 // elements, in order) passed in from main.js, so focus movement stays anchored
 // to the same ordered set main.js seeds and applyActiveView keeps in sync.
+//
+// createPipelineTabStatus is separate from the walk: it keeps the ready count and
+// the running dot on the Pipeline tab, for the desktop pill and the phone tab alike.
 
 import { isAnyModalOrPopoverOpen } from './modals.js';
 
@@ -43,4 +46,35 @@ export function createViewSwitcher({ viewSwitcherPills }) {
         focusViewPillAt(nextIdx);
     }
     return { focusViewPillAt, viewSwitcherArrowNav };
+}
+
+// Appends the count and the dot to `tab`, after its label, and keeps its accessible
+// name saying the same. `runningClass` is what style.css shows the dot by.
+export function createPipelineTabStatus(tab, runningClass) {
+    const count = document.createElement('span');
+    count.className = 'viewTabCount';
+    count.setAttribute('aria-hidden', 'true');
+    const dot = document.createElement('span');
+    dot.className = 'agentWorkingMarker';
+    dot.setAttribute('aria-hidden', 'true');
+    tab.append(count, dot);
+
+    let ready = 0;
+    let running = false;
+
+    function paint() {
+        count.textContent = String(ready);
+        count.hidden = ready === 0;
+        tab.classList.toggle(runningClass, running);
+        const parts = ['Pipeline'];
+        if (ready) parts.push(ready + ' ready');
+        if (running) parts.push('a run going');
+        tab.setAttribute('aria-label', parts.join(', '));
+    }
+    paint();
+
+    return {
+        setReady: function(n) { ready = n; paint(); },
+        setRunning: function(on) { running = on; paint(); },
+    };
 }

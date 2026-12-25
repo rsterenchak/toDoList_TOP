@@ -881,7 +881,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/inject.js`, `toDoList_main/src/runLock.js`, `toDoList_main/src/runDeck.js`, `toDoList_main/src/todoMdViewer.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/shipEntry.js`, `toDoList_main/src/dispatchDraft.js`, `toDoList_main/src/runState.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/runLock.test.js`, `toDoList_main/tests/inject.test.js`, `toDoList_main/tests/runDeck.test.js`, `CLAUDE.md`
   <!-- id: 97eb67e5-b6a8-434a-99b8-7505909bc50a -->
 
-- [ ] **[MEDIUM]** Remove the Ready, Runs and Repos chips from the top bar and show the ready count on the Pipeline tab
+- [x] **[MEDIUM]** Remove the Ready, Runs and Repos chips from the top bar and show the ready count on the Pipeline tab — Completed: 2026-12-25
   - Type: feature
   - Description: The desktop top bar carries three chips (`#pipelineBar`, built by `createPipelineBar` in `pipelineBar.js` and mounted in `main.js` right after `#viewSwitcher`): Ready opens the run deck, Runs opens the assistant on its Runs tab, Repos opens Inject settings. Since the Pipeline view shipped, each chip repeats something that view already shows (Ready with its count and "Run deck", the Finished list, the Repos row with "Manage"), and the app now opens on that view. Take the chips out of the bar on every view, and carry the one thing they told at a glance, how many entries are ready and whether a run is going, on the Pipeline tab itself: the desktop pill `#viewPillPipeline` and the phone tab `#mobileTabPipeline`.
     - Behavior:

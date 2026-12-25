@@ -69,7 +69,7 @@ import { hasAccount } from './accessMode.js';
 import { mountBackupNudge } from './backupNudge.js';
 import { syncClaudeSheetForProject, openChatWithTask, openIterateForEntry, setBookRefOpener } from './claudeSheet.js';
 import { openSpendPanel } from './claudeSheet.js';
-import { openAssistantOnRuns, resolveRunTitle } from './claudeSheet.js';
+import { resolveRunTitle } from './claudeSheet.js';
 import { getDisplayRunRecords, buildRunRow, onRunsChange } from './claudeSheet.js';
 import { isClaudeUnavailable, showClaudeUnavailableTooltip, syncAssistantToggle } from './claudeSheet.js';
 import { openClaudeSheet, isSheetPossessed, togglePossession, POSSESSION_EVENT } from './claudeSheet.js';
@@ -87,7 +87,7 @@ import { createProjectByName, selectProjectRow, routeCreatedRepoProject } from '
 import { createProjRunSpinner } from './projRunSpinner.js';
 import { syncSidebarFolders, isRowFolderCollapsed, setFolderToggleHook } from './sidebarFolders.js';
 import { visibleProjectNames, projectNavHeaderState } from './projectNav.js';
-import { createViewSwitcher } from './viewSwitcher.js';
+import { createPipelineTabStatus, createViewSwitcher } from './viewSwitcher.js';
 import { createTaskSort } from './taskSort.js';
 import { createDesktopHeaderPlacement } from './desktopHeaderPlacement.js';
 import { createFooterCounts } from './footerCounts.js';
@@ -97,7 +97,6 @@ import { createMobileProjSwipeNav } from './mobileProjSwipeNav.js';
 import { createSettingsMenu } from './settingsMenu.js';
 import { createMobileUtilitySheet } from './mobileUtilitySheet.js';
 import { createRunBanner } from './runBanner.js';
-import { createPipelineBar } from './pipelineBar.js';
 import { createPipelineView } from './pipelineView.js';
 import { activeProjectNameForViewer, readActiveRun } from './runState.js';
 import { isProjectRunLocked } from './runLock.js';
@@ -543,8 +542,8 @@ function component() {
 
     // Header arrow-key navigation. ArrowLeft / ArrowRight walk focus
     // across the header controls (sidebarToggle → the view pills
-    // → the pipeline chips → pomodoroToggle → musicToggle → focusModeToggle
-    // → spendToggle → assistantToggle → settingsToggle)
+    // → pomodoroToggle → musicToggle → focusModeToggle → spendToggle
+    // → assistantToggle → settingsToggle)
     // so keyboard users can flow across the chrome without tabbing. The
     // pill references resolve at handler execution time, by which point
     // component() has finished initialising them. Bails when any
@@ -556,9 +555,7 @@ function component() {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
-        // The Ready chip is disabled at zero and can't take focus, so it is skipped.
-        const chips = Array.from(nav.querySelectorAll('.pipelineChip:not(:disabled)'));
-        const order = [sidebarToggle, viewPillProjects, ...chips, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle];
+        const order = [sidebarToggle, viewPillProjects, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle];
         // viewPillProjects holds the whole view switcher's place in the order. A key
         // only gets here from a pill at the end it is leaving by.
         const from = e.target.closest('#viewSwitcher .viewPill') ? viewPillProjects : e.target;
@@ -665,7 +662,7 @@ function component() {
     // only while its gate is on) into `base` itself and installs
     // window.bottomSheetRefreshVisibility / window.mobileTabBarRefreshVisibility,
     // so the call site stays a pure wire-up.
-    const { setPipelineRunning } = createMobileUtilitySheet({
+    const { setPipelineReady, setPipelineRunning } = createMobileUtilitySheet({
         base,
         main1,
         mainList,
@@ -1093,6 +1090,7 @@ function component() {
     viewPillPipeline.setAttribute('role', 'tab');
     viewPillPipeline.setAttribute('aria-pressed', 'false');
     viewPillPipeline.textContent = 'PIPELINE';
+    const pipelinePillStatus = createPipelineTabStatus(viewPillPipeline, 'viewPill--running');
 
     const viewPillProjects = document.createElement('button');
     viewPillProjects.id = 'viewPillProjects';
@@ -1233,32 +1231,14 @@ function component() {
     // at every breakpoint.
     nav.insertBefore(viewSwitcher, pomodoroToggle);
 
-    // Pipeline chips (Ready / Runs / Repos), seated right after the view tabs so
-    // they are in reach from every view. Built before the first applyTaskFilter()
-    // below, which is what feeds the Ready count. Offline mode has no pipeline.
-    let refreshPipelineBar = function() {};
-    if (hasAccount()) {
-        const pipelineBar = createPipelineBar({
-            onReadyCount: addDraftCountListener,
-            openRunDeck: triggerRunDeck,
-            readActiveRun,
-            getSelectedProjectName: activeProjectNameForViewer,
-            openAssistantOnRuns,
-            isAssistantUnavailable: isClaudeUnavailable,
-            showAssistantUnavailable: showClaudeUnavailableTooltip,
-            getTargets: getCachedTargets,
-            reloadTargets: loadInjectTargets,
-            openInjectSettings: showInjectSettingsModal,
-        });
-        refreshPipelineBar = pipelineBar.refresh;
-        nav.insertBefore(pipelineBar.el, pomodoroToggle);
-    }
     const taskFilterBar = buildTaskFilterBar();
 
     // The Pipeline view, toggled by #mainBar's data-view like the two containers
-    // below. It hears the same count as the Ready chip, so it too is built before
-    // the first applyTaskFilter().
+    // below. It hears the same count of unrun entries as the Pipeline pill and
+    // phone tab, so all three are hooked up before the first applyTaskFilter().
     if (hasAccount()) {
+        addDraftCountListener(pipelinePillStatus.setReady);
+        addDraftCountListener(setPipelineReady);
         const pipelineView = createPipelineView({
             getReadyItems: getDraftItems,
             onReadyCount: addDraftCountListener,
@@ -1276,7 +1256,10 @@ function component() {
             getSelectedProjectName: activeProjectNameForViewer,
             switchProject: switchProjectInPlace,
             isActive: function() { return getActiveView() === 'pipeline'; },
-            onRunningChange: setPipelineRunning,
+            onRunningChange: function(running) {
+                pipelinePillStatus.setRunning(running);
+                setPipelineRunning(running);
+            },
             getRunRecords: getDisplayRunRecords,
             buildFinishedRow: buildRunRow,
             onRunsChange,
@@ -2976,9 +2959,8 @@ function component() {
             refreshRunBanner();
             // So does each row of the Pipeline view's Running strip.
             renderPipelineView();
-            // The top bar's Runs chip is per project too. Deleting the last project
-            // clears the list without a render, so recount the Ready chip here.
-            refreshPipelineBar();
+            // Deleting the last project clears the list without a render, so recount
+            // the Pipeline tab's ready entries here.
             if (!activeName) applyTaskFilter();
         }
     }
