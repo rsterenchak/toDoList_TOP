@@ -113,6 +113,8 @@ describe('header / footer arrow-key navigation', () => {
         // where focus appears on screen.
         const seq = body.match(/sidebarToggle[\s\S]*?viewPillProjects[\s\S]*?pomodoroToggle[\s\S]*?musicToggle[\s\S]*?settingsToggle/);
         expect(seq).toBeTruthy();
+        expect(body).toMatch(/\[sidebarToggle, viewPillProjects, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle\]/);
+        expect(body).not.toMatch(/pipelineChip/);
     });
 
     it('nav handler ignores modifier-key chords and bails when a modal is open', () => {

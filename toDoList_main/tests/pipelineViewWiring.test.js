@@ -29,7 +29,7 @@ const view = () => $('mainBar').getAttribute('data-view');
 const titles = () => Array.from(document.querySelectorAll('#pipelineView .pipelineRowTitle'), (n) => n.textContent);
 const counts = () => [
     $('pipelineReadyTitle').textContent.replace(/\D/g, ''),
-    $('pipelineReadyChip').querySelector('.pipelineChipCount').textContent,
+    $('viewPillPipeline').querySelector('.viewTabCount').textContent,
     document.querySelector('.taskRunDeckBtn').textContent.replace(/\D/g, ''),
 ];
 

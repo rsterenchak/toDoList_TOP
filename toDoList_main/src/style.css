@@ -5533,6 +5533,29 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
   opacity: 0.85;
 }
 
+/* PIPELINE tab ready count — the selected project's entries waiting to run, in the
+   filter bar's "▶ N" amber. The number stays in the text colour, which amber would
+   wash out in Light. The width holds two digits, and the negative margins keep the
+   pill at its height. The phone tab places it in the mobile block. */
+.viewTabCount {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 22px;
+  margin: -3px 0 -3px 6px;
+  padding: 1px 4px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  vertical-align: middle;
+  color: var(--text-primary);
+  background: color-mix(in srgb, #ffbd5e 16%, transparent);
+  border: 0.5px solid #ffbd5e;
+  border-radius: 999px;
+}
+.viewTabCount[hidden] { display: none; }
+
 /* STREAM tab "agent working" dot — a live agent (a triage sweep or a ship run in
    flight) reads as alive at a glance even after the Agent board was demoted from
    a tab. A real <span> appended to the STREAM pill and its mobile tab, hidden by
@@ -5543,7 +5566,7 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
 .agentWorkingMarker {
   display: none;
 }
-.pipelineChip--running .agentWorkingMarker,
+#viewPillPipeline.viewPill--running .agentWorkingMarker,
 .pipelineRepoChip--running .agentWorkingMarker,
 body.agentWorking #viewPillProjects .agentWorkingMarker {
   display: inline-block;
@@ -5555,7 +5578,7 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
   vertical-align: middle;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pipelineChip--running .agentWorkingMarker,
+  #viewPillPipeline.viewPill--running .agentWorkingMarker,
   .pipelineRepoChip--running .agentWorkingMarker,
   body.agentWorking #viewPillProjects .agentWorkingMarker,
   #mobileTabPipeline.mobileTab--running .agentWorkingMarker,
@@ -23702,7 +23725,6 @@ html[data-access="local"] #mobileTabStructure,
 html[data-access="local"] #desktopChatPane,
 html[data-access="local"] #chatCollapseButton,
 html[data-access="local"] #assistantToggle,
-html[data-access="local"] #pipelineBar,
 html[data-access="local"] #pipelineAssistantBtn,
 html[data-access="local"] #runBanner,
 html[data-access="local"] #claudeSheet,
@@ -24408,83 +24430,17 @@ body.claudeUnavailable #assistantToggle:hover {
   cursor: default;
 }
 
-/* ── PIPELINE CHIPS ──
-   Ready / Runs / Repos (pipelineBar.js), right after the view pills in #navBar and
-   quieter than them. Desktop only: the phone has no top bar. */
-#pipelineBar { display: none; }
-
 @media (min-width: 1024px) {
-  #pipelineBar {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 4px;
-    margin-left: 8px;
-  }
-  .pipelineChip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
-    color: var(--text-secondary);
-    background: transparent;
-    border: 0.5px solid var(--border-bright);
-    border-radius: 6px;
-    cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
-  }
-  .pipelineChip:hover {
-    color: var(--text-primary);
-    background: var(--bg-hover);
-  }
-  .pipelineChip:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
-  }
-  .pipelineChip .agentWorkingMarker { margin-left: 0; }
-
-  /* Something to run: the filter bar's "▶ N" amber, on the outline, tint and
-     glyph. The count stays in the text colour, which amber would wash out in Light. */
-  #pipelineReadyChip:not(:disabled) {
-    color: var(--text-primary);
-    border-color: #ffbd5e;
-    background: color-mix(in srgb, #ffbd5e 12%, transparent);
-  }
-  #pipelineReadyChip:not(:disabled):hover { background: color-mix(in srgb, #ffbd5e 24%, transparent); }
-  #pipelineReadyChip:not(:disabled) .pipelineChipGlyph { color: #ffbd5e; }
-
-  /* Nothing to run, or no routed repo to list runs for: dimmed in place, so the
-     bar never shifts. */
-  #pipelineReadyChip:disabled,
-  body.claudeUnavailable #pipelineRunsChip {
-    color: var(--text-secondary);
-    background: transparent;
-    opacity: 0.45;
-    cursor: default;
-  }
-
-  .pipelineChipIcon { display: none; }
-
   /* The Pipeline view: Ready on the left, Finished on the right. */
   .pipelineColumns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   /* The top bar has its own (#assistantToggle). */
   #pipelineAssistantBtn { display: none; }
 }
-/* Too narrow for the words beside a running pomodoro countdown: keep the glyphs
-   and numbers. The names stay on each chip's aria-label and tooltip. */
+/* Draw the top bar in a little beside a running pomodoro countdown, so an ordinary
+   project name stays whole. */
 @media (min-width: 1024px) and (max-width: 1199px) {
-  .pipelineChipWord { display: none; }
-  .pipelineChipIcon { display: inline-flex; }
-
-  /* Draw the row in a little too, so an ordinary project name stays whole. */
   #navBar { gap: 6px; }
   #navBar #viewSwitcher { margin-left: 4px; }
-  #pipelineBar { margin-left: 2px; }
 }
 /* Four pills beside a running countdown would leave the project name a letter or
    two here, so they close up. */
@@ -26139,6 +26095,15 @@ body.claudeUnavailable #assistantToggle:hover {
     height: 6px;
     border-radius: 50%;
     background: #2ea043;
+  }
+
+  /* The PIPELINE tab's ready count, on the other side of the icon from the dot so
+     the two never meet, and out of the stack so nothing moves when it appears. */
+  #mobileTabPipeline .viewTabCount {
+    position: absolute;
+    top: 4px;
+    right: calc(50% + 13px);
+    margin: 0;
   }
 
   .mobileTab:focus-visible {

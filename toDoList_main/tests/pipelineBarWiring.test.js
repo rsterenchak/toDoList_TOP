@@ -1,9 +1,11 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-// The pipeline chips as main.js wires them: the real shell, rows and run deck.
-// It covers what the dep-level pipelineBar.test.js can't — that the Ready count
-// stays right while the task list is hidden behind Structure or Understanding,
-// and that the chips sit in the top bar's arrow-key order.
+// The Pipeline tab's ready count and running dot as main.js wires them, on the
+// desktop pill and the phone tab: the real shell, rows and filter. It covers that
+// the count stays right while the task list is hidden behind another view, and that
+// the top bar's arrow keys go straight from the view pills to the timer button.
 
 localStorage.setItem('todoapp_onboardingComplete', 'true');
 
@@ -18,11 +20,27 @@ Element.prototype.querySelector = function(selector) {
 let main;
 let listLogic;
 let inject;
+let runState;
 const realInnerWidth = window.innerWidth;
 
 const settle = () => new Promise((r) => setTimeout(r, 20));
 const $ = (id) => document.getElementById(id);
-const count = () => $('pipelineReadyChip').querySelector('.pipelineChipCount').textContent;
+const TABS = ['viewPillPipeline', 'mobileTabPipeline'];
+const RUNNING_CLASS = { viewPillPipeline: 'viewPill--running', mobileTabPipeline: 'mobileTab--running' };
+// What the pill and the phone tab show and say, as one value: they always agree.
+function status() {
+    const [pill, tab] = TABS.map((id) => {
+        const count = $(id).querySelector('.viewTabCount');
+        return {
+            count: count.hidden ? null : count.textContent,
+            running: $(id).classList.contains(RUNNING_CLASS[id]),
+            name: $(id).getAttribute('aria-label'),
+        };
+    });
+    expect(tab).toEqual(pill);
+    return pill;
+}
+const count = () => status().count;
 const barCount = () => document.querySelector('.taskRunDeckBtn').textContent.replace(/\D/g, '');
 const view = () => $('mainBar').getAttribute('data-view');
 
@@ -46,6 +64,7 @@ beforeAll(async () => {
     window.innerWidth = 1300;
     ({ listLogic } = await import('../src/listLogic.js'));
     inject = await import('../src/inject.js');
+    runState = await import('../src/runState.js');
     main = await import('../src/main.js');
     document.body.appendChild(main.component());
 });
@@ -73,11 +92,14 @@ beforeEach(async () => {
     await settle();
 });
 
-describe('Ready chip in the app', () => {
-    it.each(['Pipeline', 'Projects', 'Understanding', 'Structure'])("matches the filter bar's count in %s", async (name) => {
+describe('the ready count on the Pipeline tab', () => {
+    it.each(['Pipeline', 'Projects', 'Understanding', 'Structure'])("matches the filter bar's count in %s, with no chips in the bar", (name) => {
         $('viewPill' + name).click();
         expect(count()).toBe('2');
         expect(barCount()).toBe('2');
+        expect($('pipelineBar')).toBeNull();
+        expect(document.querySelector('.pipelineChip')).toBeNull();
+        expect($('viewSwitcher').nextElementSibling.id).toBe('pomodoroToggle');
     });
 
     it.each(['Pipeline', 'Understanding', 'Structure'])('follows an inject and a project switch made from %s', async (name) => {
@@ -98,37 +120,59 @@ describe('Ready chip in the app', () => {
         expect(count()).toBe('1');
     });
 
-    it('goes back to 0 when the last project is gone', async () => {
+    it('is gone when the last project is', async () => {
         document.querySelectorAll('#projChild').forEach((r) => r.remove());
         listLogic.listProjectsArray().forEach((p) => listLogic.removeProject(p));
         $('mainList').replaceChildren();
         await settle();
-        expect(count()).toBe('0');
-        expect($('pipelineReadyChip').disabled).toBe(true);
+        expect(status()).toEqual({ count: null, running: false, name: 'Pipeline' });
     });
 
-    it('opens the same run deck from Structure, and Escape hands focus back', () => {
-        const cards = () => Array.from(document.querySelectorAll('.runDeckCard'), (c) => c.textContent);
-        document.querySelector('.taskRunDeckBtn').click();
-        const fromFilterBar = cards();
-        press('Escape');
-        expect(fromFilterBar).toHaveLength(2);
-        expect(cards()).toHaveLength(0);
+    it('comes after the label and before the dot, both hidden from assistive tech', () => {
+        TABS.forEach((id) => {
+            const spans = Array.from($(id).children).slice(-2);
+            expect(spans.map((n) => n.className)).toEqual(['viewTabCount', 'agentWorkingMarker']);
+            expect(spans.every((n) => n.getAttribute('aria-hidden') === 'true')).toBe(true);
+        });
+        expect($('viewPillPipeline').firstChild.textContent).toBe('PIPELINE');
+        expect($('mobileTabPipeline').children[1].textContent).toBe('Pipeline');
+    });
+});
 
-        $('viewPillStructure').click();
-        $('pipelineReadyChip').focus();
-        $('pipelineReadyChip').click();
-        expect(cards()).toEqual(fromFilterBar);
-        press('Escape');
-        expect(cards()).toHaveLength(0);
-        expect(document.activeElement.id).toBe('pipelineReadyChip');
-        expect(view()).toBe('structure');
+describe('the running dot on the Pipeline tab', () => {
+    const startRun = (project) => runState.writeActiveRun(project, { correlationId: 'c-' + project, dispatchedAt: Date.now() });
+
+    afterEach(() => ['Alpha', 'Beta'].forEach((p) => runState.clearActiveRun(p)));
+
+    it.each(['Pipeline', 'Projects', 'Understanding', 'Structure'])('follows the Running strip in %s', (name) => {
+        $('viewPill' + name).click();
+        expect(status()).toEqual({ count: '2', running: false, name: 'Pipeline, 2 ready' });
+        startRun('Alpha');
+        expect(status()).toEqual({ count: '2', running: true, name: 'Pipeline, 2 ready, a run going' });
+        runState.clearActiveRun('Alpha');
+        expect(status()).toEqual({ count: '2', running: false, name: 'Pipeline, 2 ready' });
+    });
+
+    it('is named on its own when nothing is ready', () => {
+        listLogic.listItems('Alpha').forEach((i) => { i.entryId = ''; });
+        document.dispatchEvent(new CustomEvent(inject.TODO_RUN_STATUS_EVENT));
+        expect(status()).toEqual({ count: null, running: false, name: 'Pipeline' });
+        startRun('Alpha');
+        expect(status()).toEqual({ count: null, running: true, name: 'Pipeline, a run going' });
+    });
+
+    it('is shown by its class alone, breathing only when motion is allowed', () => {
+        const css = readFileSync(resolve(__dirname, '../src/style.css'), 'utf8');
+        const uses = css.split('#viewPillPipeline.viewPill--running .agentWorkingMarker,').slice(1);
+        expect(uses).toHaveLength(2);
+        expect(uses[0]).toMatch(/^[^{]*\{\s*display: inline-block;/);
+        expect(uses[1]).toMatch(/^[^{]*\{\s*animation: agentDotBreathe/);
+        expect(css).toMatch(/\.viewTabCount\[hidden\] \{ display: none; \}/);
     });
 });
 
 describe('top bar arrow keys', () => {
-    const CHIPS = ['pipelineReadyChip', 'pipelineRunsChip', 'pipelineReposChip'];
-    const AFTER_CHIPS = ['pomodoroToggle', 'musicToggle', 'focusModeToggle', 'usageSpendToggle', 'assistantToggle', 'settingsToggle'];
+    const BUTTONS = ['pomodoroToggle', 'musicToggle', 'focusModeToggle', 'usageSpendToggle', 'assistantToggle', 'settingsToggle'];
 
     // Presses `key` `times` times, and returns where focus was after each.
     function walk(fromId, key, times) {
@@ -141,45 +185,18 @@ describe('top bar arrow keys', () => {
         return seen;
     }
 
-    // Empties the list, which is what takes the Ready count to 0.
-    function disableReadyChip() {
-        $('mainList').replaceChildren();
-        window.dispatchEvent(new Event('resize')); // re-applies the task filter
-        expect($('pipelineReadyChip').disabled).toBe(true);
-    }
-
     it('ArrowRight carries on from the last view pill to the settings button', () => {
-        const stops = ['viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure', ...CHIPS, ...AFTER_CHIPS];
+        const stops = ['viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure', ...BUTTONS];
         expect(walk('viewPillPipeline', 'ArrowRight', stops.length)).toEqual(stops);
     });
 
     it("ArrowLeft walks back into the active view's pill and out to the sidebar button", () => {
         $('viewPillStructure').click();
         const stops = [
-            ...AFTER_CHIPS.slice(0, -1).reverse(), ...CHIPS.slice().reverse(),
+            ...BUTTONS.slice(0, -1).reverse(),
             'viewPillStructure', 'viewPillUnderstanding', 'viewPillProjects', 'viewPillPipeline', 'sidebarToggle',
         ];
         expect(walk('settingsToggle', 'ArrowLeft', stops.length)).toEqual(stops);
-    });
-
-    it('ArrowRight from the last pill skips the Ready chip while it is disabled', () => {
-        disableReadyChip();
-        $('viewPillStructure').focus();
-        press('ArrowRight');
-        expect(document.activeElement.id).toBe('pipelineRunsChip');
-    });
-
-    it('ArrowRight from the last pill lands on the pomodoro button when there are no chips', () => {
-        const bar = $('pipelineBar');
-        const next = bar.nextSibling;
-        bar.remove();
-        try {
-            $('viewPillStructure').focus();
-            press('ArrowRight');
-            expect(document.activeElement.id).toBe('pomodoroToggle');
-        } finally {
-            next.before(bar);
-        }
     });
 
     it('an arrow key on any pill never reaches the document-level pane handler', () => {
@@ -198,22 +215,5 @@ describe('top bar arrow keys', () => {
             document.removeEventListener('keydown', spy);
         }
         expect(reached).toEqual([]);
-    });
-
-    it('walks the chips between the view pills and the pomodoro button', () => {
-        $('pomodoroToggle').focus();
-        const seen = [];
-        for (let i = 0; i < 4; i++) { press('ArrowLeft'); seen.push(document.activeElement.id); }
-        expect(seen).toEqual(['pipelineReposChip', 'pipelineRunsChip', 'pipelineReadyChip', 'viewPillProjects']);
-        $('pipelineReposChip').focus();
-        press('ArrowRight');
-        expect(document.activeElement.id).toBe('pomodoroToggle');
-    });
-
-    it('skips the Ready chip while it is disabled', () => {
-        disableReadyChip();
-        $('pipelineRunsChip').focus();
-        press('ArrowLeft');
-        expect(document.activeElement.id).toBe('viewPillProjects');
     });
 });

@@ -21,6 +21,7 @@
 import { nextSuggestedMode } from './pomodoro.js';
 import { parseYouTubeUrl } from './music.js';
 import { hasAccount } from './accessMode.js';
+import { createPipelineTabStatus } from './viewSwitcher.js';
 
 // ── Bottom-sheet gate ──
 // The pomodoro/music bottom sheet is not mounted. Pomodoro and music are used
@@ -167,17 +168,10 @@ export function createMobileUtilitySheet(deps) {
     mobileTabProjectsWorkingDot.setAttribute('aria-hidden', 'true');
     mobileTabProjects.appendChild(mobileTabProjectsWorkingDot);
 
-    // The PIPELINE tab's own dot, for a run in flight in any project. The Pipeline
-    // view decides when (see onRunningChange in pipelineView.js), so the dot and
-    // that view's Running strip always agree.
-    const mobileTabPipelineRunningDot = document.createElement('span');
-    mobileTabPipelineRunningDot.className = 'agentWorkingMarker';
-    mobileTabPipelineRunningDot.setAttribute('aria-hidden', 'true');
-    mobileTabPipeline.appendChild(mobileTabPipelineRunningDot);
-
-    function setPipelineRunning(running) {
-        mobileTabPipeline.classList.toggle('mobileTab--running', running);
-    }
+    // The PIPELINE tab's ready count, and its own dot for a run in flight in any
+    // project. The Pipeline view decides when the dot shows (see onRunningChange in
+    // pipelineView.js), so the dot and that view's Running strip always agree.
+    const pipelineStatus = createPipelineTabStatus(mobileTabPipeline, 'mobileTab--running');
 
     // Offline (no-account) mode has no repo to read, so Stream is the only item.
     if (hasAccount()) mobileTabBar.appendChild(mobileTabPipeline);
@@ -244,7 +238,8 @@ export function createMobileUtilitySheet(deps) {
         mobileTabBar,
         refreshSheetVisibility,
         refreshTabBarVisibility,
-        setPipelineRunning,
+        setPipelineReady: pipelineStatus.setReady,
+        setPipelineRunning: pipelineStatus.setRunning,
         setSheetState,
     };
 }

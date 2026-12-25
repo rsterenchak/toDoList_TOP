@@ -202,13 +202,6 @@ describe('offline boot', () => {
         expect(document.getElementById('pipelineAssistantBtn')).toBeNull();
     });
 
-    it('builds no pipeline chips, and the CSS switch covers them too', async () => {
-        await import('../src/index.js');
-        await flush();
-        expect(document.getElementById('pipelineBar')).toBeNull();
-        expect(accessMode.LOCAL_HIDDEN_SELECTORS).toContain('#pipelineBar');
-    });
-
     it('a session arriving flips the flag to account and triggers the reload hook', async () => {
         await import('../src/index.js');
         await flush();
@@ -237,7 +230,7 @@ describe('signed-in boot is unchanged', () => {
         expect(document.getElementById('pipelineView').parentNode.id).toBe('mainBar');
         expect(document.getElementById('viewPillStructure')).not.toBeNull();
         expect(document.getElementById('pipelineAssistantBtn')).not.toBeNull();
-        expect(document.getElementById('viewSwitcher').nextElementSibling.id).toBe('pipelineBar');
+        expect(document.getElementById('viewSwitcher').nextElementSibling.id).toBe('pomodoroToggle');
     });
 });
 
