@@ -5760,8 +5760,8 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-/* Ready, then Finished. The desktop rule beside the pipeline chips sets them side
-   by side. */
+/* Ready, then Finished. The desktop rules after #assistantToggle set them side by
+   side as panels. */
 .pipelineColumns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -24387,8 +24387,56 @@ body.claudeUnavailable #assistantToggle:hover {
 }
 
 @media (min-width: 1024px) {
-  /* The Pipeline view: Ready on the left, Finished on the right. */
-  .pipelineColumns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  /* The Pipeline view fills the window: Ready on the left and Finished on the
+     right are panels that stretch down to the Repos row and scroll inside. In a
+     window too short for 320px panels the whole view scrolls. */
+  #pipelineView { padding: 24px; }
+  #mainBar[data-view="pipeline"]:not(:has(.emptyStateNoProjects)) #pipelineView {
+    display: flex;
+    flex-direction: column;
+  }
+  .pipelineViewColumn {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1440px;
+    display: flex;
+    flex-direction: column;
+  }
+  .pipelineRunning,
+  .pipelineRepos { flex: 0 0 auto; }
+  .pipelineColumns {
+    flex: 1 1 0;
+    min-height: 320px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .pipelineSection {
+    min-height: 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-md);
+  }
+  .pipelineSectionHead { flex: 0 0 auto; }
+  .pipelineSectionBody,
+  .pipelineFinishedList {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  /* With no runs, its line sits under the heading, not below an empty list. */
+  .pipelineFinishedList:empty { display: none; }
+  /* Nothing ready: the line, and any button with it, in the middle of the panel. */
+  .pipelineSectionBody:has(> .pipelineEmpty) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .pipelineSectionBody > .pipelineEmpty:last-child { margin-bottom: 0; }
   /* The top bar's Menu opens the assistant. */
   #pipelineAssistantBtn { display: none; }
 }
