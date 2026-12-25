@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('PHASE constants', () => {
-    it('exposes the nine phases (four pipeline + asking + drafted + stuck + mockup + running), and no run phase', () => {
+    it('exposes the ten phases (four pipeline + asking + drafted + held + stuck + mockup + running), and no run phase', () => {
         expect(PHASE).toEqual({
             NONE: 'none',
             DRAFT: 'draft',
@@ -55,6 +55,7 @@ describe('PHASE constants', () => {
             DONE: 'done',
             ASKING: 'asking',
             DRAFTED: 'drafted',
+            HELD: 'held',
             STUCK: 'stuck',
             MOCKUP: 'mockup',
             RUNNING: 'running',
@@ -71,6 +72,7 @@ describe('PHASE_RAIL_ORDER / PHASE_RAIL_LABELS — read-only rail vocabulary', (
         expect(PHASE_RAIL_ORDER).not.toContain(PHASE.ASKING);
         expect(PHASE_RAIL_ORDER).not.toContain(PHASE.DRAFTED);
         expect(PHASE_RAIL_ORDER).not.toContain(PHASE.STUCK);
+        expect(PHASE_RAIL_ORDER).not.toContain(PHASE.HELD);
         expect(PHASE_RAIL_ORDER).not.toContain(PHASE.MOCKUP);
         expect(PHASE_RAIL_ORDER).not.toContain(PHASE.RUNNING);
         expect(PHASE_RAIL_ORDER).not.toContain('run');
@@ -159,6 +161,32 @@ describe('derivePhase — drafted (landed-but-unread draft) outranks the marker 
         setQueueRows([{ id: 'q9', todo_id: 'someone-else', state: 'drafted' }]);
         expect(derivePhase({ id: 'unlinked' })).toBe(PHASE.NONE);
         expect(derivePhase({ draftSeenAt: undefined })).toBe(PHASE.NONE);
+    });
+});
+
+describe('derivePhase — held (a no_change run that left its pull request open)', () => {
+    afterEach(() => setQueueRows([]));
+
+    const phaseOf = (row, item) => {
+        setQueueRows([{ id: 'qh', todo_id: 'todo-held', ...row }]);
+        return derivePhase({ id: 'todo-held', ...item });
+    };
+    const PR = 'https://github.com/me/app/pull/76';
+
+    it('needs both the state and the link', () => {
+        expect(phaseOf({ state: 'no_change', pr_url: PR })).toBe(PHASE.HELD);
+        expect(phaseOf({ state: 'no_change', pr_url: null })).toBe(PHASE.STUCK);
+        expect(phaseOf({ state: 'no_change', pr_url: '' })).toBe(PHASE.STUCK);
+        expect(phaseOf({ state: 'failed', pr_url: PR })).toBe(PHASE.STUCK);
+        expect(phaseOf({ state: 'dispatched', pr_url: PR })).toBe(PHASE.RUNNING);
+    });
+
+    it('outranks the entry, waits on the user, and is not ready to run', () => {
+        markEntryPresentLocally('acme/held', 'phase-held');
+        const item = { tit: 'Held', entryId: 'phase-held' };
+        expect(phaseOf({ state: 'no_change', pr_url: PR }, item)).toBe(PHASE.HELD);
+        expect(isBlockedPhase(PHASE.HELD)).toBe(true);
+        expect(countReadyItems([{ id: 'todo-held', ...item }])).toBe(0);
     });
 });
 

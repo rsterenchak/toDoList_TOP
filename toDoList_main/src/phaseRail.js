@@ -19,7 +19,7 @@ import { PHASE, PHASE_RAIL_ORDER, PHASE_RAIL_LABELS } from './phase.js';
 // Repaint an existing rail element for a (possibly changed) derived phase.
 // Idempotent — clears and rebuilds the nodes, so callers use it on every live
 // phase change while a rail is mounted. A queue-derived phase (`asking`,
-// `drafted`, `stuck`, `mockup`) is not a rail node; resolve it to its underlying
+// `drafted`, `held`, `stuck`, `mockup`) is not a rail node; resolve it to its underlying
 // DRAFT stage so the rail never has to invent a fifth node.
 export function paintPhaseRail(rail, phase) {
     const railPhase = PHASE_RAIL_ORDER.indexOf(phase) === -1 ? PHASE.DRAFT : phase;

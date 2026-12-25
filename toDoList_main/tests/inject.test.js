@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 // set `deep_think: true` on the payload (the Worker routes that turn to its
 // heavier model); when omitted the field must not appear at all, preserving
 // today's fast-default behavior for every other chat turn.
-import { dispatchRun, withRunSlot, resetRunSlotsForTests, chatWithWorker, rewriteTodoMd, dispatchTriage, dispatchDerive, extractTasksFromWorker, generateMockupsFromWorker, fetchActiveRuns, onboardRepo, readAssignmentFromWorker, readRepoFile, writeAssignmentToWorker, initInjectConfig, classifyTargetError, hasMarkersForRepo, markEntryPresentLocally, refreshShippedMarkers, resolveEntryRunState, TODO_RUN_STATUS_EVENT } from '../src/inject.js';
+import { dispatchRun, withRunSlot, resetRunSlotsForTests, chatWithWorker, rewriteTodoMd, dispatchTriage, dispatchDerive, extractTasksFromWorker, generateMockupsFromWorker, fetchActiveRuns, onboardRepo, readAssignmentFromWorker, readRepoFile, writeAssignmentToWorker, initInjectConfig, classifyTargetError, hasMarkersForRepo, markEntryPresentLocally, refreshShippedMarkers, resolveEntryByMarker, resolveEntryRunState, TODO_RUN_STATUS_EVENT } from '../src/inject.js';
 
 let fetchSpy;
 let realFetch;
@@ -647,6 +647,19 @@ describe('writeAssignmentToWorker — write branch', () => {
         expect(res.ok).toBe(false);
         expect(res.conflict).toBeFalsy();
         expect(typeof res.reason).toBe('string');
+    });
+});
+
+describe('resolveEntryByMarker — optional target', () => {
+    const sent = () => JSON.parse(fetchSpy.mock.lastCall[1].body);
+
+    it('names the repo only when a target is given', async () => {
+        await resolveEntryByMarker('e1');
+        expect(sent()).toEqual({ resolve: true, entry_id: 'e1' });
+        await resolveEntryByMarker('e1', null);
+        expect(sent()).toEqual({ resolve: true, entry_id: 'e1' });
+        await resolveEntryByMarker('e1', { id: 't1', repo: 'me/habits', file_path: 'docs/TODO.md' });
+        expect(sent()).toEqual({ resolve: true, entry_id: 'e1', repo: 'me/habits', filePath: 'docs/TODO.md' });
     });
 });
 

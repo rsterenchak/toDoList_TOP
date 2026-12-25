@@ -576,6 +576,9 @@ const _runStartedAt = new Map();
 // correlation_ids already looked up, whatever the answer. Never pruned: it is
 // what holds the lookup to one call per run per page load.
 const _runStartAsked = new Set();
+// Ids of the settled rows whose pull request was already looked up, for the same
+// reason: one call per row per page load.
+const _pullRequestAsked = new Set();
 
 // Every in-flight (dispatched/running) row across ALL projects, read from the
 // all-projects cache so a run finishing for a project the user is not looking at
@@ -663,7 +666,7 @@ function refreshQueueAndNotify() {
 // marker is absent from the cache (a failed read, or the entry is gone) do we fall
 // back to the merged-PR marker search, so a transient miss never mislabels a real
 // ship as no_change.
-function didEntryShip(projectName, entryId) {
+function didEntryShip(projectName, entryId, target) {
     if (!_reconcilerDeps) return Promise.resolve(false);
     return Promise.resolve(_reconcilerDeps.refreshShippedMarkersForProject(projectName, true))
         .then(function () {
@@ -674,18 +677,37 @@ function didEntryShip(projectName, entryId) {
         }, function () { return null; })
         .then(function (decided) {
             if (decided !== null) return decided;
-            return Promise.resolve(_reconcilerDeps.resolveEntryByMarker(entryId)).then(function (resolved) {
-                return !!(resolved && resolved.ok && resolved.found === true && resolved.merge_commit_sha);
-            }, function () { return false; });
+            return Promise.resolve(_reconcilerDeps.resolveEntryByMarker(entryId, target)).then(isMergedAnswer,
+                function () { return false; });
         });
+}
+
+// Whether a marker lookup found the entry's merged pull request.
+function isMergedAnswer(resolved) {
+    return !!(resolved && resolved.ok && resolved.found === true && resolved.merge_commit_sha);
+}
+
+// The open pull request a marker lookup named, as `{ number, url }`, or null. The url
+// ends up in a link, so anything but a GitHub address counts as no pull request.
+function readOpenPr(resolved) {
+    const openPr = resolved && resolved.ok && resolved.open_pr;
+    if (!openPr || typeof openPr.url !== 'string' || !openPr.url.startsWith('https://github.com/')) return null;
+    return { number: openPr.number != null ? openPr.number : null, url: openPr.url };
+}
+
+// The open pull request carrying the entry's marker, or null. A lookup that fails
+// counts as none, so a run settles with or without the Worker's help.
+function findOpenPr(entryId, target) {
+    return Promise.resolve(_reconcilerDeps.resolveEntryByMarker(entryId, target)).then(readOpenPr,
+        function () { return null; });
 }
 
 // Best-effort PR link for a shipped entry. Resolving the marker to a closed PR lags
 // GitHub's index, so this only decorates the Shipped card's link — the shipped
 // transition is never gated on it; a missing link fills in on a later poll.
-function bestEffortPrLink(entryId) {
+function bestEffortPrLink(entryId, target) {
     if (!_reconcilerDeps) return Promise.resolve({ pr_url: '', pr_number: undefined });
-    return Promise.resolve(_reconcilerDeps.resolveEntryByMarker(entryId)).then(function (resolved) {
+    return Promise.resolve(_reconcilerDeps.resolveEntryByMarker(entryId, target)).then(function (resolved) {
         if (resolved && resolved.ok && resolved.found === true) {
             return {
                 pr_url: resolved.pr_url || resolved.html_url || '',
@@ -742,7 +764,7 @@ function stampShippedTodo(todoId) {
 function settleShipped(row, entryId, runId) {
     const patch = { state: 'shipped' };
     if (runId != null) patch.run_id = runId;
-    return bestEffortPrLink(entryId).then(function (link) {
+    return bestEffortPrLink(entryId, resolveRowTarget(row)).then(function (link) {
         if (link.pr_url) patch.pr_url = link.pr_url;
         if (link.pr_number != null) patch.pr_number = link.pr_number;
         stampShippedTodo(row.todo_id);
@@ -753,17 +775,25 @@ function settleShipped(row, entryId, runId) {
 // Reconcile a completed run into a terminal state. A green conclusion alone isn't
 // proof of a ship — the routine can exit clean having merged nothing — so consult
 // the entry's checkbox on main: checked → shipped + a best-effort PR link; still
-// unchecked → a no-change run whose closing summary we surface.
+// unchecked → a no-change run whose closing summary we surface. When the run left its
+// pull request open, the row keeps the link, and that link is what makes a no_change
+// row read as held rather than stuck. Without one the link is cleared, so one left
+// from an earlier ship can't.
 function reconcileShipped(row, runId) {
     const projectName = resolveRowProjectName(row);
     const target = resolveRowTarget(row);
-    return didEntryShip(projectName, row.entry_id).then(function (shipped) {
+    return didEntryShip(projectName, row.entry_id, target).then(function (shipped) {
         if (shipped) return settleShipped(row, row.entry_id, runId);
-        return fetchClosingSummary(runId, row.correlation_id, target).then(function (summary) {
+        return Promise.all([
+            fetchClosingSummary(runId, row.correlation_id, target),
+            findOpenPr(row.entry_id, target),
+        ]).then(function ([summary, openPr]) {
             return listLogic.setAgentRunState(row.id, {
                 state: 'no_change',
                 failure_reason: summary || 'The run finished without merging any changes.',
                 run_id: runId,
+                pr_url: openPr ? openPr.url : null,
+                pr_number: openPr ? openPr.number : null,
             });
         });
     }).then(refreshQueueAndNotify);
@@ -854,6 +884,14 @@ function reconcileTick() {
     });
 }
 
+// Read the shipped markers of every project the rows belong to, once each.
+function refreshMarkersForRows(rows) {
+    const projectNames = new Set(rows.map(resolveRowProjectName).filter(Boolean));
+    return Promise.all(Array.from(projectNames, function (n) {
+        return Promise.resolve(_reconcilerDeps.refreshShippedMarkersForProject(n, true)).catch(function () {});
+    }));
+}
+
 // Settle any already-shipped in-flight rows from the lag-free checkbox signal — a
 // run that merged while every surface was closed (possibly aged out of the status
 // window, so its poller could never observe completion) still settles to shipped
@@ -867,16 +905,7 @@ export function settleShippedRows(rows) {
         return r && r.entry_id && (r.state === 'dispatched' || r.state === 'running');
     });
     if (!inFlight.length) return Promise.resolve(0);
-    const projectNames = new Set();
-    inFlight.forEach(function (r) {
-        const n = resolveRowProjectName(r);
-        if (n) projectNames.add(n);
-    });
-    const refreshes = [];
-    projectNames.forEach(function (n) {
-        refreshes.push(Promise.resolve(_reconcilerDeps.refreshShippedMarkersForProject(n, true)).catch(function () {}));
-    });
-    return Promise.all(refreshes).then(function () {
+    return refreshMarkersForRows(inFlight).then(function () {
         const settles = [];
         inFlight.forEach(function (row) {
             if (_settleInFlight.has(row.id)) return;
@@ -890,6 +919,107 @@ export function settleShippedRows(rows) {
             refreshQueueAndNotify();
             return settles.length;
         });
+    });
+}
+
+// ── SETTLED ROWS THAT CAN STILL MOVE ──
+// A no_change row is not the end of the story: its run may have left a pull request
+// open, and that request is merged or closed on GitHub, where nothing tells the app.
+
+// Put in front of a row's reason once its pull request is gone.
+const PR_CLOSED_NOTE = 'Its pull request was closed without merging.';
+
+function getNoChangeRows() {
+    return getAllQueueRows().filter(function (r) {
+        return r && r.entry_id && r.state === 'no_change';
+    });
+}
+
+function hasShippedEntry(row) {
+    return _reconcilerDeps.resolveEntryRunState(row.entry_id) === 'shipped';
+}
+
+// Run `change` on each row, which resolves to true once it has written the row, and
+// repaint when any did. Resolves to how many changed.
+function changeRows(rows, change) {
+    return Promise.all(rows.map(function (row) {
+        return withSettleGuard(row.id, function () { return change(row); });
+    })).then(function (results) {
+        const changed = results.filter(Boolean).length;
+        return changed ? refreshQueueAndNotify().then(function () { return changed; }) : 0;
+    });
+}
+
+function wasWritten(res) {
+    return !!(res && res.ok);
+}
+
+function settleMergedRow(row) {
+    return settleShipped(row, row.entry_id, row.run_id).then(wasWritten);
+}
+
+// Settle the no_change rows whose entry has since been ticked on main, so a merge made
+// by hand moves the task on. Reads the marker cache only, so it can run on every change
+// of it.
+export function promoteMergedRows() {
+    if (!_reconcilerDeps) return Promise.resolve(0);
+    return changeRows(getNoChangeRows().filter(hasShippedEntry), settleMergedRow);
+}
+
+// Whether the repo to look a row up in is known. Until the inject targets have loaded
+// a routed project has no target yet, and the Worker would search its default repo.
+function isRowRepoKnown(row) {
+    const name = resolveRowProjectName(row);
+    return !!name && (!listLogic.getProjectTargetId(name) || !!resolveRowTarget(row));
+}
+
+// Bring one no_change row in line with its pull request.
+function followPullRequest(row) {
+    return Promise.resolve(_reconcilerDeps.resolveEntryByMarker(row.entry_id, resolveRowTarget(row))).then(function (resolved) {
+        // A retry can have taken the row back while the lookup was out.
+        const isSettled = getNoChangeRows().some(function (r) { return r.id === row.id; });
+        if (!resolved || !resolved.ok || !isSettled) return false;
+
+        const reason = stuckReasonText(row);
+        const openPr = readOpenPr(resolved);
+        if (openPr) {
+            if (row.pr_url === openPr.url) return false;
+            const patch = { pr_url: openPr.url, pr_number: openPr.number };
+            // Closed, and opened again since.
+            if (reason.startsWith(PR_CLOSED_NOTE)) patch.failure_reason = reason.slice(PR_CLOSED_NOTE.length).trim();
+            return listLogic.setAgentRunState(row.id, patch).then(wasWritten);
+        }
+        if (isMergedAnswer(resolved)) {
+            // An unticked entry can have an older merged pull request that was rolled
+            // back since. That one says nothing about this run.
+            const isOwn = row.pr_number != null && row.pr_number === resolved.pr_number;
+            const isUnticked = _reconcilerDeps.resolveEntryRunState(row.entry_id) === 'pending';
+            return isOwn || !isUnticked ? settleMergedRow(row) : false;
+        }
+        if (!row.pr_url || resolved.found === true) return false;
+        return listLogic.setAgentRunState(row.id, {
+            pr_url: null,
+            pr_number: null,
+            failure_reason: PR_CLOSED_NOTE + ' ' + reason,
+        }).then(wasWritten);
+    });
+}
+
+// Check every no_change row, in all projects, against main and against its pull
+// request: a merged one settles to shipped, an open one makes the row held, and a
+// closed one makes it stuck again. Each row's pull request is looked up once per page
+// load; a row whose repo is not known yet is left for the next call.
+export function recheckSettledRows() {
+    if (!_reconcilerDeps) return Promise.resolve(0);
+    const rows = getNoChangeRows();
+    if (!rows.length) return Promise.resolve(0);
+    return refreshMarkersForRows(rows).then(promoteMergedRows).then(function (promoted) {
+        const asks = getNoChangeRows().filter(function (row) {
+            return !hasShippedEntry(row) && !_pullRequestAsked.has(row.id)
+                && !_settleInFlight.has(row.id) && isRowRepoKnown(row);
+        });
+        asks.forEach(function (row) { _pullRequestAsked.add(row.id); });
+        return changeRows(asks, followPullRequest).then(function (moved) { return promoted + moved; });
     });
 }
 
@@ -935,13 +1065,15 @@ export function isReconcilePollerActive() {
 // Refresh the all-projects cache, settle any already-shipped stranded rows, then
 // (re)evaluate the interval and fire one immediate tick. The board's mount and the
 // board dispatch tail call this so a run settles promptly without waiting for the
-// interval; startDispatchReconciler shares the same body on app init.
+// interval; startDispatchReconciler shares the same body on app init. The settled rows
+// are rechecked last and not waited for, so their lookups never hold a poll up.
 export function kickDispatchReconciler() {
     return loadAllQueueRows().then(function () {
         return settleShippedRows(getInFlightRows());
     }).then(function () {
         evaluateReconciler();
         reconcileTick();
+        recheckSettledRows().catch(function () { /* the next load tries again */ });
     });
 }
 
@@ -967,6 +1099,7 @@ export function stopDispatchReconciler() {
     _settleInFlight.clear();
     _runStartedAt.clear();
     _runStartAsked.clear();
+    _pullRequestAsked.clear();
 }
 
 // ── TRIAGE-SWEEP & DERIVE RUN TRACKERS ────────────────────────────────

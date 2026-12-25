@@ -136,7 +136,7 @@ describe('the runs listed outside the sheet', () => {
     ];
     const listed = () => Array.from(document.querySelectorAll('#claudeRunsList .claudeRunRow'), (r) => r.outerHTML);
     const finishedView = () => createPipelineView({
-        getReadyItems: () => [], getStuckItems: () => [], onReadyCount() {}, openRunDeck() {}, isRunLocked: () => false, hasLinkedRepo: () => true,
+        getReadyItems: () => [], getStuckItems: () => [], getHeldItems: () => [], onReadyCount() {}, openRunDeck() {}, isRunLocked: () => false, hasLinkedRepo: () => true,
         openInjectSettings() {}, getInFlightRuns: () => [], onQueueChange() {}, resolveRunTitle: () => '',
         readActiveRun: () => null, getSelectedProjectName: () => 'ProjA', switchProject() {}, isActive: () => true, onRunningChange() {},
         getRunRecords: getDisplayRunRecords, buildFinishedRow: buildRunRow, onRunsChange, refreshShippedMarkers() {},
@@ -264,8 +264,9 @@ describe('the pull request link on a run row', () => {
     it('never starts an iterate chat or toggles a no-change row', () => {
         setQueueRows([
             { id: 'r1', project_id: 1, state: 'shipped', entry_id: 'e1', correlation_id: 'c1', draft: draftFor('Shipped run'), created_at: '2026-08-01T12:00:00Z', pr_number: 1274, pr_url: PR_URL },
-            { id: 'r2', project_id: 1, state: 'no_change', entry_id: 'e2', correlation_id: 'c2', draft: draftFor('No change run'), created_at: '2026-08-01T10:00:00Z', failure_reason: 'Nothing to do.', pr_number: 1275, pr_url: PR_URL },
         ], 'ProjA');
+        // A queue row with a link reads as held, so the no-change run is a local record.
+        seedLocalRecords([record({ entryId: 'e2', correlationId: 'c2', title: 'No change run', status: 'NOCHANGE', pr_number: 1275, dispatchedAt: at('2026-08-01T10:00:00Z') })]);
         mountClaudeSheet(document.body);
         const sheet = document.getElementById('claudeSheet');
         document.getElementById('claudeTabRuns').click();

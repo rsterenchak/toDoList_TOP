@@ -119,7 +119,7 @@ import {
 import { resetMobileCreateSession } from './mobileTaskCreate.js';
 import { createMobileUpdatePill } from './mobileUpdatePill.js';
 import { wireStatusLabelDelegation, setReviewBadgeTapHandler, setAgentRouteBadgeTapHandler } from './todoStatus.js';
-import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler, addDraftCountListener, getDraftItems, getStuckItems, triggerRunDeck } from './taskFilter.js';
+import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler, addDraftCountListener, getDraftItems, getStuckItems, getHeldItems, triggerRunDeck } from './taskFilter.js';
 import { openRunDeck, runEntryAfterCountdown } from './runDeck.js';
 import { dropFocusIntoMainView, firstFocusableInTopBar } from './viewFocusNav.js';
 import { updateAllProjectBadges, navigateToProjectByIndex, navigateToProjectByName } from './projectBadges.js';
@@ -1226,6 +1226,11 @@ function component() {
             getReadyItems: getDraftItems,
             getStuckItems,
             stuckReason: function(item) { return stuckReasonText(getQueueRowForTodo(item.id)); },
+            getHeldItems,
+            heldInfo: function(item) {
+                const row = getQueueRowForTodo(item.id);
+                return { prUrl: row.pr_url, prNumber: row.pr_number, reason: stuckReasonText(row) };
+            },
             onReadyCount: addDraftCountListener,
             openRunDeck: triggerRunDeck,
             runEntry: runEntryAfterCountdown,

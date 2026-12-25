@@ -7,7 +7,7 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-25',
         added: [
-            'Entries whose run failed or merged nothing now stay at the top of Ready in the Pipeline view, with the reason and a Retry button.',
+            'A run that finished but left its pull request open now shows as Held for review with a link to it, instead of Stuck, and moves to Review once you merge it.',
         ],
         changed: [
             'On desktop the Pipeline, Stream, Understanding and Structure tabs moved from the top bar to the center of the footer line, so views switch from the bottom edge as they do on the phone.',

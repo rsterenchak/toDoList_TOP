@@ -211,7 +211,7 @@ describe('desc panel phase layout — applyPhaseLayout gates the authoring group
     // just correct for `done` and one non-terminal phase a human happened to open.
     const ALL_PHASES = [
         PHASE.NONE, PHASE.DRAFT, PHASE.ACCEPT, PHASE.DONE,
-        PHASE.ASKING, PHASE.DRAFTED, PHASE.STUCK, PHASE.MOCKUP, PHASE.RUNNING,
+        PHASE.ASKING, PHASE.DRAFTED, PHASE.HELD, PHASE.STUCK, PHASE.MOCKUP, PHASE.RUNNING,
     ];
 
     it('the phase list matches the PHASE vocabulary exactly (no phase drifts unchecked)', () => {

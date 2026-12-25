@@ -151,6 +151,12 @@ export function getStuckItems() {
     return openItemsInPhase('stuck').filter(function (item) { return !!item.entryId; });
 }
 
+// The project's injected entries whose last run left its pull request open, in list
+// order. They wait on a merge, not on another run.
+export function getHeldItems() {
+    return openItemsInPhase('held').filter(function (item) { return !!item.entryId; });
+}
+
 // Open the run deck over every unrun entry in the list — the button's own path,
 // so the Pipeline view gets the same deck. `first`
 // is the entry to put on top; the others keep their order behind it. A no-op when

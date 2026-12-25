@@ -2046,6 +2046,61 @@ body {
   color: var(--text-primary);
 }
 
+/* HELD note — the same card for a run that left its pull request open: amber, since it
+   waits on the user to merge. The link sits beside the text, so it stays in view in the
+   short agent pane of a small phone. */
+.descEditorModalHeld {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--text-warning);
+  border-radius: 10px;
+  background: var(--bg-hover);
+}
+.descEditorModalHeldLabel,
+.descEditorModalHeldReason { flex: 1 0 100%; }
+.descEditorModalHeldLabel {
+  font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-warning);
+}
+.descEditorModalHeldText,
+.descEditorModalHeldReason {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.descEditorModalHeldText {
+  flex: 1 1 160px;
+  max-width: max-content;
+}
+.descEditorModalHeldReason { color: var(--text-secondary); }
+.descEditorModalHeldLink {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  border: 1px solid var(--text-warning);
+  border-radius: var(--radius-md);
+}
+.descEditorModalHeldLink:hover { background: color-mix(in srgb, var(--text-warning) 16%, transparent); }
+.descEditorModalHeldLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 #descEditorModalTextarea {
   flex: 1 1 auto;
   width: 100%;
@@ -4755,6 +4810,10 @@ button.claudeAttachChipLabel { cursor: pointer; }
 .claudeRunBadge--awaiting {
   --c: var(--accent);
 }
+/* The queue's own record of the same wait. Amber, like the task's HELD badge. */
+.claudeRunBadge--held {
+  --c: var(--text-warning);
+}
 /* The door to the PR an "Awaiting merge" row is parked behind. Sits in the row
    beside the badge; absent entirely when the resolve turned up no url. */
 .claudeRunAwaitingPrLink {
@@ -5834,14 +5893,15 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-/* Why the entry's last run did not land. A tap on the row's text shows all of it. */
+/* What became of the entry's last run. A stuck row's reason is cut to two lines until a
+   tap on the row's text. */
 .pipelineRowReason {
   font-size: 12px;
   line-height: 1.4;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
-.pipelineRowText[aria-expanded="false"] .pipelineRowReason {
+.pipelineRow--stuck .pipelineRowText[aria-expanded="false"] .pipelineRowReason {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -5849,6 +5909,10 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 .pipelineRow--stuck .pipelineStuckChip,
 .pipelineStuckCount { color: var(--text-danger); }
+.pipelineRow--held .pipelineHeldChip,
+.pipelineHeldCount { color: var(--text-warning); }
+/* A held run's closing summary shows only once the row is unfolded. */
+.pipelineRowText[aria-expanded="false"] .pipelineRowSummary { display: none; }
 /* Why every Run and Retry button is disabled, under the Ready heading. */
 .pipelineLocked {
   margin: 0 0 12px;
@@ -5898,6 +5962,17 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   border-color: var(--text-danger);
 }
 .pipelineBtn--retry:hover:not(:disabled) { background: color-mix(in srgb, var(--text-danger) 16%, transparent); }
+/* A link, so it centers its own words. */
+.pipelineBtn--pr {
+  box-sizing: border-box;
+  min-width: 100px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--text-warning);
+  text-decoration: none;
+}
+.pipelineBtn--pr:hover:not(:disabled) { background: color-mix(in srgb, var(--text-warning) 16%, transparent); }
 
 /* The linked repos, one chip each, below both lists. The selected project's has
    the accent border. From 1280px they are rows in a third panel. */
@@ -16067,6 +16142,8 @@ body.row-dragging * { cursor: grabbing !important; }
    other "waiting on you" overlays; the decision itself lives on the Agent board,
    where a tap on this badge jumps. */
 .todoStatusLabel[data-status="mockup"]      { color: #ffbd5e; }
+/* HELD — the linked run left its pull request open for the user to merge. */
+.todoStatusLabel[data-status="held"]        { color: #ffbd5e; }
 .todoStatusLabel:hover { opacity: 0.8; }
 .todoStatusLabel:focus-visible {
   outline: 1px solid var(--accent);
@@ -19564,7 +19641,8 @@ body.row-dragging * { cursor: grabbing !important; }
   .todoStatusLabel[data-status="asking"],
   .todoStatusLabel[data-status="drafted"],
   .todoStatusLabel[data-status="stuck"],
-  .todoStatusLabel[data-status="mockup"] {
+  .todoStatusLabel[data-status="mockup"],
+  .todoStatusLabel[data-status="held"] {
     display: inline-flex;
     align-items: center;
   }
@@ -20305,11 +20383,12 @@ body.row-dragging * { cursor: grabbing !important; }
      ties .copyTitleBtn's order below, so the earlier-in-DOM badge renders before
      it) and is pushed right by the flex-grow title, which truncates earlier to
      make room. Amber comes from the existing data-status="review"/"asking"/
-     "drafted"/"mockup" color rules; STUCK joins the same surface rule but paints
+     "drafted"/"mockup"/"held" color rules; STUCK joins the same surface rule but paints
      danger red from its own color rule above. MOCKUP joins as a fifth surfaced
      state — amber, "waiting on a mockup decision". */
   .todoStatusLabel[data-status="stuck"],
   .todoStatusLabel[data-status="mockup"],
+  .todoStatusLabel[data-status="held"],
   .todoStatusLabel[data-status="review"],
   .todoStatusLabel[data-status="asking"],
   .todoStatusLabel[data-status="drafted"] {
@@ -20448,6 +20527,7 @@ body.row-dragging * { cursor: grabbing !important; }
     padding: 16px 16px calc(96px + var(--run-banner-h, 0px));
   }
   .pipelineBtn { min-height: 44px; }
+  .descEditorModalHeldLink { min-height: 44px; }
   /* No routed repo: a tap says why instead of opening the assistant. */
   body.claudeUnavailable #pipelineAssistantBtn {
     background: transparent;
@@ -23730,6 +23810,7 @@ html[data-access="local"] .descPasteBody,
 html[data-access="local"] .phaseRail,
 html[data-access="local"] .askingBlock,
 html[data-access="local"] .descEditorModalStuck,
+html[data-access="local"] .descEditorModalHeld,
 html[data-access="local"] .descDispatchBlock,
 html[data-access="local"] .descReviewBlock,
 html[data-access="local"] .descRunReportBlock,
@@ -26777,10 +26858,12 @@ body.claudeUnavailable #assistantToggle:hover {
    explicit placement, which
    crushes the triage question one word per line and the answer controls with
    it; span the full grid row so they lay out at the panel's content width. The
-   STUCK block reuses the modal's .descEditorModalStuck treatment verbatim and
-   only adds this grid placement for the panel host. */
+   STUCK block, and the HELD note that mounts in its place, reuse the modal's
+   .descEditorModalStuck / .descEditorModalHeld treatment verbatim and only add
+   this grid placement for the panel host. */
 #descSibling .askingBlock,
-#descSibling .descEditorModalStuck {
+#descSibling .descEditorModalStuck,
+#descSibling .descEditorModalHeld {
   grid-column: 1 / -1;
 }
 

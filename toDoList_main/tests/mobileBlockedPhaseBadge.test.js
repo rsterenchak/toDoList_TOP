@@ -81,6 +81,11 @@ describe('mobile blocked-phase badge — surface REVIEW / ASKING only', () => {
         expect(css).toMatch(/\.todoStatusLabel\[data-status="drafted"\]\s*\{\s*color:\s*#ffbd5e/);
     });
 
+    it('surfaces HELD on mobile too, in the same amber', () => {
+        expect(mobileSlice).toMatch(/\.todoStatusLabel\[data-status="held"\]/);
+        expect(css).toMatch(/\.todoStatusLabel\[data-status="held"\]\s*\{\s*color:\s*#ffbd5e/);
+    });
+
     it('surfaces STUCK on mobile too, but in danger red (#ff5d7a) not amber', () => {
         // STUCK is blocked-on-you like the amber three, so it joins the mobile
         // surface rule — but "this went wrong" reads red, not "waiting on you" amber.

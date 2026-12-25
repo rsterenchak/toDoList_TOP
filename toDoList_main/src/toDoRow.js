@@ -264,6 +264,7 @@ const RUN_STATUS_PENDING_SVG = '<svg viewBox="0 0 16 16" width="15" height="15" 
 //              landed draft is unread, so the glyph stays empty (as for 'accept').
 //   'asking' → '' — the ⌁ ASKING badge is the row's single mark; no glyph.
 //   'stuck'  → '' — the ⌁ STUCK badge is the row's single mark; no glyph.
+//   'held'   → '' — the ⌁ HELD badge is the row's single mark; no glyph.
 //   'mockup' → '' — the ⌁ MOCKUP badge is the row's single mark; no glyph.
 //   'none'   → '' — nothing to show.
 function glyphStateForPhase(phase) {
@@ -285,6 +286,7 @@ function glyphStateForPhase(phase) {
 //   'accept'  → '⌁ REVIEW'  (amber) — shipped, unacknowledged
 //   'stuck'   → '⌁ STUCK'   (danger red) — the linked run failed or changed nothing
 //   'mockup'  → '⌁ MOCKUP'  (amber) — the linked run is awaiting a mockup decision
+//   'held'    → '⌁ HELD'    (amber) — the linked run left its pull request open
 //   everything else → null (the manual status shows through)
 function overlayForPhase(phase) {
     if (phase === PHASE.ASKING) return 'asking';
@@ -292,6 +294,7 @@ function overlayForPhase(phase) {
     if (phase === PHASE.ACCEPT) return 'review';
     if (phase === PHASE.STUCK) return 'stuck';
     if (phase === PHASE.MOCKUP) return 'mockup';
+    if (phase === PHASE.HELD) return 'held';
     return null;
 }
 
@@ -747,6 +750,7 @@ export const DESC_PANEL_CHILD_SELECTORS = Object.freeze([
     '#descSibling .descSiblingEntryLabel',
     '#descSibling .askingBlock',
     '#descSibling .descEditorModalStuck',
+    '#descSibling .descEditorModalHeld',
     '#descSibling .descDispatchBlock',
     '#descSibling .filePickTrigger',
     '#descSibling .filePickPanel',
@@ -1019,6 +1023,69 @@ function syncStuckPanel(toDoChild, item) {
             return;
         }
         panel.insertBefore(buildStuckBlock(reason), descPanelTopAnchor(panel));
+        refreshViewerExpandedHeight();
+    } else if (existing) {
+        existing.remove();
+        refreshViewerExpandedHeight();
+    }
+}
+
+
+// Build the HELD FOR REVIEW note: the run finished and left its pull request open, so
+// the card says so, links to it, and shows the run's closing summary under that. One
+// builder for both hosts, the row's description panel and the description-editor modal.
+export function buildHeldBlock(queueRow, reason) {
+    const block = document.createElement('div');
+    block.className = 'descEditorModalHeld';
+    block.setAttribute('role', 'status');
+
+    const label = document.createElement('span');
+    label.className = 'descEditorModalHeldLabel';
+    label.textContent = '⌁ HELD FOR REVIEW';
+
+    const text = document.createElement('p');
+    text.className = 'descEditorModalHeldText';
+    text.textContent = 'The run finished and left its pull request open. It ships when you merge it.';
+
+    const link = document.createElement('a');
+    link.className = 'descEditorModalHeldLink';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Open PR ↗';
+
+    const reasonEl = document.createElement('p');
+    reasonEl.className = 'descEditorModalHeldReason';
+
+    block.append(label, text, link, reasonEl);
+    refreshHeldBlock(block, queueRow, reason);
+    return block;
+}
+
+// Bring a mounted note up to date in place, so a repaint never drops focus from the
+// link.
+export function refreshHeldBlock(block, queueRow, reason) {
+    const link = block.querySelector('.descEditorModalHeldLink');
+    if (link.getAttribute('href') !== queueRow.pr_url) link.setAttribute('href', queueRow.pr_url);
+    const reasonEl = block.querySelector('.descEditorModalHeldReason');
+    if (reasonEl.textContent !== reason) reasonEl.textContent = reason;
+}
+
+
+// Keep a row's open description panel in sync with its HELD phase: the note mounts
+// where the STUCK reason does, and the two never show together.
+function syncHeldPanel(toDoChild, item) {
+    const panel = openDescSiblingFor(toDoChild);
+    if (!panel) return;
+    const existing = panel.querySelector('.descEditorModalHeld');
+    const isHeld = !!(item && item.id) && derivePhase(item) === PHASE.HELD;
+    if (isHeld) {
+        const queueRow = getQueueRowForTodo(item.id);
+        const reason = resolveStuckReason(queueRow);
+        if (existing) {
+            refreshHeldBlock(existing, queueRow, reason);
+            return;
+        }
+        panel.insertBefore(buildHeldBlock(queueRow, reason), descPanelTopAnchor(panel));
         refreshViewerExpandedHeight();
     } else if (existing) {
         existing.remove();
@@ -2844,8 +2911,9 @@ export function syncGenerateControl(btn) {
         landGeneratedDraft(btn, item, projectName, row);
     }
 
-    // Dismissible failure notice for a terminal-failed row.
-    if ((state === 'failed' || state === 'no_change') && btn._genFailureDismissed !== String(row.id)) {
+    // Dismissible failure notice for a terminal-failed row. A held run did not fail.
+    const isHeld = derivePhase(item) === PHASE.HELD;
+    if ((state === 'failed' || state === 'no_change') && !isHeld && btn._genFailureDismissed !== String(row.id)) {
         const reason = (row.failure_reason || '').trim();
         showGenerateFailure(btn, reason || (state === 'no_change'
             ? 'The agent didn’t produce an entry from this task.'
@@ -2946,6 +3014,9 @@ export function refreshDescStatusDots() {
             // row's live phase too, so a re-triage that leaves failed/no_change
             // clears it while the panel is open (and a fresh failure mounts it).
             syncStuckPanel(row, row.__item);
+            // The same for the HELD note, which clears once its pull request is merged
+            // or closed.
+            syncHeldPanel(row, row.__item);
             // Keep the Dispatch (drafted) / Retry (stuck) action in step with the
             // row's live phase so it appears when a draft lands / a run fails and
             // clears when the phase moves on — live, while the panel is open.
@@ -3981,6 +4052,9 @@ function wireDescToggle(descToggle, toDoChild, descSibling, descInput, injectBtn
             // the chevron-path equivalent of the modal's stuck block. No-op for
             // every other row (and mutually exclusive with the ASKING block).
             syncStuckPanel(toDoChild, item);
+            // Mount the HELD note in the same place when the run left its pull
+            // request open. No-op for every other row.
+            syncHeldPanel(toDoChild, item);
             // Mount the Dispatch (drafted) / Retry (stuck) action so a draft can be
             // shipped and a failed run retried without leaving the row. No-op in every
             // other phase; runs the shared dispatch the Agent board uses.

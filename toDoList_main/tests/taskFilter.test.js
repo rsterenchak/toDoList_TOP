@@ -4,6 +4,7 @@ import {
     buildTaskFilterBar,
     applyTaskFilter,
     getStuckItems,
+    getHeldItems,
     setItemPhaseResolver,
 } from '../src/taskFilter.js';
 import { getPhaseFilter, setPhaseFilter, getTaskSort, setTaskSort } from '../src/prefs.js';
@@ -704,22 +705,26 @@ describe('no data re-fetch on filter change', () => {
 
 // (7) Empty-state handoff: the filter-specific empty message still surfaces when
 // the active filter hides every committed row.
-describe('getStuckItems', () => {
-    it('gives the open stuck rows that have an entry, in list order', () => {
+describe.each([
+    ['getStuckItems', getStuckItems, 'stuck', 'held'],
+    ['getHeldItems', getHeldItems, 'held', 'stuck'],
+])('%s', (_, getItems, phase, otherPhase) => {
+    it('gives the open ' + phase + ' rows that have an entry, in list order', () => {
         const entryRow = (tit, id, opts) => {
             const row = makeRow(tit, opts);
             row.__item.entryId = id;
             return row;
         };
         const rows = [
-            entryRow('second run failed', 'e1', { ph: 'stuck' }),
-            entryRow('triage failed', '', { ph: 'stuck' }),
+            entryRow('second run', 'e1', { ph: phase }),
+            entryRow('no entry', '', { ph: phase }),
             entryRow('waiting', 'e2', { ph: 'draft' }),
-            entryRow('checked off', 'e3', { ph: 'stuck', completed: true }),
-            entryRow('merged nothing', 'e4', { ph: 'stuck' }),
+            entryRow('checked off', 'e3', { ph: phase, completed: true }),
+            entryRow('the other kind', 'e5', { ph: otherPhase }),
+            entryRow('first run', 'e4', { ph: phase }),
         ];
         makeMainList().append(...rows);
-        expect(getStuckItems()).toEqual([rows[0].__item, rows[4].__item]);
+        expect(getItems()).toEqual([rows[0].__item, rows[5].__item]);
     });
 });
 

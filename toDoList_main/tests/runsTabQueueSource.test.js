@@ -113,6 +113,32 @@ describe('Runs tab — sourced from the agent_queue store (cross-device)', () =>
         expect(document.querySelector('.claudeRunResultText').textContent).toBe('The entry was already satisfied.');
     });
 
+    it('shows a run that left its pull request open as held, with an inert row', () => {
+        const row = {
+            id: 'r1', state: 'no_change', entry_id: 'e1', correlation_id: 'c1', draft: draftFor('Held run'),
+            failure_reason: 'Left the PR open.', pr_url: 'https://github.com/me/app/pull/76', pr_number: 76, created_at: '2026-07-31T10:00:00Z',
+        };
+        setQueueRows([row], 'ProjA');
+        mountClaudeSheet(document.body);
+        document.getElementById('claudeTabRuns').click();
+
+        const el = document.querySelector('.claudeRunRow');
+        const badge = el.querySelector('.claudeRunBadge');
+        expect(badge.textContent).toBe('Held for review');
+        expect(badge.title).toBe('The run finished and left its pull request open. It ships once you merge it.');
+        expect(badge.classList.contains('claudeRunBadge--awaiting')).toBe(true);
+        const links = el.querySelectorAll('a');
+        expect(Array.from(links, (a) => [a.textContent, a.getAttribute('href')])).toEqual([['Open PR ↗', row.pr_url]]);
+        const before = el.outerHTML;
+        el.click();
+        expect(el.outerHTML).toBe(before);
+        expect(document.getElementById('claudeSheet').getAttribute('data-tab')).toBe('runs');
+
+        setQueueRows([{ ...row, state: 'shipped' }], 'ProjA');
+        notifyQueueChange();
+        expect(badges()).toEqual(['Shipped']);
+    });
+
     it('resolves an in-flight run\'s title from its draft, then its todo, else nothing', () => {
         listLogic.addProject('ProjB');
         listLogic.addToDo('ProjB', 'Todo title');

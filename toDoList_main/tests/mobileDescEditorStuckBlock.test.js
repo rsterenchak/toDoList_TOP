@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 
-import { stuckReasonText } from '../src/agentQueueStore.js';
+import { showDescEditorModal } from '../src/modals.js';
+import { notifyQueueChange, setQueueRows, stuckReasonText } from '../src/agentQueueStore.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(here, '../src');
@@ -80,5 +81,49 @@ describe('desc editor STUCK block — modal wiring (source inspection)', () => {
         // Both listeners are removed when the modal closes — no leak.
         expect(fn).toMatch(/removeEventListener\(\s*TODO_RUN_STATUS_EVENT,\s*onRailPhaseChange\s*\)/);
         expect(fn).toMatch(/unsubscribeQueueChange\(\)/);
+    });
+});
+
+describe('desc editor HELD note', () => {
+    const $ = (sel) => document.querySelector('#descEditorModalAgentPane ' + sel);
+    const row = (over) => ({
+        id: 9, todo_id: 'held', state: 'no_change', entry_id: 'e9', failure_reason: 'Built it.',
+        pr_url: 'https://github.com/me/app/pull/76', pr_number: 76, ...over,
+    });
+    const push = (over) => { setQueueRows([row(over)], 'Work'); notifyQueueChange(); };
+
+    afterEach(() => {
+        document.getElementById('descEditorModalClose').click();
+        document.body.innerHTML = '';
+        setQueueRows([], undefined);
+    });
+
+    it('mounts in place of the STUCK block, with no Retry, and gives way to it once the link is gone', () => {
+        setQueueRows([row()], 'Work');
+        showDescEditorModal({ id: 'held', tit: 'Held task', desc: 'body', status: 'active' }, { projectName: 'Work' });
+
+        const note = $('.descEditorModalHeld');
+        expect(note.getAttribute('role')).toBe('status');
+        expect(Array.from(note.children, (n) => n.textContent)).toEqual([
+            '⌁ HELD FOR REVIEW',
+            'The run finished and left its pull request open. It ships when you merge it.',
+            'Open PR ↗',
+            'Built it.',
+        ]);
+        const link = note.querySelector('a');
+        expect([link.getAttribute('href'), link.target, link.rel]).toEqual(['https://github.com/me/app/pull/76', '_blank', 'noopener']);
+        expect($('.agentSectionHeader').getAttribute('aria-expanded')).toBe('true');
+        expect($('#descEditorModalStuck')).toBeNull();
+        expect($('.descDispatchBlock')).toBeNull();
+        expect(document.getElementById('descEditorModalTitleEyebrowLabel').textContent).toBe('Held');
+
+        push({ failure_reason: 'Built it, tests pass.' });
+        expect($('.descEditorModalHeld')).toBe(note);
+        expect(note.lastElementChild.textContent).toBe('Built it, tests pass.');
+
+        push({ pr_url: null, pr_number: null });
+        expect($('.descEditorModalHeld')).toBeNull();
+        expect($('#descEditorModalStuck')).not.toBeNull();
+        expect($('.descDispatchBlock').getAttribute('data-dispatch-mode')).toBe('retry');
     });
 });

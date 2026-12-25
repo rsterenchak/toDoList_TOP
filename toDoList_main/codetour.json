@@ -3972,9 +3972,9 @@
         },
         {
           "file": "agentQueueStore.js",
-          "symbol": "settleShippedRows",
+          "symbol": "refreshMarkersForRows",
           "match": [
-            "projectNames.forEach(function (n) {",
+            "const projectNames = new Set(rows.map(resolveRowProjectName).filter(Boolean));",
             "refreshShippedMarkersForProject(n, true)"
           ],
           "title": "Refresh each repo’s markers once.",

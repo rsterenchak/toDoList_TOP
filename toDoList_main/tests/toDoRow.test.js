@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { DESC_PANEL_CHILD_SELECTORS, refreshDescStatusDots, setStuckReasonResolver } from '../src/toDoRow.js';
+import { buildStatusLabel } from '../src/todoStatus.js';
+import { setQueueRows } from '../src/agentQueueStore.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(here, '../src');
@@ -138,5 +141,65 @@ describe('wireDescToggle nudges the viewer card to recompute its expanded height
         expect(viewer).toMatch(
             /export\s+function\s+refreshViewerExpandedHeight\s*\(\s*\)\s*\{[\s\S]{0,200}viewerResizeHandler\s*\(\s*\)/
         );
+    });
+});
+
+
+// The live sweep over a row whose description panel is open, which is what mounts,
+// updates and clears the notes in it.
+describe('the HELD note in the open description panel', () => {
+    const PR = 'https://github.com/me/app/pull/76';
+    const panel = () => document.getElementById('descSibling');
+    const label = () => document.querySelector('.todoStatusLabel');
+
+    function sweep(row) {
+        setQueueRows([{ id: 'q1', todo_id: 't1', entry_id: 'e1', failure_reason: 'Built it.', ...row }]);
+        refreshDescStatusDots();
+    }
+
+    beforeEach(() => {
+        const item = { id: 't1', tit: 'Held task', desc: '', status: 'active' };
+        document.body.innerHTML = '<div id="mainList"><div id="toDoChild"><span id="descIndicator"></span></div>'
+            + '<div id="descSibling"><textarea id="descInput"></textarea></div></div>';
+        const row = document.getElementById('toDoChild');
+        row.__item = item;
+        row.append(buildStatusLabel(item));
+        setStuckReasonResolver((queueRow) => queueRow.failure_reason);
+    });
+
+    afterEach(() => {
+        document.body.innerHTML = '';
+        setQueueRows([]);
+        setStuckReasonResolver(null);
+    });
+
+    it('mounts with the link and the summary, and no Retry', () => {
+        sweep({ state: 'no_change', pr_url: PR });
+        expect(label().getAttribute('data-status')).toBe('held');
+        expect(label().textContent).toBe('⌁ HELD');
+        const note = panel().querySelector('.descEditorModalHeld');
+        expect(note.querySelector('a').getAttribute('href')).toBe(PR);
+        expect(note.lastElementChild.textContent).toBe('Built it.');
+        expect(panel().querySelector('.descEditorModalStuck')).toBeNull();
+        expect(panel().querySelector('.descDispatchBlock')).toBeNull();
+
+        sweep({ state: 'no_change', pr_url: PR, failure_reason: 'Still open.' });
+        expect(panel().querySelector('.descEditorModalHeld')).toBe(note);
+        expect(note.lastElementChild.textContent).toBe('Still open.');
+    });
+
+    it('gives way to the STUCK block and its Retry once the link is gone', () => {
+        sweep({ state: 'no_change', pr_url: PR });
+        sweep({ state: 'no_change', pr_url: null });
+        expect(label().textContent).toBe('⌁ STUCK');
+        expect(panel().querySelector('.descEditorModalHeld')).toBeNull();
+        expect(panel().querySelector('.descEditorModalStuck')).not.toBeNull();
+        expect(panel().querySelector('.descDispatchBlock').getAttribute('data-dispatch-mode')).toBe('retry');
+        sweep({ state: 'dispatched', pr_url: PR });
+        expect(panel().querySelector('.descEditorModalHeld, .descEditorModalStuck')).toBeNull();
+    });
+
+    it('has a place in the panel\'s grid', () => {
+        expect(DESC_PANEL_CHILD_SELECTORS).toContain('#descSibling .descEditorModalHeld');
     });
 });
