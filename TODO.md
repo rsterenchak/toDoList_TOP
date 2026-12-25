@@ -908,7 +908,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 1100x800, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: ff4c8e9a-5f44-40bb-89ae-da2b107fc679 -->
 
-- [ ] **[MEDIUM]** Fold the timer, music, focus mode, API spend and Assistant buttons into the top bar's menu
+- [x] **[MEDIUM]** Fold the timer, music, focus mode, API spend and Assistant buttons into the top bar's menu — Completed: 2026-12-25
   - Type: feature
   - Description: The right end of the desktop top bar holds six icon-only buttons, appended to `#navBar` in `main.js` in this order: `#pomodoroToggle`, `#musicToggle`, `#focusModeToggle`, `#usageSpendToggle`, `#assistantToggle`, `#settingsToggle`. Only a tooltip says what each is. Leave one button in the bar, `#settingsToggle`, now labeled "Menu", and reach the other five from a new Tools section at the top of the dropdown it already opens (`#settingsMenu`, built in `settingsMenu.js`). Each tool goes from one click to two. A running timer still shows in the bar, because `#pomodoroToggle` already carries the countdown.
     - Behavior:
