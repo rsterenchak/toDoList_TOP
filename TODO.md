@@ -764,3 +764,22 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/mobileUtilitySheet.js`, `toDoList_main/src/pipelineView.js`, `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/main.js`, `toDoList_main/src/accessMode.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/mobileUtilitySheet.test.js`, `toDoList_main/tests/mobileTabBarSync.test.js`, `toDoList_main/tests/claudeSheet.test.js`, `toDoList_main/tests/accessMode.test.js`, `toDoList_main/tests/runBannerWiring.test.js`
   - Verify: 469x669, 390x844, 1300x900 → /, /?cornerGuard=show
   <!-- id: 003e854a-0055-402f-be46-98161571c22d -->
+
+- [ ] **[LOW]** Bring the changelog, CLAUDE.md and the README up to date with the Pipeline view
+  - Type: bug
+  - Description: The five Pipeline view runs each added a changelog bullet, and the cap of five pruned the earlier ones, so the 2026-12-24 entry in `changelog.js` now announces only the Repos row and never says that the Pipeline view exists, that it lists running and finished runs, or that the phone's Runs button became the Pipeline tab. `CLAUDE.md`, the README and one stylesheet comment also still describe the app from before those runs. Fix the wording only: nothing about how the app behaves changes.
+    - Behavior:
+      1. `changelog.js`, the 2026-12-24 entry: replace its one `added` bullet with a single bullet that announces the whole view, along the lines of "A Pipeline view, first in the view tabs and in the phone's bottom bar: what is running in any project, the entries ready to run with a Run button on each, the project's finished runs, and a row of your linked repos. On phones it replaces the Runs button, and the assistant opens from a button beside the finished runs." The four `fixed` bullets stay as they are. That rewritten bullet is this entry's own changelog line, so add no other bullet for this entry and prune nothing.
+      2. `CLAUDE.md`, the `runBanner.js` line: a tap opens the Pipeline view, not the assistant on Runs, still switching project first when the one run is elsewhere, and the banner is hidden while Pipeline is the active view. This entry asks for the `CLAUDE.md` edits explicitly, although no file is added, removed or renamed.
+      3. `CLAUDE.md`, the `pipelineView.js` line: name all four parts. The Running strip lists every project's runs in flight through `selectShownRuns` in `runBanner.js`; Ready comes from `getDraftItems` in `taskFilter.js`; Finished is built with `buildRunRow` from `claudeSheet.js` and repaints through `onRunsChange`; the Repos row comes from the cached inject targets. Also name the phone's Assistant button `#pipelineAssistantBtn` and the Pipeline tab's running dot (`onRunningChange`).
+      4. `README.md`: the section "The three tabs" and its entry in the table of contents become "The four tabs", with a new first subsection "Pipeline — what is ready, running and finished" of three or four bullets written from the code as it stands (Running strip across projects, Ready with Run opening the run deck, Finished with status, screenshots, Iterate and Revert, the Repos row). In the access table, "All three tabs" becomes "All four tabs". In "What offline hides, and why", add Pipeline to the list of absent surfaces.
+      5. `style.css`, the comment that heads the "Persistent bottom tab bar" block: the bar holds Pipeline, Stream, Understanding and Structure, so drop "· Runs" from it.
+    - Acceptance criteria:
+      - The changelog modal's newest entry shows one Added bullet that names the Pipeline view, and the same four Fixed bullets as before.
+      - `CLAUDE.md` no longer says that the banner opens the assistant on Runs, and its `pipelineView.js` line covers Running, Ready, Finished and Repos.
+      - The README's table of contents link still jumps to the renamed section.
+      - The diff holds one changed string in `changelog.js`, one changed comment in `style.css`, and Markdown. No selector, rule or script line changes.
+    - Tests: `changelog.test.js` and `genSrcManifest.test.js` must still pass. Add no test.
+    - Out of scope: the Understanding code book's chapters, `project.md`, and any change to how the Pipeline view works.
+  - File: `toDoList_main/src/changelog.js`, `CLAUDE.md`, `README.md`, `toDoList_main/src/style.css`
+  <!-- id: c837ae39-f1d7-4c34-aa64-d4db4182c79f -->
