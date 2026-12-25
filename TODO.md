@@ -946,7 +946,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 1100x800 → /
   <!-- id: a9738443-3363-40c2-be14-379e5f424375 -->
 
-- [ ] **[MEDIUM]** Move the four view tabs from the top bar into a dock on the footer line on desktop
+- [x] **[MEDIUM]** Move the four view tabs from the top bar into a dock on the footer line on desktop — Completed: 2026-12-25
   - Type: feature
   - Description: On desktop the four view pills (`#viewSwitcher`: `#viewPillPipeline`, `#viewPillProjects`, `#viewPillUnderstanding`, `#viewPillStructure`) sit in the top bar, while the phone has the same four destinations in a bar along the bottom (`#mobileTabBar`). Move the desktop pills down into the footer line (`#footBar`), centered between the version label and the open / done counts, so the top bar is left with the project pill on the left and its controls on the right, and both devices switch views from the bottom edge. Every view stays one click away. The phone is untouched.
     - Behavior:

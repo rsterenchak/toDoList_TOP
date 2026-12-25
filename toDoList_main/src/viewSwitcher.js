@@ -3,15 +3,14 @@
 // time (tabindex 0) while the others are tabindex -1; ArrowLeft / ArrowRight
 // move focus among them and hand the roving 0 to the newly-focused pill.
 // Movement does not wrap: ArrowRight on the last pill and ArrowLeft on the first
-// are left alone, so the key bubbles to the #navBar handler in main.js, which
-// carries on along the top bar. The active pill's tabindex is kept in sync by
+// are left alone, so the key bubbles to footBarArrowNav on #footBar, which walks
+// between the pills and the version label at the footer's left end. The active pill's tabindex is kept in sync by
 // applyActiveView in main.js; this module just owns the arrow-key walk between
 // them.
 //
-// Between pills this takes priority over the header-wide nav ArrowLeft/Right
-// walk: the handler stopPropagation()s so neither the document-level cross-pane
-// handler (which would yank focus into the task pane in Projects view) nor any
-// ancestor listener also fires. Enter/Space activation is left to native <button>
+// Both handlers stopPropagation() the keys they take, so the document-level
+// cross-pane and todo-row handlers (which would yank focus into the task pane in
+// Projects view) never also fire. Enter/Space activation is left to native <button>
 // behaviour, so the click handlers in main.js keep switching views on those keys.
 //
 // The factory closes over the `viewSwitcherPills` array (the four pill
@@ -23,7 +22,7 @@
 
 import { isAnyModalOrPopoverOpen } from './modals.js';
 
-export function createViewSwitcher({ viewSwitcherPills }) {
+export function createViewSwitcher({ viewSwitcherPills, footVersion }) {
     function focusViewPillAt(index) {
         const pill = viewSwitcherPills[index];
         if (!pill) return;
@@ -39,13 +38,32 @@ export function createViewSwitcher({ viewSwitcherPills }) {
         const idx = viewSwitcherPills.indexOf(e.target);
         if (idx === -1) return;
         const nextIdx = e.key === 'ArrowRight' ? idx + 1 : idx - 1;
-        // Past either end the key belongs to the #navBar handler.
+        // Past either end the key belongs to footBarArrowNav.
         if (!viewSwitcherPills[nextIdx]) return;
         e.preventDefault();
         e.stopPropagation();
         focusViewPillAt(nextIdx);
     }
-    return { focusViewPillAt, viewSwitcherArrowNav };
+    // The rest of the footer line. A Left or Right key only gets here from a pill
+    // at the end it is leaving by: Left goes on to the version label, and Right
+    // from the label comes back to the active pill. There is nothing to the right
+    // of the last pill and nothing below any of them, so those keys do nothing.
+    function footBarArrowNav(e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowDown') return;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        if (isAnyModalOrPopoverOpen()) return;
+        const onPill = viewSwitcherPills.includes(e.target);
+        const intoPills = e.target === footVersion && e.key === 'ArrowRight';
+        if (!onPill && !intoPills) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (intoPills) {
+            focusViewPillAt(viewSwitcherPills.findIndex(function(p) { return p.classList.contains('active'); }));
+        } else if (e.key === 'ArrowLeft') {
+            footVersion.focus();
+        }
+    }
+    return { focusViewPillAt, viewSwitcherArrowNav, footBarArrowNav };
 }
 
 // Appends the count and the dot to `tab`, after its label, and keeps its accessible

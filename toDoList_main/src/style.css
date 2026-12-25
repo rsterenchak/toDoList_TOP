@@ -50,7 +50,7 @@
 
   --sidebar-w:     200px;
   --nav-h:         44px;
-  --foot-h:        36px;
+  --foot-h:        48px;
   --row-h:         48px;
   --item-h:        44px;
   --touch:         44px;
@@ -275,10 +275,10 @@ body {
 #outerContainer {
   display: grid;
   /* Four tracks: header, the optional now-playing strip (collapses to 0 when
-     hidden), the main pane, and the footer. The STREAM / STRUCTURE view tabs
-     ride inside the header row (#navBar) now, so there is no separate view
-     sub-band track. Children are placed by explicit grid-row so a collapsed
-     track never reshuffles the others. */
+     hidden), the main pane, and the footer. The view tabs ride inside the
+     footer row (#footBar), so there is no separate view sub-band track.
+     Children are placed by explicit grid-row so a collapsed track never
+     reshuffles the others. */
   grid-template-rows: var(--nav-h) auto 1fr var(--foot-h);
   height: calc(100dvh - 32px);
   border: 0.5px solid var(--border-mid);
@@ -463,17 +463,22 @@ body {
   transform: translate(-50%, -50%) rotate(0deg);
 }
 
-/* FOOTER */
+/* FOOTER — version label, view tabs, open/done counts. The two outer tracks are
+   always equal, so the tabs stay centered on the bar whatever the counts say. */
 #footBar {
   grid-row: 4;
   background: var(--bg-elevated);
   border-top: 0.5px solid var(--border-dim);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  column-gap: 12px;
   padding: 0 16px;
 }
 
 #footVersion {
+  justify-self: start;
+  white-space: nowrap;
   font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 10px;
   letter-spacing: 0.12em;
@@ -520,8 +525,12 @@ body {
   box-shadow: 0 0 0 2px var(--accent-dim);
 }
 
+/* The counts give way, never the tabs. */
 #footCounts {
-  margin-left: auto;
+  justify-self: end;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -5464,19 +5473,14 @@ button.claudeAttachChipLabel { cursor: pointer; }
 }
 
 /* ── TOP-LEVEL VIEW SWITCHER ──
-   Pill bar that swaps the main panel between the Today dashboard and
-   the project view. Lives inside #navBar (anchored right of the
-   hamburger) and pushes the rest of the nav's icon cluster to the
-   far right via margin-right:auto. The pills are large (16px font)
-   so iOS Safari does not auto-zoom on tap. The active pill takes the
-   accent. */
+   Pill bar that swaps the main panel between the top-level views.
+   Desktop only, centered in the footer line (see #footBar). The active
+   pill takes the accent. */
 #viewSwitcher {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 6px;
-  margin-right: auto;
-  min-width: 0;
 }
 
 .viewPill {
@@ -5494,6 +5498,8 @@ button.claudeAttachChipLabel { cursor: pointer; }
   cursor: pointer;
   transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
+
+#footBar #viewSwitcher .viewPill { min-height: 32px; }
 
 .viewPill:hover {
   color: var(--text-primary);
@@ -19024,9 +19030,7 @@ body.row-dragging * { cursor: grabbing !important; }
 
 /* SCROLLBARS — global Void styling. An ultra-thin neutral gray thumb on
    an invisible track covers every scrollable surface (page, sidebar,
-   todo lists, modals, popovers) via *. The more specific #viewSwitcher
-   rule below the breakpoint still hides its bar via display:none /
-   scrollbar-width:none. */
+   todo lists, modals, popovers) via *. */
 * {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--border-bright) 70%, var(--text-muted)) transparent;
@@ -19727,10 +19731,8 @@ body.row-dragging * { cursor: grabbing !important; }
   }
 
   /* The view-switch pill cluster duplicates the destinations offered
-     by the persistent bottom tab bar (Projects · Agent) and
-     would otherwise clip into the iOS status bar / Dynamic Island on
-     the collapsed mobile nav. Hide it entirely on mobile — the bottom
-     tab bar is the sole navigator at this breakpoint. */
+     by the persistent bottom tab bar, the sole navigator at this
+     breakpoint. */
   #viewSwitcher {
     display: none;
   }
@@ -20636,25 +20638,6 @@ body.row-dragging * { cursor: grabbing !important; }
      control, so exactly one filter control is visible per breakpoint. */
   .taskCyclePill        { display: inline-flex; flex: 0 0 auto; }
   .taskFilterSegmented  { display: none; }
-
-  /* Narrower viewports (<600px) tighten the pill letter-spacing and
-     nav gaps so the four 36px nav buttons still fit alongside three
-     pills without the right-side icon cluster getting pushed
-     off-screen. The pills themselves keep the compact base size; if a
-     viewport is still too cramped, the pill cluster scrolls
-     horizontally as a fallback rather than wrapping. */
-  @media (max-width: 600px) {
-    .viewPill { letter-spacing: 0.08em; padding: 4px 10px; }
-    #viewSwitcher {
-      gap: 4px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    #viewSwitcher::-webkit-scrollbar { display: none; }
-    #navBar { padding: 0 8px; gap: 6px; }
-  }
 
   /* ── Empty-state ghost spacer ──
      Flex-anchored slab below the Projects content list. Reuses the
@@ -21731,10 +21714,8 @@ body.row-dragging * { cursor: grabbing !important; }
        rides in the header. */
     margin: 0;
     /* No background, border, or radius: the desktop project block is the
-       header's title, bare text on the header background — not a pill
-       competing with the STREAM / STRUCTURE pills beside it. The padding is
-       retained; it still governs the block's spacing from the header edge and
-       from the pill group. */
+       header's title, bare text on the header background. The padding is
+       retained; it still governs the block's spacing from the header edge. */
     padding: 4px 10px 4px 12px;
     cursor: pointer;
   }
@@ -22278,11 +22259,9 @@ body.row-dragging * { cursor: grabbing !important; }
    DESKTOP HEADER CONSOLIDATION ≥ 1024px
    ──────────────────────────────────────────
    A single row of header chrome: the top header (#navBar) carries, left to
-   right, the workspace pill, the open/done counts inline beside it, the
-   STREAM / STRUCTURE view tabs (rendered as bordered pills via the base
-   .viewPill treatment — a thin purple outline with a filled accent tint on
-   the active tab), and the pomodoro / music / settings chip cluster pushed to
-   the far RIGHT by the pomodoro chip's margin-left:auto.
+   right, the workspace pill, the open/done counts inline beside it, and the
+   timer / Menu controls pushed to the far RIGHT by a margin-left:auto on the
+   first of them. The view tabs are in the footer line (see #footBar).
    The SORT BY DUE / EXPAND ALL overlay drops down to share the status-filter
    pill row inside the task pane. Mobile UX is untouched: the view tabs are
    display:none below 1024px (the bottom tab bar is the sole navigator) and the
@@ -22291,10 +22270,10 @@ body.row-dragging * { cursor: grabbing !important; }
 @media (min-width: 1024px) {
   /* ── Header height ──
      The top header now carries a two-line project block (the PROJECT n OF m
-     eyebrow above the name) alongside the view pills and the action icons, so
-     the nav row is given a little extra height over its 44px mobile value. The
-     block, pills, and icons stay vertically centred within it via #navBar's
-     align-items:center, giving the block breathing room above and below rather
+     eyebrow above the name) alongside the action icons, so the nav row is
+     given a little extra height over its 44px mobile value. The block and the
+     icons stay vertically centred within it via #navBar's align-items:center,
+     giving the block breathing room above and below rather
      than sitting flush against the header's top and bottom edges. */
   :root {
     --nav-h: 52px;
@@ -22303,27 +22282,6 @@ body.row-dragging * { cursor: grabbing !important; }
   /* Hold the header to the shell's width: without this a full row widens it and
      pushes the menu button off screen instead of shrinking the project name. */
   #navBar { min-width: 0; }
-
-  /* ── View tabs, seated in the top header row ──
-     The tablist sits between the workspace pill and the right-hand controls. Its
-     base margin-right:auto is cleared here so it hugs the pill on the left; the
-     right-hand controls stay right-anchored via the margin-left:auto on the
-     first of them (the timer or the Menu button), so there is a single auto
-     margin (not two competing ones) shaping the row. A fixed margin-left opens a gap between the project
-     block and the pill group so the pills do not crowd the project name — a
-     fixed value, never `auto`, so it doesn't split the row's free space. */
-  #navBar #viewSwitcher {
-    margin-right: 0;
-    margin-left: 12px;
-    gap: 4px;
-    /* In a tight row the project name gives way, never the pills. */
-    flex-shrink: 0;
-  }
-
-  /* The STREAM / STRUCTURE tabs keep the base bordered-pill treatment (a thin
-     purple outline, rounded corners, and a filled accent tint on the active
-     tab) — no per-navBar override is added here, so the pills read as pills
-     rather than as flat underlined text beside the bordered project block. */
 
   /* ── Filter+sort band background, cleared to the page bg ──
      The status-filter row (#taskFilterBar, which also hosts the Sort dropdown
@@ -22399,8 +22357,8 @@ body.row-dragging * { cursor: grabbing !important; }
 
   /* The chip cluster (pomodoro / music / settings) stays anchored at the right
      edge via the pre-existing `margin-left: auto` on the leftmost chip — it
-     absorbs the nav slack whether or not a project pill + counts + view tabs
-     sit on the left, so no extra spacer is needed. */
+     absorbs the nav slack whether or not a project pill + counts sit on the
+     left, so no extra spacer is needed. */
 
   /* Stats container — hidden at desktop. The open/done counts are now carried
      by the in-pill "open/total" badge (.mobileProjCountBadge), so the separate
@@ -22428,8 +22386,8 @@ body.row-dragging * { cursor: grabbing !important; }
   }
 
   /* ── Vertical rhythm below the desktop header row ──
-     The top header (#navBar) now carries the view tabs inline; below it the
-     task-pane chrome needs breathing room so the sections read as distinct
+     Below the top header (#navBar) the task-pane chrome needs breathing room
+     so the sections read as distinct
      (per header-option-b.svg). The gaps are applied as padding-top on the
      RECEIVING containers so the giving rows keep their own box untouched and
      margin-collapse can't bite.
@@ -24434,20 +24392,6 @@ body.claudeUnavailable #assistantToggle:hover {
   /* The top bar's Menu opens the assistant. */
   #pipelineAssistantBtn { display: none; }
 }
-/* Draw the top bar in a little beside a running pomodoro countdown, so an ordinary
-   project name stays whole. */
-@media (min-width: 1024px) and (max-width: 1199px) {
-  #navBar { gap: 6px; }
-  #navBar #viewSwitcher { margin-left: 4px; }
-}
-/* Four pills beside a running countdown would leave the project name a letter or
-   two here, so they close up. */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  #navBar .viewPill {
-    padding: 4px 7px;
-    letter-spacing: 0.04em;
-  }
-}
 
 .musicVizBars {
   display: inline-flex;
@@ -25854,6 +25798,12 @@ body.claudeUnavailable #assistantToggle:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .undoToastBar { animation: none; }
+}
+/* Clear of the view tabs: the page around the desktop shell (up to 28px), the
+   footer line, then 8px. */
+@media (min-width: 1024px) {
+  #undoToast,
+  .agentViewToast { bottom: calc(36px + var(--foot-h)); }
 }
 /* Read by screen readers, never seen. */
 #undoToast .undoToastSpoken {

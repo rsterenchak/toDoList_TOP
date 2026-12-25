@@ -14,8 +14,8 @@ function read(relative) {
 // Tab order is unchanged — these arrow handlers are additive so keyboard
 // users can flow between regions without reaching for the mouse:
 //   • ArrowUp from the top project row jumps to sidebarToggle.
-//   • ArrowLeft / ArrowRight cycle across the five header controls
-//     (hamburger, PROJECTS pill, pomodoro, music, settings).
+//   • ArrowLeft / ArrowRight cycle across the header controls
+//     (hamburger, pomodoro, music, focus mode, spend, assistant, Menu).
 //   • ArrowDown from projButton lands on the footer version button.
 describe('header / footer arrow-key navigation', () => {
     const main = read('main.js');
@@ -105,15 +105,13 @@ describe('header / footer arrow-key navigation', () => {
         expect(body).toMatch(/['"]ArrowRight['"]/);
     });
 
-    it('nav handler walks all five header controls in on-screen order', () => {
+    it('nav handler walks the header controls in on-screen order, without the view pills', () => {
         const body = extractNavKeydown();
-        // Order must mirror the visual layout: hamburger, the PROJECTS
-        // view-switcher pill, pomodoro, music, settings. A different order
-        // would make ArrowRight land on the wrong neighbor relative to
-        // where focus appears on screen.
-        const seq = body.match(/sidebarToggle[\s\S]*?viewPillProjects[\s\S]*?pomodoroToggle[\s\S]*?musicToggle[\s\S]*?settingsToggle/);
-        expect(seq).toBeTruthy();
-        expect(body).toMatch(/\[sidebarToggle, viewPillProjects, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle\]/);
+        // Order must mirror the visual layout. A different order would make
+        // ArrowRight land on the wrong neighbor relative to where focus
+        // appears on screen. The view pills are in the footer line.
+        expect(body).not.toMatch(/viewPill|viewSwitcher/);
+        expect(body).toMatch(/\[sidebarToggle, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle\]/);
         expect(body).not.toMatch(/pipelineChip/);
     });
 

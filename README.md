@@ -48,7 +48,7 @@ The sign-in gate has two doors, and which one you take decides how much of the a
 
 ## The four tabs
 
-The app opens on Pipeline (offline, or before there is a project, it opens on Stream), and a reload comes back to the view you were on.
+The tabs sit along the bottom edge: centered in the footer line on desktop, in the tab bar on phones. The app opens on Pipeline (offline, or before there is a project, it opens on Stream), and a reload comes back to the view you were on.
 
 ### Pipeline — what is ready, running and finished
 
@@ -115,7 +115,7 @@ Every project can be linked to a GitHub repo that has been onboarded with [`clau
 - **Revert** — a full-auto in-app rollback that opens and merges a revert PR for the rare change iterate can't cure.
 - The **TODO.md viewer** shows the linked backlog as a checklist and can run, revert or redeploy entries directly.
 
-**Focus tools, because it's still a task manager.** A Pomodoro timer (Focus / Short / Long, inline-editable, survives reloads, audio and notification alerts), a desktop **focus mode**, focus-music stations with a visualizer, and a ghost companion that wanders the footer, studies alongside the timer and will talk back when asked. On desktop the timer, music and focus mode open from **Tools** in the top bar's **Menu**, along with API spend and the assistant; a running timer also counts down in the bar.
+**Focus tools, because it's still a task manager.** A Pomodoro timer (Focus / Short / Long, inline-editable, survives reloads, audio and notification alerts), a desktop **focus mode**, focus-music stations with a visualizer, and a ghost companion that wanders just above the footer, studies alongside the timer and will talk back when asked. On desktop the timer, music and focus mode open from **Tools** in the top bar's **Menu**, along with API spend and the assistant; a running timer also counts down in the bar.
 
 ---
 

@@ -6,17 +6,17 @@
 // swipe-to-navigate) and the single updateMobileProjHeader writer that
 // drives the counts all survive the move. Idempotent: a no-op when the
 // nodes already sit in the container matching the current breakpoint, so it
-// is safe to call on every resize. The view tabs (#viewSwitcher) have a
-// permanent home in #navBar; the pill + counts are inserted just before them
-// at desktop, so the header reads pill → counts → view tabs → chip cluster.
+// is safe to call on every resize. At desktop they go in just before the timer
+// button (#pomodoroToggle), the first of the header's right-hand controls, which
+// never leaves #navBar, so the header reads pill → counts → timer → Menu.
 //
 // Behaviour-preserving: the closed-over DOM nodes it reads (the two nodes that
 // shuttle plus the containers/anchors they move between, including the
-// #viewSwitcher insertion anchor) arrive as factory deps.
+// #pomodoroToggle insertion anchor) arrive as factory deps.
 export function createDesktopHeaderPlacement({
     nav,
     main2,
-    viewSwitcher,
+    pomodoroToggle,
     mobileProjHeader,
     mobileProjStats,
     mobileProjMain,
@@ -26,13 +26,13 @@ export function createDesktopHeaderPlacement({
         const desktop = window.innerWidth >= 1024;
         if (desktop) {
             if (mobileProjHeader.parentNode !== nav) {
-                nav.insertBefore(mobileProjHeader, viewSwitcher);
+                nav.insertBefore(mobileProjHeader, pomodoroToggle);
             }
-            // Counts sit inline to the right of the pill, ahead of the view
-            // tabs — lifted out of the pill so they read as header text
+            // Counts sit inline to the right of the pill, ahead of the header's
+            // right-hand controls — lifted out of the pill so they read as header text
             // rather than part of the clickable drawer trigger.
             if (mobileProjStats.parentNode !== nav) {
-                nav.insertBefore(mobileProjStats, viewSwitcher);
+                nav.insertBefore(mobileProjStats, pomodoroToggle);
             }
         } else {
             if (mobileProjHeader.parentNode !== main2) {

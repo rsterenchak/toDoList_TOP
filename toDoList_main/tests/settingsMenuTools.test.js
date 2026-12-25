@@ -189,9 +189,9 @@ describe('what each item opens', () => {
 });
 
 describe('the bar around it', () => {
-    it('ArrowRight goes from the last view pill to Menu, by way of the timer when it shows', () => {
-        $('viewPillStructure').focus();
-        press('ArrowRight');
+    it('the arrows walk between Menu and the timer when it shows, and stay on Menu when it does not', () => {
+        $('settingsToggle').focus();
+        press('ArrowLeft');
         expect(document.activeElement.id).toBe('settingsToggle');
 
         setHidden('pomodoroToggle', false);
@@ -201,13 +201,13 @@ describe('the bar around it', () => {
         expect(document.activeElement.id).toBe('settingsToggle');
     });
 
-    it('ArrowLeft on the first pill stays put rather than falling through to the pane handler', () => {
+    it('ArrowLeft with nothing showing to the left stays put rather than falling through to the pane handler', () => {
         const reached = vi.fn();
         document.addEventListener('keydown', reached);
-        $('viewPillPipeline').focus();
+        $('settingsToggle').focus();
         press('ArrowLeft');
         document.removeEventListener('keydown', reached);
-        expect(document.activeElement.id).toBe('viewPillPipeline');
+        expect(document.activeElement.id).toBe('settingsToggle');
         expect(reached).not.toHaveBeenCalled();
     });
 });

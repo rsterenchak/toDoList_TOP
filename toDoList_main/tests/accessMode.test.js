@@ -230,7 +230,7 @@ describe('signed-in boot is unchanged', () => {
         expect(document.getElementById('pipelineView').parentNode.id).toBe('mainBar');
         expect(document.getElementById('viewPillStructure')).not.toBeNull();
         expect(document.getElementById('pipelineAssistantBtn')).not.toBeNull();
-        expect(document.getElementById('viewSwitcher').nextElementSibling.id).toBe('pomodoroToggle');
+        expect(document.getElementById('viewSwitcher').nextElementSibling.id).toBe('footCounts');
     });
 });
 

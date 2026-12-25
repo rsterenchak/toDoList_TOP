@@ -99,7 +99,7 @@ describe('the ready count on the Pipeline tab', () => {
         expect(barCount()).toBe('2');
         expect($('pipelineBar')).toBeNull();
         expect(document.querySelector('.pipelineChip')).toBeNull();
-        expect($('viewSwitcher').nextElementSibling.id).toBe('pomodoroToggle');
+        expect($('navBar').querySelector('.viewPill')).toBeNull();
     });
 
     it.each(['Pipeline', 'Understanding', 'Structure'])('follows an inject and a project switch made from %s', async (name) => {
@@ -185,17 +185,13 @@ describe('top bar arrow keys', () => {
         return seen;
     }
 
-    it('ArrowRight carries on from the last view pill to the settings button', () => {
-        const stops = ['viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure', ...BUTTONS];
-        expect(walk('viewPillPipeline', 'ArrowRight', stops.length)).toEqual(stops);
+    it('ArrowRight walks from the sidebar button to the settings button', () => {
+        expect(walk('sidebarToggle', 'ArrowRight', BUTTONS.length)).toEqual(BUTTONS);
     });
 
-    it("ArrowLeft walks back into the active view's pill and out to the sidebar button", () => {
+    it('ArrowLeft walks back out to the sidebar button, with no view pill on the way', () => {
         $('viewPillStructure').click();
-        const stops = [
-            ...BUTTONS.slice(0, -1).reverse(),
-            'viewPillStructure', 'viewPillUnderstanding', 'viewPillProjects', 'viewPillPipeline', 'sidebarToggle',
-        ];
+        const stops = [...BUTTONS.slice(0, -1).reverse(), 'sidebarToggle'];
         expect(walk('settingsToggle', 'ArrowLeft', stops.length)).toEqual(stops);
     });
 
@@ -208,7 +204,7 @@ describe('top bar arrow keys', () => {
                 ['ArrowLeft', 'ArrowRight'].forEach((key) => {
                     $(id).focus();
                     press(key);
-                    expect($('navBar').contains(document.activeElement)).toBe(true);
+                    expect($('footBar').contains(document.activeElement)).toBe(true);
                 });
             });
         } finally {

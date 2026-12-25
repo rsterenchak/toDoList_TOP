@@ -1,11 +1,11 @@
-// Desktop-only ghost companion. Lives in the bottom strip of the viewport,
-// drifts between idle and walking on a slow random timer, and cheers when
-// the host app calls `cheer()` on a todo completion. The companion holds no
-// app state and has no side effects beyond its own DOM elements. When
-// disabled (or on non-qualifying viewports) they are never created, so no
-// timers or paint work are incurred. The ghost sprite itself is declared in
-// style.css (background-image on .companion) so this module stays
-// asset-import-free and testable.
+// Desktop-only ghost companion. Lives in the bottom strip of the viewport, just
+// above the view tabs in the footer line, drifts between idle and walking on a
+// slow random timer, and cheers when the host app calls `cheer()` on a todo
+// completion. The companion holds no app state and has no side effects beyond
+// its own DOM elements. When disabled (or on non-qualifying viewports) they are
+// never created, so no timers or paint work are incurred. The ghost sprite
+// itself is declared in style.css (background-image on .companion) so this
+// module stays asset-import-free and testable.
 //
 // The sprite is also a tap target: hovering freezes the wander loop in place
 // and clicking emits an "activate" event. That activation is the ghost's only
@@ -374,11 +374,21 @@ export function createCompanion(doc) {
         setTalkOpen: setTalkOpen,
     };
 
+    // The lowest the sprite may wander: its pointer box covers whatever it is
+    // over, so it stops above the view tabs rather than on them. Near the bottom
+    // of the viewport when the tabs aren't laid out.
+    function wanderFloor(vh) {
+        const tabs = doc.getElementById('viewSwitcher');
+        const tabsTop = tabs ? tabs.getBoundingClientRect().top : 0;
+        const floor = vh - 48;
+        return tabsTop > 0 ? Math.min(floor, tabsTop - SPRITE_H - HIT_PAD) : floor;
+    }
+
     function placeInitial() {
         const vw = window.innerWidth  || 1024;
         const vh = window.innerHeight || 768;
         curX = Math.round(vw * 0.5);
-        curY = vh - 96;
+        curY = Math.min(vh - 96, wanderFloor(vh));
         applyTransform();
     }
 
@@ -397,8 +407,8 @@ export function createCompanion(doc) {
         const vw = window.innerWidth  || 1024;
         const vh = window.innerHeight || 768;
         const MARGIN_X = 40;
-        const STRIP_TOP = Math.max(0, vh - 160);
-        const STRIP_BOT = Math.max(STRIP_TOP + 32, vh - 48);
+        const STRIP_BOT = Math.max(32, wanderFloor(vh));
+        const STRIP_TOP = Math.max(0, Math.min(vh - 160, STRIP_BOT - 32));
         // Short hops from the current X — up to ~30% of the viewport width
         // in either direction — so the ghost meanders back and forth rather
         // than crossing the screen in one straight shot. Clamped to the

@@ -304,22 +304,21 @@ describe('filter-bar arrow-key wiring in main.js', () => {
         expect(body).toMatch(/stopPropagation\(\s*\)/);
     });
 
-    it('the pill drop-in (ArrowDown) tries the filter bar before falling into the list', () => {
+    it('the pill drop-in (ArrowUp) tries the filter bar before falling into the list', () => {
         const body = extractFn('function dropFocusIntoMainView', viewFocusNav);
-        // The filter bar is the first stop below a view pill; the list is the
-        // fallback. Ordering the OR this way makes the bar the first landing
-        // and the list the second ArrowDown target.
+        // The filter bar is the pane's first stop; the list is the fallback for
+        // the views that hide the bar.
         expect(body).toMatch(
             /firstFocusableInTaskFilterBar\(\s*\)\s*\|\|\s*firstFocusableInActiveMainView\(\s*\)/
         );
     });
 
-    it('the placeholder ArrowUp escape tries the filter bar before the view pill', () => {
+    it('the placeholder ArrowUp escape tries the filter bar before the top bar', () => {
         // Grep the whole file: the escape branch resolves its target as the
-        // filter-bar control OR the active view pill, so ArrowUp from the top
+        // filter-bar control OR the top bar's first control, so ArrowUp from the top
         // of the list stops on the bar first.
         expect(main).toMatch(
-            /firstFocusableInTaskFilterBar\(\s*\)\s*\|\|[\s\S]{0,120}#viewSwitcher \.viewPill\.active/
+            /firstFocusableInTaskFilterBar\(\s*\)\s*\|\|\s*firstFocusableInTopBar\(\s*\)/
         );
     });
 
@@ -337,11 +336,11 @@ describe('filter-bar arrow-key wiring in main.js', () => {
         expect(body).toMatch(/isAnyModalOrPopoverOpen\(\s*\)/);
     });
 
-    it('the filter-bar keydown handler escapes up to the view pill and drops into the list', () => {
+    it('the filter-bar keydown handler escapes up to the top bar and drops into the list', () => {
         const body = verticalHandler();
-        // ArrowUp → active view pill; ArrowDown → the same list-only target the
-        // pill drop-in uses, so the two-way chain stays symmetric.
-        expect(body).toMatch(/#viewSwitcher \.viewPill\.active/);
+        // ArrowUp → the top bar's first control; ArrowDown → the list.
+        expect(body).toMatch(/isUp\s*\?\s*firstFocusableInTopBar\(\s*\)/);
+        expect(body).not.toMatch(/viewPill/);
         expect(body).toMatch(/firstFocusableInActiveMainView\(\s*\)/);
         // Must only act when a real filter/sort control is focused.
         expect(body).toMatch(/taskCyclePill/);
