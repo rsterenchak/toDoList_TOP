@@ -6,8 +6,10 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-25',
+        added: [
+            'On wide desktops each linked repo in the Pipeline view shows how many of its entries are ready to run.',
+        ],
         changed: [
-            'On desktop the timer, music, focus mode, API spend and assistant buttons now live under Tools in a single top-bar Menu, with a running timer still counting down in the bar.',
             'On desktop the Pipeline, Stream, Understanding and Structure tabs moved from the top bar to the center of the footer line, so views switch from the bottom edge as they do on the phone.',
             'On desktop the Pipeline view now fills the window: Ready and Finished are full-height panels that scroll on their own, and Finished lists every run.',
             'On wide desktops the Pipeline view lists the linked repos as rows in a third full-height panel beside Ready and Finished, with Manage in its heading.',

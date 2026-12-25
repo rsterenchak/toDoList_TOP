@@ -6,6 +6,7 @@ import {
     clearActiveRedeploy, clearActiveRun, readActiveRedeploy, readActiveRun, writeActiveRedeploy, writeActiveRun,
     REDEPLOY_GIVE_UP_MS,
 } from '../src/runState.js';
+import { TODO_RUN_STATUS_EVENT } from '../src/inject.js';
 
 // The Pipeline view against stub deps: its Running strip, the rows it builds from the unrun entries,
 // its Finished section, its Repos row, what each button asks for, and when it repaints. pipelineViewWiring.test.js
@@ -102,6 +103,9 @@ beforeEach(() => {
         getTargets: () => targets,
         reloadTargets: async () => { targets = storedTargets; },
         projectsForTarget: (id) => Object.keys(routes).filter((name) => routes[name] === id),
+        countReady: () => 0,
+        hasMarkersForRepo: () => true,
+        refreshTargetMarkers: vi.fn(),
     };
     view = createPipelineView(deps);
     document.body.replaceChildren(view.el);
@@ -814,6 +818,160 @@ describe('the Repos row', () => {
         expect(css).toMatch(/\.pipelineRepoRow \{[^}]*flex-wrap: wrap;/);
         expect(css).toMatch(/\.pipelineRepoChip\[aria-current="true"\] \{[^}]*border-color: var\(--accent\);/);
         expect(css).toMatch(/\.pipelineRepoChip--running \.agentWorkingMarker,[^{]*\{\s*display: inline-block;/);
+    });
+});
+
+describe('the ready count on each repo row', () => {
+    let queries;
+    let ready;
+    let known;
+    const chips = () => Array.from(view.el.querySelectorAll('.pipelineRepoChip'));
+    const badge = (chip) => chip.querySelector('.pipelineRepoCount');
+    const badges = () => chips().map((c) => (badge(c).hidden ? null : badge(c).textContent));
+    const amber = () => chips().map((c) => badge(c).classList.contains('pipelineRepoCount--ready'));
+    const labels = () => chips().map((c) => c.getAttribute('aria-label'));
+    const asked = () => deps.refreshTargetMarkers.mock.calls.map(([t]) => t.repo);
+    const fire = (type) => document.dispatchEvent(new CustomEvent(type));
+
+    // `wide` is whether the 1280px query matches.
+    function mount(wide) {
+        queries = {};
+        vi.stubGlobal('matchMedia', (text) => {
+            queries[text] = queries[text] || {
+                matches: !text.includes('1280') || wide,
+                addEventListener: (_, fn) => { queries[text].change = fn; },
+            };
+            return queries[text];
+        });
+        view = createPipelineView(deps);
+        vi.unstubAllGlobals();
+        document.body.replaceChildren(view.el);
+    }
+
+    function resize(wide) {
+        const query = queries['(min-width: 1280px)'];
+        query.matches = wide;
+        query.change();
+    }
+
+    beforeEach(() => {
+        // The view the outer beforeEach built must not answer the same events.
+        documentListeners.mock.calls.forEach(([type, fn]) => document.removeEventListener(type, fn));
+        targets = [
+            { id: 't1', repo: 'me/one' }, { id: 't2', repo: 'me/two' },
+            { id: 't3', repo: 'me/three' }, { id: 't4', repo: 'me/off', enabled: false },
+        ];
+        storedTargets = targets;
+        routes = { Alpha: 't1', Beta: 't2', Off: 't4' };
+        ready = { Alpha: 2, Beta: 0 };
+        known = new Set(['me/one', 'me/two', 'me/three']);
+        deps.countReady = (name) => ready[name] || 0;
+        deps.hasMarkersForRepo = (repo) => known.has(repo);
+    });
+
+    it('says how many are ready, in amber above zero, and nothing with no project routed', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+        mount(true);
+        expect(badges()).toEqual(['2 ready', '0 ready', null]);
+        expect(amber()).toEqual([true, false, false]);
+        expect(chips()[0].lastElementChild).toBe(badge(chips()[0]));
+        expect(badge(chips()[0]).getAttribute('aria-hidden')).toBe('true');
+        runs = [run()];
+        queueListener();
+        expect(labels()).toEqual(['one, 2 ready, running', 'two, 0 ready', 'three']);
+    });
+
+    it('sums the projects that share a repo', () => {
+        routes = { Alpha: 't1', Beta: 't1' };
+        ready = { Alpha: 2, Beta: 3 };
+        mount(true);
+        expect(badges()).toEqual(['5 ready', null, null]);
+    });
+
+    it('shows no count until the repo\'s markers are known', () => {
+        known.delete('me/two');
+        mount(true);
+        expect(badges()).toEqual(['2 ready', null, null]);
+        expect(labels()[1]).toBe('two');
+        known.add('me/two');
+        fire(TODO_RUN_STATUS_EVENT);
+        expect(badges()).toEqual(['2 ready', '0 ready', null]);
+    });
+
+    it.each([
+        ['a filter pass', () => countListener()],
+        ['a queue change', () => queueListener()],
+        ['injectTargetsChanged', () => fire('injectTargetsChanged')],
+        ['injectTargetsLoaded', () => fire('injectTargetsLoaded')],
+        ['listLogicHydrated', () => fire('listLogicHydrated')],
+        ['a marker read landing', () => fire(TODO_RUN_STATUS_EVENT)],
+        ['listLogicRemoteChange', () => fire('listLogicRemoteChange')],
+    ])('repaints in place on %s, keeping focus on the row', (_, signal) => {
+        vi.useFakeTimers();
+        mount(true);
+        const chip = chips()[1];
+        chip.focus();
+        ready = { Alpha: 1, Beta: 4 };
+        signal();
+        expect(badges()).toEqual(['1 ready', '4 ready', null]);
+        expect(chips()[1]).toBe(chip);
+        expect(document.activeElement).toBe(chip);
+    });
+
+    it('reads each routed, enabled repo once on entering, and again on the next visit', () => {
+        active = false;
+        mount(true);
+        expect(asked()).toEqual([]);
+        active = true;
+        view.render();
+        expect(asked()).toEqual(['me/one', 'me/two']);
+        queueListener();
+        fire(TODO_RUN_STATUS_EVENT);
+        view.render();
+        expect(asked()).toHaveLength(2);
+        active = false;
+        view.render();
+        active = true;
+        view.render();
+        expect(asked()).toEqual(['me/one', 'me/two', 'me/one', 'me/two']);
+    });
+
+    it('reads a repo whose project only lands once the view is open', () => {
+        routes = {};
+        mount(true);
+        expect(asked()).toEqual([]);
+        routes = { Alpha: 't1' };
+        fire('listLogicHydrated');
+        expect(asked()).toEqual(['me/one']);
+    });
+
+    it('reads nothing and shows nothing below 1280px, and catches up when widened', () => {
+        mount(false);
+        queueListener();
+        fire('listLogicRemoteChange');
+        expect(asked()).toEqual([]);
+        expect(badges()).toEqual([null, null, null]);
+        expect(labels()).toEqual(['one', 'two', 'three']);
+        resize(true);
+        expect(asked()).toEqual(['me/one', 'me/two']);
+        expect(badges()).toEqual(['2 ready', '0 ready', null]);
+        resize(false);
+        expect(labels()).toEqual(['one', 'two', 'three']);
+    });
+
+    it('asks again when another device adds a row, and once more when the markers have aged', () => {
+        vi.useFakeTimers();
+        mount(true);
+        deps.refreshTargetMarkers.mockClear();
+        fire('listLogicRemoteChange');
+        expect(asked()).toEqual(['me/one', 'me/two']);
+        vi.advanceTimersByTime(MINUTE - 1);
+        expect(asked()).toHaveLength(2);
+        vi.advanceTimersByTime(1);
+        expect(asked()).toHaveLength(4);
+        vi.advanceTimersByTime(10 * MINUTE);
+        expect(asked()).toHaveLength(4);
     });
 });
 

@@ -5903,6 +5903,8 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   text-overflow: ellipsis;
 }
 .pipelineRepoChip .agentWorkingMarker { flex: 0 0 auto; }
+/* How many entries the repo has ready. Only the rows from 1280px have room for it. */
+.pipelineRepoCount { display: none; }
 /* No outline, or it would read as one more marked chip. */
 .pipelineManageBtn {
   color: var(--text-secondary);
@@ -24470,6 +24472,25 @@ body.claudeUnavailable #assistantToggle:hover {
     min-height: 44px;
     padding: 0 12px;
     background: var(--bg-row);
+  }
+  .pipelineRepoName { margin-right: 6px; }
+  .pipelineRepoChip .agentWorkingMarker { margin: 0 6px 0 0; }
+  .pipelineRepoCount:not([hidden]) {
+    display: block;
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    border: 0.5px solid transparent;
+    border-radius: 999px;
+  }
+  /* The Pipeline tab count's amber pill. */
+  .pipelineRepoCount--ready:not([hidden]) {
+    color: var(--text-primary);
+    background: color-mix(in srgb, #ffbd5e 16%, transparent);
+    border-color: #ffbd5e;
   }
   /* Inside the row, or the scrolling list would cut it off. */
   .pipelineRepoChip:focus-visible { outline-offset: -2px; }

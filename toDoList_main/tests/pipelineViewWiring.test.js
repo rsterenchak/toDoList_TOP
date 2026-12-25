@@ -278,6 +278,16 @@ describe('phone rules', () => {
         expect(wide).toMatch(/\.pipelineRepoChip \{\s*min-height: 44px;\s*padding: 0 12px;\s*background: var\(--bg-row\);/);
     });
 
+    it('shows a repo row\'s ready count from 1280px only, as an amber pill above zero', () => {
+        expect(css).toMatch(/\n\.pipelineRepoCount \{ display: none; \}/);
+        const shown = css.indexOf('  .pipelineRepoCount:not([hidden]) {');
+        const from = css.slice(css.lastIndexOf('@media', shown));
+        const wide = from.slice(0, from.indexOf('\n}'));
+        expect(wide).toMatch(/^@media \(min-width: 1280px\) \{/);
+        expect(wide).toMatch(/\.pipelineRepoCount:not\(\[hidden\]\) \{\s*display: block;[^}]*margin-left: auto;[^}]*color: var\(--text-secondary\);/);
+        expect(wide).toMatch(/\.pipelineRepoCount--ready:not\(\[hidden\]\) \{\s*color: var\(--text-primary\);\s*background: color-mix\(in srgb, #ffbd5e 16%, transparent\);\s*border-color: #ffbd5e;/);
+    });
+
     it('cuts a tab label that does not fit instead of wrapping it', () => {
         expect(css).toMatch(/\.mobileTabLabel\s*\{\s*max-width: 100%;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
     });
