@@ -5,10 +5,14 @@
 export const changelog = [
     {
         version: '1.1',
-        date: '2026-12-24',
+        date: '2026-12-25',
         added: [
-            'A Pipeline view, first in the view tabs and in the phone\'s bottom bar: what is running in any project, the entries ready to run with a Run button on each, the project\'s finished runs, and a row of your linked repos. On phones it replaces the Runs button, and the assistant opens from a button beside the finished runs.',
+            'Finished runs now show their pull request number, a link that opens the pull request, in the Pipeline view and the assistant\'s Runs tab.',
         ],
+    },
+    {
+        version: '1.1',
+        date: '2026-12-24',
         fixed: [
             'A task or project deleted right after being edited no longer reappears for a moment on a slow connection.',
             'On a foldable iPhone, the close buttons of the run deck, TODO.md, the projects drawer and dictation now stay clear of the clock and status icons, with a Corner spacing choice in Settings.',
