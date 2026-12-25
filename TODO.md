@@ -945,3 +945,38 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/settingsMenu.js`, `toDoList_main/src/pomodoro.js`, `toDoList_main/src/music.js`, `toDoList_main/src/coachmark.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/settingsDropdown.test.js`, `toDoList_main/tests/coachmarkTour.test.js`, `toDoList_main/tests/pomodoroInlineCountdown.test.js`, `toDoList_main/tests/headerFooterArrowKeyNav.test.js`, `CLAUDE.md`, `README.md`
   - Verify: 1300x900, 1100x800 → /
   <!-- id: a9738443-3363-40c2-be14-379e5f424375 -->
+
+- [ ] **[MEDIUM]** Move the four view tabs from the top bar into a dock on the footer line on desktop
+  - Type: feature
+  - Description: On desktop the four view pills (`#viewSwitcher`: `#viewPillPipeline`, `#viewPillProjects`, `#viewPillUnderstanding`, `#viewPillStructure`) sit in the top bar, while the phone has the same four destinations in a bar along the bottom (`#mobileTabBar`). Move the desktop pills down into the footer line (`#footBar`), centered between the version label and the open / done counts, so the top bar is left with the project pill on the left and its controls on the right, and both devices switch views from the bottom edge. Every view stays one click away. The phone is untouched.
+    - Behavior:
+      1. Placement. `main.js` appends `#viewSwitcher` into `#footBar` (`foot`), between `#footVersion` and `#footCounts`, instead of inserting it into `#navBar`. This is its one permanent home: below 1024px `#footBar` and `#viewSwitcher` are both already hidden and `#mobileTabBar` navigates. The version label stays hard left, the counts hard right, and the switcher is centered on the bar itself, not on the space left between them, so it does not move when the counts change width.
+      2. Size. Raise `--foot-h` from 36px to 48px (it is only used by the desktop page grid) so each pill has a hit height of at least 32px. The pills keep their look, their uppercase labels, their active state and their markers (the Stream dot, the no-repo markers, and the Pipeline count and dot if they are present). The footer keeps its background and top border.
+      3. What rides on `#viewSwitcher`, all of which must survive the move:
+         - Clicks go through `applyActiveView`, which finds the pills by id and sets `active`, `aria-pressed` and the roving `tabindex`; that keeps working wherever the pills live. The container keeps `role="tablist"` and its label.
+         - `createDesktopHeaderPlacement` (`desktopHeaderPlacement.js`) inserts the project pill and its counts into `#navBar` before `#viewSwitcher`. Give it a new anchor that is still in the bar, so the pill and counts stay at the left of the top bar and return to `#mainBar` below 1024px as today.
+         - `accessMode.js` hides `#viewPillUnderstanding` and `#viewPillStructure` by id in local mode, and `main.js` removes three pills when there is no account. Both keep working; with Stream alone the dock shows one pill, centered.
+         - `style.css` has rules scoped to the pills' old home: `#navBar #viewSwitcher`, the 1024 to 1279px rules that close the pills up beside a running countdown, and `#navBar { gap }` tweaks made for them. Remove the ones that only served the pills in the bar and move what the dock needs under `#footBar #viewSwitcher`.
+      4. Keyboard, mirrored for the new position:
+         - ArrowLeft / ArrowRight between the pills (`viewSwitcherArrowNav`) is unchanged. ArrowLeft on the first pill lands on `#footVersion`, and ArrowRight on `#footVersion` lands on the active pill. ArrowRight on the last pill does nothing.
+         - The top bar's own ArrowLeft / ArrowRight walk in `main.js` no longer includes the switcher.
+         - `dropFocusIntoMainView` (`viewFocusNav.js`) drops focus from the Pipeline and Stream pills into the view on ArrowDown, because the view was below them. The view is now above: make it ArrowUp, and ArrowDown on a pill does nothing.
+         - Two ArrowUp escapes land on the active pill today: the Stream's filter bar handler on `main2` in `main.js`, and the blank `#toDoInput` / empty-state input chain. From the top of the pane the bar above now holds the project pill and the menu, so send both to the top bar's first focusable control instead.
+      5. The floating ghost sits at the bottom right over the footer. The dock is centered, so the two must not overlap at 1024px wide and up; if they would, the dock keeps its place and the counts give way.
+      6. Docs, asked for explicitly here: `CLAUDE.md` and `README.md` wherever they place the view pills in the top bar, and the comments in `main.js` and `desktopHeaderPlacement.js` that describe the header's order.
+    - Acceptance criteria:
+      - At 1300x900 and 1100x800 the top bar holds the project pill and counts on the left and only its right-hand controls on the right; no view pill is in `#navBar`.
+      - The footer line is 48px tall and reads version label, the four pills centered, open / done counts. Nothing wraps or clips at 1024px wide.
+      - Clicking each pill switches to its view and marks it active, exactly as before; the active view survives a reload; a fresh launch still opens on Pipeline.
+      - Switching project from the project pill, and the pill's counts, work as before at desktop width, and the pill returns under the top bar below 1024px.
+      - Keyboard: Left and Right walk the four pills; Up from the Pipeline or Stream pill lands in that view; Left from the first pill reaches the version label and Right from there returns to the active pill; Up from the Stream's filter bar lands on the top bar.
+      - The ghost, the toasts and the changelog that opens from the version label all still show and work, and none covers a pill.
+      - In local mode the dock shows Stream alone.
+      - At 469x669 and 390x844 nothing changes: the bottom tab bar, the running banner and the header are as before.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: update `headerFooterArrowKeyNav.test.js`, `viewPillArrowKeyNav.test.js`, `viewSwitcherRovingArrowNav.test.js`, `taskFilterBarArrowKeyNav.test.js`, `desktopProjectPill.test.js`, `headerBorderedPills.test.js`, `mobileNavBarCollapse.test.js`, `subBandBackground.test.js` and any other test that expects `#viewSwitcher` inside `#navBar`; add cases for the switcher's parent being `#footBar`, its order between version and counts, the ArrowUp drop-in, and the header placement's new anchor at both breakpoints. Every other existing case must still pass.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did. Capture each of the four views at the two desktop sizes, and the Pipeline view at the two phone sizes to show they are unchanged.
+    - Out of scope: the phone's tab bar, the top bar's right-hand buttons, the Pipeline view's sections, and showing `#mobileTabBar` on desktop in place of the pills.
+  - File: `toDoList_main/src/main.js`, `toDoList_main/src/desktopHeaderPlacement.js`, `toDoList_main/src/viewFocusNav.js`, `toDoList_main/src/viewSwitcher.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/headerFooterArrowKeyNav.test.js`, `toDoList_main/tests/viewPillArrowKeyNav.test.js`, `toDoList_main/tests/viewSwitcherRovingArrowNav.test.js`, `toDoList_main/tests/taskFilterBarArrowKeyNav.test.js`, `toDoList_main/tests/desktopProjectPill.test.js`, `CLAUDE.md`, `README.md`
+  - Verify: 1300x900, 1100x800, 469x669, 390x844 → /
+  <!-- id: 422ae677-eb32-4056-afd3-8fa8aa35bc25 -->
