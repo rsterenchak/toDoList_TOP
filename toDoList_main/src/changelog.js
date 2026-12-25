@@ -7,7 +7,7 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-24',
         added: [
-            'The Pipeline view ends in a row of your linked repos: tap one to switch to its project without leaving the view, with a dot on any repo that has a run going.',
+            'A Pipeline view, first in the view tabs and in the phone\'s bottom bar: what is running in any project, the entries ready to run with a Run button on each, the project\'s finished runs, and a row of your linked repos. On phones it replaces the Runs button, and the assistant opens from a button beside the finished runs.',
         ],
         fixed: [
             'A task or project deleted right after being edited no longer reappears for a moment on a slow connection.',

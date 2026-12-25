@@ -765,7 +765,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 469x669, 390x844, 1300x900 → /, /?cornerGuard=show
   <!-- id: 003e854a-0055-402f-be46-98161571c22d -->
 
-- [ ] **[LOW]** Bring the changelog, CLAUDE.md and the README up to date with the Pipeline view
+- [x] **[LOW]** Bring the changelog, CLAUDE.md and the README up to date with the Pipeline view — Completed: 2026-12-25
   - Type: bug
   - Description: The five Pipeline view runs each added a changelog bullet, and the cap of five pruned the earlier ones, so the 2026-12-24 entry in `changelog.js` now announces only the Repos row and never says that the Pipeline view exists, that it lists running and finished runs, or that the phone's Runs button became the Pipeline tab. `CLAUDE.md`, the README and one stylesheet comment also still describe the app from before those runs. Fix the wording only: nothing about how the app behaves changes.
     - Behavior:
