@@ -25877,7 +25877,7 @@ body.claudeUnavailable #assistantToggle:hover {
 /* ══════════════════════════════════════════
    Persistent bottom tab bar (mobile only)
    ──────────────────────────────────────────
-   Pipeline · Stream · Understanding · Structure · Runs, pinned to the
+   Pipeline · Stream · Understanding · Structure, pinned to the
    bottom of the viewport at ≤1023px. Hidden on desktop. The bar shares
    --mobile-tab-h with the bottom sheet so the IDLE nub, PEEK strip, and
    swipe-zone all stack directly above the tabs without per-element

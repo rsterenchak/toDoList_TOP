@@ -14,7 +14,7 @@ Built and maintained solo. It's a daily-driver tool first and a sandbox for full
 ## Contents
 
 - [Signed in vs offline](#signed-in-vs-offline)
-- [The three tabs](#the-three-tabs)
+- [The four tabs](#the-four-tabs)
 - [The agent pipeline](#the-agent-pipeline)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
@@ -34,19 +34,26 @@ The sign-in gate has two doors, and which one you take decides how much of the a
 |---|---|---|
 | How you get in | Passwordless magic link to an e-mail on the allowlist — sign-up is restricted | **Use offline on this device**, the outlined button under the sign-in form |
 | Where your data lives | Supabase, with a localStorage cache; edits sync across devices in realtime | This browser's localStorage only — nothing leaves the device, nothing syncs |
-| What you see | All three tabs, the assistant, the agent pipeline, Models, the TODO.md viewer, the ghost | The **Stream** tab only: projects, tasks, filters and sort, Today and Calendar, plain quick capture, and the focus tools (Pomodoro, focus mode, music, the footer companion) |
+| What you see | All four tabs, the assistant, the agent pipeline, Models, the TODO.md viewer, the ghost | The **Stream** tab only: projects, tasks, filters and sort, Today and Calendar, plain quick capture, and the focus tools (Pomodoro, focus mode, music, the footer companion) |
 | Backup | The cloud is the copy | **Settings → Export to JSON**; a one-line reminder appears above the list after 7 days without an export |
 | Remembered? | Yes — the device boots signed in until you sign out | Yes — the device skips the gate and boots straight into offline mode |
 
 **Switching.** From offline, **Settings → Sign in** raises the gate again; when a session lands, the device flips to account mode, reloads, and the first signed-in boot migrates the offline projects and tasks up to Supabase (cloud wins on conflict). **Sign out** wipes that user's data from the device, keeps device preferences, and shows the gate — from there either door is open again. Exports made offline can be imported into a signed-in device and vice versa.
 
-**What offline hides, and why.** Everything that reads or writes through the Worker or a linked repo — Understanding, Structure, chat, Generate / Inject / Discuss on a task, the Runs and Models panels, repo setup, split-into-tasks capture — is absent, not merely greyed out: none of it mounts, and no request fires. Signed-in use of those surfaces is additionally admin-only on the Worker side; a signed-in account that isn't an admin sees them but gets *Your account isn't an admin* when it tries.
+**What offline hides, and why.** Everything that reads or writes through the Worker or a linked repo — Pipeline, Understanding, Structure, chat, Generate / Inject / Discuss on a task, the Runs and Models panels, repo setup, split-into-tasks capture — is absent, not merely greyed out: none of it mounts, and no request fires. Signed-in use of those surfaces is additionally admin-only on the Worker side; a signed-in account that isn't an admin sees them but gets *Your account isn't an admin* when it tries.
 
 **Two meanings of "offline".** This section is about running *without an account*. Separately, the installed app works *without a network* in either mode: the service worker precaches the shell, a signed-in device renders its cached snapshot and reconciles when it reconnects — see [PWA update contract](#pwa-update-contract).
 
 ---
 
-## The three tabs
+## The four tabs
+
+### Pipeline — what is ready, running and finished
+
+- **Running** — every run in flight across all projects, with how long each has been going and a link to its GitHub run; tap one from another project to switch to it.
+- **Ready** — the selected project's entries that have not run yet; **Run** opens the run deck with that entry on top.
+- **Finished** — the project's past runs with their status and screenshots; tap a shipped one to **Iterate** on it, or **Revert** it from its row. On phones the assistant opens from a button beside this heading.
+- **Repos** — a chip for each linked repo: tap one to switch to its project, with a dot on any repo that has a run going.
 
 ### Stream — tasks
 
