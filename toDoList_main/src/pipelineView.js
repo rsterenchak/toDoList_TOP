@@ -7,9 +7,11 @@
 // starts a run, so the deck keeps its countdown and its one-run-per-project lock.
 // The Finished section lists the assistant's Runs tab rows, built by its own row
 // builder, and repaints on the same signal as that tab. On a phone its heading also
-// holds the button that opens the assistant sheet. Whatever the view needs
+// holds the button that opens the assistant sheet. The Repos row at the end has a
+// chip for each linked repo that selects its project. Whatever the view needs
 // from the app arrives as deps (main.js wires them), so this module imports neither
-// main.js, toDoRow.js nor claudeSheet.js.
+// main.js, toDoRow.js, listLogic.js nor claudeSheet.js.
+import { countEnabledRepos, enabledTargets } from './pipelineBar.js';
 import { parseDeckCard, buildEntryChips, EMPTY_TEXT } from './runDeck.js';
 import { describeRun, formatElapsed, selectShownRuns } from './runBanner.js';
 import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
@@ -66,6 +68,9 @@ function rowKey(record) {
 //   openAssistant()      — open the assistant sheet on the tab it was last on
 //   isAssistantUnavailable() — true on a project with no routed repo
 //   showAssistantUnavailable(anchorEl)
+//   getTargets()         — the cached inject targets
+//   reloadTargets()      — read them again; resolves once the cache is fresh
+//   projectsForTarget(id) — names of the projects routed to a target, in sidebar order
 export function createPipelineView(deps) {
     const root = el('div');
     root.id = 'pipelineView';
@@ -80,6 +85,8 @@ export function createPipelineView(deps) {
     let runTimes = [];
     let paintedRuns = null;
     let ticker = null;
+    // The projects those rows belong to, which the Repos chips mark.
+    let runningProjects = [];
     // Runs that have had a queue row. This device's own record of a run can outlive
     // its row by a poll, and must not bring a settled run back as a backlog run.
     const queuedRuns = new Set();
@@ -91,6 +98,7 @@ export function createPipelineView(deps) {
         if (!record || queuedRuns.has(record.correlationId)) return null;
         if (shown.some(function(entry) { return entry.run.projectName === selected; })) return null;
         return {
+            project: selected,
             running: true,
             text: selected + ' · Run in progress',
             time: typeof record.dispatchedAt === 'number' ? formatElapsed(now - record.dispatchedAt) : '',
@@ -106,6 +114,7 @@ export function createPipelineView(deps) {
             const run = entry.run;
             queuedRuns.add(run.correlationId);
             return Object.assign(describeRun(entry, deps.resolveRunTitle(run), now), {
+                project: run.projectName,
                 url: run.runUrl,
                 switchTo: run.projectName === selected ? '' : run.projectName,
             });
@@ -165,6 +174,9 @@ export function createPipelineView(deps) {
         }
         rows.forEach(function(row, i) { runTimes[i].textContent = row.time; });
         syncTicker();
+        // The chips' dots follow the strip, so the two never disagree.
+        runningProjects = rows.map(function(row) { return row.project; });
+        renderRepos();
     }
 
     // ── ready ──
@@ -302,13 +314,70 @@ export function createPipelineView(deps) {
         if (project) deps.refreshShippedMarkers(project);
     }
 
+    // ── repos ──
+
+    const repos = el('section', 'pipelineRepos');
+    repos.setAttribute('aria-labelledby', 'pipelineReposTitle');
+    const reposHead = el('div', 'pipelineSectionHead');
+    const reposTitle = el('h2', 'pipelineSectionTitle');
+    reposTitle.id = 'pipelineReposTitle';
+    reposHead.append(reposTitle);
+    const reposRow = el('div', 'pipelineRepoRow');
+    const manageBtn = buildButton('pipelineBtn pipelineManageBtn', 'Manage', function() { deps.openInjectSettings(); });
+    manageBtn.setAttribute('aria-haspopup', 'dialog');
+    repos.append(reposHead, reposRow);
+
+    // The chips on screen as { id, name, chip }, and the targets they were built
+    // from.
+    let repoChips = [];
+    let paintedTargets = null;
+
+    // The projects are looked up on the tap, since a reorder repaints nothing here.
+    function openRepo(targetId) {
+        const projects = deps.projectsForTarget(targetId);
+        if (!projects.length) deps.openInjectSettings();
+        // On the current chip, stay with the selected project even when another one
+        // is routed to the same repo.
+        else if (!projects.includes(deps.getSelectedProjectName())) deps.switchProject(projects[0]);
+    }
+
+    function buildRepoChip(target) {
+        const name = String(target.repo || '').split('/').pop();
+        const chip = buildButton('pipelineBtn pipelineRepoChip', null, function() { openRepo(target.id); });
+        chip.title = target.repo || '';
+        chip.append(el('span', 'pipelineRepoName', name), el('span', 'agentWorkingMarker'));
+        return { id: target.id, name: name, chip: chip };
+    }
+
+    function renderRepos() {
+        const targets = enabledTargets(deps);
+        // The marks change on the chips in place, so a tapped chip keeps focus.
+        const next = JSON.stringify(targets.map(function(t) { return [t.id, t.repo]; }));
+        if (next !== paintedTargets) {
+            paintedTargets = next;
+            repoChips = targets.map(buildRepoChip);
+            reposTitle.textContent = 'Repos ' + countEnabledRepos(deps);
+            reposRow.replaceChildren(...repoChips.map(function(entry) { return entry.chip; }), manageBtn);
+        }
+        const selected = deps.getSelectedProjectName();
+        repoChips.forEach(function(entry) {
+            const projects = deps.projectsForTarget(entry.id);
+            const isRunning = projects.some(function(name) { return runningProjects.includes(name); });
+            entry.chip.classList.toggle('pipelineRepoChip--running', isRunning);
+            entry.chip.setAttribute('aria-label', entry.name + (isRunning ? ', running' : ''));
+            if (projects.includes(selected)) entry.chip.setAttribute('aria-current', 'true');
+            else entry.chip.removeAttribute('aria-current');
+        });
+    }
+
     const columns = el('div', 'pipelineColumns');
     columns.append(ready, finished);
     const column = el('div', 'pipelineViewColumn');
-    column.append(running, columns);
+    column.append(running, columns, repos);
     root.append(column);
 
-    // main.js also calls this on leaving the view, which stops the ticker.
+    // main.js also calls this on leaving the view, which stops the ticker. The Repos
+    // row repaints with the Running strip.
     function render() {
         renderRunning();
         renderReady();
@@ -332,7 +401,11 @@ export function createPipelineView(deps) {
     // On a cold start the rows can land before the projects they belong to do.
     document.addEventListener('listLogicHydrated', renderRunning);
     // Linking or unlinking a repo leaves the task list, and so the filter, alone.
-    document.addEventListener('injectTargetsChanged', renderForTargets);
+    // That event comes before the target cache is read again, so the chips wait for it.
+    document.addEventListener('injectTargetsChanged', function() {
+        renderForTargets();
+        deps.reloadTargets().then(renderRepos);
+    });
     // On a cold start the shipped entries can only be read once the targets are in.
     document.addEventListener('injectTargetsLoaded', renderForTargets);
     render();

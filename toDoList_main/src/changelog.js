@@ -6,8 +6,8 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-24',
-        changed: [
-            'On phones, the Pipeline tab replaces the Runs button: it shows a dot while anything is running, the running banner opens it, and the assistant opens from a button beside the finished runs.',
+        added: [
+            'The Pipeline view ends in a row of your linked repos: tap one to switch to its project without leaving the view, with a dot on any repo that has a run going.',
         ],
         fixed: [
             'A task or project deleted right after being edited no longer reappears for a moment on a slow connection.',
