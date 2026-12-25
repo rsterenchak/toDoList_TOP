@@ -807,3 +807,22 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/claudeSheet.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/runsTabOrdering.test.js`, `toDoList_main/tests/pipelineView.test.js`
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: 58507126-ce88-40e9-8786-3c13a7a2354f -->
+
+- [ ] **[LOW]** Open the app on the Pipeline view at every fresh launch
+  - Type: feature
+  - Description: The app reopens on whichever of the four views was on screen last, because the first render applies the stored `todoapp_active_view`. Make a fresh launch always open on Pipeline, which is where entries are run from, while a reload keeps the view that was showing. Booting into Pipeline already works today (a stored `pipeline` is restored by `restoreFromStorage`), so this only changes which view the first render of a launch asks for. The stored value keeps tracking the current view for everything else.
+    - Behavior:
+      1. Add a pure function to `prefs.js`, `getStartView(opts)`, taking `{ navigationType, onboardingComplete, hasProjects }`. It returns `getActiveView()`, today's answer, when `navigationType` is `'reload'`, when onboarding is not complete, or when there are no projects. Otherwise it returns `'pipeline'`. `getActiveView()` already answers `'projects'` in offline mode, so offline mode has to keep opening on Stream: return `getActiveView()` there too.
+      2. Only the launch asks for it. `bootApp` in `index.js` makes the one boot call to `restoreFromStorage()`; have that call, and no other, say that it is the launch (for example `restoreFromStorage({ launch: true })`). Inside, once the saved projects are known and before either `applyActiveView(getActiveView())` call, a launch does `setActiveView(getStartView(...))`. The two re-restores in `main.js` (`fromSync`, after a re-hydrate or an import) pass no such flag and keep the view on screen.
+      3. Read the navigation type from `performance.getEntriesByType('navigation')[0].type` inside a try/catch. A missing entry or a throw counts as a fresh launch. Only `'reload'` keeps the stored view, so the phone's refresh chip (`requestAppReload`), the update pill's reload and a browser refresh all come back to the view they left.
+      4. Nothing else changes: `getActiveView` and `setActiveView` keep their behaviour, every view switch still writes `todoapp_active_view`, and there is no new stored key and no setting.
+      5. `README.md`, in "The four tabs": one sentence saying that the app opens on Pipeline, and that a reload comes back to the view you were on.
+    - Acceptance criteria:
+      - Signed in, onboarding complete, at least one project: leave the app on Stream, Understanding or Structure, close it and open it again. It opens on Pipeline, with the Pipeline pill and the phone's Pipeline tab active and `data-view="pipeline"` on `#mainBar` and `body`.
+      - A reload from Stream, Understanding or Structure comes back to that same view.
+      - Offline mode opens on Stream. A first run that seeds the sample project opens on Stream, so the tour and the welcome carousel find their anchors as today. An account with no projects opens on Stream with its empty state.
+      - A re-hydrate or an import during a session never changes the view.
+    - Tests: in `activeViewDefault.test.js`, bring the header comment up to date and cover `getStartView` (fresh launch gives `'pipeline'` whatever is stored; `'reload'` gives the stored view; onboarding not complete, no projects and offline mode each give today's answer). In `pipelineViewWiring.test.js`, add that a launch restore with `'structure'` stored ends on Pipeline, and that a restore without the launch flag stays on Structure; its existing "a re-restore comes back to it" case must still pass.
+    - Out of scope: a setting for the start view, remembering a view per project, and any change to the Pipeline view itself.
+  - File: `toDoList_main/src/prefs.js`, `toDoList_main/src/index.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/activeViewDefault.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `README.md`
+  <!-- id: 7a302255-07a7-40bc-8ead-515c8b74aa82 -->
