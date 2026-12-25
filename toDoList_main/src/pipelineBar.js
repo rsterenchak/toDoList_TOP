@@ -32,8 +32,12 @@ const REPOS_ICON =
 // ── COUNTS ──
 
 // Rows from before the `enabled` column carry no value and count as enabled.
+export function enabledTargets(deps) {
+    return deps.getTargets().filter(function(t) { return t && t.enabled !== false; });
+}
+
 export function countEnabledRepos(deps) {
-    return deps.getTargets().filter(function(t) { return t && t.enabled !== false; }).length;
+    return enabledTargets(deps).length;
 }
 
 export function hasActiveRun(deps) {

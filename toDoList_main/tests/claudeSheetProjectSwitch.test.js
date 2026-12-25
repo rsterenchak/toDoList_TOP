@@ -289,6 +289,7 @@ describe('syncClaudeSheetForProject — gate the assistant off with no repo', ()
             openAssistant: openClaudeSheet,
             isAssistantUnavailable: isClaudeUnavailable,
             showAssistantUnavailable: showClaudeUnavailableTooltip,
+            getTargets: none,
         });
         document.body.appendChild(pipelineView.el);
     });

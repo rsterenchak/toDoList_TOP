@@ -5516,6 +5516,7 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
   display: none;
 }
 .pipelineChip--running .agentWorkingMarker,
+.pipelineRepoChip--running .agentWorkingMarker,
 body.agentWorking #viewPillProjects .agentWorkingMarker {
   display: inline-block;
   width: 6px;
@@ -5527,6 +5528,7 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
 }
 @media (prefers-reduced-motion: no-preference) {
   .pipelineChip--running .agentWorkingMarker,
+  .pipelineRepoChip--running .agentWorkingMarker,
   body.agentWorking #viewPillProjects .agentWorkingMarker,
   #mobileTabPipeline.mobileTab--running .agentWorkingMarker,
   body.agentWorking #mobileTabProjects .agentWorkingMarker {
@@ -5612,7 +5614,7 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
 
 /* ── PIPELINE VIEW ──
    Every run in flight, then the selected project's entries ready to run and its
-   finished runs (pipelineView.js). It hides the same Stream chrome as Structure,
+   finished runs, then the linked repos (pipelineView.js). It hides the same Stream chrome as Structure,
    except the phone's project header, which stays on top. With no project at all, the list's own "create a project" state
    shows in its place, since the phone hides every other way out there. */
 #pipelineView {
@@ -5795,6 +5797,37 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   background: color-mix(in srgb, #ffbd5e 16%, transparent);
 }
 .pipelineBtn--run:hover:not(:disabled) { background: color-mix(in srgb, #ffbd5e 26%, transparent); }
+
+/* The linked repos, one chip each, below both lists. The selected project's has
+   the accent border. */
+.pipelineRepos { margin-top: 32px; }
+.pipelineRepoRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pipelineRepoChip {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
+  border-color: var(--border-mid);
+}
+.pipelineRepoChip[aria-current="true"] {
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+.pipelineRepoName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pipelineRepoChip .agentWorkingMarker { flex: 0 0 auto; }
+/* No outline, or it would read as one more marked chip. */
+.pipelineManageBtn {
+  color: var(--text-secondary);
+  border-color: transparent;
+}
 
 .understandingHeader {
   flex: 0 0 auto;

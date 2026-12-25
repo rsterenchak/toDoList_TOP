@@ -712,7 +712,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: c086c449-a71d-4a75-b460-08034b6264af -->
 
-- [ ] **[LOW]** Add a Repos row to the Pipeline view that switches projects
+- [x] **[LOW]** Add a Repos row to the Pipeline view that switches projects — Completed: 2026-12-24
   - Type: feature
   - Description: The Pipeline view shows one project at a time, and getting to another repo's entries means opening the projects drawer. Add a Repos section at the bottom of `#pipelineView` with one chip for each linked repo: a tap selects the project routed to that repo and stays on Pipeline, the selected project's repo is marked, and a repo with a run in flight shows the running dot. A "Manage" button opens Inject settings.
     - Needs: the Pipeline view entry merged first.

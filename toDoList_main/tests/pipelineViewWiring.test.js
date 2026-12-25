@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The Pipeline view as main.js wires it: the real shell, rows, filter and run
 // deck. It covers what the dep-level pipelineView.test.js can't — that picking a
 // project keeps the view and repaints it, that the three Ready counts agree, and
-// that Run opens the real deck on the right entry.
+// that Run opens the real deck on the right entry, and that a repo chip selects the
+// project routed to it.
 
 localStorage.setItem('todoapp_onboardingComplete', 'true');
 
@@ -129,6 +130,42 @@ describe('the Pipeline view in the app', () => {
         press('Escape');
         expect(document.getElementById('runDeckBackdrop')).toBeNull();
         expect(document.activeElement).toBe(run);
+    });
+
+    it('a repo chip selects its project, in sidebar order, and stays on Pipeline', async () => {
+        const { supabase } = await import('../src/supabaseClient.js');
+        const data = [{ id: 't1', repo: 'me/one' }, { id: 't2', repo: 'me/two' }];
+        const from = vi.spyOn(supabase, 'from').mockReturnValue({
+            select: () => ({ order: async () => ({ data, error: null }) }),
+        });
+        listLogic.setProjectTargetId('Alpha', 't1');
+        listLogic.setProjectTargetId('Beta', 't2');
+        document.dispatchEvent(new CustomEvent('injectTargetsChanged'));
+        await settle();
+        from.mockRestore();
+
+        const chips = () => Array.from(document.querySelectorAll('.pipelineRepoChip'));
+        const current = () => chips().map((c) => c.getAttribute('aria-current'));
+        expect($('pipelineReposTitle').textContent).toBe('Repos 2');
+        expect(current()).toEqual(['true', null]);
+        chips()[1].click();
+        await settle();
+        expect(view()).toBe('pipeline');
+        expect(titles()).toEqual(['b1']);
+        expect(current()).toEqual([null, 'true']);
+
+        // Both projects on one repo: the one higher in the sidebar is picked.
+        listLogic.setProjectTargetId('Beta', 't1');
+        listLogic.addProject('Gamma');
+        listLogic.setProjectTargetId('Gamma', 't2');
+        listLogic.reorderProject(listLogic.listProjectsArray().indexOf('Beta'), 0);
+        $('sideMa').replaceChildren();
+        $('mainList').replaceChildren();
+        main.restoreFromStorage({ selectProject: 'Gamma' });
+        await settle();
+        chips()[0].click();
+        await settle();
+        expect(titles()).toEqual(['b1']);
     });
 
     it('ArrowDown on the pill lands on the first button of the view', () => {

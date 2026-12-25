@@ -1280,6 +1280,13 @@ function component() {
             openAssistant: openClaudeSheet,
             isAssistantUnavailable: isClaudeUnavailable,
             showAssistantUnavailable: showClaudeUnavailableTooltip,
+            getTargets: getCachedTargets,
+            reloadTargets: loadInjectTargets,
+            projectsForTarget: function(targetId) {
+                return listLogic.listProjectsArray().filter(function(name) {
+                    return listLogic.getProjectTargetId(name) === targetId;
+                });
+            },
         });
         renderPipelineView = pipelineView.render;
         main2.appendChild(pipelineView.el);

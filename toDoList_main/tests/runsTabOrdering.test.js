@@ -140,6 +140,7 @@ describe('the runs listed outside the sheet', () => {
         openInjectSettings() {}, getInFlightRuns: () => [], onQueueChange() {}, resolveRunTitle: () => '',
         readActiveRun: () => null, getSelectedProjectName: () => 'ProjA', switchProject() {}, isActive: () => true, onRunningChange() {},
         getRunRecords: getDisplayRunRecords, buildFinishedRow: buildRunRow, onRunsChange, refreshShippedMarkers() {},
+        getTargets: () => [],
     }).el;
 
     beforeEach(() => {

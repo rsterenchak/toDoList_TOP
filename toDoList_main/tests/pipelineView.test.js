@@ -5,7 +5,7 @@ import { createPipelineView } from '../src/pipelineView.js';
 import { clearActiveRun, readActiveRun, writeActiveRun } from '../src/runState.js';
 
 // The Pipeline view against stub deps: its Running strip, the rows it builds from the unrun entries,
-// its Finished section, what each button asks for, and when it repaints. pipelineViewWiring.test.js
+// its Finished section, its Repos row, what each button asks for, and when it repaints. pipelineViewWiring.test.js
 // covers the same view inside the real app.
 
 function entry(title, priority, type) {
@@ -28,6 +28,9 @@ let unavailable;
 let queueListener;
 let runsListener;
 let records;
+let targets;
+let storedTargets;
+let routes;
 let documentListeners;
 
 const MINUTE = 60 * 1000;
@@ -58,6 +61,9 @@ beforeEach(() => {
     selected = 'Alpha';
     active = true;
     unavailable = false;
+    targets = [];
+    storedTargets = targets;
+    routes = {};
     ready = [entry('First thing', 'HIGH', 'feature'), entry('Second thing', 'LOW', 'bug')];
     linked = true;
     deps = {
@@ -87,6 +93,9 @@ beforeEach(() => {
         openAssistant: vi.fn(),
         isAssistantUnavailable: () => unavailable,
         showAssistantUnavailable: vi.fn(),
+        getTargets: () => targets,
+        reloadTargets: async () => { targets = storedTargets; },
+        projectsForTarget: (id) => Object.keys(routes).filter((name) => routes[name] === id),
     };
     view = createPipelineView(deps);
     document.body.replaceChildren(view.el);
@@ -440,6 +449,123 @@ describe('the Assistant button', () => {
         const wide = css.slice(css.lastIndexOf('@media', css.indexOf('  #pipelineAssistantBtn { display: none; }')));
         expect(wide).toMatch(/^@media \(min-width: 1024px\) \{/);
         expect(css).toMatch(/body\.claudeUnavailable #pipelineAssistantBtn \{[^}]*opacity: 0\.45;/);
+    });
+});
+
+describe('the Repos row', () => {
+    const css = readFileSync(resolve(__dirname, '../src/style.css'), 'utf8');
+    const chips = () => Array.from(view.el.querySelectorAll('.pipelineRepoChip'));
+    const names = () => chips().map((c) => c.querySelector('.pipelineRepoName').textContent);
+    const current = () => chips().map((c) => c.getAttribute('aria-current'));
+    const dotted = () => chips().map((c) => c.classList.contains('pipelineRepoChip--running'));
+    const heading = () => $('#pipelineReposTitle').textContent;
+    const manage = () => $('.pipelineRepoRow').lastElementChild;
+    const target = (id, repo, over) => Object.assign({ id, repo }, over);
+
+    beforeEach(() => {
+        targets = [target('t1', 'me/one'), target('t2', 'me/two', { enabled: true }), target('t3', 'org/three')];
+        storedTargets = targets;
+        routes = { Alpha: 't1', Beta: 't2', Gamma: 't3' };
+        view.render();
+    });
+
+    it('comes last, with a chip for each enabled target in the cache order, then Manage', () => {
+        targets = targets.concat(target('t4', 'me/off', { enabled: false }));
+        view.render();
+        expect($('.pipelineViewColumn').lastElementChild).toBe($('.pipelineRepos'));
+        expect(heading()).toBe('Repos 3');
+        expect(names()).toEqual(['one', 'two', 'three']);
+        expect(chips()[2].title).toBe('org/three');
+        expect(manage().textContent).toBe('Manage');
+        manage().click();
+        expect(deps.openInjectSettings).toHaveBeenCalledTimes(1);
+    });
+
+    it('marks the repo of the selected project, and none when it has no repo', () => {
+        expect(current()).toEqual(['true', null, null]);
+        selected = 'Gamma';
+        view.render();
+        expect(current()).toEqual([null, null, 'true']);
+        selected = 'Unlinked';
+        view.render();
+        expect(current()).toEqual([null, null, null]);
+    });
+
+    it('selects the first project routed to the tapped repo, and keeps focus on the chip', () => {
+        routes = { Alpha: 't1', Zeta: 't2', Beta: 't2' };
+        deps.switchProject.mockImplementation((name) => { selected = name; view.render(); });
+        const chip = chips()[1];
+        chip.focus();
+        chip.click();
+        expect(deps.switchProject.mock.calls).toEqual([['Zeta']]);
+        expect(deps.openInjectSettings).not.toHaveBeenCalled();
+        expect(current()).toEqual([null, 'true', null]);
+        expect(document.activeElement).toBe(chip);
+    });
+
+    it('stays put on the current chip, also from the second project routed to it', () => {
+        routes = { Alpha: 't1', Beta: 't1' };
+        selected = 'Beta';
+        view.render();
+        expect(current()).toEqual(['true', null, null]);
+        chips()[0].click();
+        expect(deps.switchProject).not.toHaveBeenCalled();
+        expect(deps.openInjectSettings).not.toHaveBeenCalled();
+    });
+
+    it('opens Inject settings for a repo no project is routed to', () => {
+        routes = { Alpha: 't1' };
+        chips()[1].click();
+        expect(deps.switchProject).not.toHaveBeenCalled();
+        expect(deps.openInjectSettings).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the dot on a repo while a project routed to it has a run in flight', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+        routes = { Alpha: 't1', Beta: 't2', Delta: 't2' };
+        expect(dotted()).toEqual([false, false, false]);
+        runs = [run({ projectName: 'Delta', state: 'dispatched' })];
+        queueListener();
+        expect(dotted()).toEqual([false, true, false]);
+        expect(chips()[1].querySelector('.agentWorkingMarker')).not.toBeNull();
+        expect(chips().map((c) => c.getAttribute('aria-label'))).toEqual(['one', 'two, running', 'three']);
+        runs = [];
+        queueListener();
+        expect(dotted()).toEqual([false, false, false]);
+        expect(chips()[1].getAttribute('aria-label')).toBe('two');
+
+        writeActiveRun('Alpha', { correlationId: 'backlog', dispatchedAt: NOW });
+        expect(dotted()).toEqual([true, false, false]);
+    });
+
+    it('fills in once the targets have loaded', () => {
+        targets = targets.slice(0, 2);
+        document.dispatchEvent(new CustomEvent('injectTargetsLoaded'));
+        expect(names()).toEqual(['one', 'two']);
+    });
+
+    it('repaints after a target change, once the targets are read again', async () => {
+        storedTargets = [target('t1', 'me/one'), target('t2', 'me/two', { enabled: false }), target('t5', 'me/five')];
+        document.dispatchEvent(new CustomEvent('injectTargetsChanged'));
+        expect(names()).toEqual(['one', 'two', 'three']);
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(heading()).toBe('Repos 2');
+        expect(names()).toEqual(['one', 'five']);
+
+        storedTargets = [];
+        document.dispatchEvent(new CustomEvent('injectTargetsChanged'));
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(heading()).toBe('Repos 0');
+        expect($('.pipelineRepoRow').children).toHaveLength(1);
+    });
+
+    it('wraps the chips and gives the current one the accent border', () => {
+        expect(css).toMatch(/\.pipelineRepoRow \{[^}]*flex-wrap: wrap;/);
+        expect(css).toMatch(/\.pipelineRepoChip\[aria-current="true"\] \{[^}]*border-color: var\(--accent\);/);
+        expect(css).toMatch(/\.pipelineRepoChip--running \.agentWorkingMarker,[^{]*\{\s*display: inline-block;/);
     });
 });
 
