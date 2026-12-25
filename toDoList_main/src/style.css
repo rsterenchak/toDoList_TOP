@@ -5760,8 +5760,8 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-/* Ready, then Finished. The desktop rules after #assistantToggle set them side by
-   side as panels. */
+/* Ready, then Finished, then Repos. The desktop rules after #assistantToggle set them
+   side by side as panels. */
 .pipelineColumns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -5880,8 +5880,7 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 .pipelineBtn--run:hover:not(:disabled) { background: color-mix(in srgb, #ffbd5e 26%, transparent); }
 
 /* The linked repos, one chip each, below both lists. The selected project's has
-   the accent border. */
-.pipelineRepos { margin-top: 32px; }
+   the accent border. From 1280px they are rows in a third panel. */
 .pipelineRepoRow {
   display: flex;
   flex-wrap: wrap;
@@ -24388,7 +24387,7 @@ body.claudeUnavailable #assistantToggle:hover {
 
 @media (min-width: 1024px) {
   /* The Pipeline view fills the window: Ready on the left and Finished on the
-     right are panels that stretch down to the Repos row and scroll inside. In a
+     right are panels that stretch down to the Repos chips and scroll inside. In a
      window too short for 320px panels the whole view scrolls. */
   #pipelineView { padding: 24px; }
   #mainBar[data-view="pipeline"]:not(:has(.emptyStateNoProjects)) #pipelineView {
@@ -24402,17 +24401,18 @@ body.claudeUnavailable #assistantToggle:hover {
     display: flex;
     flex-direction: column;
   }
-  .pipelineRunning,
-  .pipelineRepos { flex: 0 0 auto; }
+  .pipelineRunning { flex: 0 0 auto; }
   .pipelineColumns {
-    flex: 1 1 0;
-    min-height: 320px;
+    flex: 1 0 auto;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
     align-items: stretch;
   }
+  .pipelineRepos { grid-column: 1 / -1; }
   .pipelineSection {
-    min-height: 0;
+    /* Sized by the window, never by how long its list is. */
+    contain: size;
+    min-height: 320px;
     padding: 16px;
     display: flex;
     flex-direction: column;
@@ -24439,6 +24439,40 @@ body.claudeUnavailable #assistantToggle:hover {
   .pipelineSectionBody > .pipelineEmpty:last-child { margin-bottom: 0; }
   /* The top bar's Menu opens the assistant. */
   #pipelineAssistantBtn { display: none; }
+}
+
+@media (min-width: 1280px) {
+  /* Room for Repos as a third panel like the other two, with each repo as a row. */
+  .pipelineColumns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .pipelineRepos {
+    grid-column: auto;
+    contain: size;
+    min-height: 320px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-md);
+  }
+  .pipelineRepoRow {
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    /* The last row can scroll clear of the floating ghost. */
+    padding-bottom: 64px;
+    overflow-y: auto;
+  }
+  .pipelineRepoChip {
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--bg-row);
+  }
+  /* Inside the row, or the scrolling list would cut it off. */
+  .pipelineRepoChip:focus-visible { outline-offset: -2px; }
 }
 
 .musicVizBars {

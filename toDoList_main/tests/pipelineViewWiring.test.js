@@ -254,14 +254,28 @@ describe('phone rules', () => {
         expect(wide).toMatch(/^@media \(min-width: 1024px\) \{/);
         expect(wide).toMatch(/\.pipelineColumns \{[^}]*grid-template-columns: minmax\(0, 3fr\) minmax\(0, 2fr\);/);
 
-        // Both fill the window down to the Repos row, and each scrolls inside.
+        // Both fill the window down to the Repos chips, and each scrolls inside.
         expect(wide).toMatch(/#pipelineView \{ padding: 24px; \}/);
         expect(wide).toMatch(/#mainBar\[data-view="pipeline"\]\S* #pipelineView \{\s*display: flex;\s*flex-direction: column;/);
         expect(wide).toMatch(/\.pipelineViewColumn \{[^}]*flex: 1 0 auto;[^}]*max-width: 1440px;/);
-        expect(wide).toMatch(/\.pipelineColumns \{\s*flex: 1 1 0;\s*min-height: 320px;[^}]*grid-template-rows: minmax\(0, 1fr\);\s*align-items: stretch;/);
-        expect(wide).toMatch(/\.pipelineSection \{\s*min-height: 0;[^}]*border: 1px solid var\(--border-mid\);/);
+        expect(wide).toMatch(/\.pipelineColumns \{\s*flex: 1 0 auto;[^}]*grid-template-rows: minmax\(0, 1fr\) auto;\s*align-items: stretch;/);
+        expect(wide).toMatch(/\.pipelineSection \{[^}]*contain: size;\s*min-height: 320px;[^}]*border: 1px solid var\(--border-mid\);/);
+        expect(wide).toMatch(/\.pipelineRepos \{ grid-column: 1 \/ -1; \}/);
         expect(wide).toMatch(/\.pipelineSectionBody,\s*\.pipelineFinishedList \{\s*flex: 1 1 auto;\s*min-height: 0;\s*overflow-y: auto;/);
         expect(wide).toMatch(/\.pipelineSectionBody:has\(> \.pipelineEmpty\) \{[^}]*align-items: center;\s*justify-content: center;/);
+    });
+
+    it('makes Repos a third panel of rows from 1280px', () => {
+        const third = css.indexOf('grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);');
+        const from = css.slice(css.lastIndexOf('@media', third));
+        const wide = from.slice(0, from.indexOf('\n}'));
+        expect(wide).toMatch(/^@media \(min-width: 1280px\) \{/);
+        // It has to come after the 1024px rules it overrides.
+        expect(third).toBeGreaterThan(css.indexOf('grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);'));
+        expect(wide).toMatch(/\.pipelineColumns \{[^}]*grid-template-rows: minmax\(0, 1fr\);/);
+        expect(wide).toMatch(/\.pipelineRepos \{\s*grid-column: auto;[^}]*padding: 16px;[^}]*border: 1px solid var\(--border-mid\);/);
+        expect(wide).toMatch(/\.pipelineRepoRow \{[^}]*min-height: 0;\s*flex-direction: column;\s*flex-wrap: nowrap;[^}]*padding-bottom: 64px;\s*overflow-y: auto;/);
+        expect(wide).toMatch(/\.pipelineRepoChip \{\s*min-height: 44px;\s*padding: 0 12px;\s*background: var\(--bg-row\);/);
     });
 
     it('cuts a tab label that does not fit instead of wrapping it', () => {

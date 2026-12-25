@@ -11,10 +11,11 @@
 // builder, and repaints on the same signal as that tab. On a phone its heading also
 // holds the button that opens the assistant sheet. On desktop Ready and Finished are
 // panels that fill the window and scroll inside, so Finished lists every run there;
-// below that it stops at five rows behind "Show all". The Repos row at the end has a
-// chip for each linked repo that selects its project. Whatever the view needs
-// from the app arrives as deps (main.js wires them), so this module imports neither
-// main.js, toDoRow.js, listLogic.js nor claudeSheet.js.
+// below that it stops at five rows behind "Show all". The Repos section at the end has
+// a button for each linked repo that selects its project: a row in a third panel on a
+// wide desktop, a chip below that. Whatever the view needs from the app arrives as deps
+// (main.js wires them), so this module imports neither main.js, toDoRow.js, listLogic.js
+// nor claudeSheet.js.
 import { countEnabledRepos, enabledTargets } from './pipelineBar.js';
 import { parseDeckCard, buildEntryChips, EMPTY_TEXT, HINT_LOCKED } from './runDeck.js';
 import { describeRun, formatElapsed, selectShownRuns } from './runBanner.js';
@@ -27,6 +28,8 @@ const NO_RUNS_TEXT = 'No runs yet. Entries you run show up here.';
 const FINISHED_LIMIT = 5;
 // Where style.css turns Ready and Finished into panels that scroll inside.
 const PANELS_QUERY = '(min-width: 1024px)';
+// Where style.css makes Repos a third panel, with a row for each repo.
+const REPOS_PANEL_QUERY = '(min-width: 1280px)';
 
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -387,6 +390,16 @@ export function createPipelineView(deps) {
     manageBtn.setAttribute('aria-haspopup', 'dialog');
     repos.append(reposHead, reposRow);
 
+    const reposPanelMq = window.matchMedia ? window.matchMedia(REPOS_PANEL_QUERY) : null;
+
+    // Beside the heading in the panel, where it stays in view while the rows scroll.
+    // Otherwise the last item of the chip row.
+    function placeManageBtn() {
+        const home = reposPanelMq && reposPanelMq.matches ? reposHead : reposRow;
+        if (manageBtn.parentElement !== home) home.append(manageBtn);
+    }
+    if (reposPanelMq) reposPanelMq.addEventListener('change', placeManageBtn);
+
     // The chips on screen as { id, name, chip }, and the targets they were built
     // from.
     let repoChips = [];
@@ -417,7 +430,8 @@ export function createPipelineView(deps) {
             paintedTargets = next;
             repoChips = targets.map(buildRepoChip);
             reposTitle.textContent = 'Repos ' + countEnabledRepos(deps);
-            reposRow.replaceChildren(...repoChips.map(function(entry) { return entry.chip; }), manageBtn);
+            reposRow.replaceChildren(...repoChips.map(function(entry) { return entry.chip; }));
+            placeManageBtn();
         }
         const selected = deps.getSelectedProjectName();
         repoChips.forEach(function(entry) {
@@ -431,9 +445,9 @@ export function createPipelineView(deps) {
     }
 
     const columns = el('div', 'pipelineColumns');
-    columns.append(ready, finished);
+    columns.append(ready, finished, repos);
     const column = el('div', 'pipelineViewColumn');
-    column.append(running, columns, repos);
+    column.append(running, columns);
     root.append(column);
 
     function renderRuns() {
@@ -441,8 +455,8 @@ export function createPipelineView(deps) {
         renderReady();
     }
 
-    // main.js also calls this on leaving the view, which stops the ticker. The Repos
-    // row repaints with the Running strip.
+    // main.js also calls this on leaving the view, which stops the ticker. Repos
+    // repaints with the Running strip.
     function render() {
         renderRuns();
         renderFinished();
