@@ -980,3 +980,29 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/desktopHeaderPlacement.js`, `toDoList_main/src/viewFocusNav.js`, `toDoList_main/src/viewSwitcher.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/headerFooterArrowKeyNav.test.js`, `toDoList_main/tests/viewPillArrowKeyNav.test.js`, `toDoList_main/tests/viewSwitcherRovingArrowNav.test.js`, `toDoList_main/tests/taskFilterBarArrowKeyNav.test.js`, `toDoList_main/tests/desktopProjectPill.test.js`, `CLAUDE.md`, `README.md`
   - Verify: 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: 422ae677-eb32-4056-afd3-8fa8aa35bc25 -->
+
+- [ ] **[MEDIUM]** Stretch the Pipeline view's Ready and Finished lists to fill the desktop window
+  - Type: feature
+  - Description: At 1024px and wider the Pipeline view (`#pipelineView`, built in `pipelineView.js`) is a centred column capped at 960px (`.pipelineViewColumn`) in normal block flow, and Finished stops at five rows behind "Show all" (`FINISHED_LIMIT`). On a 1400x1250 window that leaves a strip down each side and more than half the height blank under the Repos row. Make the view use the window on desktop: the column widens, Ready and Finished become two panels that stretch down to the Repos row, and each list scrolls inside its panel. Below 1024px nothing changes.
+    - Behavior (in the existing `@media (min-width: 1024px)` block of `style.css` that already sets `.pipelineColumns`, unless said otherwise):
+      1. Width. `.pipelineViewColumn` goes from `max-width: 960px` to 1440px, still centred.
+      2. Height. While shown, `#pipelineView` is a flex column with 24px padding on all four sides (the 96px bottom padding stays below 1024px) and keeps `overflow-y: auto`. `.pipelineViewColumn` fills it (`flex: 1 0 auto`, itself a flex column). `.pipelineRunning` and `.pipelineRepos` keep their natural height, and `.pipelineColumns` takes the rest (`flex: 1 1 0`, `min-height: 320px`, `grid-template-rows: minmax(0, 1fr)`, `align-items: stretch`). In a window too short for that, the whole view scrolls as it does today.
+      3. Panels. Each `.pipelineSection` gets a 1px `var(--border-mid)` border, `var(--radius-md)` corners and 16px padding, and is a flex column with `min-height: 0`. Its heading keeps its height and the part under it scrolls (`flex: 1 1 auto; min-height: 0; overflow-y: auto`): `.pipelineSectionBody` in Ready, and in Finished the unnamed `div` that holds the rows, which gets the class `pipelineFinishedList`. The lock line under Ready's heading stays outside the scroller.
+      4. Ready's empty states (the "Nothing waiting" line, and the no-repo line with "Link a repo") sit centred in the panel, across and down, instead of at its top left.
+      5. Finished on desktop lists every finished run and has no "Show all" button. `renderFinished` reads `window.matchMedia('(min-width: 1024px)')`; while it matches it skips the `FINISHED_LIMIT` slice and keeps `moreBtn` hidden. Listen for that query's `change` and render again, so a window dragged across 1024px switches between the two behaviours. Rows are still reused by `rowKey`, so an open row keeps its panel, and a repaint that changes no row leaves the scroll position alone.
+      6. The split stays `3fr 2fr`, and the Repos row stays under both panels as it is.
+    - Acceptance criteria:
+      - At 1400x1250, 1300x900 and 1100x800 the two panels' bottom edges are level and sit just above the Repos row, and the Repos row ends 24px above the footer line. No blank band is left under it.
+      - With more finished runs than fit, Finished scrolls inside its panel while its heading, the Running line, the Repos row and the dock stay put. There is no "Show all" button, and the heading still reads "Finished N" with the full count.
+      - With nothing ready the empty line is centred in the Ready panel. With entries ready the rows start at the top, and with more than fit Ready scrolls inside its panel while "Run deck" stays in view.
+      - Tab walks the rows and brings the focused one into view inside its panel. Run, the run deck, a finished row's open panel, its screenshots chip and Revert all work as before.
+      - At 1300x560 the view itself scrolls and neither panel is shorter than 320px.
+      - At 469x669 and 390x844 nothing changes: one column, five finished rows and "Show all N".
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: in `pipelineView.test.js` keep 'caps the list at five rows until Show all, and folds back' under a `matchMedia` stub that does not match, and add the desktop case (every row listed, `moreBtn` hidden, and a flip on the query's `change`). In `pipelineViewWiring.test.js` extend 'stacks Ready and Finished, and sets them side by side from 1024px' for the new desktop rules. Every other existing case must still pass.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with at least 20 finished runs, once with no ready entries and once with 12.
+    - Docs, asked for explicitly here: the `pipelineView.js` line in `CLAUDE.md`.
+    - Out of scope: the Repos section, the top bar and the dock, the phone layout, and what a finished row shows.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `CLAUDE.md`
+  - Verify: 1400x1250, 1300x900, 1100x800, 1300x560, 469x669, 390x844 → /
+  <!-- id: 8c757fbe-5540-46ff-88a9-756744265d86 -->
