@@ -6230,8 +6230,11 @@ export function buildRunRow(rec) {
         row.appendChild(tag);
     }
 
+    // An AWAITING row already ends in its own "Open PR ↗".
+    if (rec.pr_url && status !== 'AWAITING') row.appendChild(buildPrLink(rec));
+
     // A run whose visual verification published screenshots wears a chip
-    // between the model tag and the badge; the chip alone toggles its panel.
+    // just before the badge; the chip alone toggles its panel.
     let verifyPanel = null;
     if (rec.verify) {
         row.classList.add('claudeRunRow--hasVerify');
@@ -6349,6 +6352,36 @@ function isolateFromRunRow(el) {
     el.addEventListener('keydown', function(event) {
         if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
     });
+}
+
+// The door to the run's pull request: "PR 1274", or plain "PR" when the record
+// has a url and no number. The word and the number are separate elements so the
+// phone styles can shorten the link to "#1274".
+function buildPrLink(rec) {
+    const number = rec.pr_number != null ? String(rec.pr_number) : '';
+    const link = document.createElement('a');
+    link.className = 'claudeRunPrLink';
+    link.href = rec.pr_url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    const label = 'Open pull request' + (number ? ' ' + number : '');
+    link.setAttribute('aria-label', label);
+    // Its own tooltip, so hovering it doesn't show the row's.
+    link.title = label;
+    if (number) {
+        const word = document.createElement('span');
+        word.className = 'claudeRunPrWord';
+        word.textContent = 'PR ';
+        const num = document.createElement('span');
+        num.className = 'claudeRunPrNumber';
+        num.textContent = number;
+        link.appendChild(word);
+        link.appendChild(num);
+    } else {
+        link.textContent = 'PR';
+    }
+    isolateFromRunRow(link);
+    return link;
 }
 
 // The verify chip and its (initially hidden) panel. Expand state is per-row and

@@ -396,6 +396,16 @@ describe('the Finished section', () => {
         expect(rows()[0]).not.toBe(shipped);
     });
 
+    it('rebuilds a row whose record gains its pull request', () => {
+        show([record('a', 'SHIPPED'), record('b', 'SHIPPED')]);
+        const [a, b] = rows();
+        const found = record('a', 'SHIPPED', { pr_number: 1274, pr_url: 'https://github.com/o/r/pull/1274' });
+        show([found, record('b', 'SHIPPED')]);
+        expect(rows()[0]).not.toBe(a);
+        expect(deps.buildFinishedRow).toHaveBeenLastCalledWith(found);
+        expect(rows()[1]).toBe(b);
+    });
+
     it('waits while hidden and catches up on the way in', () => {
         active = false;
         show([record('a', 'SHIPPED')]);

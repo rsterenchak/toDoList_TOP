@@ -210,3 +210,80 @@ describe('the runs listed outside the sheet', () => {
         window.innerWidth = width;
     });
 });
+
+describe('the pull request link on a run row', () => {
+    const PR_URL = 'https://github.com/o/r/pull/1274';
+    const link = (row) => row.querySelector('.claudeRunPrLink');
+    const record = (over) => Object.assign({
+        entryId: 'e1', correlationId: 'c1', title: 'Some run', status: 'SHIPPED', pr_number: 1274, pr_url: PR_URL,
+    }, over);
+
+    beforeEach(() => {
+        document.body.innerHTML = '';
+        localStorage.clear();
+        setQueueRows([], null);
+    });
+
+    afterEach(() => {
+        localStorage.clear();
+        setQueueRows([], null);
+        mountClaudeSheet(document.createElement('div'));
+    });
+
+    it('names the number and opens the pull request in a new tab', () => {
+        const a = link(buildRunRow(record()));
+        expect(a.textContent).toBe('PR 1274');
+        expect(a.getAttribute('href')).toBe(PR_URL);
+        expect(a.target).toBe('_blank');
+        expect(a.rel).toBe('noopener');
+        expect(a.getAttribute('aria-label')).toBe('Open pull request 1274');
+    });
+
+    it('sits after the title and the model tag, before the screenshots chip', () => {
+        const row = buildRunRow(record({ model: 'glm-5.2', verify: { ok: true, shots: [{ url: 'https://x.test/a.png' }] } }));
+        expect(Array.from(row.children, (el) => el.classList[0])).toEqual([
+            'claudeRunTitle', 'claudeRunModelTag', 'claudeRunPrLink', 'claudeRunVerifyChip',
+            'claudeRunBadge', 'claudeRunRevertBtn', 'claudeRunVerifyPanel',
+        ]);
+    });
+
+    it('reads "PR" without a number, and is absent without a url', () => {
+        const a = link(buildRunRow(record({ pr_number: undefined })));
+        expect(a.textContent).toBe('PR');
+        expect(a.getAttribute('aria-label')).toBe('Open pull request');
+        expect(link(buildRunRow(record({ pr_url: undefined })))).toBeNull();
+    });
+
+    it('shows on failed and no-change rows, but not on an awaiting one', () => {
+        expect(link(buildRunRow(record({ status: 'FAILED' })))).not.toBeNull();
+        expect(link(buildRunRow(record({ status: 'NOCHANGE' })))).not.toBeNull();
+        const awaiting = buildRunRow(record({ status: 'AWAITING', awaitingPrUrl: PR_URL }));
+        expect(Array.from(awaiting.querySelectorAll('a'), (a) => a.textContent)).toEqual(['Open PR ↗']);
+    });
+
+    it('never starts an iterate chat or toggles a no-change row', () => {
+        setQueueRows([
+            { id: 'r1', project_id: 1, state: 'shipped', entry_id: 'e1', correlation_id: 'c1', draft: draftFor('Shipped run'), created_at: '2026-08-01T12:00:00Z', pr_number: 1274, pr_url: PR_URL },
+            { id: 'r2', project_id: 1, state: 'no_change', entry_id: 'e2', correlation_id: 'c2', draft: draftFor('No change run'), created_at: '2026-08-01T10:00:00Z', failure_reason: 'Nothing to do.', pr_number: 1275, pr_url: PR_URL },
+        ], 'ProjA');
+        mountClaudeSheet(document.body);
+        const sheet = document.getElementById('claudeSheet');
+        document.getElementById('claudeTabRuns').click();
+        const rows = document.querySelectorAll('#claudeRunsList .claudeRunRow');
+        rows.forEach((row) => {
+            const a = link(row);
+            a.addEventListener('click', (event) => event.preventDefault()); // jsdom can't navigate
+            a.click();
+            ['Enter', ' '].forEach((key) => {
+                const press = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+                a.dispatchEvent(press);
+                expect(press.defaultPrevented).toBe(false);
+            });
+        });
+        expect(sheet.getAttribute('data-tab')).toBe('runs');
+        expect(rows[1].getAttribute('aria-expanded')).toBe('false');
+
+        rows[0].click();
+        expect(sheet.getAttribute('data-tab')).toBe('chat');
+    });
+});

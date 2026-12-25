@@ -4668,6 +4668,34 @@ button.claudeAttachChipLabel { cursor: pointer; }
   letter-spacing: 0.04em;
   color: var(--text-warning);
 }
+/* The door to the run's pull request, before the screenshots chip and the
+   status pill. The padding makes it as tall to tap as the chip; the negative
+   margin keeps that from making the row taller. */
+.claudeRunPrLink {
+  flex: none;
+  padding: 5px 0;
+  margin: -5px 0;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.claudeRunPrLink:hover {
+  text-decoration: underline;
+}
+.claudeRunPrLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* "PR 1274" shortens to "#1274" on a phone, leaving the title its room. */
+@media (max-width: 480px) {
+  .claudeRunPrWord {
+    display: none;
+  }
+  .claudeRunPrNumber::before {
+    content: "#";
+  }
+}
 .claudeRunBadge {
   flex: none;
   padding: 3px 8px;
