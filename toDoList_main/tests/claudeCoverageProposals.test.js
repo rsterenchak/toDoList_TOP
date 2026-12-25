@@ -21,6 +21,7 @@ let dispatchRunCalls = [];
 let todoMdContent = '<!-- id: mint-0 -->';
 
 vi.mock('../src/inject.js', () => ({
+    withRunSlot: (target, work) => work(),
     // claudeSheet
     chatWithWorker: () => Promise.resolve({ ok: true, reply: '' }),
     injectEntry: (opts) => { injectCalls.push(opts); return Promise.resolve({ ok: true, id: 'e' }); },

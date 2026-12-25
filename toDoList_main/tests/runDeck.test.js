@@ -7,6 +7,8 @@ const h = vi.hoisted(() => ({
     refresh: null,
     phases: {},
     toast: null,
+    inFlight: [],
+    queueListeners: new Set(),
 }));
 vi.mock('../src/todoMdViewer.js', () => ({ dispatchEntryRun: (...a) => h.dispatch(...a) }));
 vi.mock('../src/phase.js', () => ({
@@ -17,6 +19,13 @@ vi.mock('../src/inject.js', () => ({
     findTargetById: (id) => (id === 't1' ? { id: 't1', repo: 'o/r', file_path: 'TODO.md' } : null),
     refreshShippedMarkersForProject: (...a) => h.refresh(...a),
     showInjectToast: (...a) => h.toast(...a),
+}));
+vi.mock('../src/agentQueueStore.js', () => ({
+    getInFlightRuns: () => h.inFlight,
+    onQueueChange: (fn) => {
+        h.queueListeners.add(fn);
+        return () => h.queueListeners.delete(fn);
+    },
 }));
 vi.mock('../src/listLogic.js', () => ({
     listLogic: { getProjectTargetId: (name) => (name === 'P' ? 't1' : null) },
@@ -74,6 +83,7 @@ beforeEach(() => {
     h.refresh = vi.fn(async () => {});
     h.toast = vi.fn();
     h.phases = {};
+    h.inFlight = [];
 });
 
 afterEach(() => {
@@ -289,12 +299,38 @@ describe('running an entry', () => {
         startFakeRun('Other');
         writeActiveRedeploy('P', { startedAt: Date.now() });
         openRunDeck(items('a'));
-        expect($('.runDeckAction--run').disabled).toBe(false);
+        expect($('.runDeckAction--run').disabled).toBe(true);
+        expect($('.runDeckStatusText').textContent).toBe('A redeploy is in progress');
         press('ArrowRight');
         expect(topTitle()).toBe('a');
         expect(hint()).toBe(LOCKED);
         clearActiveRedeploy('P');
         expect(hint()).not.toBe(LOCKED);
+    });
+
+    it('is locked by a run from another device, and unlocks when it lands', () => {
+        const queueChanged = (runs) => {
+            h.inFlight = runs;
+            h.queueListeners.forEach((fn) => fn());
+        };
+        const elsewhere = { projectName: 'P', state: 'running', createdAt: Date.now(), startedAt: null, correlationId: 'x' };
+        openRunDeck(items('a'));
+        queueChanged([{ ...elsewhere, projectName: 'Other' }]);
+        expect($('.runDeckAction--run').disabled).toBe(false);
+
+        queueChanged([elsewhere]);
+        expect($('.runDeckAction--run').disabled).toBe(true);
+        expect($('.runDeckStatusText').textContent).toBe('A run is in progress');
+        expect(hint()).toBe(LOCKED);
+        press('ArrowRight');
+        expect($('#undoToast')).toBe(null);
+
+        queueChanged([]);
+        expect($('.runDeckAction--run').disabled).toBe(false);
+        expect(hint()).not.toBe(LOCKED);
+
+        press('Escape');
+        expect(h.queueListeners.size).toBe(0);
     });
 
     it('puts the card back on top when the dispatch is refused or throws', async () => {

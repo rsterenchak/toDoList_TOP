@@ -10,6 +10,11 @@ function read(relative) {
     return readFileSync(resolve(srcDir, relative), 'utf8');
 }
 
+// The one-run guard as a run button's handler reads it, and the toast for a run
+// that did not start.
+const LOCK_GUARD_RE = /const lock = describeProjectRunLock\(projectName\);\s*if \(lock\) \{\s*showInjectToast\(lock\);\s*return/;
+const NOT_STARTED_TOAST_RE = /function toastRunNotStarted\(res\)[\s\S]{0,250}showInjectToast\('Run failed — ' \+ reason, 'error'\)/;
+
 // Source-inspection + unit tests for the read-only TODO.md viewer card.
 // The card mounts below the Completed section for projects routed to an
 // inject target, fetches the target file via the existing Worker, and
@@ -543,7 +548,8 @@ describe('todo.md viewer — Run backlog button + dispatchRun helper', () => {
         const start = main.indexOf('async function runBacklog');
         const block = main.slice(start, main.indexOf('runBacklogBtn.addEventListener', start));
         expect(block).toMatch(/showInjectToast\([^)]*dispatched/i);
-        expect(block).toMatch(/showInjectToast\([^,]*,\s*['"]error['"]\s*\)/);
+        expect(block).toMatch(/toastRunNotStarted\(\s*res\s*\)/);
+        expect(main).toMatch(NOT_STARTED_TOAST_RE);
     });
 
     it('styles the Run backlog button as an amber 36px pill (amber fill/border/text, radius 10px)', () => {
@@ -793,10 +799,10 @@ describe('todo.md viewer — run-status pill persistence across navigation/reloa
     it('blocks Run backlog dispatch while a redeploy is in progress for this project', () => {
         const start = main.indexOf('async function runBacklog');
         const block = main.slice(start, start + 800);
-        expect(block).toMatch(/if\s*\(\s*readActiveRedeploy\(\s*projectName\s*\)\s*\)\s*\{/);
-        expect(block).toMatch(/A redeploy is in progress for this project/);
+        // The lock's own wording and conditions are covered in runLock.test.js.
+        expect(block).toMatch(LOCK_GUARD_RE);
         // The redeploy gate sits before the button is disabled / the dispatch fires.
-        expect(block.indexOf('readActiveRedeploy')).toBeLessThan(block.indexOf('runBacklogBtn.disabled = true'));
+        expect(block.search(LOCK_GUARD_RE)).toBeLessThan(block.indexOf('runBacklogBtn.disabled = true'));
     });
 
     it('blocks Run this entry dispatch while a redeploy is in progress for this project', () => {
@@ -806,8 +812,8 @@ describe('todo.md viewer — run-status pill persistence across navigation/reloa
         const start = main.indexOf('export async function dispatchEntryRun');
         expect(start).toBeGreaterThan(-1);
         const block = main.slice(start, main.indexOf('export function promptRunInjectedEntry', start));
-        expect(block).toMatch(/if\s*\(\s*readActiveRedeploy\(\s*projectName\s*\)\s*\)\s*\{/);
-        expect(block).toMatch(/A redeploy is in progress for this project/);
+        // The lock's own wording and conditions are covered in runLock.test.js.
+        expect(block).toMatch(LOCK_GUARD_RE);
     });
 
     it('re-attaches the pill on mount from this project key (runState scopes it per project)', () => {
@@ -938,8 +944,7 @@ describe('todo.md viewer — per-entry "Run this entry" control', () => {
         // The single-run model is now scoped per project via runState: a run on
         // a different project no longer blocks; only this project's fresh run does.
         const block = dispatchEntryRunBlock();
-        expect(block).toMatch(/if\s*\(\s*readActiveRun\(\s*projectName\s*\)\s*\)\s*\{/);
-        expect(block).toMatch(/A run is already in progress for this project/);
+        expect(block).toMatch(LOCK_GUARD_RE);
     });
 
     it('disables every per-entry control while the pill is active', () => {
@@ -958,7 +963,8 @@ describe('todo.md viewer — per-entry "Run this entry" control', () => {
     });
 
     it('shows the inject/run error toast variant on a failed dispatch', () => {
-        expect(dispatchEntryRunBlock()).toMatch(/showInjectToast\([^,]*,\s*['"]error['"]\s*\)/);
+        expect(dispatchEntryRunBlock()).toMatch(/toastRunNotStarted\(\s*res\s*\)/);
+        expect(main).toMatch(NOT_STARTED_TOAST_RE);
     });
 
     it('never renders the marker comment as visible content', () => {

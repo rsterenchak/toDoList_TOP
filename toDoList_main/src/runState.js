@@ -6,8 +6,11 @@
 // a time. Both surfaces that can launch a run — the TODO.md viewer's header
 // "Running" pill and the Claude sheet's chat ship path — share this module so
 // a run dispatched from either drives the same per-project state: the viewer's
-// pill attaches to a chat-shipped run, and a second run on the same project is
-// refused from both surfaces. Runs on different projects never interfere.
+// pill attaches to a chat-shipped run. Runs on different projects never interfere.
+//
+// These records belong to this device alone and expire after RUN_GIVE_UP_MS, so
+// they do not answer "is a run in flight for this project". Ask
+// isProjectRunLocked in runLock.js, which also sees runs started elsewhere.
 //
 // State is keyed per project (`todoapp_activeRun:<encodeURIComponent(project)>`)
 // and persisted in localStorage so a run survives project navigation and full

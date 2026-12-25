@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 // set `deep_think: true` on the payload (the Worker routes that turn to its
 // heavier model); when omitted the field must not appear at all, preserving
 // today's fast-default behavior for every other chat turn.
-import { chatWithWorker, rewriteTodoMd, dispatchTriage, dispatchDerive, extractTasksFromWorker, generateMockupsFromWorker, fetchActiveRuns, onboardRepo, readAssignmentFromWorker, readRepoFile, writeAssignmentToWorker, initInjectConfig, classifyTargetError } from '../src/inject.js';
+import { dispatchRun, withRunSlot, resetRunSlotsForTests, chatWithWorker, rewriteTodoMd, dispatchTriage, dispatchDerive, extractTasksFromWorker, generateMockupsFromWorker, fetchActiveRuns, onboardRepo, readAssignmentFromWorker, readRepoFile, writeAssignmentToWorker, initInjectConfig, classifyTargetError } from '../src/inject.js';
 
 let fetchSpy;
 let realFetch;
@@ -878,5 +878,106 @@ describe('classifyTargetError — inject_targets unique constraints', () => {
         expect(classifyTargetError({ code: '42501', message: 'permission denied' }))
             .toEqual({ ok: false, reason: 'Save failed' });
         expect(classifyTargetError(null)).toEqual({ ok: false, reason: 'Save failed' });
+    });
+});
+
+
+describe('dispatchRun — one run per repo', () => {
+    const TARGET = { repo: 'owner/one', file_path: 'TODO.md' };
+    const OTHER = { repo: 'owner/two', file_path: 'TODO.md' };
+    const ACTIVE = { ok: false, locked: true, reason: 'A run is already in progress for this repo' };
+    const UNKNOWN = { ok: false, locked: true, reason: 'Could not check for a run in progress. Try again.' };
+    let probe;
+    let dispatchReply;
+
+    const start = (target, over) => dispatchRun({
+        mode: 'entry', entryId: 'e1', correlationId: 'c1', target: target || TARGET, ...over,
+    });
+    const bodies = (key) => fetchSpy.mock.calls.map((c) => JSON.parse(c[1].body)).filter((b) => b[key]);
+
+    beforeEach(() => {
+        resetRunSlotsForTests();
+        probe = () => Promise.resolve({ ok: true, json: async () => ({ active: false, count: 0 }) });
+        dispatchReply = () => Promise.resolve({ ok: true, json: async () => ({ dispatched: true }) });
+        fetchSpy.mockImplementation((url, opts) => (
+            JSON.parse(opts.body).active_runs ? probe() : dispatchReply()
+        ));
+    });
+
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('dispatches after one idle probe of the default workflow', async () => {
+        expect(await start()).toEqual({ ok: true, dispatched: true });
+        expect(bodies('active_runs')).toEqual([{ active_runs: true, repo: 'owner/one', filePath: 'TODO.md' }]);
+        expect(bodies('dispatch')).toHaveLength(1);
+    });
+
+    it('refuses while a run is active, and posts no dispatch', async () => {
+        probe = () => Promise.resolve({ ok: true, json: async () => ({ active: true, count: 1 }) });
+        expect(await start()).toEqual(ACTIVE);
+        expect(bodies('dispatch')).toEqual([]);
+    });
+
+    it('fails closed when the probe fails, and can be tried again at once', async () => {
+        const idle = probe;
+        probe = () => Promise.resolve({ ok: false, status: 502, json: async () => ({}) });
+        expect(await start()).toEqual(UNKNOWN);
+        probe = () => Promise.reject(new Error('offline'));
+        expect(await start()).toEqual(UNKNOWN);
+        expect(bodies('dispatch')).toEqual([]);
+        probe = idle;
+        expect((await start()).ok).toBe(true);
+    });
+
+    it('sends one dispatch for two quick calls, without asking about the second', async () => {
+        const results = await Promise.all([start(), start()]);
+        expect(results).toEqual([{ ok: true, dispatched: true }, ACTIVE]);
+        expect(bodies('active_runs')).toHaveLength(1);
+        expect(bodies('dispatch')).toHaveLength(1);
+    });
+
+    it('refuses for 30 seconds after a success, but not after a failure', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        const accept = dispatchReply;
+        dispatchReply = () => Promise.resolve({ ok: false, status: 500, json: async () => ({}) });
+        expect((await start()).locked).toBeUndefined();
+        dispatchReply = accept;
+        expect((await start()).ok).toBe(true);
+
+        vi.setSystemTime(Date.now() + 29 * 1000);
+        expect(await start()).toEqual(ACTIVE);
+        expect(bodies('active_runs')).toHaveLength(2);
+        vi.setSystemTime(Date.now() + 1000);
+        expect((await start()).ok).toBe(true);
+    });
+
+    it('does not hold up another repo', async () => {
+        const results = await Promise.all([start(), start(OTHER)]);
+        expect(results.map((r) => r.ok)).toEqual([true, true]);
+    });
+
+    it('holds the slot for everything a caller writes before its dispatch', async () => {
+        const first = withRunSlot(TARGET, async () => {
+            const work = vi.fn();
+            expect(await withRunSlot(TARGET, work)).toEqual(ACTIVE);
+            expect(work).not.toHaveBeenCalled();
+            return start(TARGET, { holdsRunSlot: true });
+        });
+        expect((await first).ok).toBe(true);
+        expect(bodies('dispatch')).toHaveLength(1);
+    });
+
+    it('asks again at the dispatch, for a run that started while the caller was writing', async () => {
+        const res = await withRunSlot(TARGET, () => {
+            probe = () => Promise.resolve({ ok: true, json: async () => ({ active: true }) });
+            return start(TARGET, { holdsRunSlot: true });
+        });
+        expect(res).toEqual(ACTIVE);
+        expect(bodies('dispatch')).toEqual([]);
+    });
+
+    it('frees the slot when the work throws', async () => {
+        await expect(withRunSlot(TARGET, () => { throw new Error('boom'); })).rejects.toThrow('boom');
+        expect((await start()).ok).toBe(true);
     });
 });

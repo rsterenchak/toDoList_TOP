@@ -18,6 +18,7 @@ import {
     rewriteTodoMd,
     readTodoMdFromWorker,
     writeTodoMdToWorker,
+    withRunSlot,
 } from './inject.js';
 import { shipEntryForTodo } from './shipEntry.js';
 import { kickDispatchReconciler, getQueueRowForEntry } from './agentQueueStore.js';
@@ -65,9 +66,20 @@ export function resolveDispatchTarget() {
 // isn't observed; the row layer passes none — its phase advances through the
 // shared queue store's realtime subscription and its action clears on the next
 // repaint, so nothing polls.
+//
+// While the repo has a run in flight it returns { ok:false, error } before a todo
+// is materialized or an entry injected.
 export async function dispatchDraft(row, draftText, existingEntryId, tail) {
-    const rowId = row.id;
     const target = resolveDispatchTarget();
+    const res = await withRunSlot(target, function () {
+        return dispatchDraftInSlot(row, draftText, existingEntryId, tail, target);
+    });
+    // Only withRunSlot's own refusal has a `reason`.
+    return res.reason ? { ok: false, error: res.reason } : res;
+}
+
+async function dispatchDraftInSlot(row, draftText, existingEntryId, tail, target) {
+    const rowId = row.id;
 
     // A fresh derive proposal ships with no source todo — `row.todo_id` is null
     // because the proposal was never a real list item (see agentView.js:713-716).
@@ -126,6 +138,7 @@ export async function dispatchDraft(row, draftText, existingEntryId, tail) {
         entryText: draftText,
         target: target,
         existingEntryId: shipEntryId,
+        holdsRunSlot: true,
     });
     if (!res || !res.ok) {
         return { ok: false, error: res.error };

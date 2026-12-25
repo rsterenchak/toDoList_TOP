@@ -99,7 +99,8 @@ import { createMobileUtilitySheet } from './mobileUtilitySheet.js';
 import { createRunBanner } from './runBanner.js';
 import { createPipelineBar } from './pipelineBar.js';
 import { createPipelineView } from './pipelineView.js';
-import { activeProjectNameForViewer, readActiveRedeploy, readActiveRun } from './runState.js';
+import { activeProjectNameForViewer, readActiveRun } from './runState.js';
+import { isProjectRunLocked } from './runLock.js';
 import {
     addAllToDo_DOM,
     addToDos_restore,
@@ -1263,9 +1264,7 @@ function component() {
             onReadyCount: addDraftCountListener,
             openRunDeck: triggerRunDeck,
             runEntry: runEntryAfterCountdown,
-            isRunLocked: function(name) {
-                return !!readActiveRun(name) || !!readActiveRedeploy(name);
-            },
+            isRunLocked: isProjectRunLocked,
             hasLinkedRepo: function() {
                 return !!listLogic.getProjectTargetId(activeProjectNameForViewer());
             },

@@ -30,6 +30,7 @@ const addToDo = vi.fn(function (project, title) {
 });
 const listItems = vi.fn(function () { return store; });
 const editToDoItem = vi.fn(function () {});
+const removeToDoById = vi.fn(function (id) { store = store.filter(function (t) { return t.id !== id; }); });
 const dismissRefactorCandidate = vi.fn(function () { return Promise.resolve({ ok: true }); });
 const loadLatestRefactorScan = vi.fn(function () { return Promise.resolve(loadResult); });
 
@@ -58,6 +59,7 @@ vi.mock('../src/listLogic.js', () => ({
         addToDo: (...a) => addToDo(...a),
         listItems: (...a) => listItems(...a),
         editToDoItem: (...a) => editToDoItem(...a),
+        removeToDoById: (...a) => removeToDoById(...a),
     },
 }));
 
@@ -271,6 +273,31 @@ describe('Push entry — ship and dispatch', () => {
         expect(push.disabled).toBe(false);
         expect(card.querySelector('.refactorCardSkip').disabled).toBe(false);
         expect(card.querySelector('.refactorCardTitle').textContent).toBe('buildMockupSecondary');
+    });
+
+    it('takes the todo back when the ship is refused with nothing injected', async () => {
+        shipResult = { ok: false, locked: true, error: 'A run is already in progress for this repo' };
+        const card = renderRefactorCard('o/r', 'My Project');
+        await flush();
+        const push = card.querySelector('.refactorCardPush');
+        push.click();
+        await flush();
+
+        expect(addToDo).toHaveBeenCalledTimes(1);
+        expect(store).toEqual([]);
+        expect(dismissRefactorCandidate).not.toHaveBeenCalled();
+        expect(card.querySelector('.refactorCardPushError').textContent)
+            .toBe('A run is already in progress for this repo');
+        expect(push.disabled).toBe(false);
+    });
+
+    it('keeps the todo when its entry is already in TODO.md', async () => {
+        shipResult = { ok: false, locked: true, error: 'A run is already in progress for this repo', entryId: 'e1' };
+        const card = renderRefactorCard('o/r', 'My Project');
+        await flush();
+        card.querySelector('.refactorCardPush').click();
+        await flush();
+        expect(store).toHaveLength(1);
     });
 
     it('ignores repeat clicks while a push is in flight (no double-create)', async () => {

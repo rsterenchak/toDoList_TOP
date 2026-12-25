@@ -76,6 +76,7 @@ let dispatchCalls = [];
 let readTodoCalls = [];
 
 vi.mock('../src/inject.js', () => ({
+    withRunSlot: (target, work) => work(),
     mintEntryId: () => 'mint-' + (mintCounter++),
     embedEntryMarker: (text, id) => String(text) + '\n  <!-- id: ' + id + ' -->',
     injectEntry: (opts) => { injectCalls.push(opts); return Promise.resolve(injectResult); },

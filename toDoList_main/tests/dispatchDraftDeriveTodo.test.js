@@ -18,6 +18,7 @@ let shipCalls = [];
 let shipResult = { ok: true, entryId: 'ent-new', correlationId: 'corr-9', runId: 222 };
 let runStateCalls = [];
 let addEntryCalls = [];
+let slotRefusal = null;
 
 vi.mock('../src/shipEntry.js', () => ({
     shipEntryForTodo: (opts) => {
@@ -27,6 +28,7 @@ vi.mock('../src/shipEntry.js', () => ({
 }));
 
 vi.mock('../src/inject.js', () => ({
+    withRunSlot: (target, work) => (slotRefusal ? Promise.resolve(slotRefusal) : work()),
     findTargetById: () => null,
     mintEntryId: () => 'ent-mint',
     embedEntryMarker: (t, id) => String(t == null ? '' : t).replace(/\s+$/, '') + '\n  <!-- id: ' + id + ' -->',
@@ -61,6 +63,7 @@ beforeEach(() => {
     shipCalls = [];
     runStateCalls = [];
     addEntryCalls = [];
+    slotRefusal = null;
     shipResult = { ok: true, entryId: 'ent-new', correlationId: 'corr-9', runId: 222 };
     document.body.innerHTML = '';
 });
@@ -94,6 +97,19 @@ describe('dispatchDraft creates a real todo for a derive proposal (no source tod
         expect(shipCalls).toHaveLength(1);
         expect(shipCalls[0].todoId).toBe('created-id-1');
         expect(shipCalls[0].existingEntryId).toBe('ent-mint');
+    });
+
+    it('materializes and ships nothing while the repo has a run in flight', async () => {
+        selectProject('Inbox');
+        slotRefusal = { ok: false, locked: true, reason: 'A run is already in progress for this repo' };
+        const row = { id: 'q9', todo_id: null, entry_id: null, context: { title: 'Add a widget' } };
+
+        const res = await dispatchDraft(row, 'entry body', row.entry_id);
+
+        expect(res).toEqual({ ok: false, error: 'A run is already in progress for this repo' });
+        expect(addEntryCalls).toEqual([]);
+        expect(shipCalls).toEqual([]);
+        expect(runStateCalls).toEqual([]);
     });
 
     it('persists the created todo id back onto the queue row for later stamping', async () => {

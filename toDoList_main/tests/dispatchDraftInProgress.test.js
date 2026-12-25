@@ -20,6 +20,7 @@ vi.mock('../src/shipEntry.js', () => ({
 }));
 
 vi.mock('../src/inject.js', () => ({
+    withRunSlot: (target, work) => work(),
     findTargetById: () => null,
     mintEntryId: () => 'ent-mint',
     embedEntryMarker: (t, id) => String(t == null ? '' : t) + '\n  <!-- id: ' + id + ' -->',

@@ -1044,6 +1044,57 @@ export async function rewriteTodoMd(target, op, id) {
 }
 
 
+// ── ONE RUN PER REPO ──
+// The hard stop behind every button that starts a run. A repo's slot is held from
+// the moment a start is checked until its dispatch has been answered. GitHub takes
+// a few seconds more to list the new run, so a repo dispatched to within
+// RUN_LISTING_MS stays refused too. Keyed by repo, '' for the Worker's default.
+const RUN_LISTING_MS = 30 * 1000;
+const RUN_ACTIVE_REASON = 'A run is already in progress for this repo';
+const RUN_UNKNOWN_REASON = 'Could not check for a run in progress. Try again.';
+const heldRunSlots = new Set();
+const lastDispatchedAt = new Map();
+
+function runSlotKey(target) {
+    return (target && target.repo) || '';
+}
+
+function refuseRun(reason) {
+    return { ok: false, locked: true, reason: reason };
+}
+
+// Ask GitHub, through the Worker, whether the repo has a run in flight. Returns
+// the refusal, or null when it has none. Fails closed.
+async function probeForActiveRun(target) {
+    const active = await fetchActiveRuns(target);
+    if (!active.ok) return refuseRun(RUN_UNKNOWN_REASON);
+    return active.active ? refuseRun(RUN_ACTIVE_REASON) : null;
+}
+
+// Run `work` while holding the repo's slot, and return what it returns. When a
+// run is active or being started, `work` is never called and the refusal
+// `{ ok: false, locked: true, reason }` comes back instead. A caller that writes
+// anything before it dispatches does all of it in `work`, so a refusal leaves
+// nothing behind, and passes `holdsRunSlot: true` on to dispatchRun.
+export async function withRunSlot(target, work) {
+    const key = runSlotKey(target);
+    const sinceDispatch = Date.now() - (lastDispatchedAt.get(key) || 0);
+    if (heldRunSlots.has(key) || sinceDispatch < RUN_LISTING_MS) return refuseRun(RUN_ACTIVE_REASON);
+    heldRunSlots.add(key);
+    try {
+        return (await probeForActiveRun(target)) || (await work());
+    } finally {
+        heldRunSlots.delete(key);
+    }
+}
+
+// Forget every held slot and recent dispatch, as a page reload does.
+export function resetRunSlotsForTests() {
+    heldRunSlots.clear();
+    lastDispatchedAt.clear();
+}
+
+
 // Dispatch a Claude Code automation run through the same Worker the inject
 // and read flows already use (same URL, same Bearer secret). Sends
 // `{ dispatch: true, mode, entry_id, correlation_id, repo, filePath }` so the
@@ -1057,6 +1108,11 @@ export async function rewriteTodoMd(target, op, id) {
 // Returns `{ ok: false, reason }` via describeError on any failure, matching
 // the inject button's error vocabulary.
 //
+// Refused with `locked: true`, and nothing sent, while the repo has a run in
+// flight (see withRunSlot). A caller that already holds the slot sets
+// `holdsRunSlot`. GitHub is asked again even then, since a run can have started
+// elsewhere while that caller was writing its entry.
+//
 // `model` is the OPTIONAL per-run override — one ship on one model, distinct
 // from the per-repo/global defaults the Models panel writes. It is sent only
 // when set: the Worker's precedence is per-run pick → repo row → global row →
@@ -1066,20 +1122,28 @@ export async function dispatchRun(options) {
     const opts = options || {};
     const target = opts.target || null;
     const model = typeof opts.model === 'string' ? opts.model.trim() : '';
-    try {
-        const res = await postToWorker({
-            dispatch: true,
-            mode: opts.mode,
-            entry_id: opts.entryId || '',
-            correlation_id: opts.correlationId,
-            repo: target ? target.repo : undefined,
-            filePath: target ? target.file_path : undefined,
-            model: model || undefined,
-        });
-        return Object.assign({ ok: true }, res || {});
-    } catch (e) {
-        return { ok: false, reason: describeError(e) };
+
+    async function send() {
+        try {
+            const res = await postToWorker({
+                dispatch: true,
+                mode: opts.mode,
+                entry_id: opts.entryId || '',
+                correlation_id: opts.correlationId,
+                repo: target ? target.repo : undefined,
+                filePath: target ? target.file_path : undefined,
+                model: model || undefined,
+            });
+            const result = Object.assign({ ok: true }, res || {});
+            if (result.ok) lastDispatchedAt.set(runSlotKey(target), Date.now());
+            return result;
+        } catch (e) {
+            return { ok: false, reason: describeError(e) };
+        }
     }
+
+    if (opts.holdsRunSlot) return (await probeForActiveRun(target)) || send();
+    return withRunSlot(target, send);
 }
 
 
@@ -1358,10 +1422,10 @@ export async function pollRunStatus(options) {
 // existing callers pass just `target`, so the field is omitted and behavior is
 // unchanged. The parsed response — `{ active, count, newest }` — is spread onto
 // an `{ ok: true }` envelope, mirroring pollRunStatus. Returns
-// `{ ok: false, reason }` via describeError on any failure; callers treat
-// `ok:false` as "not active" and never raise an error toast, since this is a
-// background liveness probe (cross-device "is something running?") rather than
-// a user-initiated action.
+// `{ ok: false, reason }` via describeError on any failure; ambient callers treat
+// `ok:false` as "not active" and never raise an error toast, since for them this
+// is a background liveness probe (cross-device "is something running?") rather
+// than a user-initiated action. The gates in front of a dispatch fail closed.
 export async function fetchActiveRuns(target, workflow) {
     const t = target || null;
     try {

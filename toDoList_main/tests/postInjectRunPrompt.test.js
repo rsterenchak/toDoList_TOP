@@ -163,6 +163,17 @@ describe('post-inject run prompt — shared entry-run dispatch', () => {
         expect(showInjectToast).toHaveBeenCalledWith('Run failed — nope', 'error');
     });
 
+    it('shows a refusal because the repo has a run as a notice', async () => {
+        const reason = 'A run is already in progress for this repo';
+        dispatchRun.mockImplementation(() => Promise.resolve({ ok: false, locked: true, reason }));
+
+        const res = await dispatchEntryRun({ entryId: 'entry-6', projectName: PROJECT, target: TARGET });
+
+        expect(res.ok).toBe(false);
+        expect(readActiveRun(PROJECT)).toBeNull();
+        expect(showInjectToast.mock.calls).toEqual([[reason]]);
+    });
+
     it('no-ops without an entry id rather than dispatching a blind run', async () => {
         const res = await dispatchEntryRun({ projectName: PROJECT, target: TARGET });
         expect(res.ok).toBe(false);

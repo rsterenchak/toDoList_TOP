@@ -62,7 +62,7 @@ import {
     USAGE_RATES,
 } from '../src/claudeSheet.js';
 import { buildPickerList } from '../src/modelsPanel.js';
-import { dispatchRun, initInjectConfig } from '../src/inject.js';
+import { dispatchRun, initInjectConfig, resetRunSlotsForTests } from '../src/inject.js';
 import { listLogic } from '../src/listLogic.js';
 import { setQueueRows } from '../src/agentQueueStore.js';
 
@@ -472,6 +472,7 @@ describe('dispatchRun — the per-run pick on the wire', () => {
         localStorage.setItem('todoapp_injectWorkerUrl', 'https://worker.example/');
         localStorage.setItem('todoapp_injectSharedSecret', 'secret');
         initInjectConfig();
+        resetRunSlotsForTests();
         realFetch = globalThis.fetch;
         fetchSpy = vi.fn(() => Promise.resolve({
             ok: true,
@@ -498,6 +499,7 @@ describe('dispatchRun — the per-run pick on the wire', () => {
         await dispatchRun({ mode: 'entry', entryId: 'e1', correlationId: 'c1', model: '' });
         expect('model' in lastBody()).toBe(false);
 
+        resetRunSlotsForTests();
         await dispatchRun({ mode: 'entry', entryId: 'e1', correlationId: 'c1' });
         expect('model' in lastBody()).toBe(false);
     });

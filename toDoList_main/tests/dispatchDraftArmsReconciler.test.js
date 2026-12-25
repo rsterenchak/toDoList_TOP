@@ -34,7 +34,10 @@ vi.mock('../src/shipEntry.js', () => ({
 }));
 
 // resolveDispatchTarget runs project-less here, so findTargetById is never reached.
-vi.mock('../src/inject.js', () => ({ findTargetById: () => null }));
+vi.mock('../src/inject.js', () => ({
+    findTargetById: () => null,
+    withRunSlot: (target, work) => work(),
+}));
 
 import { listLogic } from '../src/listLogic.js';
 import { dispatchDraft } from '../src/dispatchDraft.js';
