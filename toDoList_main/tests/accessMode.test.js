@@ -199,7 +199,7 @@ describe('offline boot', () => {
         expect(document.getElementById('mobileTabProjects')).not.toBeNull();
         expect(document.getElementById('mobileTabUnderstanding')).toBeNull();
         expect(document.getElementById('mobileTabStructure')).toBeNull();
-        expect(document.getElementById('mobileTabRuns')).toBeNull();
+        expect(document.getElementById('pipelineAssistantBtn')).toBeNull();
     });
 
     it('builds no pipeline chips, and the CSS switch covers them too', async () => {
@@ -236,7 +236,7 @@ describe('signed-in boot is unchanged', () => {
         expect(document.getElementById('mobileTabBar').firstElementChild.id).toBe('mobileTabPipeline');
         expect(document.getElementById('pipelineView').parentNode.id).toBe('mainBar');
         expect(document.getElementById('viewPillStructure')).not.toBeNull();
-        expect(document.getElementById('mobileTabRuns')).not.toBeNull();
+        expect(document.getElementById('pipelineAssistantBtn')).not.toBeNull();
         expect(document.getElementById('viewSwitcher').nextElementSibling.id).toBe('pipelineBar');
     });
 });

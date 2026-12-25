@@ -6,8 +6,8 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-24',
-        added: [
-            'The Pipeline view lists the project\'s finished runs too, with their status, screenshots and Revert, and a tap on a shipped one opens a chat about it.',
+        changed: [
+            'On phones, the Pipeline tab replaces the Runs button: it shows a dot while anything is running, the running banner opens it, and the assistant opens from a button beside the finished runs.',
         ],
         fixed: [
             'A task or project deleted right after being edited no longer reappears for a moment on a slow connection.',

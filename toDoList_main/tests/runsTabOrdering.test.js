@@ -138,7 +138,7 @@ describe('the runs listed outside the sheet', () => {
     const finishedView = () => createPipelineView({
         getReadyItems: () => [], onReadyCount() {}, openRunDeck() {}, hasLinkedRepo: () => true,
         openInjectSettings() {}, getInFlightRuns: () => [], onQueueChange() {}, resolveRunTitle: () => '',
-        readActiveRun: () => null, getSelectedProjectName: () => 'ProjA', switchProject() {}, isActive: () => true,
+        readActiveRun: () => null, getSelectedProjectName: () => 'ProjA', switchProject() {}, isActive: () => true, onRunningChange() {},
         getRunRecords: getDisplayRunRecords, buildFinishedRow: buildRunRow, onRunsChange, refreshShippedMarkers() {},
     }).el;
 

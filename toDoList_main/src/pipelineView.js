@@ -6,7 +6,8 @@
 // unrun entries. Each has a Run button that opens the run deck on it; nothing here
 // starts a run, so the deck keeps its countdown and its one-run-per-project lock.
 // The Finished section lists the assistant's Runs tab rows, built by its own row
-// builder, and repaints on the same signal as that tab. Whatever the view needs
+// builder, and repaints on the same signal as that tab. On a phone its heading also
+// holds the button that opens the assistant sheet. Whatever the view needs
 // from the app arrives as deps (main.js wires them), so this module imports neither
 // main.js, toDoRow.js nor claudeSheet.js.
 import { parseDeckCard, buildEntryChips, EMPTY_TEXT } from './runDeck.js';
@@ -57,10 +58,14 @@ function rowKey(record) {
 //   getSelectedProjectName()
 //   switchProject(name)  — select a project, staying on this view
 //   isActive()           — true while this is the view on screen
+//   onRunningChange(any) — told whether the Running strip lists a run, in every view
 //   getRunRecords()      — the selected project's runs, newest first, as the Runs tab lists them
 //   buildFinishedRow(record) — the Runs tab's row for one of those
 //   onRunsChange(fn)     — register for every change the Runs tab repaints on
 //   refreshShippedMarkers(project) — re-read which of its entries have shipped
+//   openAssistant()      — open the assistant sheet on the tab it was last on
+//   isAssistantUnavailable() — true on a project with no routed repo
+//   showAssistantUnavailable(anchorEl)
 export function createPipelineView(deps) {
     const root = el('div');
     root.id = 'pipelineView';
@@ -156,6 +161,7 @@ export function createPipelineView(deps) {
                 running.replaceChildren(el('p', 'pipelineIdle', NOTHING_RUNNING_TEXT));
             }
             runTimes = Array.from(running.querySelectorAll('.runBannerTime'));
+            deps.onRunningChange(rows.length > 0);
         }
         rows.forEach(function(row, i) { runTimes[i].textContent = row.time; });
         syncTicker();
@@ -232,7 +238,16 @@ export function createPipelineView(deps) {
     const finishedHead = el('div', 'pipelineSectionHead');
     const finishedTitle = el('h2', 'pipelineSectionTitle');
     finishedTitle.id = 'pipelineFinishedTitle';
-    finishedHead.append(finishedTitle);
+    // The phone's door to the assistant. claudeSheet.js keeps its aria-expanded and
+    // unavailable state current, and style.css hides it at 1024px and wider.
+    const assistantBtn = buildButton('pipelineBtn', 'Assistant', function() {
+        if (deps.isAssistantUnavailable()) deps.showAssistantUnavailable(assistantBtn);
+        else deps.openAssistant();
+    });
+    assistantBtn.id = 'pipelineAssistantBtn';
+    assistantBtn.setAttribute('aria-haspopup', 'dialog');
+    assistantBtn.setAttribute('aria-expanded', 'false');
+    finishedHead.append(finishedTitle, assistantBtn);
     const finishedList = el('div');
     const finishedEmpty = el('p', 'pipelineEmpty', NO_RUNS_TEXT);
     const moreBtn = buildButton('pipelineBtn', null, function() {

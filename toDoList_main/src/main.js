@@ -68,7 +68,7 @@ import { hasAccount } from './accessMode.js';
 import { mountBackupNudge } from './backupNudge.js';
 import { syncClaudeSheetForProject, openChatWithTask, openIterateForEntry, setBookRefOpener } from './claudeSheet.js';
 import { openSpendPanel } from './claudeSheet.js';
-import { openAssistantOnRuns, closeClaudeSheet, isClaudeSheetOpen, resolveRunTitle } from './claudeSheet.js';
+import { openAssistantOnRuns, resolveRunTitle } from './claudeSheet.js';
 import { getDisplayRunRecords, buildRunRow, onRunsChange } from './claudeSheet.js';
 import { isClaudeUnavailable, showClaudeUnavailableTooltip, syncAssistantToggle } from './claudeSheet.js';
 import { openClaudeSheet, isSheetPossessed, togglePossession, POSSESSION_EVENT } from './claudeSheet.js';
@@ -478,7 +478,7 @@ function component() {
     // The desktop assistant pane's one door: a click opens it, another closes
     // it. aria-expanded and the "Open / Close assistant" label are written by
     // syncAssistantToggle, which reads body.chatPaneCollapsed. Desktop-only via
-    // CSS; phones open the assistant from the bottom bar's Runs item.
+    // CSS; phones open the assistant from the Pipeline view.
     const assistantToggle = document.createElement('button');
     assistantToggle.id = 'assistantToggle';
     assistantToggle.type = 'button';
@@ -649,8 +649,8 @@ function component() {
     base.appendChild(foot);
     base.appendChild(sidebarOverlay);
 
-    // Claude assistant sheet — a bottom sheet on mobile, opened from the tab
-    // bar's Runs item below, and the docked #desktopChatPane on wider viewports.
+    // Claude assistant sheet — a bottom sheet on mobile, opened from the
+    // Pipeline view, and the docked #desktopChatPane on wider viewports.
     // Offline (no-account) mode has no assistant: nothing is built, so the
     // sheet never reaches the Worker.
     if (hasAccount()) mountClaudeSheet(base);
@@ -663,18 +663,13 @@ function component() {
     // only while its gate is on) into `base` itself and installs
     // window.bottomSheetRefreshVisibility / window.mobileTabBarRefreshVisibility,
     // so the call site stays a pure wire-up.
-    const { refreshRunsItem } = createMobileUtilitySheet({
+    const { setPipelineRunning } = createMobileUtilitySheet({
         base,
         main1,
         mainList,
         applyActiveView,
         getPomodoroController,
         getMusicController,
-        openAssistantOnRuns,
-        closeAssistant: closeClaudeSheet,
-        isAssistantOpen: isClaudeSheetOpen,
-        isAssistantUnavailable: isClaudeUnavailable,
-        showAssistantUnavailable: showClaudeUnavailableTooltip,
     });
 
     // The phone's running banner, pinned just above the tab bar. Offline mode has
@@ -688,7 +683,7 @@ function component() {
             readActiveRun,
             getSelectedProjectName: activeProjectNameForViewer,
             switchProject: switchProjectInPlace,
-            openRuns: openAssistantOnRuns,
+            openPipeline: function() { applyActiveView('pipeline'); },
         });
         refreshRunBanner = runBanner.refresh;
         base.appendChild(runBanner.el);
@@ -1277,10 +1272,14 @@ function component() {
             getSelectedProjectName: activeProjectNameForViewer,
             switchProject: switchProjectInPlace,
             isActive: function() { return getActiveView() === 'pipeline'; },
+            onRunningChange: setPipelineRunning,
             getRunRecords: getDisplayRunRecords,
             buildFinishedRow: buildRunRow,
             onRunsChange,
             refreshShippedMarkers: refreshShippedMarkersForProject,
+            openAssistant: openClaudeSheet,
+            isAssistantUnavailable: isClaudeUnavailable,
+            showAssistantUnavailable: showClaudeUnavailableTooltip,
         });
         renderPipelineView = pipelineView.render;
         main2.appendChild(pipelineView.el);
@@ -2962,8 +2961,6 @@ function component() {
             // routed repo or no in-flight run — then re-poll for the truth.
             mobileProjRunSpinner.classList.remove('mobileProjRunSpinner--active');
             refreshProjRunSpinner();
-            // The tab bar's Runs dot is per project too.
-            refreshRunsItem();
             // The running banner says whether a tap leaves this project.
             refreshRunBanner();
             // So does each row of the Pipeline view's Running strip.
@@ -4018,7 +4015,8 @@ function restoreFromStorage(opts) {
 // before component() finishes wiring).
 export function firstFocusableInActiveMainView() {
     if (getActiveView() === 'pipeline') {
-        return document.querySelector('#pipelineView button:not(:disabled), #pipelineView .claudeRunRow[tabindex]');
+        // The assistant's button is the phone's; the arrow keys come from a desktop pill.
+        return document.querySelector('#pipelineView button:not(:disabled, #pipelineAssistantBtn), #pipelineView .claudeRunRow[tabindex]');
     }
     // PROJECTS view (default) — prefer the empty-state input when the
     // project has no todos, then the blank-placeholder row's #toDoInput,

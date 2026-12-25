@@ -136,6 +136,13 @@ describe('the Pipeline view in the app', () => {
         press('ArrowDown');
         expect(document.activeElement).toBe(document.querySelector('.pipelineRunDeckBtn'));
     });
+
+    it('ArrowDown never aims at the Assistant button, which desktop hides', () => {
+        document.querySelectorAll('#pipelineView button').forEach((b) => {
+            b.disabled = b.id !== 'pipelineAssistantBtn';
+        });
+        expect(main.firstFocusableInActiveMainView()).toBeNull();
+    });
 });
 
 describe('phone rules', () => {
