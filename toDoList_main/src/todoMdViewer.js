@@ -1823,9 +1823,8 @@ function buildTodoMdViewerCard(projectName, target) {
     // run and a redeploy are mutually exclusive), so the buttons visibly read
     // as unavailable rather than staying enabled behind the click-time guard.
     // Reads the shared per-project redeploy state directly so a card remounted
-    // (or its body rebuilt) mid-redeploy repaints greyed — writeActiveRedeploy/
-    // clearActiveRedeploy emit no change event. Called after each body rebuild
-    // and on every pill start / teardown.
+    // (or its body rebuilt) mid-redeploy repaints greyed. Called after each body
+    // rebuild and on every pill start / teardown.
     function syncRunEntryButtonsDisabled() {
         const runActive = !!runPill;
         const redeployBlocked = !!readActiveRedeploy(projectName);
@@ -2604,9 +2603,8 @@ function buildTodoMdViewerCard(projectName, target) {
     startPagesHealthPoll();
 
     // Paint the Run backlog / Run this entry controls greyed if this project is
-    // already mid-redeploy at mount time — writeActiveRedeploy/clearActiveRedeploy
-    // emit no change event, so a card remounted during a redeploy would otherwise
-    // render the buttons ungreyed.
+    // already mid-redeploy at mount time: this card heard no change event for it,
+    // so it would otherwise render the buttons ungreyed.
     syncRunButtonsRedeployBlocked();
 
     return card;

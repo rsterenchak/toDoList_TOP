@@ -3,8 +3,10 @@
 // createPipelineView() builds #pipelineView. The Running strip follows the queue
 // store and shows the same runs as the phone's running banner. The Ready section
 // repaints on every pass of the task filter, which is the one place that knows the
-// unrun entries. Each has a Run button that opens the run deck on it; nothing here
-// starts a run, so the deck keeps its countdown and its one-run-per-project lock.
+// unrun entries. Each has a Run button that starts its run after the run deck's own
+// five-second countdown, and a tap on its text opens the deck on it. While the
+// project has a run or a redeploy in flight every Run button is disabled, and one
+// line under the heading says why.
 // The Finished section lists the assistant's Runs tab rows, built by its own row
 // builder, and repaints on the same signal as that tab. On a phone its heading also
 // holds the button that opens the assistant sheet. The Repos row at the end has a
@@ -12,7 +14,7 @@
 // from the app arrives as deps (main.js wires them), so this module imports neither
 // main.js, toDoRow.js, listLogic.js nor claudeSheet.js.
 import { countEnabledRepos, enabledTargets } from './pipelineBar.js';
-import { parseDeckCard, buildEntryChips, EMPTY_TEXT } from './runDeck.js';
+import { parseDeckCard, buildEntryChips, EMPTY_TEXT, HINT_LOCKED } from './runDeck.js';
 import { describeRun, formatElapsed, selectShownRuns } from './runBanner.js';
 import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
 
@@ -51,6 +53,9 @@ function rowKey(record) {
 //   getReadyItems()      — the selected project's unrun entries, in list order
 //   onReadyCount(fn)     — register for every pass of the filter that counts them
 //   openRunDeck(item)    — open the run deck, with `item` on top when one is given
+//   runEntry(item, hooks) — start its run behind the countdown toast; ends in one of
+//                          hooks.onUndo, onStarted and onFailed
+//   isRunLocked(project) — true while it has a run or a redeploy in flight
 //   hasLinkedRepo()      — true when the selected project has a routed inject target
 //   openInjectSettings()
 //   getInFlightRuns()    — agentQueueStore's plain in-flight run objects
@@ -85,6 +90,10 @@ export function createPipelineView(deps) {
     let runTimes = [];
     let paintedRuns = null;
     let ticker = null;
+    // Whether the selected project has a run or a redeploy in flight, as Ready last
+    // painted it. The ticker runs for it too: a flag left behind by a closed tab
+    // expires on its own, and only a read notices.
+    let locked = false;
     // The projects those rows belong to, which the Repos chips mark.
     let runningProjects = [];
     // Runs that have had a queue row. This device's own record of a run can outlive
@@ -147,9 +156,9 @@ export function createPipelineView(deps) {
     }
 
     function syncTicker() {
-        const wanted = runTimes.length > 0 && deps.isActive() && document.visibilityState === 'visible';
+        const wanted = (runTimes.length > 0 || locked) && deps.isActive() && document.visibilityState === 'visible';
         if (wanted && !ticker) {
-            ticker = setInterval(renderRunning, REPAINT_MS);
+            ticker = setInterval(renderRuns, REPAINT_MS);
         } else if (!wanted && ticker) {
             clearInterval(ticker);
             ticker = null;
@@ -191,27 +200,51 @@ export function createPipelineView(deps) {
     });
     deckBtn.setAttribute('aria-haspopup', 'dialog');
     readyHead.append(readyTitle, deckBtn);
+    const lockLine = el('p', 'pipelineLocked', HINT_LOCKED);
     const readyBody = el('div', 'pipelineSectionBody');
-    ready.append(readyHead, readyBody);
+    ready.append(readyHead, lockLine, readyBody);
 
-    // The items behind the rows on screen, and what those rows were built from.
+    // The items behind the rows on screen, their Run buttons, and what those rows
+    // were built from.
     let items = [];
+    let runButtons = [];
     let painted = null;
+    // The entry id a tap on Run is starting, until it is undone, started or refused.
+    let startingId = null;
+
+    function settleStart() {
+        startingId = null;
+        renderReady();
+    }
+
+    function startEntry(item) {
+        startingId = item.entryId;
+        renderReady();
+        deps.runEntry(item, {
+            onUndo: function() {
+                settleStart();
+                // The deck can be open over the view by now, and keeps focus then.
+                const at = items.findIndex(function(other) { return other.entryId === item.entryId; });
+                if (at !== -1 && !document.getElementById('runDeckBackdrop')) runButtons[at].focus();
+            },
+            onStarted: settleStart,
+            onFailed: settleStart,
+        });
+    }
 
     // A row finds its item by position, since a sync can replace the item objects
     // under rows that otherwise stay as they are.
     function buildRow(card, index) {
         const title = card.title || 'Untitled entry';
         const row = el('li', 'pipelineRow');
-        const text = el('div', 'pipelineRowText');
+        const text = buildButton('pipelineRowText', null, function() { deps.openRunDeck(items[index]); });
+        text.setAttribute('aria-label', 'Open ' + title + ' in the run deck');
+        text.setAttribute('aria-haspopup', 'dialog');
         const chips = buildEntryChips(card);
         if (chips) text.append(chips);
-        text.append(el('div', 'pipelineRowTitle', title));
-        const runBtn = buildButton('pipelineBtn pipelineBtn--run', 'Run', function() {
-            deps.openRunDeck(items[index]);
-        });
-        runBtn.setAttribute('aria-label', 'Run ' + title);
-        runBtn.setAttribute('aria-haspopup', 'dialog');
+        text.append(el('span', 'pipelineRowTitle', title));
+        const runBtn = buildButton('pipelineBtn pipelineBtn--run', null, function() { startEntry(items[index]); });
+        runButtons.push(runBtn);
         row.append(text, runBtn);
         return row;
     }
@@ -229,18 +262,36 @@ export function createPipelineView(deps) {
         ];
     }
 
+    // In place, so a row's text button keeps focus while a run starts or lands.
+    function paintRunButtons(cards) {
+        lockLine.hidden = !locked || cards.length === 0;
+        runButtons.forEach(function(btn, i) {
+            const starting = startingId !== null && items[i].entryId === startingId;
+            const word = starting ? 'Starting…' : 'Run';
+            btn.disabled = locked || startingId !== null;
+            if (btn.textContent === word) return;
+            btn.textContent = word;
+            btn.setAttribute('aria-label', (starting ? 'Starting ' : 'Run ') + (cards[i].title || 'Untitled entry'));
+        });
+    }
+
     function renderReady() {
+        locked = deps.isRunLocked(deps.getSelectedProjectName());
+        syncTicker();
         items = deps.getReadyItems();
         const cards = items.map(parseDeckCard);
         const linked = deps.hasLinkedRepo();
         // Filter passes are frequent and mostly change nothing. Leaving the rows
         // alone then keeps focus on a Run button, and a tap in progress alive.
         const next = JSON.stringify([linked, cards]);
-        if (next === painted) return;
-        painted = next;
-        readyTitle.textContent = 'Ready ' + cards.length;
-        deckBtn.disabled = cards.length === 0;
-        readyBody.replaceChildren(...buildBody(cards, linked));
+        if (next !== painted) {
+            painted = next;
+            readyTitle.textContent = 'Ready ' + cards.length;
+            deckBtn.disabled = cards.length === 0;
+            runButtons = [];
+            readyBody.replaceChildren(...buildBody(cards, linked));
+        }
+        paintRunButtons(cards);
     }
 
     // ── finished ──
@@ -376,11 +427,15 @@ export function createPipelineView(deps) {
     column.append(running, columns, repos);
     root.append(column);
 
+    function renderRuns() {
+        renderRunning();
+        renderReady();
+    }
+
     // main.js also calls this on leaving the view, which stops the ticker. The Repos
     // row repaints with the Running strip.
     function render() {
-        renderRunning();
-        renderReady();
+        renderRuns();
         renderFinished();
         syncShippedMarkers();
     }
@@ -390,13 +445,10 @@ export function createPipelineView(deps) {
         render();
     }
 
-    deps.onReadyCount(function() {
-        renderRunning();
-        renderReady();
-    });
+    deps.onReadyCount(renderRuns);
     deps.onRunsChange(renderFinished);
     deps.onQueueChange(renderRunning);
-    document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, renderRunning);
+    document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, renderRuns);
     document.addEventListener('visibilitychange', renderRunning);
     // On a cold start the rows can land before the projects they belong to do.
     document.addEventListener('listLogicHydrated', renderRunning);

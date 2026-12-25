@@ -22,8 +22,8 @@ vi.mock('../src/listLogic.js', () => ({
     listLogic: { getProjectTargetId: (name) => (name === 'P' ? 't1' : null) },
 }));
 
-import { openRunDeck, parseDeckCard } from '../src/runDeck.js';
-import { writeActiveRun, clearActiveRun, writeActiveRedeploy } from '../src/runState.js';
+import { openRunDeck, parseDeckCard, runEntryAfterCountdown, isCountdownPending } from '../src/runDeck.js';
+import { writeActiveRun, clearActiveRun, writeActiveRedeploy, clearActiveRedeploy } from '../src/runState.js';
 
 const LOCKED = 'One run per project at a time. Run unlocks when this one lands.';
 
@@ -293,6 +293,8 @@ describe('running an entry', () => {
         press('ArrowRight');
         expect(topTitle()).toBe('a');
         expect(hint()).toBe(LOCKED);
+        clearActiveRedeploy('P');
+        expect(hint()).not.toBe(LOCKED);
     });
 
     it('puts the card back on top when the dispatch is refused or throws', async () => {
@@ -316,6 +318,128 @@ describe('running an entry', () => {
         expect(h.dispatch).not.toHaveBeenCalled();
         expect(h.toast).toHaveBeenCalled();
         expect(topTitle()).toBe('a');
+    });
+});
+
+describe('running an entry without the deck', () => {
+    let hooks;
+    const calls = () => [hooks.onUndo, hooks.onStarted, hooks.onFailed].map((fn) => fn.mock.calls.length);
+
+    beforeEach(() => {
+        hooks = { onUndo: vi.fn(), onStarted: vi.fn(), onFailed: vi.fn() };
+    });
+
+    it('opens no dialog, counts down, and dispatches exactly once at 5000 ms', async () => {
+        runEntryAfterCountdown(items('a')[0], hooks);
+        expect(isOpen()).toBe(false);
+        expect($('.undoToastLabel').textContent).toBe('Run starts in 5s: a');
+        expect($('.undoToastSpoken').textContent).toBe('Run starts in 5 seconds: a');
+        await vi.advanceTimersByTimeAsync(4999);
+        expect(h.dispatch).not.toHaveBeenCalled();
+        expect(isCountdownPending()).toBe(true);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(h.dispatch.mock.calls).toEqual([[{
+            entryId: 'e-a', projectName: 'P', title: 'a', target: { id: 't1', repo: 'o/r', file_path: 'TODO.md' },
+        }]]);
+        await vi.advanceTimersByTimeAsync(20000);
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(calls()).toEqual([0, 1, 0]);
+        expect(isCountdownPending()).toBe(false);
+    });
+
+    it('UNDO dispatches nothing', async () => {
+        runEntryAfterCountdown(items('a')[0], hooks);
+        $('.undoToastButton').click();
+        expect(isCountdownPending()).toBe(false);
+        await vi.advanceTimersByTimeAsync(10000);
+        expect(h.dispatch).not.toHaveBeenCalled();
+        expect(calls()).toEqual([1, 0, 0]);
+    });
+
+    it('runs for the project selected at the tap, and survives a replaced toast', async () => {
+        const { showUndoToast } = await import('../src/undoToast.js');
+        runEntryAfterCountdown(items('a')[0], hooks);
+        document.getElementById('projInput').value = 'Other';
+        showUndoToast({ label: 'Deleted something' });
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(h.dispatch.mock.calls[0][0].projectName).toBe('P');
+        expect(calls()).toEqual([0, 1, 0]);
+    });
+
+    it.each([
+        ['refused', async () => ({ ok: false })],
+        ['thrown', async () => { throw new Error('offline'); }],
+    ])('a %s dispatch fails', async (_, dispatch) => {
+        h.dispatch = vi.fn(dispatch);
+        runEntryAfterCountdown(items('a')[0], hooks);
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(calls()).toEqual([0, 0, 1]);
+        expect(isCountdownPending()).toBe(false);
+    });
+
+    it('fails on a project with no target', async () => {
+        document.getElementById('projInput').value = 'Unrouted';
+        runEntryAfterCountdown(items('a')[0], hooks);
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(h.dispatch).not.toHaveBeenCalled();
+        expect(h.toast).toHaveBeenCalled();
+        expect(calls()).toEqual([0, 0, 1]);
+    });
+
+    it('starts nothing during another countdown, a run or a redeploy', async () => {
+        const first = { onUndo: vi.fn(), onStarted: vi.fn(), onFailed: vi.fn() };
+        runEntryAfterCountdown(items('a')[0], first);
+        runEntryAfterCountdown(items('b')[0], hooks);
+        expect(h.toast).toHaveBeenLastCalledWith(LOCKED);
+        expect($('.undoToastLabel').textContent).toBe('Run starts in 5s: a');
+        $('.undoToastButton').click();
+        startFakeRun();
+        runEntryAfterCountdown(items('b')[0], hooks);
+        clearActiveRun('P');
+        writeActiveRedeploy('P', { startedAt: Date.now() });
+        runEntryAfterCountdown(items('b')[0], hooks);
+        expect(calls()).toEqual([0, 0, 3]);
+        expect(isCountdownPending()).toBe(false);
+        await vi.advanceTimersByTimeAsync(10000);
+        expect(h.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('locks the deck, which leaves the toast and its UNDO alone', async () => {
+        runEntryAfterCountdown(items('a')[0], hooks);
+        h.phases = { 'e-a': 'accept' }; // the deck's own countdown would stop on this
+        openRunDeck(items('b', 'c'));
+        await vi.advanceTimersByTimeAsync(0);
+        $('.runDeckAction--run').click();
+        expect(topTitle()).toBe('b');
+        expect(hint()).toBe(LOCKED);
+        press('Escape');
+        expect($('.undoToastLabel').textContent).toBe('Run starts in 5s: a');
+
+        openRunDeck(items('b', 'c'));
+        press('ArrowRight');
+        expect(hint()).toBe(LOCKED);
+        $('.undoToastButton').click();
+        expect(hint()).not.toBe(LOCKED);
+        expect(calls()).toEqual([1, 0, 0]);
+        press('ArrowRight');
+        expect(topTitle()).toBe('c');
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(h.dispatch.mock.calls.map((c) => c[0].entryId)).toEqual(['e-b']);
+    });
+
+    it('waits for a dispatch the deck left behind', async () => {
+        let settle;
+        h.dispatch = vi.fn(() => new Promise((r) => { settle = r; }));
+        openRunDeck(items('a'));
+        press('ArrowRight');
+        await vi.advanceTimersByTimeAsync(5000);
+        expect($('.runDeckStatusText').textContent).toBe('Starting the run…');
+        press('Escape');
+        runEntryAfterCountdown(items('b')[0], hooks);
+        expect(calls()).toEqual([0, 0, 1]);
+        settle({ ok: true });
+        await vi.advanceTimersByTimeAsync(0);
+        expect(isCountdownPending()).toBe(false);
     });
 });
 

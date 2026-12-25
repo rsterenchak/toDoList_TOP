@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPipelineView } from '../src/pipelineView.js';
-import { clearActiveRun, readActiveRun, writeActiveRun } from '../src/runState.js';
+import {
+    clearActiveRedeploy, clearActiveRun, readActiveRedeploy, readActiveRun, writeActiveRedeploy, writeActiveRun,
+    REDEPLOY_GIVE_UP_MS,
+} from '../src/runState.js';
 
 // The Pipeline view against stub deps: its Running strip, the rows it builds from the unrun entries,
 // its Finished section, its Repos row, what each button asks for, and when it repaints. pipelineViewWiring.test.js
@@ -51,6 +54,7 @@ function run(over) {
 
 const $ = (sel) => view.el.querySelector(sel);
 const titles = () => Array.from(view.el.querySelectorAll('.pipelineRowTitle'), (n) => n.textContent);
+const textButtons = () => Array.from(view.el.querySelectorAll('.pipelineRowText'));
 const runButtons = () => Array.from(view.el.querySelectorAll('.pipelineBtn--run'));
 
 beforeEach(() => {
@@ -70,6 +74,8 @@ beforeEach(() => {
         getReadyItems: () => ready.slice(),
         onReadyCount: (fn) => { countListener = fn; },
         openRunDeck: vi.fn(),
+        runEntry: vi.fn(),
+        isRunLocked: (name) => !!readActiveRun(name) || !!readActiveRedeploy(name),
         hasLinkedRepo: () => linked,
         openInjectSettings: vi.fn(),
         getInFlightRuns: () => runs,
@@ -270,12 +276,24 @@ describe('the Ready section', () => {
         expect(chips).toEqual([['HIGH', 'feature'], ['LOW', 'bug']]);
     });
 
-    it('opens the deck on its own entry from each Run button', () => {
-        runButtons()[1].click();
-        expect(deps.openRunDeck).toHaveBeenLastCalledWith(ready[1]);
-        runButtons()[0].click();
-        expect(deps.openRunDeck).toHaveBeenLastCalledWith(ready[0]);
+    it('runs its own entry from each Run button, with no dialog', () => {
         expect(runButtons()[1].getAttribute('aria-label')).toBe('Run Second thing');
+        expect(runButtons()[1].hasAttribute('aria-haspopup')).toBe(false);
+        runButtons()[1].click();
+        expect(deps.runEntry.mock.calls.map((c) => c[0])).toEqual([ready[1]]);
+        expect(deps.openRunDeck).not.toHaveBeenCalled();
+    });
+
+    it('opens the deck on its own entry from each row\'s text', () => {
+        textButtons()[1].click();
+        expect(deps.openRunDeck).toHaveBeenLastCalledWith(ready[1]);
+        textButtons()[0].click();
+        expect(deps.openRunDeck).toHaveBeenLastCalledWith(ready[0]);
+        expect(deps.runEntry).not.toHaveBeenCalled();
+        const text = textButtons()[1];
+        expect(text.type).toBe('button');
+        expect(text.getAttribute('aria-haspopup')).toBe('dialog');
+        expect(text.getAttribute('aria-label')).toBe('Open Second thing in the run deck');
     });
 
     it('opens the whole deck from the heading button', () => {
@@ -301,7 +319,126 @@ describe('the Ready section', () => {
         countListener(2);
         expect(document.activeElement).toBe(runButtons()[1]);
         document.activeElement.click();
-        expect(deps.openRunDeck.mock.calls[0][0]).toBe(replaced);
+        expect(deps.runEntry.mock.calls[0][0]).toBe(replaced);
+    });
+});
+
+describe('starting a run from Ready', () => {
+    const words = () => runButtons().map((b) => b.textContent);
+    const disabled = () => runButtons().map((b) => b.disabled);
+    const lockLine = () => $('.pipelineLocked');
+    const hooks = () => deps.runEntry.mock.lastCall[1];
+
+    it('marks the tapped entry and disables every Run button until UNDO', () => {
+        const button = runButtons()[1];
+        button.click();
+        expect(words()).toEqual(['Run', 'Starting…']);
+        expect(disabled()).toEqual([true, true]);
+        expect(textButtons().map((b) => b.disabled)).toEqual([false, false]);
+        expect(lockLine().hidden).toBe(true);
+        button.click();
+        runButtons()[0].click();
+        expect(deps.runEntry).toHaveBeenCalledTimes(1);
+
+        hooks().onUndo();
+        expect(words()).toEqual(['Run', 'Run']);
+        expect(disabled()).toEqual([false, false]);
+        expect(document.activeElement).toBe(button);
+        expect(button.getAttribute('aria-label')).toBe('Run Second thing');
+    });
+
+    it('follows the entry when the list changes under the countdown', () => {
+        runButtons()[1].click();
+        ready = [ready[1], entry('Third thing', 'LOW', 'bug')];
+        countListener(2);
+        expect(words()).toEqual(['Starting…', 'Run']);
+        expect(disabled()).toEqual([true, true]);
+        hooks().onUndo();
+        expect(document.activeElement).toBe(runButtons()[0]);
+    });
+
+    it('keeps the other project\'s buttons disabled too, and leaves focus there alone', () => {
+        runButtons()[0].click();
+        selected = 'Beta';
+        ready = [entry('Beta thing', 'LOW', 'bug')];
+        view.render();
+        expect(words()).toEqual(['Run']);
+        expect(disabled()).toEqual([true]);
+        textButtons()[0].focus();
+        hooks().onUndo();
+        expect(disabled()).toEqual([false]);
+        expect(document.activeElement).toBe(textButtons()[0]);
+    });
+
+    it('leaves focus in a deck that was opened over the countdown', () => {
+        runButtons()[0].click();
+        const deck = document.createElement('div');
+        deck.id = 'runDeckBackdrop';
+        document.body.append(deck);
+        hooks().onUndo();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it('hands over to the lock once the run has started, then drops the entry', () => {
+        runButtons()[0].click();
+        writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
+        hooks().onStarted();
+        expect(words()).toEqual(['Run', 'Run']);
+        expect(disabled()).toEqual([true, true]);
+        expect(lockLine().hidden).toBe(false);
+        ready = ready.slice(1);
+        countListener(1);
+        expect(titles()).toEqual(['Second thing']);
+        expect(disabled()).toEqual([true]);
+    });
+
+    it('goes back to Run when the dispatch is refused, also at once', () => {
+        runButtons()[0].click();
+        hooks().onFailed();
+        expect(words()).toEqual(['Run', 'Run']);
+        expect(disabled()).toEqual([false, false]);
+        deps.runEntry.mockImplementation((item, h) => h.onFailed());
+        runButtons()[0].click();
+        expect(disabled()).toEqual([false, false]);
+    });
+
+    it('is locked while the project has a run or a redeploy in flight, and says why', () => {
+        expect(lockLine().hidden).toBe(true);
+        const text = textButtons()[0];
+        text.focus();
+        [
+            [() => writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() }), () => clearActiveRun('Alpha')],
+            [() => writeActiveRedeploy('Alpha', { startedAt: Date.now() }), () => clearActiveRedeploy('Alpha')],
+        ].forEach(([lock, unlock]) => {
+            lock();
+            expect(disabled()).toEqual([true, true]);
+            expect(lockLine().hidden).toBe(false);
+            expect(lockLine().textContent).toBe('One run per project at a time. Run unlocks when this one lands.');
+            expect($('#pipelineReadyTitle').parentElement.nextElementSibling).toBe(lockLine());
+            expect(text.disabled).toBe(false);
+            unlock();
+            expect(disabled()).toEqual([false, false]);
+            expect(lockLine().hidden).toBe(true);
+            expect(document.activeElement).toBe(text);
+        });
+    });
+
+    it('is not locked by another project\'s run, and shows no reason with nothing to run', () => {
+        writeActiveRun('Beta', { correlationId: 'c1', dispatchedAt: Date.now() });
+        expect(disabled()).toEqual([false, false]);
+        ready = [];
+        selected = 'Beta';
+        view.render();
+        expect(lockLine().hidden).toBe(true);
+    });
+
+    it('unlocks on its own once an abandoned redeploy has expired', () => {
+        vi.useFakeTimers();
+        writeActiveRedeploy('Alpha', { startedAt: Date.now() });
+        expect(disabled()).toEqual([true, true]);
+        vi.advanceTimersByTime(REDEPLOY_GIVE_UP_MS + 30 * 1000);
+        expect(disabled()).toEqual([false, false]);
+        expect(vi.getTimerCount()).toBe(0);
     });
 });
 

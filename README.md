@@ -53,7 +53,7 @@ The app opens on Pipeline (offline, or before there is a project, it opens on St
 ### Pipeline — what is ready, running and finished
 
 - **Running** — every run in flight across all projects, with how long each has been going and a link to its GitHub run; tap one from another project to switch to it.
-- **Ready** — the selected project's entries that have not run yet; **Run** opens the run deck with that entry on top.
+- **Ready** — the selected project's entries that have not run yet; **Run** starts its run after a five-second countdown you can undo, and a tap on the entry's text opens the run deck on it.
 - **Finished** — the project's past runs with their status and screenshots; tap a shipped one to **Iterate** on it, or **Revert** it from its row. On phones the assistant opens from a button beside this heading.
 - **Repos** — a chip for each linked repo: tap one to switch to its project, with a dot on any repo that has a run going.
 
