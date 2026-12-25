@@ -2,9 +2,10 @@
 //
 // createRunBanner() builds the #runBanner button and keeps it painted from the
 // all-projects queue cache. It shows only while a row is queued or running, and
-// a tap opens the assistant on Runs. Whatever it needs from the app arrives as
+// a tap opens the assistant on Runs. The Pipeline view lists the same runs, so
+// style.css hides the banner there. Whatever it needs from the app arrives as
 // deps (main.js wires them), so this module imports neither main.js nor
-// claudeSheet.js. style.css keeps it off screen at 1024px and wider.
+// claudeSheet.js. style.css also keeps it off screen at 1024px and wider.
 import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
 
 const REPAINT_MS = 30 * 1000;
@@ -21,6 +22,39 @@ export function formatElapsed(ms) {
     if (minutes < 1) return '<1m';
     if (minutes < 60) return minutes + 'm';
     return Math.floor(minutes / 60) + 'h ' + String(minutes % 60).padStart(2, '0') + 'm';
+}
+
+// The device that started a run knows exactly when, and the store learns
+// GitHub's own start a poll or so later. Until then the row's creation stands
+// in, which reads too long when the row is older than the run.
+function runStartedAt(run, readActiveRun) {
+    const local = readActiveRun(run.projectName);
+    if (local && local.correlationId === run.correlationId
+        && typeof local.dispatchedAt === 'number') {
+        return local.dispatchedAt;
+    }
+    if (typeof run.startedAt === 'number') return run.startedAt;
+    return run.createdAt;
+}
+
+// The in-flight runs worth showing, oldest first, each as { run, startedAt }.
+// The Pipeline view's Running strip shows these too, so both list the same runs.
+export function selectShownRuns(runs, readActiveRun, now) {
+    return runs
+        .map(function(run) { return { run: run, startedAt: runStartedAt(run, readActiveRun) }; })
+        .filter(function(entry) { return now - entry.startedAt <= MAX_IN_FLIGHT_MS; })
+        .sort(function(a, b) { return a.startedAt - b.startedAt; });
+}
+
+// How one of those reads on a line of its own.
+export function describeRun(entry, title, now) {
+    const running = entry.run.state === 'running';
+    const elapsed = formatElapsed(now - entry.startedAt);
+    return {
+        running: running,
+        text: title ? entry.run.projectName + ' · ' + title : entry.run.projectName,
+        time: running ? elapsed : 'queued ' + elapsed,
+    };
 }
 
 // deps:
@@ -50,26 +84,6 @@ export function createRunBanner(deps) {
     let shown = [];
     let ticker = null;
 
-    // The device that started a run knows exactly when, and the store learns
-    // GitHub's own start a poll or so later. Until then the row's creation stands
-    // in, which reads too long when the row is older than the run.
-    function startedAt(run) {
-        const local = deps.readActiveRun(run.projectName);
-        if (local && local.correlationId === run.correlationId
-            && typeof local.dispatchedAt === 'number') {
-            return local.dispatchedAt;
-        }
-        if (typeof run.startedAt === 'number') return run.startedAt;
-        return run.createdAt;
-    }
-
-    function collectRuns(now) {
-        return deps.getInFlightRuns()
-            .map(function(run) { return { run: run, startedAt: startedAt(run) }; })
-            .filter(function(entry) { return now - entry.startedAt <= MAX_IN_FLIGHT_MS; })
-            .sort(function(a, b) { return a.startedAt - b.startedAt; });
-    }
-
     // The project a tap would switch to, or '' when it switches nothing. Two or
     // more runs never switch: the banner can't know which one was meant.
     function switchTarget() {
@@ -79,18 +93,16 @@ export function createRunBanner(deps) {
     }
 
     function paint(now) {
-        const elapsed = shown.map(function(entry) { return formatElapsed(now - entry.startedAt); });
         const anyRunning = shown.some(function(entry) { return entry.run.state === 'running'; });
         dot.classList.toggle('runBannerDot--running', anyRunning);
 
         if (shown.length === 1) {
-            const run = shown[0].run;
-            const title = deps.resolveRunTitle(run);
-            text.textContent = title ? run.projectName + ' · ' + title : run.projectName;
-            time.textContent = anyRunning ? elapsed[0] : 'queued ' + elapsed[0];
+            const line = describeRun(shown[0], deps.resolveRunTitle(shown[0].run), now);
+            text.textContent = line.text;
+            time.textContent = line.time;
         } else {
-            text.textContent = [shown.length + ' running'].concat(shown.map(function(entry, i) {
-                return entry.run.projectName + ' ' + elapsed[i];
+            text.textContent = [shown.length + ' running'].concat(shown.map(function(entry) {
+                return entry.run.projectName + ' ' + formatElapsed(now - entry.startedAt);
             })).join(' · ');
             time.textContent = '';
         }
@@ -115,7 +127,7 @@ export function createRunBanner(deps) {
 
     function refresh() {
         const now = Date.now();
-        shown = collectRuns(now);
+        shown = selectShownRuns(deps.getInFlightRuns(), deps.readActiveRun, now);
         if (shown.length) paint(now);
         el.hidden = shown.length === 0;
         document.body.classList.toggle(SHOWING_CLASS, shown.length > 0);

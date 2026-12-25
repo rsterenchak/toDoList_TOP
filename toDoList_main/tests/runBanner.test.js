@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createRunBanner, formatElapsed } from '../src/runBanner.js';
+import { createRunBanner, formatElapsed, selectShownRuns } from '../src/runBanner.js';
 import { createMobileUtilitySheet } from '../src/mobileUtilitySheet.js';
 import { clearActiveRun, readActiveRun, writeActiveRun } from '../src/runState.js';
 
@@ -192,6 +192,21 @@ describe('what the banner says', () => {
     });
 });
 
+describe('selectShownRuns', () => {
+    it('orders by real start, oldest first, and drops what is over 90 minutes', () => {
+        const local = run({ id: 'local', createdAt: NOW - 200 * MINUTE });
+        const remote = run({ id: 'remote', projectName: 'Beta', correlationId: 'c2', startedAt: NOW - 7 * MINUTE });
+        const stale = run({ id: 'stale', projectName: 'Gamma', correlationId: 'c3', createdAt: NOW - 91 * MINUTE });
+        const input = [local, stale, remote];
+        const read = (name) => (name === 'Alpha' ? { correlationId: 'c1', dispatchedAt: NOW - 3 * MINUTE } : null);
+        expect(selectShownRuns(input, read, NOW)).toEqual([
+            { run: remote, startedAt: NOW - 7 * MINUTE },
+            { run: local, startedAt: NOW - 3 * MINUTE },
+        ]);
+        expect(input).toEqual([local, stale, remote]);
+    });
+});
+
 describe('when it repaints', () => {
     it('follows the queue store and this device\'s run changes', () => {
         const b = mount();
@@ -283,9 +298,16 @@ describe('sitting on the tab bar', () => {
 
     it('is phone only, and only its body class gives it height', () => {
         expect(css).toMatch(/#runBanner\s*\{\s*display:\s*none;\s*\}/);
-        expect(css.match(/--run-banner-h:\s*[^;]+;/g)).toEqual(['--run-banner-h: 0px;', '--run-banner-h: 36px;']);
+        expect(css.match(/--run-banner-h:\s*[^;]+;/g)).toEqual(['--run-banner-h: 0px;', '--run-banner-h: 36px;', '--run-banner-h: 0px;']);
         expect(css).toMatch(/@media \(max-width: 1023px\)\s*\{\s*body\.runBannerShowing\s*\{\s*--run-banner-h: 36px;/);
         expect(css).toMatch(/body\.viewportSettling #runBanner\s*\{\s*opacity: 0;/);
+    });
+
+    it('gives way to the Pipeline view\'s own Running strip, on the phone', () => {
+        const phone = css.match(/@media \(max-width: 1023px\)\s*\{\s*body\.runBannerShowing[\s\S]*?\n\}/)[0];
+        // After the rule that raises it, since the two are equally specific.
+        expect(phone).toMatch(/--run-banner-h: 36px;\s*\}\s*body\[data-view="pipeline"\]\s*\{\s*--run-banner-h: 0px;/);
+        expect(phone).toMatch(/body\[data-view="pipeline"\] #runBanner\s*\{\s*display: none;/);
     });
 
     it('lifts everything that clears the tab bar', () => {
