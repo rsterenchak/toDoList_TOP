@@ -287,33 +287,37 @@ describe('coachmark tour — module', () => {
     });
 
     it('walks through music on step 7, focus mode on step 8 and settings on step 9', () => {
-        const { musicToggle, focusModeToggle, settingsToggle } = buildSkeletonDOM();
-        musicToggle.getBoundingClientRect = function() {
-            return { top: 20, left: 600, right: 640, bottom: 60, width: 40, height: 40, x: 600, y: 20 };
-        };
-        focusModeToggle.getBoundingClientRect = function() {
-            return { top: 20, left: 630, right: 670, bottom: 60, width: 40, height: 40, x: 630, y: 20 };
-        };
+        // All three point at the Menu button: the timer, music and focus mode
+        // buttons are hidden at desktop width.
+        const { settingsToggle } = buildSkeletonDOM();
         settingsToggle.getBoundingClientRect = function() {
             return { top: 20, left: 660, right: 700, bottom: 60, width: 40, height: 40, x: 660, y: 20 };
         };
         startCoachmarkTour();
-        // Advance to step 7 (music) and verify the cutout tracks #musicToggle.
-        for (let i = 0; i < 6; i++) {
+        const body = () => document.querySelector('.coachmarkBody').textContent;
+        // Step 6 (the timer) already tracks #settingsToggle.
+        for (let i = 0; i < 5; i++) {
             document.querySelector('.coachmarkNext').click();
         }
+        expect(document.getElementById(COACHMARK_CUTOUT_ID).style.left).toBe('654px');
+        expect(body()).toMatch(/under Tools in the menu/);
+        // Advance to step 7 (music).
+        document.querySelector('.coachmarkNext').click();
+        expect(body()).toMatch(/under Tools in the menu/);
         let label = document.querySelector('.coachmarkStepLabel');
         expect(label.textContent).toBe('STEP 7 OF 9');
         let cutout = document.getElementById(COACHMARK_CUTOUT_ID);
-        expect(parseInt(cutout.style.left, 10)).toBe(594);
-        // Advance to step 8 (focus mode) and verify the cutout tracks #focusModeToggle.
+        expect(parseInt(cutout.style.left, 10)).toBe(654);
+        // Advance to step 8 (focus mode).
         document.querySelector('.coachmarkNext').click();
+        expect(body()).toMatch(/under Tools in the menu/);
         label = document.querySelector('.coachmarkStepLabel');
         expect(label.textContent).toBe('STEP 8 OF 9');
         cutout = document.getElementById(COACHMARK_CUTOUT_ID);
-        expect(parseInt(cutout.style.left, 10)).toBe(624);
-        // Advance to step 9 (settings) and verify the cutout tracks #settingsToggle.
+        expect(parseInt(cutout.style.left, 10)).toBe(654);
+        // Advance to step 9 (settings).
         document.querySelector('.coachmarkNext').click();
+        expect(body()).toMatch(/^The menu holds/);
         label = document.querySelector('.coachmarkStepLabel');
         expect(label.textContent).toBe('STEP 9 OF 9');
         cutout = document.getElementById(COACHMARK_CUTOUT_ID);

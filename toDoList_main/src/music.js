@@ -31,7 +31,12 @@ import {
     setVisualizerStyle,
     setVisualizerPlaying,
 } from './musicVisualizer.js';
-import { isFocusInTextInput, popoverArrowNav } from './popoverNav.js';
+import {
+    focusMenuAfterOutsideClick,
+    isFocusInTextInput,
+    popoverAnchor,
+    popoverArrowNav,
+} from './popoverNav.js';
 
 export const MUSIC_STATE_KEY = 'todoapp_music_state';
 
@@ -667,10 +672,9 @@ export function createMusic(doc) {
 //                         component()); this factory only wires its click +
 //                         status sweep.
 //
-// The shared popover-keyboard helpers (`isFocusInTextInput`, `popoverArrowNav`)
-// are imported directly from popoverNav.js. Everything else (the controller,
-// station registry, URL parsing, visualizer prefs) is resolved from this
-// module's own imports. Returns `{ nowPlayingStrip }`.
+// The shared popover helpers are imported directly from popoverNav.js.
+// Everything else (the controller, station registry, URL parsing, visualizer
+// prefs) is resolved from this module's own imports. Returns `{ nowPlayingStrip }`.
 export function createMusicUI(deps) {
     deps = deps || {};
     const musicToggle = deps.musicToggle;
@@ -686,7 +690,7 @@ export function createMusicUI(deps) {
     // header and only earns its space while music is PLAYING or BUFFERING. It
     // mirrors the music controller's status through the same subscribe pattern
     // syncMusicIcon uses; when the status is anything else (PAUSED / IDLE) the
-    // strip is hidden entirely and the musicToggle button alone signals state.
+    // strip is hidden entirely.
     // The strip never owns visibility state of its own — it always follows the
     // controller — so pomodoro auto-pause/resume reflows it for free.
     const nowPlayingStrip = document.createElement('div');
@@ -789,13 +793,14 @@ export function createMusicUI(deps) {
         if (!musicPopover) return;
         if (musicPopover.contains(event.target) || musicToggle.contains(event.target)) return;
         hideMusicPopover();
+        focusMenuAfterOutsideClick(musicToggle);
     }
 
     function onMusicKeydown(event) {
         if (event.key === 'Escape') {
             event.stopPropagation();
             hideMusicPopover();
-            musicToggle.focus();
+            popoverAnchor(musicToggle).focus();
             return;
         }
 
@@ -808,7 +813,7 @@ export function createMusicUI(deps) {
             event.preventDefault();
             event.stopPropagation();
             hideMusicPopover();
-            musicToggle.focus();
+            popoverAnchor(musicToggle).focus();
             return;
         }
 
@@ -818,7 +823,7 @@ export function createMusicUI(deps) {
 
     function repositionMusicPopover() {
         if (!musicPopover || !musicPopover.classList.contains('open')) return;
-        const rect = musicToggle.getBoundingClientRect();
+        const rect = popoverAnchor(musicToggle).getBoundingClientRect();
         const popRect = musicPopover.getBoundingClientRect();
         let top  = rect.bottom + 4;
         let left = rect.right - popRect.width;

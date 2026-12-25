@@ -117,6 +117,12 @@ describe('header / footer arrow-key navigation', () => {
         expect(body).not.toMatch(/pipelineChip/);
     });
 
+    it('nav handler passes over controls that are not rendered', () => {
+        // On desktop the tools live in the menu, so most of these are hidden.
+        // The walk itself is exercised in settingsMenuTools.test.js.
+        expect(extractNavKeydown()).toMatch(/!isRendered\(order\[nextIdx\]\)/);
+    });
+
     it('nav handler ignores modifier-key chords and bails when a modal is open', () => {
         const body = extractNavKeydown();
         // Unmodified arrows only — Shift+Arrow / Ctrl+Arrow are reserved

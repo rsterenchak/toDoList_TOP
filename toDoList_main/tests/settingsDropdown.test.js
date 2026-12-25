@@ -9,10 +9,9 @@ function read(relative) {
     return readFileSync(resolve(srcDir, relative), 'utf8');
 }
 
-// Pins the contract for the ghost menu dropdown that replaced the previous
-// save / import / kebab cluster on the top nav. The cluster is gone — a
-// single 36×36 ghost icon trigger sits flush against the right edge of the
-// nav, and clicking it opens a small dropdown housing Theme, Toggle
+// Pins the contract for the Menu button at the right edge of the top nav and
+// the dropdown it opens, which houses the Tools section (its behaviour is
+// covered in settingsMenuTools.test.js), then Theme, Toggle
 // floating ghost, a divider, the HELP section (Replay welcome tour, Help),
 // another divider, and the ACCOUNT section (Sign out). The trigger itself
 // stays static; the floating-ghost companion (toggled from inside the
@@ -22,7 +21,7 @@ describe('ghost menu — top-nav trigger + dropdown', () => {
     const main = read('main.js');
     // The desktop settings-menu builders + handlers were extracted from
     // component() into settingsMenu.js (closure-to-factory carve-out). The
-    // gear trigger (settingsToggle) and its nav wiring stay in main.js, so
+    // Menu trigger (settingsToggle) and its nav wiring stay in main.js, so
     // assertions split by surface: toggle/nav read main, menu content reads
     // settingsMenu.
     const settings = read('settingsMenu.js');
@@ -52,19 +51,18 @@ describe('ghost menu — top-nav trigger + dropdown', () => {
         expect(main).toMatch(/nav\.appendChild\(\s*settingsToggle\s*\)/);
     });
 
-    it('renders a solid gear glyph (not a kebab) inside the trigger', () => {
-        // The trigger's icon is a solid settings gear. Both the kebab
-        // three-circle SVG and the earlier pixel-art ghost it replaced
-        // should be gone from the trigger markup. Scope the assertions to
-        // the captured `settingsToggle.innerHTML` value (up to its
-        // terminating `;`) so an unrelated `<circle` elsewhere in main.js
-        // can't be picked up by an unanchored match.
+    it('renders a three-line glyph and the word Menu inside the trigger', () => {
+        // Scope the assertions to the captured `settingsToggle.innerHTML` value
+        // (up to its terminating `;`) so markup elsewhere in main.js can't be
+        // picked up by an unanchored match.
         const assignment = main.match(/settingsToggle\.innerHTML\s*=\s*([\s\S]*?);/);
         expect(assignment).not.toBeNull();
         const triggerMarkup = assignment[1];
-        expect(triggerMarkup).toMatch(/gearIcon/);
-        expect(triggerMarkup).not.toMatch(/ghostIcon/);
-        expect(triggerMarkup).not.toMatch(/<circle/);
+        expect(triggerMarkup.match(/<line /g)).toHaveLength(3);
+        expect(triggerMarkup).toMatch(/stroke="currentColor"/);
+        expect(triggerMarkup).toMatch(/<span class="settingsToggleLabel">Menu<\/span>/);
+        expect(triggerMarkup).not.toMatch(/ghostIcon|gearIcon|<circle/);
+        expect(main).toMatch(/settingsToggle\.setAttribute\(\s*'aria-label'\s*,\s*'Open menu'\s*\)/);
     });
 
     it('removes the previous save/import icon cluster from the nav', () => {
@@ -164,20 +162,34 @@ describe('ghost menu — top-nav trigger + dropdown', () => {
         expect(modals).toMatch(/document\.getElementById\(\s*['"]settingsMenu['"]\s*\)/);
     });
 
-    it('styles #settingsToggle as a 36×36 transparent icon button pushed flush right of the nav', () => {
+    it('styles #settingsToggle as a labeled 36px-tall button', () => {
         const rule = extractTopLevelRule('#settingsToggle');
-        expect(rule).toMatch(/width:\s*36px\s*;/);
         expect(rule).toMatch(/height:\s*36px\s*;/);
+        expect(rule).not.toMatch(/(^|\s)width:/);
+        expect(rule).toMatch(/font-size:\s*12px\s*;/);
         expect(rule).toMatch(/background:\s*transparent\s*;/);
-        // The `margin-left: auto` that pushes the right-side cluster flush
-        // right now lives on #pomodoroToggle (the leftmost member of that
-        // cluster in DOM order). settingsToggle inherits the position by
-        // sitting next to pomodoro under the navbar's `gap: 8px`, so its
-        // own rule must NOT redeclare margin-left: auto — that would split
-        // the slack between the two and break the cluster.
-        expect(rule).not.toMatch(/margin-left:\s*auto\s*;/);
-        const pomoRule = extractTopLevelRule('#pomodoroToggle');
-        expect(pomoRule).toMatch(/margin-left:\s*auto\s*;/);
+    });
+
+    it('gives the auto margin to the timer while it shows, and to Menu otherwise', () => {
+        expect(extractTopLevelRule('#pomodoroToggle')).toMatch(/margin-left:\s*auto\s*;/);
+        // Below 1024px Menu is hidden, so only the desktop rules move the margin.
+        expect(extractTopLevelRule('#settingsToggle')).not.toMatch(/margin-left/);
+        const tools = css.slice(css.indexOf('/* TOP BAR TOOLS'));
+        const block = tools.slice(0, tools.indexOf('\n}\n'));
+        expect(block).toMatch(/@media \(min-width: 1024px\)/);
+        expect(block).toMatch(/\n {2}#settingsToggle \{ margin-left: auto; \}/);
+        ['RUNNING', 'PAUSED', 'COMPLETE_UNACKED'].forEach((status) => {
+            expect(block).toContain(`#pomodoroToggle[data-pomo-status="${status}"] ~ #settingsToggle`);
+        });
+        expect(block).toMatch(/~ #settingsToggle \{\s*margin-left: 0;/);
+    });
+
+    it('hides the other four tool buttons at desktop width', () => {
+        const tools = css.slice(css.indexOf('/* TOP BAR TOOLS'));
+        const selectors = tools.slice(tools.indexOf('{') + 1, tools.indexOf('{', tools.indexOf('{') + 1));
+        ['#musicToggle', '#focusModeToggle', '#usageSpendToggle', '#assistantToggle'].forEach((id) => {
+            expect(selectors).toContain(id + ',');
+        });
     });
 
     it('drives a hover-pulse animation on #settingsToggle for discoverability', () => {

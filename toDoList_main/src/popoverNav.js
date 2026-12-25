@@ -19,6 +19,31 @@ export function isFocusInTextInput() {
            t === 'email' || t === 'password' || t === 'number';
 }
 
+// False when `el` or anything it sits in is display:none.
+export function isRendered(el) {
+    for (let node = el; node; node = node.parentElement) {
+        if (getComputedStyle(node).display === 'none') return false;
+    }
+    return true;
+}
+
+// What a popover opened from the top bar hangs from, and gives focus back to:
+// its own toggle while that shows, or the Menu button when the toggle is hidden
+// and the popover was opened from the menu's Tools section.
+export function popoverAnchor(toggle) {
+    if (isRendered(toggle)) return toggle;
+    const menuButton = document.getElementById('settingsToggle');
+    return menuButton && isRendered(menuButton) ? menuButton : toggle;
+}
+
+// After an outside click has closed a popover whose toggle is hidden: focus goes
+// to the Menu button, unless the click put it somewhere else.
+export function focusMenuAfterOutsideClick(toggle) {
+    const anchor = popoverAnchor(toggle);
+    const focused = document.activeElement;
+    if (anchor !== toggle && (!focused || focused === document.body)) anchor.focus();
+}
+
 // Shared arrow-key navigation for the pomodoro and music popovers. Walks
 // visible focusable controls inside `popover` with wrap-around. Returns
 // true when the keystroke was consumed so the caller can skip its own

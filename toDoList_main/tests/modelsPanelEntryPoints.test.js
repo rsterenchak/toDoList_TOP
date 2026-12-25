@@ -1,4 +1,4 @@
-// The Models panel is one surface with two openers — the desktop gear dropdown
+// The Models panel is one surface with two openers — the desktop Menu dropdown
 // and the mobile settings modal — the same shape the API-spend panel uses. Both
 // halves are pinned here so the panel can never end up reachable from only one
 // viewport, which is exactly how the Shape reference row shipped desktop-only.
@@ -72,7 +72,7 @@ describe('models panel — mobile settings modal opener', () => {
     });
 });
 
-describe('models panel — desktop gear dropdown opener', () => {
+describe('models panel — desktop Menu dropdown opener', () => {
     it('adds a Models section whose row opens the same shared panel', () => {
         expect(settingsMenuSrc).toMatch(/import \{ openModelsPanel \} from '\.\/modelsPanel\.js';/);
         expect(settingsMenuSrc).toMatch(/modelsHeading\.textContent\s*=\s*'Models'/);

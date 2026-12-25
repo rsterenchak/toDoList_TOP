@@ -34,7 +34,7 @@ import { appStorageBytes, formatBytes } from './storage.js';
 
 // Storage — the app's share of the device's localStorage quota (iOS Safari
 // caps it near 5MB), read fresh on every open, plus the confirmed Clear caches
-// action the gear dropdown also offers. `close` dismisses the modal first.
+// action the desktop Menu dropdown also offers. `close` dismisses the modal first.
 function appendStorageRows(section, close) {
     const storageRow = createDrawerInfoRow('Storage', function() {
         return formatBytes(appStorageBytes()) + ' used';
@@ -287,7 +287,7 @@ export function createSettingsModal({
         // or globally. Sits right after Repo setup because it is the third half
         // of pointing the app at a repo: where entries land, how the app reaches
         // it, and what runs the work. The row opens the very same panel the
-        // desktop gear dropdown's Models row does — one panel, two openers.
+        // desktop Menu dropdown's Models row does — one panel, two openers.
         const modelsSection = document.createElement('section');
         modelsSection.id = 'settingsModelsSection';
         modelsSection.className = 'settingsSection';

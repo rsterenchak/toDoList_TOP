@@ -18,7 +18,7 @@
 // per tick) so the timer survives a page refresh and doesn't drift in
 // inactive tabs the way `setInterval` arithmetic does.
 
-import { isFocusInTextInput } from './popoverNav.js';
+import { focusMenuAfterOutsideClick, isFocusInTextInput, popoverAnchor } from './popoverNav.js';
 
 export const POMODORO_STATE_KEY = 'todoapp_pomodoro_state';
 
@@ -573,13 +573,14 @@ export function createPomodoroUI(deps) {
         if (!pop) return;
         if (pop.contains(event.target) || pomodoroToggle.contains(event.target)) return;
         hidePomodoroPopover();
+        focusMenuAfterOutsideClick(pomodoroToggle);
     }
 
     function onPomodoroKeydown(event) {
         if (event.key === 'Escape') {
             event.stopPropagation();
             hidePomodoroPopover();
-            pomodoroToggle.focus();
+            popoverAnchor(pomodoroToggle).focus();
             return;
         }
         const pop = document.getElementById('pomodoroPopover');
@@ -593,7 +594,7 @@ export function createPomodoroUI(deps) {
             event.preventDefault();
             event.stopPropagation();
             hidePomodoroPopover();
-            pomodoroToggle.focus();
+            popoverAnchor(pomodoroToggle).focus();
             return;
         }
 
@@ -849,7 +850,7 @@ export function createPomodoroUI(deps) {
 
         // Anchor the popover beneath the trigger, right-aligned, clamped to
         // the viewport — mirrors the settings menu placement.
-        const rect = pomodoroToggle.getBoundingClientRect();
+        const rect = popoverAnchor(pomodoroToggle).getBoundingClientRect();
         const popRect = pop.getBoundingClientRect();
         let top  = rect.bottom + 4;
         let left = rect.right - popRect.width;

@@ -148,9 +148,13 @@ describe('D3 — chat pane collapse (main.js wiring)', () => {
     });
 
     it('explains itself instead of opening while the assistant is unavailable', () => {
-        const click = main.match(/assistantToggle\.addEventListener\('click', function\(\) \{([\s\S]*?)\n    \}\);/)[1];
+        // The button and the menu's Assistant row share one function, each
+        // hanging the note from the button that was used.
+        expect(main).toMatch(/assistantToggle\.addEventListener\('click', function\(\) \{ toggleAssistantPane\(assistantToggle\); \}\)/);
+        expect(main).toMatch(/toggleAssistant: function\(\) \{ toggleAssistantPane\(settingsToggle\); \}/);
+        const click = main.match(/function toggleAssistantPane\(anchor\) \{([\s\S]*?)\n    \}/)[1];
         const gate = click.indexOf('isClaudeUnavailable()');
-        const tip = click.indexOf('showClaudeUnavailableTooltip(assistantToggle)');
+        const tip = click.indexOf('showClaudeUnavailableTooltip(anchor)');
         const bail = click.indexOf('return;');
         const apply = click.indexOf("applyChatPaneCollapsed(!document.body.classList.contains('chatPaneCollapsed'))");
         expect(gate).toBeGreaterThan(-1);

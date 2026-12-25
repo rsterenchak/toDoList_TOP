@@ -35,10 +35,10 @@ The sign-in gate has two doors, and which one you take decides how much of the a
 | How you get in | Passwordless magic link to an e-mail on the allowlist — sign-up is restricted | **Use offline on this device**, the outlined button under the sign-in form |
 | Where your data lives | Supabase, with a localStorage cache; edits sync across devices in realtime | This browser's localStorage only — nothing leaves the device, nothing syncs |
 | What you see | All four tabs, the assistant, the agent pipeline, Models, the TODO.md viewer, the ghost | The **Stream** tab only: projects, tasks, filters and sort, Today and Calendar, plain quick capture, and the focus tools (Pomodoro, focus mode, music, the footer companion) |
-| Backup | The cloud is the copy | **Settings → Export to JSON**; a one-line reminder appears above the list after 7 days without an export |
+| Backup | The cloud is the copy | **Settings → Export to JSON** (the top bar's **Menu** on desktop); a one-line reminder appears above the list after 7 days without an export |
 | Remembered? | Yes — the device boots signed in until you sign out | Yes — the device skips the gate and boots straight into offline mode |
 
-**Switching.** From offline, **Settings → Sign in** raises the gate again; when a session lands, the device flips to account mode, reloads, and the first signed-in boot migrates the offline projects and tasks up to Supabase (cloud wins on conflict). **Sign out** wipes that user's data from the device, keeps device preferences, and shows the gate — from there either door is open again. Exports made offline can be imported into a signed-in device and vice versa.
+**Switching.** From offline, **Settings → Sign in** (**Menu → Sign in** on desktop) raises the gate again; when a session lands, the device flips to account mode, reloads, and the first signed-in boot migrates the offline projects and tasks up to Supabase (cloud wins on conflict). **Sign out** wipes that user's data from the device, keeps device preferences, and shows the gate — from there either door is open again. Exports made offline can be imported into a signed-in device and vice versa.
 
 **What offline hides, and why.** Everything that reads or writes through the Worker or a linked repo — Pipeline, Understanding, Structure, chat, Generate / Inject / Discuss on a task, the Runs and Models panels, repo setup, split-into-tasks capture — is absent, not merely greyed out: none of it mounts, and no request fires. Signed-in use of those surfaces is additionally admin-only on the Worker side; a signed-in account that isn't an admin sees them but gets *Your account isn't an admin* when it tries.
 
@@ -115,7 +115,7 @@ Every project can be linked to a GitHub repo that has been onboarded with [`clau
 - **Revert** — a full-auto in-app rollback that opens and merges a revert PR for the rare change iterate can't cure.
 - The **TODO.md viewer** shows the linked backlog as a checklist and can run, revert or redeploy entries directly.
 
-**Focus tools, because it's still a task manager.** A Pomodoro timer (Focus / Short / Long, inline-editable, survives reloads, audio and notification alerts), a desktop **focus mode**, focus-music stations with a visualizer, and a ghost companion that wanders the footer, studies alongside the timer and will talk back when asked.
+**Focus tools, because it's still a task manager.** A Pomodoro timer (Focus / Short / Long, inline-editable, survives reloads, audio and notification alerts), a desktop **focus mode**, focus-music stations with a visualizer, and a ghost companion that wanders the footer, studies alongside the timer and will talk back when asked. On desktop the timer, music and focus mode open from **Tools** in the top bar's **Menu**, along with API spend and the assistant; a running timer also counts down in the bar.
 
 ---
 

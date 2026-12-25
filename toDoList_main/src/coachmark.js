@@ -7,9 +7,8 @@
 // rect mask, and anchors a callout next to the spotlight that walks
 // through the header project pill, the blank add-a-task row, a due-date
 // pill, a committed task row (which opens the detail pane), the project
-// picker's "+" new-project button, the
-// Pomodoro toggle, the music toggle, the Focus mode toggle, and the
-// settings toggle in the navbar.
+// picker's "+" new-project button, and the top bar's Menu button: once each
+// for the timer, music and Focus mode in its Tools section, then for settings.
 //
 // State is local to the module — only the persisted flag in prefs.js
 // (`todoapp_onboardingComplete`) survives between sessions. Calling
@@ -143,31 +142,31 @@ const STEPS = [
     {
         id: 'pomodoro',
         title: 'Stay focused',
-        body: 'The stopwatch opens a Pomodoro timer; the countdown shows right here on the button while a session runs.',
-        target: function() { return document.getElementById('pomodoroToggle'); },
+        body: 'Timer, under Tools in the menu, opens a Pomodoro timer; the countdown shows in the top bar while a session runs.',
+        target: function() { return document.getElementById('settingsToggle'); },
         advanceOn: ['click'],
         placement: 'bottom',
     },
     {
         id: 'music',
         title: 'Focus music',
-        body: 'The bars play ambient focus stations you can run alongside the timer.',
-        target: function() { return document.getElementById('musicToggle'); },
+        body: 'Music, under Tools in the menu, plays ambient focus stations you can run alongside the timer.',
+        target: function() { return document.getElementById('settingsToggle'); },
         advanceOn: ['click'],
         placement: 'bottom',
     },
     {
         id: 'focusMode',
         title: 'Focus mode',
-        body: 'The sparkle hides everything but a calm drifting space scene — timer and music ride along in the corner. Press Esc to come back.',
-        target: function() { return document.getElementById('focusModeToggle'); },
+        body: 'Focus mode, under Tools in the menu, hides everything but a calm drifting space scene — timer and music ride along in the corner. Press Esc to come back.',
+        target: function() { return document.getElementById('settingsToggle'); },
         advanceOn: ['click'],
         placement: 'bottom',
     },
     {
         id: 'settings',
         title: 'Settings and backup',
-        body: 'The gear holds theme, app lock, Export / Import to JSON, and Replay welcome tour. Your tasks live in this browser — export a JSON copy now and then.',
+        body: 'The menu holds theme, app lock, Export / Import to JSON, and Replay welcome tour. Your tasks live in this browser — export a JSON copy now and then.',
         target: function() { return document.getElementById('settingsToggle'); },
         advanceOn: ['click'],
         placement: 'bottom',

@@ -1,5 +1,5 @@
 // ── MODELS PANEL ──
-// One shared surface, two openers — the desktop gear dropdown and the mobile
+// One shared surface, two openers — the desktop Menu dropdown and the mobile
 // settings modal both call openModelsPanel(), the same one-panel-two-openers
 // shape openSpendPanel() uses (own backdrop + modal appended to body, dismissed
 // three ways through wireModalDismiss, read on open with no polling, focus

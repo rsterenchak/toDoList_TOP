@@ -12122,7 +12122,7 @@ button.complexityNestChip:disabled {
 }
 
 /* ── MODELS PANEL ── which model each pipeline workflow runs on, opened from
-   both the desktop gear dropdown and the mobile settings modal. Shell mirrors
+   both the desktop Menu dropdown and the mobile settings modal. Shell mirrors
    the API-spend panel above so the two read as one family; the body is a dense
    one-row-per-surface matrix that drills in place into a per-surface picker
    (no stacked modals). */
@@ -22305,11 +22305,11 @@ body.row-dragging * { cursor: grabbing !important; }
   #navBar { min-width: 0; }
 
   /* ── View tabs, seated in the top header row ──
-     The tablist sits between the workspace pill and the chip cluster. Its base
-     margin-right:auto is cleared here so it hugs the pill on the left; the
-     chip cluster stays right-anchored via the pomodoro chip's own
-     margin-left:auto, so there is a single auto margin (not two competing
-     ones) shaping the row. A fixed margin-left opens a gap between the project
+     The tablist sits between the workspace pill and the right-hand controls. Its
+     base margin-right:auto is cleared here so it hugs the pill on the left; the
+     right-hand controls stay right-anchored via the margin-left:auto on the
+     first of them (the timer or the Menu button), so there is a single auto
+     margin (not two competing ones) shaping the row. A fixed margin-left opens a gap between the project
      block and the pill group so the pills do not crowd the project name — a
      fixed value, never `auto`, so it doesn't split the row's free space. */
   #navBar #viewSwitcher {
@@ -22631,8 +22631,8 @@ body.row-dragging * { cursor: grabbing !important; }
    The chat pane (D2) rests collapsed, so the task pane has the full viewport
    width until the assistant is opened. State lives on `body.chatPaneCollapsed`
    and persists via localStorage (todoapp_assistantPaneOpen). The top bar's
-   #assistantToggle opens and closes it; the collapse `›` button sits at the
-   top-left inside the pane. The collapsed-state layout rules live ENTIRELY
+   Menu opens and closes it (#assistantToggle holds its state); the collapse
+   `›` button sits at the top-left inside the pane. The collapsed-state layout rules live ENTIRELY
    inside the desktop media query, so at mobile widths the class has no visual
    effect and the slide-up sheet is untouched.
 ══════════════════════════════════════════ */
@@ -22922,30 +22922,29 @@ body.row-dragging * { cursor: grabbing !important; }
 }
 
 
-/* GHOST MENU TRIGGER — single 36px ghost icon on the far right of the nav.
-   Replaces the previous save / import / kebab cluster: clicking it opens a
-   dropdown housing Export JSON, Import JSON, Theme, and Toggle floating
-   ghost. A subtle scale + opacity pulse animation cycles every 700ms while
-   the menu is closed, hinting first-time users the icon is interactive;
-   the pulse stops on hover, focus-visible, and while the menu is open so
-   intentional interactions don't fight the ambient motion. */
+/* MENU BUTTON — a three-line glyph and the word "Menu" at the right end of the
+   nav, opening the settings dropdown whose Tools section reaches the timer,
+   music, focus mode, API spend and the assistant. A subtle scale + opacity
+   pulse cycles every 700ms while the menu is closed, hinting to first-time
+   users that the button is interactive; the pulse stops on hover,
+   focus-visible, and while the menu is open so intentional interactions don't
+   fight the ambient motion. */
 #settingsToggle {
   position: relative;
-  /* margin-left: auto now lives on #pomodoroToggle (the leftmost item in
-     the right-side cluster), which absorbs the navbar slack so pomodoro
-     and settings sit side-by-side at the far right. */
-  width: 36px;
   height: 36px;
   border-radius: 8px;
   background: transparent;
   border: 0.5px solid var(--border-bright);
   cursor: pointer;
-  padding: 0;
+  padding: 0 10px;
   flex-shrink: 0;
   color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   transform-origin: center;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
   animation: ghostMenuPulse 700ms ease-in-out infinite;
@@ -22980,7 +22979,7 @@ body.row-dragging * { cursor: grabbing !important; }
   50%      { transform: scale(1.06); opacity: 1; }
 }
 
-/* Reduced-motion: skip the pulse entirely. The ghost icon stays at full
+/* Reduced-motion: skip the pulse entirely. The button stays at full
    opacity and rest scale so the trigger is still perfectly visible without
    any ambient animation. */
 @media (prefers-reduced-motion: reduce) {
@@ -22991,10 +22990,7 @@ body.row-dragging * { cursor: grabbing !important; }
   }
 }
 
-/* Gear glyph — currentColor body with the centre hub left hollow via the
-   path's fill-rule="evenodd". The body inherits #settingsToggle's themed
-   `color`, so the gear adapts to both palettes without per-theme overrides. */
-.gearIcon { display: block; }
+.settingsToggleGlyph { display: block; }
 
 /* Settings menu — visual treatment mirrors #projContextMenu so the dropdown
    reads as the same kind of surface the rest of the app already uses. The Sort
@@ -23013,6 +23009,8 @@ body.row-dragging * { cursor: grabbing !important; }
   user-select: none;
   display: flex;
   flex-direction: column;
+  /* showSettingsMenu caps the settings menu's height to the room below its button. */
+  overflow-y: auto;
 }
 
 /* Sort dropdown items — a label with an optional muted subtitle (the Status
@@ -23086,6 +23084,7 @@ body.row-dragging * { cursor: grabbing !important; }
    group (Theme / floating ghost) inside the menu. Same vocabulary as the
    project context menu's separator so the two surfaces read as kin. */
 .settingsMenuDivider {
+  flex-shrink: 0;
   height: 1px;
   margin: 4px 0;
   background: var(--border-dim);
@@ -24046,18 +24045,17 @@ html[data-access="local"] #createCaptureChip {
 }
 
 
-/* POMODORO TIMER — clock icon button to the left of the ghost menu trigger
-   in the nav. Visual treatment mirrors #settingsToggle (36×36, rounded,
-   muted by default) so the two right-cluster buttons read as kin. The hand
-   inside the SVG is rotated inline from JS as the session progresses;
+/* POMODORO TIMER — clock icon button to the left of the Menu button in the
+   nav, shown there only while a session is in progress. Visual treatment mirrors
+   #settingsToggle (36px tall, rounded, muted by default) so the two
+   right-cluster buttons read as kin. The hand inside the SVG is rotated inline from JS as the session progresses;
    while idle the hand sits at 12 o'clock and the icon is muted, while a
    running session recolors the icon to the accent. */
 #pomodoroToggle {
   position: relative;
-  /* margin-left: auto pushes pomodoro (and the settings toggle that
-     follows it in DOM order) to the right edge of the navbar so the
-     hamburger stays on the left and the two right-side controls cluster
-     together with the navbar's `gap: 8px` between them. */
+  /* Pushes the timer, and the Menu button after it, to the right edge of the
+     navbar. While the timer is hidden the Menu button takes the auto margin
+     instead (see the top bar tools rules below). */
   margin-left: auto;
   width: 36px;
   height: 36px;
@@ -24311,8 +24309,8 @@ html[data-access="local"] #createCaptureChip {
 body:has(#pomodoroPopover) #helpFab { display: none; }
 
 
-/* FOCUS MUSIC — equalizer button between pomodoro and the ghost menu.
-   Matches #pomodoroToggle's 36×36 geometry so the right-cluster buttons
+/* FOCUS MUSIC — equalizer button, hidden in the nav (see the top bar tools rules
+   below). Matches #pomodoroToggle's 36×36 geometry so the right-cluster buttons
    read as kin. The visualizer bars inside animate via CSS-only keyframes
    while a station is playing and settle flat when paused/idle. The popover
    the button anchors stays in the DOM at rest (the iframe inside it is the
@@ -24433,7 +24431,7 @@ body.claudeUnavailable #assistantToggle:hover {
 @media (min-width: 1024px) {
   /* The Pipeline view: Ready on the left, Finished on the right. */
   .pipelineColumns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  /* The top bar has its own (#assistantToggle). */
+  /* The top bar's Menu opens the assistant. */
   #pipelineAssistantBtn { display: none; }
 }
 /* Draw the top bar in a little beside a running pomodoro countdown, so an ordinary
@@ -24544,8 +24542,28 @@ body.claudeUnavailable #assistantToggle:hover {
   box-shadow: 0 0 0 2px var(--accent);
 }
 
-/* Music popover — anchored beneath #musicToggle. Always in the DOM so the
-   YT iframe (and therefore audio) survives close; the `.open` class drives
+/* TOP BAR TOOLS — these live in the Menu's Tools section, so their buttons stay
+   out of the bar. The timer alone shows, and only while a session is running,
+   paused or waiting to be acknowledged. Whichever control comes first then,
+   timer or Menu, takes the auto margin that holds the row hard right. */
+@media (min-width: 1024px) {
+  #musicToggle,
+  #focusModeToggle,
+  #usageSpendToggle,
+  #assistantToggle,
+  #pomodoroToggle:not([data-pomo-status="RUNNING"], [data-pomo-status="PAUSED"], [data-pomo-status="COMPLETE_UNACKED"]) {
+    display: none;
+  }
+  #settingsToggle { margin-left: auto; }
+  #pomodoroToggle[data-pomo-status="RUNNING"] ~ #settingsToggle,
+  #pomodoroToggle[data-pomo-status="PAUSED"] ~ #settingsToggle,
+  #pomodoroToggle[data-pomo-status="COMPLETE_UNACKED"] ~ #settingsToggle {
+    margin-left: 0;
+  }
+}
+
+/* Music popover — anchored beneath #musicToggle, or the Menu button while
+   that is hidden. Always in the DOM so the YT iframe (and therefore audio) survives close; the `.open` class drives
    visibility. */
 #musicPopover {
   position: fixed;
