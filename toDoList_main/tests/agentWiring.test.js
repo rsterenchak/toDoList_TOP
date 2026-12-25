@@ -15,10 +15,14 @@ import { vi } from 'vitest';
 // would be an unconfigured no-op and the Worker probe below would never fire.
 
 // ── supabase stub ────────────────────────────────────────────────────
+// Rows the all-projects select returns.
+const mockDb = vi.hoisted(() => ({ rows: [] }));
 vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
-            select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
+            select: () => Object.assign(Promise.resolve({ data: mockDb.rows, error: null }), {
+                eq: () => Promise.resolve({ data: [], error: null }),
+            }),
             update: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
             delete: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
@@ -48,6 +52,7 @@ vi.mock('../src/inject.js', () => ({
     showInjectToast: vi.fn(),
     mintEntryId: () => 'corr-test',
     findTargetById: () => null,
+    TODO_RUN_STATUS_EVENT: 'todoapp:todoRunStatusChange',
     readAssignmentFromWorker: () => Promise.resolve({ ok: false }),
     readRepoFile: () => Promise.resolve({ ok: false }),
     chatWithWorker: (...a) => chatWithWorker(...a),
@@ -61,6 +66,9 @@ import { renderMockupPreviews } from '../src/mockupFlow.js';
 import {
     onQueueChange,
     getLoadedProjectName,
+    loadAllQueueRows,
+    setDispatchReconcilerDeps,
+    stopDispatchReconciler,
     seedSweepState,
     isSweepActive,
     stopSweepTracking,
@@ -243,5 +251,50 @@ describe('agentWiring — mockup flow queue refresh wired through the boot path'
         // refreshAgentQueue re-scopes the cache to the selected project; the
         // no-op stub never touched it.
         expect(getLoadedProjectName()).toBe('Alpha');
+    });
+});
+
+describe('agentWiring — settled rows follow their pull requests', () => {
+    let state;
+    let resolveEntryByMarker;
+    let setState;
+
+    beforeEach(async () => {
+        listLogic.addProject('Alpha');
+        state = 'pending';
+        resolveEntryByMarker = vi.fn(() => Promise.resolve({ ok: true, found: false }));
+        setDispatchReconcilerDeps({
+            resolveEntryByMarker,
+            findTargetById: () => null,
+            refreshShippedMarkersForProject: () => Promise.resolve(),
+            resolveEntryRunState: () => state,
+        });
+        setState = vi.spyOn(listLogic, 'setAgentRunState').mockResolvedValue({ ok: true });
+        mockDb.rows = [{ id: 'r1', project_id: listLogic.getProjectId('Alpha'), state: 'no_change', entry_id: 'e1' }];
+        await loadAllQueueRows();
+    });
+
+    afterEach(() => {
+        mockDb.rows = [];
+        setDispatchReconcilerDeps(null);
+        stopDispatchReconciler();
+        vi.restoreAllMocks();
+    });
+
+    it('ships a row on the marker read that shows its entry ticked', async () => {
+        document.dispatchEvent(new CustomEvent('todoapp:todoRunStatusChange'));
+        await flush();
+        expect(setState).not.toHaveBeenCalled();
+        mockDb.rows = [];
+        state = 'shipped';
+        document.dispatchEvent(new CustomEvent('todoapp:todoRunStatusChange'));
+        await flush();
+        expect(setState.mock.calls.map((c) => [c[0], c[1].state])).toEqual([['r1', 'shipped']]);
+    });
+
+    it('looks the pull requests up again once the inject targets are in', async () => {
+        document.dispatchEvent(new CustomEvent('injectTargetsLoaded'));
+        await flush();
+        expect(resolveEntryByMarker.mock.calls.map((c) => c[0])).toEqual(['e1']);
     });
 });

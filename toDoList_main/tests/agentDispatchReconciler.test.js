@@ -32,6 +32,8 @@ import {
     reconcileDispatchRow,
     reconcileShippedStamps,
     settleShippedRows,
+    promoteMergedRows,
+    recheckSettledRows,
     evaluateReconciler,
     isReconcilePollerActive,
     loadAllQueueRows,
@@ -141,6 +143,175 @@ describe('reconcileDispatchRow — completed run outcomes', () => {
         // A neutral conclusion is not a positive failure — the row stays in flight.
         expect(findCall('r1', 'failed')).toBeFalsy();
         expect(findCall('r1', 'no_change')).toBeFalsy();
+    });
+});
+
+describe('a run that left its pull request open', () => {
+    const PR = { number: 76, url: 'https://github.com/me/app/pull/76' };
+    const TARGET = { id: 'tg', repo: 'me/app', file_path: 'TODO.md' };
+    const inFlight = { id: 'r1', state: 'running', entry_id: 'e1', correlation_id: 'c1' };
+    const settled = (over) => ({
+        id: 'r1', project_id: listLogic.getProjectId('Alpha'), state: 'no_change', entry_id: 'e1',
+        failure_reason: 'Left the PR open.', run_id: 7, pr_url: null, pr_number: null, ...over,
+    });
+    const held = (over) => settled({ pr_url: PR.url, pr_number: PR.number, ...over });
+    const patches = () => setStateSpy.mock.calls.map((c) => c[1]);
+
+    async function load(...rows) {
+        mockDb.rows = rows;
+        await loadAllQueueRows();
+    }
+
+    beforeEach(() => {
+        listLogic.addProject('Alpha');
+        vi.spyOn(listLogic, 'getProjectTargetId').mockReturnValue('tg');
+        deps.findTargetById.mockReturnValue(TARGET);
+        deps.pollRunStatus.mockResolvedValue({ ok: true, found: true, status: 'completed', conclusion: 'success', runId: 7 });
+        deps.resolveEntryRunState.mockReturnValue('pending');
+        deps.fetchRunResult.mockResolvedValue({ ok: true, result: 'Left the PR open.' });
+        // A written patch is what the next read returns.
+        setStateSpy.mockImplementation(async (id, patch) => {
+            mockDb.rows = mockDb.rows.map((r) => (r.id === id ? { ...r, ...patch } : r));
+            return { ok: true };
+        });
+    });
+
+    describe('settling', () => {
+        it('keeps the link and the summary, looked up in the row\'s own repo', async () => {
+            deps.resolveEntryByMarker.mockResolvedValue({ ok: true, found: false, open_pr: PR });
+            await reconcileDispatchRow({ ...inFlight, project_id: listLogic.getProjectId('Alpha') });
+            expect(patches()).toEqual([{
+                state: 'no_change', failure_reason: 'Left the PR open.', run_id: 7, pr_url: PR.url, pr_number: 76,
+            }]);
+            expect(deps.resolveEntryByMarker.mock.calls).toEqual([['e1', TARGET]]);
+        });
+
+        it.each([
+            ['no open_pr in the answer', () => Promise.resolve({ ok: true, found: false })],
+            ['a url on another host', () => Promise.resolve({ ok: true, found: false, open_pr: { number: 1, url: 'https://github.com.evil.test/pull/1' } })],
+            ['a url that is not a string', () => Promise.resolve({ ok: true, found: false, open_pr: { number: 1 } })],
+            ['a refused lookup', () => Promise.resolve({ ok: false, reason: 'offline', open_pr: PR })],
+            ['a lookup that rejects', () => Promise.reject(new Error('boom'))],
+        ])('settles as before and clears an older link after %s', async (_, reply) => {
+            deps.resolveEntryByMarker.mockImplementation(reply);
+            await reconcileDispatchRow({ ...inFlight, pr_url: 'https://github.com/me/app/pull/3', pr_number: 3 });
+            expect(patches()).toEqual([{
+                state: 'no_change', failure_reason: 'Left the PR open.', run_id: 7, pr_url: null, pr_number: null,
+            }]);
+        });
+    });
+
+    describe('recheckSettledRows', () => {
+        it('settles a row whose entry is now ticked, without asking for its pull request first', async () => {
+            await load(held(), settled({ id: 'r2', entry_id: 'e2' }));
+            deps.resolveEntryRunState.mockImplementation((id) => (id === 'e1' ? 'shipped' : 'pending'));
+            expect(await recheckSettledRows()).toBe(1);
+            expect(shippedCalls('r1')).toHaveLength(1);
+            expect(shippedCalls('r2')).toHaveLength(0);
+            expect(deps.refreshShippedMarkersForProject.mock.calls).toEqual([['Alpha', true]]);
+        });
+
+        it('stamps an open pull request on a row that lacks it, and repaints once', async () => {
+            await load(settled());
+            deps.resolveEntryByMarker.mockResolvedValue({ ok: true, found: false, open_pr: PR });
+            const notified = vi.fn();
+            const unsubscribe = onQueueChange(notified);
+            expect(await recheckSettledRows()).toBe(1);
+            unsubscribe();
+            expect(patches()).toEqual([{ pr_url: PR.url, pr_number: 76 }]);
+            expect(deps.resolveEntryByMarker).toHaveBeenCalledWith('e1', TARGET);
+            expect(notified).toHaveBeenCalledTimes(1);
+        });
+
+        it('writes and repaints nothing when a held row is still open', async () => {
+            await load(held());
+            deps.resolveEntryByMarker.mockResolvedValue({ ok: true, found: false, open_pr: PR });
+            const notified = vi.fn();
+            const unsubscribe = onQueueChange(notified);
+            expect(await recheckSettledRows()).toBe(0);
+            unsubscribe();
+            expect(setStateSpy).not.toHaveBeenCalled();
+            expect(notified).not.toHaveBeenCalled();
+        });
+
+        it('makes a row stuck again once its pull request is closed, and held again when it is reopened', async () => {
+            await load(held());
+            await recheckSettledRows();
+            expect(patches()).toEqual([{
+                pr_url: null, pr_number: null, failure_reason: 'Its pull request was closed without merging. Left the PR open.',
+            }]);
+
+            stopDispatchReconciler(); // the next page load
+            deps.resolveEntryByMarker.mockResolvedValue({ ok: true, found: false, open_pr: PR });
+            await recheckSettledRows();
+            expect(patches()[1]).toEqual({ pr_url: PR.url, pr_number: 76, failure_reason: 'Left the PR open.' });
+        });
+
+        it('leaves a held row alone when the lookup fails', async () => {
+            await load(held(), held({ id: 'r2', entry_id: 'e2' }));
+            deps.resolveEntryByMarker
+                .mockResolvedValueOnce({ ok: false, reason: 'offline' })
+                .mockRejectedValueOnce(new Error('boom'));
+            expect(await recheckSettledRows()).toBe(0);
+            expect(setStateSpy).not.toHaveBeenCalled();
+        });
+
+        it('settles a row whose pull request merged, but not one whose older, rolled back one did', async () => {
+            await load(
+                held(),
+                settled({ id: 'r2', entry_id: 'e2' }),
+                settled({ id: 'r3', entry_id: 'e3' }),
+            );
+            deps.resolveEntryRunState.mockImplementation((id) => (id === 'e3' ? 'none' : 'pending'));
+            deps.resolveEntryByMarker.mockResolvedValue({ ok: true, found: true, merge_commit_sha: 'abc', pr_number: 76, pr_url: PR.url });
+            expect(await recheckSettledRows()).toBe(2);
+            expect(setStateSpy.mock.calls.map((c) => [c[0], c[1].state])).toEqual([['r1', 'shipped'], ['r3', 'shipped']]);
+        });
+
+        it('asks each row once per page load', async () => {
+            await load(settled(), settled({ id: 'r2', entry_id: 'e2' }));
+            await recheckSettledRows();
+            await recheckSettledRows();
+            expect(deps.resolveEntryByMarker.mock.calls.map((c) => c[0])).toEqual(['e1', 'e2']);
+        });
+
+        it('waits with a routed row until its target has loaded', async () => {
+            await load(settled());
+            deps.findTargetById.mockReturnValue(null);
+            await recheckSettledRows();
+            expect(deps.resolveEntryByMarker).not.toHaveBeenCalled();
+            deps.findTargetById.mockReturnValue(TARGET);
+            await recheckSettledRows();
+            expect(deps.resolveEntryByMarker.mock.calls).toEqual([['e1', TARGET]]);
+        });
+
+        it('leaves a row alone that a retry took back while the lookup was out', async () => {
+            await load(held());
+            deps.resolveEntryByMarker.mockImplementation(async () => {
+                await load(held({ state: 'dispatched' }));
+                return { ok: true, found: false };
+            });
+            expect(await recheckSettledRows()).toBe(0);
+            expect(setStateSpy).not.toHaveBeenCalled();
+        });
+
+        it('does nothing without a no_change row that has an entry', async () => {
+            await load(settled({ entry_id: null }), settled({ id: 'r2', state: 'failed' }));
+            expect(await recheckSettledRows()).toBe(0);
+            expect(deps.refreshShippedMarkersForProject).not.toHaveBeenCalled();
+        });
+    });
+
+    it('promoteMergedRows settles from the marker cache alone', async () => {
+        await load(held());
+        expect(await promoteMergedRows()).toBe(0);
+        expect(deps.resolveEntryByMarker).not.toHaveBeenCalled();
+        expect(deps.refreshShippedMarkersForProject).not.toHaveBeenCalled();
+        deps.resolveEntryRunState.mockReturnValue('shipped');
+        expect(await promoteMergedRows()).toBe(1);
+        expect(shippedCalls('r1')).toHaveLength(1);
+        expect(deps.refreshShippedMarkersForProject).not.toHaveBeenCalled();
+        expect(await promoteMergedRows()).toBe(0);
     });
 });
 

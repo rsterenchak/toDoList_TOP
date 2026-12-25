@@ -23,6 +23,7 @@ function entry(title, priority, type) {
 let ready;
 let stuck;
 let reasons;
+let held;
 let linked;
 let deps;
 let countListener;
@@ -74,11 +75,14 @@ beforeEach(() => {
     ready = [entry('First thing', 'HIGH', 'feature'), entry('Second thing', 'LOW', 'bug')];
     stuck = [];
     reasons = {};
+    held = [];
     linked = true;
     deps = {
         getReadyItems: () => ready.slice(),
         getStuckItems: () => stuck.slice(),
         stuckReason: (item) => reasons[item.tit],
+        getHeldItems: () => held.slice(),
+        heldInfo: (item) => ({ prUrl: 'https://github.com/me/r/pull/76', prNumber: 76, reason: reasons[item.tit] }),
         onReadyCount: (fn) => { countListener = fn; },
         openRunDeck: vi.fn(),
         runEntry: vi.fn(),
@@ -615,6 +619,99 @@ describe('stuck entries in Ready', () => {
         reasons = { 'Broken thing': 'Tests failed.' };
         queueListener();
         expect($('.pipelineRowReason').textContent).toBe('Tests failed.');
+    });
+});
+
+describe('held entries in Ready', () => {
+    const heading = () => $('#pipelineReadyTitle').textContent;
+    const row = () => $('.pipelineRow--held');
+    const link = () => row().querySelector('a');
+    const buttons = () => Array.from(view.el.querySelectorAll('.pipelineRow > button.pipelineBtn'));
+    const lock = () => writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
+
+    beforeEach(() => {
+        stuck = [entry('Broken thing', 'HIGH', 'bug')];
+        held = [entry('Held thing', 'LOW', 'feature')];
+        reasons = { 'Broken thing': 'Tests failed.', 'Held thing': 'Built it and left the PR open.' };
+        queueListener();
+    });
+
+    it('come between the stuck and the ready ones, each with its chip and its line', () => {
+        expect(titles()).toEqual(['Broken thing', 'Held thing', 'First thing', 'Second thing']);
+        expect(Array.from(row().querySelectorAll('.runDeckChip'), (c) => c.textContent)).toEqual(['LOW', 'feature', 'Held for review']);
+        expect(row().querySelector('.pipelineRowReason').textContent).toBe('Pull request 76 is open. It ships when you merge it.');
+        deps.heldInfo = () => ({ prUrl: 'https://github.com/me/r/pull/76', prNumber: null, reason: '' });
+        queueListener();
+        expect(row().querySelector('.pipelineRowReason').textContent).toBe('Its pull request is open. It ships when you merge it.');
+    });
+
+    it('end in a link to the pull request, with nothing to run', () => {
+        expect(link().textContent).toBe('Open PR ↗');
+        expect(link().getAttribute('href')).toBe('https://github.com/me/r/pull/76');
+        expect(link().target).toBe('_blank');
+        expect(link().rel).toBe('noopener');
+        expect(buttons().map((b) => b.textContent)).toEqual(['Retry', 'Run', 'Run']);
+    });
+
+    it('are counted last in the heading, each part only when it is not zero', () => {
+        expect(heading()).toBe('Ready 2 · 1 stuck · 1 held');
+        expect($('.pipelineHeldCount').textContent).toBe(' · 1 held');
+        stuck = [];
+        queueListener();
+        expect(heading()).toBe('Ready 2 · 1 held');
+        held = [];
+        queueListener();
+        expect(heading()).toBe('Ready 2');
+        expect($('.pipelineHeldCount')).toBeNull();
+    });
+
+    it('unfold and fold the closing summary on a tap, and never open the deck', () => {
+        const text = row().querySelector('.pipelineRowText');
+        expect(row().querySelector('.pipelineRowSummary').textContent).toBe('Built it and left the PR open.');
+        expect(text.getAttribute('aria-expanded')).toBe('false');
+        text.click();
+        expect(text.getAttribute('aria-expanded')).toBe('true');
+        text.click();
+        expect(text.getAttribute('aria-expanded')).toBe('false');
+        expect(deps.openRunDeck).not.toHaveBeenCalled();
+    });
+
+    it('stand alone in place of the empty state, with no lock line', () => {
+        stuck = [];
+        ready = [];
+        lock();
+        expect(heading()).toBe('Ready 0 · 1 held');
+        expect(titles()).toEqual(['Held thing']);
+        expect($('.pipelineRunDeckBtn').disabled).toBe(true);
+        expect($('.pipelineLocked').hidden).toBe(true);
+        expect($('.pipelineSectionBody .pipelineEmpty')).toBeNull();
+        clearActiveRun('Alpha');
+    });
+
+    it('keep their link while Run and Retry are locked, which still find their own rows', () => {
+        const before = link();
+        lock();
+        expect(buttons().map((b) => b.disabled)).toEqual([true, true, true]);
+        expect($('.pipelineLocked').hidden).toBe(false);
+        expect(link()).toBe(before);
+        clearActiveRun('Alpha');
+        buttons()[1].click();
+        expect(deps.runEntry.mock.lastCall[0]).toBe(ready[0]);
+        expect(buttons().map((b) => b.textContent)).toEqual(['Retry', 'Starting…', 'Run']);
+        deps.runEntry.mock.lastCall[1].onUndo();
+        expect(document.activeElement).toBe(buttons()[1]);
+        buttons()[0].click();
+        expect(deps.runEntry.mock.lastCall[0]).toBe(stuck[0]);
+    });
+
+    it('repaint when their pull request changes, and keep focus while nothing does', () => {
+        link().focus();
+        held = [entry('Held thing', 'LOW', 'feature')]; // a sync swaps the item objects
+        queueListener();
+        expect(document.activeElement).toBe(link());
+        deps.heldInfo = () => ({ prUrl: 'https://github.com/me/r/pull/80', prNumber: 80, reason: '' });
+        queueListener();
+        expect(link().getAttribute('href')).toBe('https://github.com/me/r/pull/80');
     });
 });
 

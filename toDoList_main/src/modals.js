@@ -23,6 +23,8 @@ import {
     makeGenerateButton,
     syncGenerateControl,
     buildAskingBlock,
+    buildHeldBlock,
+    refreshHeldBlock,
     buildDispatchBlock,
     isRetriageRow,
     buildReviewBlock,
@@ -320,6 +322,7 @@ const PHASE_EYEBROW_LABELS = Object.freeze({
     drafted: 'Drafted',
     stuck: 'Stuck',
     mockup: 'Mockup',
+    held: 'Held',
     accept: 'Review',
 });
 
@@ -608,7 +611,7 @@ export function showDescEditorModal(item, options) {
     // on open, or mid-session via a repaint — lead with the Agent tab, since that
     // is what the user opened the modal to act on; later repaints keep whichever
     // tab the user last chose. No blocks → tabs hide and Notes is the whole body.
-    const AGENT_BLOCK_SELECTOR = '.askingBlock, #descEditorModalStuck, #descEditorModalMockup, '
+    const AGENT_BLOCK_SELECTOR = '.askingBlock, #descEditorModalStuck, #descEditorModalHeld, #descEditorModalMockup, '
         + '.descDispatchBlock, .descReviewBlock';
     function syncAgentTabs() {
         // Offline (no-account) mode has no agent: Notes is always the whole body.
@@ -656,6 +659,9 @@ export function showDescEditorModal(item, options) {
                 const queueRow = item && item.id ? getQueueRowForTodo(item.id) : null;
                 return queueRow && queueRow.state === 'no_change' ? 'No change' : 'Failed';
             } },
+        { kind: 'held', label: 'Held', needs: 5,
+            members: ['#descEditorModalHeld'], primary: '#descEditorModalHeld',
+            status: function () { return 'PR open'; } },
         { kind: 'dispatch', label: 'Dispatch', needs: 3,
             members: ['.descDispatchBlock'], primary: '.descDispatchBlock',
             status: function (sectionBody) {
@@ -815,7 +821,9 @@ export function showDescEditorModal(item, options) {
     // stuck phase and clears the moment the queue row moves on; repainted from
     // refreshPhaseUI (which runs on both TODO_RUN_STATUS_EVENT and onQueueChange).
     // Idempotent: it refreshes the mounted block's text rather than rebuilding.
+    // The HELD note mounts in the same place, for a run that left its pull request open.
     function renderStuckBlock(phase) {
+        renderHeldBlock(phase);
         const existing = agentPane.querySelector('#descEditorModalStuck');
         if (phase !== PHASE.STUCK) {
             if (existing) existing.remove();
@@ -843,6 +851,27 @@ export function showDescEditorModal(item, options) {
         reasonEl.textContent = reason;
         block.appendChild(reasonEl);
 
+        agentPane.insertBefore(block, agentPane.firstChild);
+    }
+
+    // ── HELD NOTE ──
+    // When the run left its pull request open (phase `held`), mount the SHARED note
+    // from toDoRow.js where the STUCK reason sits: what happened, the link to the pull
+    // request, and the run's closing summary. Idempotent like renderStuckBlock.
+    function renderHeldBlock(phase) {
+        const existing = agentPane.querySelector('#descEditorModalHeld');
+        if (phase !== PHASE.HELD) {
+            if (existing) existing.remove();
+            return;
+        }
+        const queueRow = getQueueRowForTodo(item.id);
+        const reason = stuckReasonText(queueRow);
+        if (existing) {
+            refreshHeldBlock(existing, queueRow, reason);
+            return;
+        }
+        const block = buildHeldBlock(queueRow, reason);
+        block.id = 'descEditorModalHeld';
         agentPane.insertBefore(block, agentPane.firstChild);
     }
 
@@ -902,7 +931,8 @@ export function showDescEditorModal(item, options) {
     // mounts. Gated on the queue row's STATE, not the derived phase: opening this
     // modal stamps draftSeenAt, which clears PHASE.DRAFTED, so a phase gate would
     // wipe the Dispatch control before it ever mounts (the green-but-does-nothing
-    // failure this codebase pins deliberately). Idempotent: keep an in-flight
+    // failure this codebase pins deliberately). A held run is `no_change` too, but
+    // waits on a merge, so it gets no Retry. Idempotent: keep an in-flight
     // (pending) button across a repaint when the row + mode are unchanged.
     function renderDispatchBlock() {
         const existing = agentPane.querySelector('.descDispatchBlock');
@@ -910,13 +940,13 @@ export function showDescEditorModal(item, options) {
         const state = queueRow && queueRow.state;
         const baseMode = state === 'drafted' ? 'dispatch'
             : ((state === 'failed' || state === 'no_change') ? 'retry' : null);
-        if (!baseMode) {
+        if (!baseMode || derivePhase(item) === PHASE.HELD) {
             if (existing) existing.remove();
             return;
         }
         // A stuck row with neither an entry nor a draft gets RETRY TRIAGE rather
-        // than a Retry that would mount permanently disabled — the shared predicate
-        // from toDoRow.js, so both hosts resolve the mode identically.
+        // than a Retry that would mount permanently disabled. Both hosts share the
+        // predicate, so they agree on the mode.
         const mode = (baseMode === 'retry' && isRetriageRow(queueRow)) ? 'retriage' : baseMode;
         if (existing) {
             if (existing.getAttribute('data-dispatch-row') === String(queueRow.id)

@@ -1648,12 +1648,20 @@ export async function saveAutoMerge3p(options) {
 // `{ found, pr_number, merge_commit_sha }`. A `found:true` carrying a
 // `merge_commit_sha` is positive proof the entry shipped — used to retroactively
 // promote a run record that was over-asserted as FAILED back to SHIPPED.
+// The answer may also carry `open_pr: { number, url }` beside `found: false`, for a
+// pull request that is open and not merged yet. With a `target` the Worker looks in
+// that repo; without one it looks in its default repo.
 // Returns `{ ok: false, reason }` via describeError on any failure, matching the
 // vocabulary dispatchRun and pollRunStatus already use.
-export async function resolveEntryByMarker(entryId) {
+export async function resolveEntryByMarker(entryId, target) {
     if (!entryId) return { ok: false, reason: 'No entry id' };
     try {
-        const res = await postToWorker({ resolve: true, entry_id: entryId });
+        const payload = { resolve: true, entry_id: entryId };
+        if (target) {
+            payload.repo = target.repo;
+            payload.filePath = target.file_path;
+        }
+        const res = await postToWorker(payload);
         return Object.assign({ ok: true }, res || {});
     } catch (e) {
         return { ok: false, reason: describeError(e) };

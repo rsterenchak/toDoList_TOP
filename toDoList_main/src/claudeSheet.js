@@ -5849,7 +5849,9 @@ function buildQueueRunRecords() {
     const records = [];
     rows.forEach(function(row) {
         if (!row) return;
-        const status = QUEUE_STATE_TO_STATUS[row.state];
+        // The run left its pull request open, so it waits on a merge.
+        const isHeld = row.state === 'no_change' && !!row.pr_url;
+        const status = isHeld ? 'AWAITING' : QUEUE_STATE_TO_STATUS[row.state];
         if (!status) return;
         if (itemsById === null) itemsById = buildItemsById(projectName);
         const rec = {
@@ -5868,6 +5870,10 @@ function buildQueueRunRecords() {
         };
         if (row.pr_number != null) rec.pr_number = row.pr_number;
         if (row.pr_url) rec.pr_url = row.pr_url;
+        if (isHeld) {
+            rec.awaitingPrUrl = row.pr_url;
+            rec.held = true;
+        }
         // The model the run dispatched on, stamped at kickoff. Queue rows are the
         // cross-device record, so this is what makes an API-billed run legible on
         // a device that never saw the ship.
@@ -6222,6 +6228,11 @@ export function buildRunRow(rec) {
         badge.textContent = RUN_STATUS_LABEL[status] || status;
         if (status === 'AWAITING') {
             badge.title = 'The run finished and opened a pull request — it ships once you merge it.';
+            if (rec.held) {
+                badge.classList.add('claudeRunBadge--held');
+                badge.textContent = 'Held for review';
+                badge.title = 'The run finished and left its pull request open. It ships once you merge it.';
+            }
         }
     }
 
@@ -6691,6 +6702,8 @@ function settleHandoffRow(record, status) {
     const state = HANDOFF_TERMINAL_STATE[status];
     if (!state) return;
     const patch = { state: state };
+    // A link left from an earlier ship would make the row read as held.
+    if (state === 'no_change') Object.assign(patch, { pr_url: null, pr_number: null });
     if (record.entryId) patch.entry_id = record.entryId;
     if (record.correlationId) patch.correlation_id = record.correlationId;
     try {

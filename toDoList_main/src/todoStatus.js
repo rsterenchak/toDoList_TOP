@@ -92,6 +92,12 @@ export const STUCK_LABEL = '⌁ STUCK';
 // supplies the derived overlay descriptor (resolved from the shared agent-queue
 // cache via derivePhase at the row layer).
 export const MOCKUP_LABEL = '⌁ MOCKUP';
+
+// A sixth derived, non-settable overlay: a committed row whose linked `agent_queue`
+// row is in `no_change` with a pull request link — the run finished and left its
+// pull request open. Amber like MOCKUP, since it waits on the user to merge, and its
+// tap opens what a tap on STUCK opens, where the link to the pull request is.
+export const HELD_LABEL = '⌁ HELD';
 const ALL_ROW_CLASSES = STATUS_ORDER.map(function (s) { return STATUS_META[s].rowClass; });
 
 
@@ -121,7 +127,7 @@ export function invokeReviewBadgeTap(entryId, projectName) {
 
 // Handler that opens the mobile description-editor modal for a task's row when one
 // of its phase badges is tapped on a touch device — `⌁ ASKING`, `⌁ DRAFTED`,
-// `⌁ STUCK`, `⌁ MOCKUP`, and `⌁ REVIEW` all route here on `(pointer: coarse)`, where
+// `⌁ STUCK`, `⌁ HELD`, `⌁ MOCKUP`, and `⌁ REVIEW` all route here on `(pointer: coarse)`, where
 // the modal mounts the asking / dispatch / review blocks the inline `#descSibling`
 // panel would otherwise host (an accordion drop-down the mobile design never
 // intended). Registered by main.js (which owns the modal opener + resolves the row
@@ -130,7 +136,7 @@ export function invokeReviewBadgeTap(entryId, projectName) {
 // opener and stays free of the module-cycle concerns the file header documents.
 // Invoked with (todoId, projectName). On desktop (fine pointer) the badge taps
 // fall through to their existing destinations instead — the inline `#descSibling`
-// panel (asking / drafted / stuck / mockup) or the TODO.md viewer (review).
+// panel (asking / drafted / stuck / held / mockup) or the TODO.md viewer (review).
 let agentRouteBadgeTapHandler = null;
 export function setAgentRouteBadgeTapHandler(fn) {
     agentRouteBadgeTapHandler = typeof fn === 'function' ? fn : null;
@@ -183,6 +189,7 @@ function normalizeOverlay(overlay) {
     if (overlay === 'drafted') return 'drafted';
     if (overlay === 'stuck') return 'stuck';
     if (overlay === 'mockup') return 'mockup';
+    if (overlay === 'held') return 'held';
     return null;
 }
 
@@ -239,6 +246,11 @@ function applyStatusLabelState(label, status, overlay) {
         label.removeAttribute('aria-haspopup');
         label.setAttribute('aria-label', 'Waiting on a mockup decision — open the description panel to choose one');
         label.textContent = MOCKUP_LABEL;
+    } else if (derived === 'held') {
+        label.setAttribute('data-status', 'held');
+        label.removeAttribute('aria-haspopup');
+        label.setAttribute('aria-label', 'Held for review — open the description panel for its pull request');
+        label.textContent = HELD_LABEL;
     } else {
         label.setAttribute('data-status', status);
         label.setAttribute('aria-haspopup', 'menu');
@@ -508,8 +520,10 @@ export function wireStatusLabelDelegation(container) {
         // `status` write happens; the badge clears on its own once the linked
         // agent_queue row leaves drafted / failed / needs_mockup. No-op when the
         // panel is already open so a second tap doesn't collapse it shut.
+        // HELD badge: the linked run left its pull request open. The Held note with the
+        // link to it mounts where the STUCK reason does, so its tap opens the same panel.
         const routeStatus = label.getAttribute('data-status');
-        if (routeStatus === 'drafted' || routeStatus === 'stuck' || routeStatus === 'mockup') {
+        if (routeStatus === 'drafted' || routeStatus === 'stuck' || routeStatus === 'mockup' || routeStatus === 'held') {
             // On touch the Dispatch / Retry / choose-a-mockup controls mount in the
             // description-editor modal; on desktop they mount in the inline
             // `#descSibling` panel via the row's expand caret.

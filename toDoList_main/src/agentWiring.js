@@ -37,6 +37,7 @@ import {
     dispatchDerive,
     dispatchTriage,
     findTargetById,
+    TODO_RUN_STATUS_EVENT,
 } from './inject.js';
 import { resolveDispatchTarget } from './dispatchDraft.js';
 import {
@@ -55,6 +56,8 @@ import {
     stopSweepTracking,
     clearWorkingWatchSweepSeed,
     pollAgentWorkingWatch,
+    promoteMergedRows,
+    recheckSettledRows,
 } from './agentQueueStore.js';
 import { configureMockupFlow } from './mockupFlow.js';
 import { configureAssignmentCoverage } from './assignmentCoverage.js';
@@ -218,3 +221,10 @@ configureRunTrackers({
     resolveDispatchTarget: function () { return resolveDispatchTarget(); },
     showInjectToast: function (msg, kind) { return showInjectToast(msg, kind); },
 });
+
+// Keep settled rows in step with their pull requests. A marker read that shows an entry
+// ticked settles its row, so a merge made on GitHub moves the task on without a reload.
+// The boot recheck usually runs before the inject targets are in and leaves routed rows
+// for later, so run it again once they are.
+document.addEventListener(TODO_RUN_STATUS_EVENT, function () { promoteMergedRows(); });
+document.addEventListener('injectTargetsLoaded', function () { recheckSettledRows(); });

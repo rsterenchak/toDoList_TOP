@@ -72,6 +72,7 @@ describe('desktop rows — manual status text is dropped (≥1024px)', () => {
         expect(desktopSlice).toMatch(/\.todoStatusLabel\[data-status="drafted"\]/);
         expect(desktopSlice).toMatch(/\.todoStatusLabel\[data-status="stuck"\]/);
         expect(desktopSlice).toMatch(/\.todoStatusLabel\[data-status="mockup"\]/);
+        expect(desktopSlice).toMatch(/\.todoStatusLabel\[data-status="held"\]/);
         // The manual values (active / in_progress / idea) are NOT enumerated as
         // display exceptions — they only appear (if at all) in colour rules.
         expect(desktopSlice).not.toMatch(/data-status="active"\][\s\S]{0,60}display:\s*inline/);

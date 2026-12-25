@@ -11,6 +11,7 @@ import {
     DRAFTED_LABEL,
     STUCK_LABEL,
     MOCKUP_LABEL,
+    HELD_LABEL,
     normalizeStatus,
     buildStatusLabel,
     applyTodoStatusClass,
@@ -438,6 +439,24 @@ describe('STUCK derived overlay', () => {
 });
 
 
+describe('HELD derived overlay', () => {
+    it('renders the ⌁ HELD label, keeps the manual status under it, and is not a status to pick', () => {
+        const item = { status: 'in_progress' };
+        const row = makeRow(item, 'Inbox');
+        refreshTodoStatusUI(row, item, 'held');
+        const label = row.querySelector('.todoStatusLabel');
+        expect(HELD_LABEL).toBe('⌁ HELD');
+        expect(label.textContent).toBe(HELD_LABEL);
+        expect(label.getAttribute('data-status')).toBe('held');
+        expect(label.hasAttribute('aria-haspopup')).toBe(false);
+        expect(label.getAttribute('aria-label')).toMatch(/pull request/);
+        expect(row.classList.contains('todo-row--in_progress')).toBe(true);
+        expect(STATUS_ORDER).not.toContain('held');
+        refreshTodoStatusUI(row, item, null);
+        expect(label.getAttribute('data-status')).toBe('in_progress');
+    });
+});
+
 describe('MOCKUP derived overlay', () => {
     afterEach(() => {
         // Clear the module-level handler so it can't leak into other tests.
@@ -557,7 +576,7 @@ describe('(coarse pointer) phase badges route to the description-editor modal on
         return state;
     }
 
-    ['asking', 'drafted', 'stuck', 'mockup'].forEach((overlay) => {
+    ['asking', 'drafted', 'stuck', 'held', 'mockup'].forEach((overlay) => {
         it(`tapping the ${overlay.toUpperCase()} badge opens the modal, not the inline #descSibling panel`, () => {
             const container = wireContainer();
             const routed = [];

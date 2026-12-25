@@ -64,6 +64,7 @@ export const LOCAL_HIDDEN_SELECTORS = [
     '.phaseRail',
     '.askingBlock',
     '.descEditorModalStuck',
+    '.descEditorModalHeld',
     '.descDispatchBlock',
     '.descReviewBlock',
     '.descRunReportBlock',

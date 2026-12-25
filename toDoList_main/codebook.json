@@ -186,7 +186,7 @@
         "index.js:warmTargetsForBoot": "4bdda93796cba42c.da39a3ee5e6b4b0d",
         "listLogic.js:listLogic.hydrateFromSupabase": "aedb590359ab0083.e216ae59e1cc673c",
         "main.js": "a1aacda74687c942.6eae4807b0f1ccfc",
-        "main.js:component": "373729550515a103.a77b15c0d64cf611",
+        "main.js:component": "52202027bf317a18.a77b15c0d64cf611",
         "main.js:restoreFromStorage": "c2000546cc1a2a83.a77b15c0d64cf611",
         "migration.js": "1c1c61e53a447d0e.b316fbac44ec067b",
         "migration.js:maybeMigrateLocalToSupabase": "6f1e10efa2d06321.a77b15c0d64cf611",
@@ -362,7 +362,7 @@
         "Flagging is the whole of the local work. `flagTaskForAgent` in listLogic finds the task and its project, then makes one insert into the agent queue: a row in state triaging that carries the task's title and description as context. If that insert fails, say offline or with the task already queued, `onGenerateClick` puts the button back to idle and shows the error beside it. On success it reloads the queue rows and fires a triage sweep for the project.",
         "The row layer does not import the code that dispatches the sweep, so the call goes through the store instead [src: agentQueueStore.js:85]. `agentQueueStore.js:fireTriageSweep` calls whatever dispatcher was registered through `setTriageDispatcher`, and resolves null when none was. At boot `agentWiring.js` registers its own `agentWiring.js:fireTriageSweep`. That one returns null while a dispatch is already in flight, starts `startSweepTracking`, then calls `dispatchTriage`, the single request that leaves the app and starts the triage run.",
         "The verdict never comes back through that call. The sweep writes to the queue rows, the queue store reloads them, and `syncGenerateControl` re-derives each Generate button from its task's row. While the row is triaging or escalated it reads as Generating [src: agentQueueStore.js:33]: Inject is disabled and the description is read-only. When the row turns drafted, `landGeneratedDraft` writes the draft into the description through listLogic, once per row, so a later repaint cannot overwrite your edits [src: toDoRow.js:2550].",
-        "`derivePhase` turns the row into what the task shows. A needs_words row means triage has a question, and the task reads ASKING with an answer box; `answerAgentTask` appends your reply and sets the row back to triaging. A drafted row reads DRAFTED until you have seen the draft. A failed or no_change row reads STUCK. These queue states are checked before the TODO.md markers, so a task stuck in triage never passes for an ordinary draft.",
+        "`derivePhase` turns the row into what the task shows. A needs_words row means triage has a question, and the task reads ASKING with an answer box; `answerAgentTask` appends your reply and sets the row back to triaging. A drafted row reads DRAFTED until you have seen the draft. A failed or no_change row reads STUCK, or HELD when its run left a pull request open. These queue states are checked before the TODO.md markers, so a task stuck in triage never passes for an ordinary draft.",
         "Triage can also stop without a verdict. `verifyThenReconcile` waits out a quiet window after a sweep settles and only then lets `reconcileStuckTriaging` mark leftover rows failed, while `noteStrandedTriaging` catches rows whose sweep was dispatched in another session. A drafted task is where this chapter hands over: its panel offers Dispatch. The tours follow each outcome: a task that drafts, a triage that asks a question, and one that fails or never starts."
       ],
       "fingerprint": {
@@ -378,11 +378,11 @@
         "inject.js:dispatchTriage": "7ac59ad11f157e96.4905e3a1d3c8a748",
         "listLogic.js:listLogic.answerAgentTask": "140d6f15dfd7419a.e216ae59e1cc673c",
         "listLogic.js:listLogic.flagTaskForAgent": "e076ceeba141829a.e216ae59e1cc673c",
-        "phase.js:derivePhase": "242088595dbd5e21.cd93ce26a88a7b6c",
+        "phase.js:derivePhase": "4c7472ff8c3a4707.cd93ce26a88a7b6c",
         "toDoRow.js:landGeneratedDraft": "9b38d5adcaa2f91e.da39a3ee5e6b4b0d",
         "toDoRow.js:makeGenerateButton": "22b814e7b3848b38.91be5ad223753378",
         "toDoRow.js:onGenerateClick": "b2655f21f8437dda.da39a3ee5e6b4b0d",
-        "toDoRow.js:syncGenerateControl": "bb48e4931a9a4725.91be5ad223753378"
+        "toDoRow.js:syncGenerateControl": "992495734d84a6cb.91be5ad223753378"
       }
     },
     {
@@ -408,7 +408,7 @@
         "inject.js:makeInjectButton": "cf89b4ba111093a0.529989ddedef22c1",
         "inject.js:postToWorker": "8b52cb77eed7e6dc.0459a228d960df88",
         "listLogic.js:listLogic.stampTodoEntryId": "1c003040f8d8a085.e216ae59e1cc673c",
-        "phase.js:derivePhase": "242088595dbd5e21.cd93ce26a88a7b6c",
+        "phase.js:derivePhase": "4c7472ff8c3a4707.cd93ce26a88a7b6c",
         "shipEntry.js:shipEntryForTodo": "9505e2e981ca1b9e.9f8129dc1e9c7dfa",
         "toDoRow.js:buildDispatchBlock": "d4e3383c8ce63d9f.91be5ad223753378"
       }
@@ -423,7 +423,7 @@
         "Once a run is dispatched, the app watches it through the agent queue, one row per task in the database. `startAgentQueueSubscription` listens for pushes on that table and triggers a single reload through `reloadAndNotifyQueue`, and every surface repaints from the cached rows rather than fetching on its own.",
         "Each task has exactly one phase, and `derivePhase` is where it is decided. It combines the queue state with the id markers found in TODO.md: a dispatched or running row shows RUNNING, a checked-off marker means shipped and shows REVIEW until you mark it reviewed, and then DONE. `paintPhaseRail` draws the four nodes IDEA, DRAFT, REVIEW and DONE, folding queue states into DRAFT.",
         "Run state that more than one surface cares about lives in `runState.js`. `emitChange` fires one DOM event naming the project, so the TODO.md viewer's pill and the chat ship path stay in agreement. That record belongs to one device, so `isProjectRunLocked` also counts the runs other devices started, and a project only ever runs one thing at a time.",
-        "Settling a run is the store's job, not a screen's: one poller in `agentQueueStore.js` works whatever is on screen [src: agentQueueStore.js:526]. Every dispatch calls `kickDispatchReconciler`, and each `reconcileTick` asks after every in-flight row across all projects through `inject.js:pollRunStatus`. `reconcileDispatchRow` turns a finished run into shipped, no_change or failed. A failed or no_change row derives as STUCK, and its panel offers Retry, which reuses the entry id. A run that merged while the app was closed is caught by `settleShippedRows`, which reads checkboxes instead of polling.",
+        "Settling a run is the store's job, not a screen's: one poller in `agentQueueStore.js` works whatever is on screen [src: agentQueueStore.js:526]. Every dispatch calls `kickDispatchReconciler`, and each `reconcileTick` asks after every in-flight row across all projects through `inject.js:pollRunStatus`. `reconcileDispatchRow` turns a finished run into shipped, no_change or failed. A failed or no_change row derives as STUCK, and its panel offers Retry, which reuses the entry id. A no_change row whose run left its pull request open derives as HELD instead, and `recheckSettledRows` moves it on once that pull request is merged or closed. A run that merged while the app was closed is caught by `settleShippedRows`, which reads checkboxes instead of polling.",
         "A shipped task waits in REVIEW until you decide. On desktop, `syncReviewPanel` mounts a What changed card and the action row from `buildReviewActions` in the open row's panel. Accept goes through `markEntryReviewed` and moves the task to DONE. Revert confirms first, then `performReviewRevert` calls `revertEntry`. Only a merged revert runs `unshipEntry`; an open revert PR or a failure leaves every record as it was, because the code they describe is still deployed [src: dispatchDraft.js:278].",
         "Around that core sit two more surfaces. `buildMockupSecondary` asks the Worker for three A/B/C HTML mockups of a task and turns your pick into a TODO.md entry. `computeCoverage` measures how much of an assignment's rubric has shipped.",
         "The TODO.md viewer shows the target repo's file as it really is. `readTodoMdFromWorker` fetches it fresh on each sync and `parseTodoMdChecklist` finds each entry's id, which is what Run and Revert act on. A revert only counts once it merges: `performRevert` then marks the entry so it can't fire twice, and `unshipEntry` rolls the task's bookkeeping back to match the code.",
@@ -431,11 +431,12 @@
       ],
       "fingerprint": {
         "agentQueueStore.js": "36a561e094533fe3.b7a8637fbccd3ff1",
-        "agentQueueStore.js:kickDispatchReconciler": "913c7795f392aac5.6c45b14599e73e74",
+        "agentQueueStore.js:kickDispatchReconciler": "f3a155ba750c0b8d.6c45b14599e73e74",
+        "agentQueueStore.js:recheckSettledRows": "8771682360798fad.b062c97a7fa16b77",
         "agentQueueStore.js:reconcileDispatchRow": "3f3399e907851f1f.da39a3ee5e6b4b0d",
         "agentQueueStore.js:reconcileTick": "984e2567c2809bdb.da39a3ee5e6b4b0d",
         "agentQueueStore.js:reloadAndNotifyQueue": "d677304d44d58c7a.da39a3ee5e6b4b0d",
-        "agentQueueStore.js:settleShippedRows": "45690735f878866b.da39a3ee5e6b4b0d",
+        "agentQueueStore.js:settleShippedRows": "714d9dd2ded1ade3.da39a3ee5e6b4b0d",
         "agentQueueStore.js:startAgentQueueSubscription": "886402eb1acdefb2.4d1f988ecd123e57",
         "assignmentCoverage.js:computeCoverage": "6c7d4460f2950ffb.da39a3ee5e6b4b0d",
         "dispatchDraft.js:unshipEntry": "f2335d0a54d9bb42.0c612d75a602ee49",
@@ -444,7 +445,7 @@
         "inject.js:revertEntry": "a7dfa7843eed938a.66b6f876f4e8806e",
         "listLogic.js:listLogic.markEntryReviewed": "81c45e66c8a564d0.e216ae59e1cc673c",
         "mockupFlow.js:buildMockupSecondary": "6f448a840ca0b2db.f1007c1ba6ac4ebc",
-        "phase.js:derivePhase": "242088595dbd5e21.cd93ce26a88a7b6c",
+        "phase.js:derivePhase": "4c7472ff8c3a4707.cd93ce26a88a7b6c",
         "phaseRail.js:paintPhaseRail": "4a23e59dab0a5fac.529989ddedef22c1",
         "runLock.js:isProjectRunLocked": "1eecdf19a7b5ced7.0b46fa3d25955186",
         "runState.js": "006e44d30d1171f0.54789d32d75fdb42",

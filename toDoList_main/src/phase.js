@@ -16,21 +16,22 @@
 // module from `todoStatus.js` or `inject.js`; that would recreate the import
 // cycle those files are structured to avoid.
 //
-// The phase vocabulary is eight-valued — still no `'run'` phase. Per-entry run
-// state is not tracked on task rows, so `derivePhase` never reaches for the
-// Worker `active_runs` probe or `runState.js` to synthesize one. The four values
-// beyond the four pipeline phases are `'asking'`, `'drafted'`, `'stuck'`, and
-// `'mockup'` — all states that live on the triage `agent_queue` rather than the
-// marker pipeline. `'asking'` is a linked queue row parked in `needs_words`
+// The phase vocabulary has no `'run'` phase. Per-entry run state is not tracked on
+// task rows, so `derivePhase` never reaches for the Worker `active_runs` probe or
+// `runState.js` to synthesize one. The user-blocking values beyond the four pipeline
+// phases are `'asking'`, `'drafted'`, `'held'`, `'stuck'`, and `'mockup'` — all states
+// that live on the triage `agent_queue` rather than the marker pipeline. `'asking'` is a linked queue row parked in `needs_words`
 // (triage has a pending question); `'drafted'` is a linked queue row in `drafted`
 // whose landed draft the user has not yet looked at (`!item.draftSeenAt`);
-// `'stuck'` is a linked queue row in `failed` or `no_change` — a run that broke or
-// completed without changing anything; `'mockup'` is a linked queue row parked in
+// `'held'` is a linked queue row in `no_change` that has a pull request link — a run
+// that finished and left its pull request open for the user to merge;
+// `'stuck'` is any other linked queue row in `failed` or `no_change` — a run that broke
+// or completed without changing anything; `'mockup'` is a linked queue row parked in
 // `needs_mockup` — the run is waiting on a mockup decision that happens on the
-// Agent board. All four are triage-queue facts, not pipeline facts, so they
+// Agent board. All five are triage-queue facts, not pipeline facts, so they
 // outrank the four marker-derived phases when they apply (a failed run usually
-// leaves its entry unchecked, which would otherwise read as DRAFT). The four queue
-// states are mutually exclusive, so relative order among them does not matter.
+// leaves its entry unchecked, which would otherwise read as DRAFT). They are
+// mutually exclusive but for `held`, which is checked ahead of `stuck`.
 
 import { resolveEntryRunState } from './inject.js';
 import { getQueueRowForTodo, getQueueRowForTodoAnywhere } from './agentQueueStore.js';
@@ -48,6 +49,10 @@ import { getQueueRowForTodo, getQueueRowForTodoAnywhere } from './agentQueueStor
 //             draft has not been looked at yet (`!item.draftSeenAt`): the derived
 //             entry is sitting unread. Outranks the four marker-derived phases;
 //             `asking` outranks it. Independent of the marker.
+//   'held'  — the item's linked agent_queue row is in `no_change` and has a `pr_url`:
+//             the run finished and its pull request is open, waiting on a merge.
+//             Checked ahead of `stuck`. Clears when the row settles to shipped, or
+//             falls back to `stuck` when the link is cleared.
 //   'stuck' — the item's linked agent_queue row is in `failed` or `no_change`: the
 //             run broke, or completed and merged nothing. Outranks every
 //             marker-derived phase (a failed run usually leaves its entry
@@ -65,7 +70,7 @@ import { getQueueRowForTodo, getQueueRowForTodoAnywhere } from './agentQueueStor
 //             blocked-on-you state — a run in flight is waiting on the agent, not
 //             the user — so it stays out of `isBlockedPhase` and out of the rail
 //             vocabulary, resolving to its underlying DRAFT stage there. It ranks
-//             BELOW asking/drafted/stuck/mockup so those user-blocking states keep
+//             BELOW asking/drafted/held/stuck/mockup so those user-blocking states keep
 //             winning, and above the marker phases. It exists so the desktop queue
 //             rail's RUNNING filter can isolate in-flight runs; it is blind to
 //             backlog runs, which are per-file and can't be attributed to a row.
@@ -76,6 +81,7 @@ export const PHASE = Object.freeze({
     DONE: 'done',
     ASKING: 'asking',
     DRAFTED: 'drafted',
+    HELD: 'held',
     STUCK: 'stuck',
     MOCKUP: 'mockup',
     RUNNING: 'running',
@@ -89,8 +95,8 @@ export const PHASE = Object.freeze({
 // in-memory item's own `entryReviewedAt` stamp. `asking` is checked first because
 // a pending triage question outranks the marker-derived phases; `drafted` is
 // checked next (a landed-but-unread draft, `!item.draftSeenAt`) so it too outranks
-// the marker phases while yielding to `asking`; `stuck` (a `failed`/`no_change`
-// queue row) and `mockup` (a `needs_mockup` queue row) are checked alongside them,
+// the marker phases while yielding to `asking`; `held` (a `no_change` queue row with
+// a pull request link), `stuck` (any other `failed`/`no_change` queue row) and `mockup` (a `needs_mockup` queue row) are checked alongside them,
 // above the `entryId` guard, so a broken run or a mockup-parked run outranks the
 // DRAFT its still-unchecked entry would otherwise read as. An acknowledgement stamp
 // (`item.entryReviewedAt`) is then checked as its own terminal DONE gate: because
@@ -112,11 +118,10 @@ export function derivePhase(item, queueRowFor = getQueueRowForTodo) {
     const queueRow = item.id ? queueRowFor(item.id) : null;
     if (queueRow && queueRow.state === 'needs_words') return PHASE.ASKING;
     if (queueRow && queueRow.state === 'drafted' && !item.draftSeenAt) return PHASE.DRAFTED;
+    if (queueRow && queueRow.state === 'no_change' && queueRow.pr_url) return PHASE.HELD;
     if (queueRow && (queueRow.state === 'failed' || queueRow.state === 'no_change')) return PHASE.STUCK;
     if (queueRow && queueRow.state === 'needs_mockup') return PHASE.MOCKUP;
-    // RUNNING ranks below the four user-blocking queue states above but above the
-    // marker-derived phases: an in-flight run's injected marker would otherwise
-    // read as DRAFT.
+    // Above the marker-derived phases, or an in-flight run would read as DRAFT.
     if (queueRow && (queueRow.state === 'dispatched' || queueRow.state === 'running')) return PHASE.RUNNING;
     if (item.entryReviewedAt) return PHASE.DONE;
     if (item.shippedAt) {
@@ -146,11 +151,12 @@ export function derivePhase(item, queueRowFor = getQueueRowForTodo) {
 // the user, even though it paints in danger red rather than amber on the row.
 // MOCKUP (a `needs_mockup` run awaiting a mockup decision) joins them as a fifth
 // amber "waiting on you" state — the decision lives on the Agent board, but the
-// task is just as blocked, so the chip counts it alongside the others.
+// task is just as blocked, so the chip counts it alongside the others. HELD (a run
+// whose open pull request waits on a merge) is blocked on the user too.
 export function isBlockedPhase(phase) {
     return phase === PHASE.ACCEPT || phase === PHASE.ASKING
         || phase === PHASE.DRAFTED || phase === PHASE.STUCK
-        || phase === PHASE.MOCKUP;
+        || phase === PHASE.MOCKUP || phase === PHASE.HELD;
 }
 
 
@@ -174,7 +180,7 @@ export function countReadyItems(items) {
 //
 // PHASE_RAIL_ORDER is the left → right node order. It intentionally lists only
 // the FOUR pipeline phases, not the queue-derived states (`asking`, `drafted`,
-// `stuck`, `mockup`, `running`): those are triage-queue facts, not pipeline nodes, so they
+// `held`, `stuck`, `mockup`, `running`): those are triage-queue facts, not pipeline nodes, so they
 // have no rail node of their own — a rail renderer resolves each to its underlying
 // pipeline stage rather than inventing an extra node. There is
 // deliberately no RUN node: per-row run state is not tracked, and a permanently
