@@ -360,7 +360,7 @@ describe('welcome carousel — wired into the app', () => {
     });
 
     it('bootApp captures the seeded verdict from restoreFromStorage', () => {
-        expect(index).toMatch(/sampleJustSeeded\s*=\s*restoreFromStorage\s*\(\s*\)/);
+        expect(index).toMatch(/sampleJustSeeded\s*=\s*restoreFromStorage\s*\(\s*\{\s*launch:\s*true\s*\}\s*\)/);
     });
 
     it('settingsModal.js exposes the carousel module for the Replay entry', () => {

@@ -172,7 +172,8 @@ function bootApp(userId) {
         try {
             // now that DOM is live, restore saved projects; the return value says
             // whether this load actually seeded the "Getting started" sample.
-            const sampleJustSeeded = restoreFromStorage();
+            // The one call that is the launch, so the one that picks the start view.
+            const sampleJustSeeded = restoreFromStorage({ launch: true });
             // First-run welcome carousel for mobile new users. The flag check and
             // (pointer: coarse) / viewport detection live inside maybeStartFirstRunCarousel
             // so callers don't need to know the gating rules; runs after restoreFromStorage

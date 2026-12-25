@@ -87,7 +87,7 @@
           "match": [
             "if (booted) return;",
             "maybeSkipFirstRunForCloudUser(userId),",
-            "const sampleJustSeeded = restoreFromStorage();"
+            "const sampleJustSeeded = restoreFromStorage({ launch: true });"
           ],
           "title": "bootApp paints after a short bounded wait.",
           "why": "The cloud probe (FIRST_RUN_PROBE_TIMEOUT_MS) and target warm-up (BOOT_TARGETS_WAIT_MS) are capped; then this device's copy draws."
@@ -176,7 +176,7 @@
           "file": "index.js",
           "symbol": "bootApp",
           "match": [
-            "const sampleJustSeeded = restoreFromStorage();",
+            "const sampleJustSeeded = restoreFromStorage({ launch: true });",
             "reportBootFailure();",
             "return;"
           ],

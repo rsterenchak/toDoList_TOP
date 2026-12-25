@@ -95,6 +95,7 @@ describe('bootApp failure routing — src/index.js', () => {
         await boot();
 
         expect(h.restoreFromStorage).toHaveBeenCalledTimes(1);
+        expect(h.restoreFromStorage).toHaveBeenCalledWith({ launch: true });
         expect(h.hydrateFromSupabase).toHaveBeenCalledTimes(1);
         expect(reportSpy).not.toHaveBeenCalled();
         expect(warnSpy).not.toHaveBeenCalled();

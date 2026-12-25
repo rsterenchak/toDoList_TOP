@@ -34,6 +34,7 @@ import {
     setCompletedSectionOpen,
     getActiveView,
     setActiveView,
+    getStartView,
     isOnboardingComplete,
     isChatPaneCollapsed,
     setChatPaneCollapsed,
@@ -3638,6 +3639,16 @@ function updateAllProjectQuestionCounts() {
     }
 }
 
+// How this document was navigated to; null when the browser doesn't say, which
+// counts as a fresh launch.
+function readNavigationType() {
+    try {
+        return performance.getEntriesByType('navigation')[0].type;
+    } catch (e) {
+        return null;
+    }
+}
+
 // restoreFromStorage — call this AFTER component() is appended to document.body
 // so that getElementById calls resolve against the live DOM.
 //
@@ -3646,6 +3657,9 @@ function updateAllProjectQuestionCounts() {
 // work and skips its Supabase mirror writes. The user-triggered re-render
 // paths reached later (project click, rename commit) keep their existing
 // behaviour because they don't read opts.
+//
+// `opts.launch: true` marks the boot render, the only one that picks the start
+// view (getStartView). Every other caller keeps the view on screen.
 //
 // Returns whether THIS call seeded the sample project, which is the same
 // signal the desktop coachmark gates on below. index.js threads it into
@@ -3664,6 +3678,14 @@ function restoreFromStorage(opts) {
     }
 
     const savedProjects = listLogic.listProjectsArray();
+
+    if (opts && opts.launch) {
+        setActiveView(getStartView({
+            navigationType: readNavigationType(),
+            onboardingComplete: isOnboardingComplete(),
+            hasProjects: savedProjects.length > 0,
+        }));
+    }
 
     if (savedProjects.length === 0) {
         updateEmptyState(document.getElementById('mainList'));

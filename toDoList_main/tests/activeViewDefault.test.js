@@ -1,12 +1,14 @@
-// Behavioural regression for the default landing view.
+// Behavioural regression for the stored view and the view a launch opens on.
 //
-// First-time visitors (and anyone whose localStorage has been cleared)
-// should land on the PROJECTS view; users with a persisted preference
-// must keep landing on whichever view they last selected.
+// getActiveView gives the stored view, or PROJECTS for first-time visitors (and
+// anyone whose localStorage has been cleared). getStartView is what the first
+// render of a launch asks for: PIPELINE on a fresh launch, the stored view on a
+// reload, before onboarding is complete, with no projects and in offline mode.
 
 import {
     ACTIVE_VIEW_KEY,
     getActiveView,
+    getStartView,
     setActiveView,
 } from '../src/prefs.js';
 
@@ -94,5 +96,49 @@ describe("getActiveView — the 'pipeline' view", () => {
         setActiveView('pipeline');
         localStorage.setItem('todoapp_accessMode', 'local');
         expect(getActiveView()).toBe('projects');
+    });
+});
+
+describe('getStartView — the view a launch opens on', () => {
+    const launch = { navigationType: 'navigate', onboardingComplete: true, hasProjects: true };
+    const VIEWS = ['projects', 'structure', 'understanding', 'pipeline'];
+
+    beforeEach(() => {
+        localStorage.clear();
+    });
+
+    it("gives 'pipeline' on a fresh launch, whatever is stored", () => {
+        expect(getStartView(launch)).toBe('pipeline');
+        VIEWS.forEach((view) => {
+            setActiveView(view);
+            expect(getStartView(launch)).toBe('pipeline');
+            // The choice is the caller's to store.
+            expect(getActiveView()).toBe(view);
+        });
+    });
+
+    it('counts a missing navigation type, and any type but reload, as a fresh launch', () => {
+        setActiveView('structure');
+        [null, undefined, 'back_forward', 'prerender'].forEach((navigationType) => {
+            expect(getStartView({ ...launch, navigationType })).toBe('pipeline');
+        });
+    });
+
+    it.each([
+        ['on a reload', { navigationType: 'reload' }],
+        ['before onboarding is complete', { onboardingComplete: false }],
+        ['with no projects', { hasProjects: false }],
+    ])('gives the stored view %s', (_, change) => {
+        expect(getStartView({ ...launch, ...change })).toBe('projects');
+        VIEWS.forEach((view) => {
+            setActiveView(view);
+            expect(getStartView({ ...launch, ...change })).toBe(view);
+        });
+    });
+
+    it("gives 'projects' in offline mode", () => {
+        setActiveView('pipeline');
+        localStorage.setItem('todoapp_accessMode', 'local');
+        expect(getStartView(launch)).toBe('projects');
     });
 });

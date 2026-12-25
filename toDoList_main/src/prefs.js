@@ -103,7 +103,8 @@ export function hasQueueWidthPref() {
 // ── active top-level view (pipeline / projects / understanding / structure) ──
 // The main panel hosts four top-level views: the Pipeline view, the project view,
 // the Understanding tab and the Structure tab. The pill bar in the top nav switches between them;
-// this pref restores the active view across reloads. Default is 'projects'
+// this pref restores the active view across reloads (a fresh launch picks its
+// own, see getStartView). Default is 'projects'
 // so first-time users (or anyone whose storage was cleared) land on the
 // project list; any stored value other than the known tokens also falls
 // back to 'projects' so a stale or hand-edited pref (including a legacy
@@ -135,6 +136,17 @@ export function setActiveView(view) {
         if (view === 'pipeline') stored = 'pipeline';
         localStorage.setItem(ACTIVE_VIEW_KEY, stored);
     } catch (e) { /* ignore quota/private-mode */ }
+}
+
+// The view the first render of a launch opens on: Pipeline, where entries are
+// run from. The stored view is kept on a reload, before onboarding is complete
+// (the tour and the welcome carousel anchor on Stream), with no projects, and
+// in offline mode, which has only Stream.
+export function getStartView({ navigationType, onboardingComplete, hasProjects }) {
+    if (navigationType === 'reload' || !onboardingComplete || !hasProjects || !hasAccount()) {
+        return getActiveView();
+    }
+    return 'pipeline';
 }
 
 // ── task filter (ALL / IN PROGRESS / DONE) ──
