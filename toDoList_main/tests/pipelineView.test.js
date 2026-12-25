@@ -21,6 +21,8 @@ function entry(title, priority, type) {
 }
 
 let ready;
+let stuck;
+let reasons;
 let linked;
 let deps;
 let countListener;
@@ -70,9 +72,13 @@ beforeEach(() => {
     storedTargets = targets;
     routes = {};
     ready = [entry('First thing', 'HIGH', 'feature'), entry('Second thing', 'LOW', 'bug')];
+    stuck = [];
+    reasons = {};
     linked = true;
     deps = {
         getReadyItems: () => ready.slice(),
+        getStuckItems: () => stuck.slice(),
+        stuckReason: (item) => reasons[item.tit],
         onReadyCount: (fn) => { countListener = fn; },
         openRunDeck: vi.fn(),
         runEntry: vi.fn(),
@@ -453,6 +459,162 @@ describe('starting a run from Ready', () => {
         vi.advanceTimersByTime(REDEPLOY_GIVE_UP_MS + 30 * 1000);
         expect(disabled()).toEqual([false, false]);
         expect(vi.getTimerCount()).toBe(0);
+    });
+});
+
+describe('stuck entries in Ready', () => {
+    const LONG = 'The routine stopped before opening a pull request. '.repeat(8).trim();
+    const heading = () => $('#pipelineReadyTitle').textContent;
+    const rows = () => Array.from(view.el.querySelectorAll('.pipelineRow'));
+    const buttons = () => rows().map((r) => r.querySelector('.pipelineBtn'));
+    const words = () => buttons().map((b) => b.textContent);
+    const disabled = () => buttons().map((b) => b.disabled);
+    const lockLine = () => $('.pipelineLocked');
+    const hooks = () => deps.runEntry.mock.lastCall[1];
+
+    beforeEach(() => {
+        stuck = [entry('Broken thing', 'HIGH', 'bug')];
+        reasons = { 'Broken thing': LONG };
+        queueListener();
+    });
+
+    it('come first, each with its chip, its reason and Retry', () => {
+        expect(titles()).toEqual(['Broken thing', 'First thing', 'Second thing']);
+        expect(rows().map((r) => r.classList.contains('pipelineRow--stuck'))).toEqual([true, false, false]);
+        expect(Array.from(rows()[0].querySelectorAll('.runDeckChip'), (c) => c.textContent)).toEqual(['HIGH', 'bug', 'Stuck']);
+        expect(Array.from(view.el.querySelectorAll('.pipelineRowReason'), (n) => n.textContent)).toEqual([LONG]);
+        expect(words()).toEqual(['Retry', 'Run', 'Run']);
+        expect(buttons()[0].getAttribute('aria-label')).toBe('Retry Broken thing');
+        expect(buttons()[0].classList.contains('pipelineBtn--retry')).toBe(true);
+    });
+
+    it('show the chip on an entry that names no priority or type', () => {
+        stuck = [{ tit: 'Plain', entryId: 'e-plain', desc: 'Some words.' }];
+        reasons = { Plain: 'The run failed.' };
+        queueListener();
+        expect(Array.from(rows()[0].querySelectorAll('.runDeckChip'), (c) => c.textContent)).toEqual(['Stuck']);
+    });
+
+    it('are counted after the ready ones in the heading', () => {
+        expect(heading()).toBe('Ready 2 · 1 stuck');
+        expect($('.pipelineStuckCount').textContent).toBe(' · 1 stuck');
+        stuck = [];
+        queueListener();
+        expect(heading()).toBe('Ready 2');
+        expect($('.pipelineStuckCount')).toBeNull();
+    });
+
+    it('unfold and fold the reason on a tap, and never open the deck', () => {
+        const text = textButtons()[0];
+        expect(text.getAttribute('aria-expanded')).toBe('false');
+        expect(text.hasAttribute('aria-haspopup')).toBe(false);
+        text.click();
+        expect(text.getAttribute('aria-expanded')).toBe('true');
+        text.click();
+        expect(text.getAttribute('aria-expanded')).toBe('false');
+        expect(deps.openRunDeck).not.toHaveBeenCalled();
+        textButtons()[1].click();
+        expect(deps.openRunDeck).toHaveBeenLastCalledWith(ready[0]);
+    });
+
+    it('stand alone with nothing ready, in place of the empty state', () => {
+        ready = [];
+        countListener(0);
+        expect(heading()).toBe('Ready 0 · 1 stuck');
+        expect(titles()).toEqual(['Broken thing']);
+        expect($('.pipelineRunDeckBtn').disabled).toBe(true);
+        expect($('.pipelineSectionBody .pipelineEmpty')).toBeNull();
+        expect(lockLine().hidden).toBe(true);
+        writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
+        expect(disabled()).toEqual([true]);
+        expect(lockLine().hidden).toBe(false);
+
+        clearActiveRun('Alpha');
+        stuck = [];
+        queueListener();
+        expect($('.pipelineSectionBody .pipelineEmpty').textContent).toBe('Nothing waiting. Injected entries show up here.');
+    });
+
+    it('retry through the same path as Run, back to Retry on UNDO', () => {
+        const button = buttons()[0];
+        button.click();
+        expect(deps.runEntry.mock.calls.map((c) => c[0])).toEqual([stuck[0]]);
+        expect(words()).toEqual(['Starting…', 'Run', 'Run']);
+        expect(button.getAttribute('aria-label')).toBe('Starting Broken thing');
+        expect(disabled()).toEqual([true, true, true]);
+        hooks().onUndo();
+        expect(words()).toEqual(['Retry', 'Run', 'Run']);
+        expect(disabled()).toEqual([false, false, false]);
+        expect(document.activeElement).toBe(button);
+    });
+
+    it('go back to Retry when the run is refused, keeping focus', () => {
+        const button = buttons()[0];
+        button.focus();
+        deps.runEntry.mockImplementation((item, h) => h.onFailed());
+        button.click();
+        expect(words()).toEqual(['Retry', 'Run', 'Run']);
+        expect(disabled()).toEqual([false, false, false]);
+        expect(document.activeElement).toBe(button);
+    });
+
+    it('take focus back when a dispatch is refused late, unless it has moved on', () => {
+        const button = buttons()[0];
+        button.click();
+        button.blur(); // as a browser does to a focused button that gets disabled
+        hooks().onFailed();
+        expect(document.activeElement).toBe(button);
+        button.click();
+        textButtons()[1].focus();
+        hooks().onFailed();
+        expect(document.activeElement).toBe(textButtons()[1]);
+    });
+
+    it('leave once the retry is dispatched, and come back with the new reason', () => {
+        const [item] = stuck;
+        buttons()[0].click();
+        writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
+        hooks().onStarted();
+        expect(words()).toEqual(['Retry', 'Run', 'Run']);
+        expect(disabled()).toEqual([true, true, true]);
+        stuck = [];
+        queueListener();
+        expect(titles()).toEqual(['First thing', 'Second thing']);
+
+        clearActiveRun('Alpha');
+        stuck = [item];
+        reasons = { 'Broken thing': 'Tests failed.' };
+        queueListener();
+        expect($('.pipelineRowReason').textContent).toBe('Tests failed.');
+        expect(disabled()).toEqual([false, false, false]);
+    });
+
+    it('are locked together with the ready ones', () => {
+        deps.isRunLocked = () => true;
+        queueListener();
+        expect(disabled()).toEqual([true, true, true]);
+        expect(lockLine().hidden).toBe(false);
+        deps.isRunLocked = () => false;
+        queueListener();
+        expect(disabled()).toEqual([false, false, false]);
+        buttons()[1].click();
+        expect(words()).toEqual(['Retry', 'Starting…', 'Run']);
+        expect(disabled()).toEqual([true, true, true]);
+    });
+
+    it('keep focus and an open reason until something they show changes', () => {
+        const text = textButtons()[0];
+        text.click();
+        text.focus();
+        stuck = [entry('Broken thing', 'HIGH', 'bug')]; // a sync swaps the item objects
+        queueListener();
+        countListener(2);
+        expect(textButtons()[0]).toBe(text);
+        expect(text.getAttribute('aria-expanded')).toBe('true');
+        expect(document.activeElement).toBe(text);
+        reasons = { 'Broken thing': 'Tests failed.' };
+        queueListener();
+        expect($('.pipelineRowReason').textContent).toBe('Tests failed.');
     });
 });
 

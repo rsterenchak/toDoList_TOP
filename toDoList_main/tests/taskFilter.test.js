@@ -3,6 +3,7 @@ import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import {
     buildTaskFilterBar,
     applyTaskFilter,
+    getStuckItems,
     setItemPhaseResolver,
 } from '../src/taskFilter.js';
 import { getPhaseFilter, setPhaseFilter, getTaskSort, setTaskSort } from '../src/prefs.js';
@@ -703,6 +704,26 @@ describe('no data re-fetch on filter change', () => {
 
 // (7) Empty-state handoff: the filter-specific empty message still surfaces when
 // the active filter hides every committed row.
+describe('getStuckItems', () => {
+    it('gives the open stuck rows that have an entry, in list order', () => {
+        const entryRow = (tit, id, opts) => {
+            const row = makeRow(tit, opts);
+            row.__item.entryId = id;
+            return row;
+        };
+        const rows = [
+            entryRow('second run failed', 'e1', { ph: 'stuck' }),
+            entryRow('triage failed', '', { ph: 'stuck' }),
+            entryRow('waiting', 'e2', { ph: 'draft' }),
+            entryRow('checked off', 'e3', { ph: 'stuck', completed: true }),
+            entryRow('merged nothing', 'e4', { ph: 'stuck' }),
+        ];
+        makeMainList().append(...rows);
+        expect(getStuckItems()).toEqual([rows[0].__item, rows[4].__item]);
+    });
+});
+
+
 describe('filter-specific empty state', () => {
     it('shows a message when the active filter hides every task, then clears it', () => {
         const ml = makeMainList();

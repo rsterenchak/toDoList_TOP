@@ -275,6 +275,7 @@ describe('syncClaudeSheetForProject — gate the assistant off with no repo', ()
         const none = () => [];
         const pipelineView = createPipelineView({
             getReadyItems: none,
+            getStuckItems: none,
             onReadyCount() {},
             isRunLocked: () => false,
             hasLinkedRepo: () => true,

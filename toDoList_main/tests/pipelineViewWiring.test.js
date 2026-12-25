@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearActiveRun } from '../src/runState.js';
 
 // The Pipeline view as main.js wires it: the real shell, rows, filter and run
 // deck. It covers what the dep-level pipelineView.test.js can't — that picking a
@@ -186,6 +187,75 @@ describe('the Pipeline view in the app', () => {
         expect($('undoToast')).toBeNull();
         expect(run.textContent).toBe('Run');
         expect(document.activeElement).toBe(run);
+    });
+
+    describe('an entry whose run merged nothing', () => {
+        let store;
+        const row = (state, over) => Object.assign({
+            id: 'q1', todo_id: listLogic.listItems('Alpha').find((i) => i.tit === 'a1').id, state,
+            entry_id: 'e-a1', created_at: '2026-12-24T12:00:00Z',
+        }, over);
+
+        function push(queueRow) {
+            store.setQueueRows([queueRow], 'Alpha');
+            store.notifyQueueChange();
+        }
+
+        function setWorker(url, secret) {
+            localStorage.setItem('todoapp_injectWorkerUrl', url);
+            localStorage.setItem('todoapp_injectSharedSecret', secret);
+            inject.initInjectConfig();
+        }
+
+        beforeEach(async () => { store = await import('../src/agentQueueStore.js'); });
+
+        afterEach(() => {
+            store.setQueueRows([]);
+            store.notifyQueueChange();
+            clearActiveRun('Alpha');
+            setWorker('', '');
+            vi.useRealTimers();
+            vi.unstubAllGlobals();
+            vi.restoreAllMocks();
+        });
+
+        it('moves to the top of Ready with its reason, and its retry takes it out', async () => {
+            const { supabase } = await import('../src/supabaseClient.js');
+            vi.spyOn(supabase, 'from').mockReturnValue({
+                select: () => ({ order: async () => ({ data: [{ id: 't1', repo: 'me/Alpha', file_path: 'TODO.md' }], error: null }) }),
+            });
+            await inject.loadInjectTargets();
+            listLogic.setProjectTargetId('Alpha', 't1');
+
+            push(row('dispatched'));
+            expect(titles()).toEqual(['a2']);
+            push(row('no_change', { failure_reason: 'It was already done.' }));
+            expect(titles()).toEqual(['a1', 'a2']);
+            expect($('pipelineReadyTitle').textContent).toBe('Ready 1 · 1 stuck');
+            expect(counts().slice(1)).toEqual(['1', '1']);
+            expect(document.querySelector('#pipelineView .pipelineRowReason').textContent).toBe('It was already done.');
+
+            // The Worker accepts the run, and the patched row comes back over realtime.
+            setWorker('https://worker.example.com', 'secret');
+            const sent = [];
+            vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+                sent.push(JSON.parse(init.body));
+                return { ok: true, status: 200, json: async () => ({ ok: true, active: 0 }), text: async () => '' };
+            }));
+            const patched = vi.spyOn(listLogic, 'setAgentRunState').mockImplementation(async (id, patch) => {
+                push(row(patch.state, patch));
+                return { ok: true };
+            });
+            vi.useFakeTimers();
+            document.querySelector('#pipelineView .pipelineBtn--retry').click();
+            expect(document.querySelector('#undoToast .undoToastLabel').textContent).toBe('Run starts in 5s: a1');
+            await vi.advanceTimersByTimeAsync(5100);
+
+            expect(sent.filter((p) => p.dispatch).map((p) => [p.mode, p.entry_id])).toEqual([['entry', 'e-a1']]);
+            expect(patched.mock.calls[0]).toEqual(['q1', expect.objectContaining({ state: 'dispatched', entry_id: 'e-a1' })]);
+            expect(titles()).toEqual(['a2']);
+            expect($('pipelineReadyTitle').textContent).toBe('Ready 1');
+        });
     });
 
     it('a repo chip selects its project, in sidebar order, and stays on Pipeline', async () => {

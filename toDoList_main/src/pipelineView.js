@@ -4,9 +4,10 @@
 // store and shows the same runs as the phone's running banner. The Ready section
 // repaints on every pass of the task filter, which is the one place that knows the
 // unrun entries. Each has a Run button that starts its run after the run deck's own
-// five-second countdown, and a tap on its text opens the deck on it. While the
-// project has a run or a redeploy in flight every Run button is disabled, and one
-// line under the heading says why.
+// five-second countdown, and a tap on its text opens the deck on it. Entries whose
+// last run failed or merged nothing come first, with the reason and a Retry button
+// that starts the run the same way. While the project has a run or a redeploy in
+// flight every one of those buttons is disabled, and one line under the heading says why.
 // The Finished section lists the assistant's Runs tab rows, built by its own row
 // builder, and repaints on the same signal as that tab. On a phone its heading also
 // holds the button that opens the assistant sheet. On desktop Ready and Finished are
@@ -60,6 +61,8 @@ function rowKey(record) {
 
 // deps:
 //   getReadyItems()      — the selected project's unrun entries, in list order
+//   getStuckItems()      — its entries whose last run failed or merged nothing, in list order
+//   stuckReason(item)    — why, in the words of the task's own Stuck note
 //   onReadyCount(fn)     — register for every pass of the filter that counts them
 //   openRunDeck(item)    — open the run deck, with `item` on top when one is given
 //   runEntry(item, hooks) — start its run behind the countdown toast; ends in one of
@@ -216,12 +219,12 @@ export function createPipelineView(deps) {
     const readyBody = el('div', 'pipelineSectionBody');
     ready.append(readyHead, lockLine, readyBody);
 
-    // The items behind the rows on screen, their Run buttons, and what those rows
-    // were built from.
+    // The items behind the rows on screen, stuck ones first, their Run and Retry
+    // buttons, and what those rows were built from.
     let items = [];
     let runButtons = [];
     let painted = null;
-    // The entry id a tap on Run is starting, until it is undone, started or refused.
+    // The entry id a tap on Run or Retry is starting, until it is undone, started or refused.
     let startingId = null;
 
     function settleStart() {
@@ -236,29 +239,59 @@ export function createPipelineView(deps) {
             onUndo: function() {
                 settleStart();
                 // The deck can be open over the view by now, and keeps focus then.
-                const at = items.findIndex(function(other) { return other.entryId === item.entryId; });
-                if (at !== -1 && !document.getElementById('runDeckBackdrop')) runButtons[at].focus();
+                if (!document.getElementById('runDeckBackdrop')) focusRunButton(item);
             },
             onStarted: settleStart,
-            onFailed: settleStart,
+            onFailed: function() {
+                settleStart();
+                // Disabling the button dropped its focus. Whatever took it since keeps it.
+                if (document.activeElement === document.body) focusRunButton(item);
+            },
         });
+    }
+
+    function focusRunButton(item) {
+        const at = items.findIndex(function(other) { return other.entryId === item.entryId; });
+        if (at !== -1) runButtons[at].focus();
     }
 
     // A row finds its item by position, since a sync can replace the item objects
     // under rows that otherwise stay as they are.
     function buildRow(card, index) {
+        const row = el('li', 'pipelineRow' + (card.stuck ? ' pipelineRow--stuck' : ''));
+        const text = card.stuck ? buildStuckText(card) : buildReadyText(card, index);
+        const modifier = card.stuck ? 'pipelineBtn--retry' : 'pipelineBtn--run';
+        const runBtn = buildButton('pipelineBtn ' + modifier, null, function() { startEntry(items[index]); });
+        runButtons.push(runBtn);
+        row.append(text, runBtn);
+        return row;
+    }
+
+    function buildReadyText(card, index) {
         const title = card.title || 'Untitled entry';
-        const row = el('li', 'pipelineRow');
         const text = buildButton('pipelineRowText', null, function() { deps.openRunDeck(items[index]); });
         text.setAttribute('aria-label', 'Open ' + title + ' in the run deck');
         text.setAttribute('aria-haspopup', 'dialog');
         const chips = buildEntryChips(card);
         if (chips) text.append(chips);
         text.append(el('span', 'pipelineRowTitle', title));
-        const runBtn = buildButton('pipelineBtn pipelineBtn--run', null, function() { startEntry(items[index]); });
-        runButtons.push(runBtn);
-        row.append(text, runBtn);
-        return row;
+        return text;
+    }
+
+    // A tap unfolds the reason, which style.css cuts to two lines until then.
+    function buildStuckText(card) {
+        const text = buildButton('pipelineRowText', null, function() {
+            text.setAttribute('aria-expanded', String(text.getAttribute('aria-expanded') !== 'true'));
+        });
+        text.setAttribute('aria-expanded', 'false');
+        const chips = buildEntryChips(card) || el('div', 'runDeckChips');
+        chips.append(el('span', 'runDeckChip pipelineStuckChip', 'Stuck'));
+        text.append(
+            chips,
+            el('span', 'pipelineRowTitle', card.title || 'Untitled entry'),
+            el('span', 'pipelineRowReason', card.reason)
+        );
+        return text;
     }
 
     function buildBody(cards, linked) {
@@ -279,27 +312,35 @@ export function createPipelineView(deps) {
         lockLine.hidden = !locked || cards.length === 0;
         runButtons.forEach(function(btn, i) {
             const starting = startingId !== null && items[i].entryId === startingId;
-            const word = starting ? 'Starting…' : 'Run';
+            const idle = cards[i].stuck ? 'Retry' : 'Run';
+            const word = starting ? 'Starting…' : idle;
             btn.disabled = locked || startingId !== null;
             if (btn.textContent === word) return;
             btn.textContent = word;
-            btn.setAttribute('aria-label', (starting ? 'Starting ' : 'Run ') + (cards[i].title || 'Untitled entry'));
+            btn.setAttribute('aria-label', (starting ? 'Starting' : idle) + ' ' + (cards[i].title || 'Untitled entry'));
         });
     }
 
     function renderReady() {
         locked = deps.isRunLocked(deps.getSelectedProjectName());
         syncTicker();
-        items = deps.getReadyItems();
-        const cards = items.map(parseDeckCard);
+        const stuckItems = deps.getStuckItems();
+        const readyItems = deps.getReadyItems();
+        items = stuckItems.concat(readyItems);
+        const cards = stuckItems.map(function(item) {
+            return Object.assign(parseDeckCard(item), { stuck: true, reason: deps.stuckReason(item) });
+        }).concat(readyItems.map(parseDeckCard));
         const linked = deps.hasLinkedRepo();
         // Filter passes are frequent and mostly change nothing. Leaving the rows
-        // alone then keeps focus on a Run button, and a tap in progress alive.
+        // alone then keeps focus on a Run button, a reason open and a tap in progress alive.
         const next = JSON.stringify([linked, cards]);
         if (next !== painted) {
             painted = next;
-            readyTitle.textContent = 'Ready ' + cards.length;
-            deckBtn.disabled = cards.length === 0;
+            readyTitle.textContent = 'Ready ' + readyItems.length;
+            if (stuckItems.length) {
+                readyTitle.append(el('span', 'pipelineStuckCount', ' · ' + stuckItems.length + ' stuck'));
+            }
+            deckBtn.disabled = readyItems.length === 0;
             runButtons = [];
             readyBody.replaceChildren(...buildBody(cards, linked));
         }

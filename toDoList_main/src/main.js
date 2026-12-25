@@ -119,7 +119,7 @@ import {
 import { resetMobileCreateSession } from './mobileTaskCreate.js';
 import { createMobileUpdatePill } from './mobileUpdatePill.js';
 import { wireStatusLabelDelegation, setReviewBadgeTapHandler, setAgentRouteBadgeTapHandler } from './todoStatus.js';
-import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler, addDraftCountListener, getDraftItems, triggerRunDeck } from './taskFilter.js';
+import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler, addDraftCountListener, getDraftItems, getStuckItems, triggerRunDeck } from './taskFilter.js';
 import { openRunDeck, runEntryAfterCountdown } from './runDeck.js';
 import { dropFocusIntoMainView, firstFocusableInTopBar } from './viewFocusNav.js';
 import { updateAllProjectBadges, navigateToProjectByIndex, navigateToProjectByName } from './projectBadges.js';
@@ -130,6 +130,7 @@ import {
     startDispatchReconciler,
     loadAllQueueRows,
     getInFlightRuns,
+    getQueueRowForTodo,
     getWaitingQuestionCounts,
     onQueueChange,
     syncAgentAvailabilityForProject,
@@ -1223,6 +1224,8 @@ function component() {
         addDraftCountListener(setPipelineReady);
         const pipelineView = createPipelineView({
             getReadyItems: getDraftItems,
+            getStuckItems,
+            stuckReason: function(item) { return stuckReasonText(getQueueRowForTodo(item.id)); },
             onReadyCount: addDraftCountListener,
             openRunDeck: triggerRunDeck,
             runEntry: runEntryAfterCountdown,

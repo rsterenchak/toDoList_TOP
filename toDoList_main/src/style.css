@@ -5834,7 +5834,22 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-/* Why every Run button is disabled, under the Ready heading. */
+/* Why the entry's last run did not land. A tap on the row's text shows all of it. */
+.pipelineRowReason {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.pipelineRowText[aria-expanded="false"] .pipelineRowReason {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.pipelineRow--stuck .pipelineStuckChip,
+.pipelineStuckCount { color: var(--text-danger); }
+/* Why every Run and Retry button is disabled, under the Ready heading. */
 .pipelineLocked {
   margin: 0 0 12px;
   font-size: 12px;
@@ -5878,6 +5893,11 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   background: color-mix(in srgb, #ffbd5e 16%, transparent);
 }
 .pipelineBtn--run:hover:not(:disabled) { background: color-mix(in srgb, #ffbd5e 26%, transparent); }
+.pipelineBtn--retry {
+  min-width: 100px;
+  border-color: var(--text-danger);
+}
+.pipelineBtn--retry:hover:not(:disabled) { background: color-mix(in srgb, var(--text-danger) 16%, transparent); }
 
 /* The linked repos, one chip each, below both lists. The selected project's has
    the accent border. From 1280px they are rows in a third panel. */

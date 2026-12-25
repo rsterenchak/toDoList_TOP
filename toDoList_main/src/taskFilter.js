@@ -145,6 +145,12 @@ export function getDraftItems() {
     return openItemsInPhase('draft');
 }
 
+// The project's injected entries whose last run failed or merged nothing, in list
+// order. A stuck triage row has no entry, so nothing to run again, and is left out.
+export function getStuckItems() {
+    return openItemsInPhase('stuck').filter(function (item) { return !!item.entryId; });
+}
+
 // Open the run deck over every unrun entry in the list — the button's own path,
 // so the Pipeline view gets the same deck. `first`
 // is the entry to put on top; the others keep their order behind it. A no-op when
