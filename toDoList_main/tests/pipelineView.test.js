@@ -496,7 +496,20 @@ describe('the Finished section', () => {
         expect(more().hidden).toBe(true);
     });
 
+    // jsdom has no matchMedia, so a test names the width it renders at.
+    function stubWidth(desktop) {
+        const query = { matches: desktop, addEventListener: (_, fn) => { query.change = fn; } };
+        vi.stubGlobal('matchMedia', vi.fn(() => query));
+        view = createPipelineView(deps);
+        document.body.replaceChildren(view.el);
+        expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 1024px)');
+        return query;
+    }
+
+    afterEach(() => vi.unstubAllGlobals());
+
     it('caps the list at five rows until Show all, and folds back', () => {
+        stubWidth(false);
         show(eight());
         expect(rows()).toHaveLength(5);
         expect($('#pipelineFinishedTitle').textContent).toBe('Finished 8');
@@ -512,6 +525,40 @@ describe('the Finished section', () => {
         selected = 'Beta';
         view.render();
         expect(rows()).toHaveLength(5);
+    });
+
+    it('lists every run on desktop, and follows a window dragged across 1024px', () => {
+        const query = stubWidth(true);
+        show(eight());
+        expect(lines()).toEqual(eight().map((r) => r.title + ' SHIPPED'));
+        expect($('#pipelineFinishedTitle').textContent).toBe('Finished 8');
+        expect(more().hidden).toBe(true);
+
+        const first = rows()[0];
+        query.matches = false;
+        query.change();
+        expect(rows()).toHaveLength(5);
+        expect(rows()[0]).toBe(first);
+        expect(more().hidden).toBe(false);
+        expect(more().textContent).toBe('Show all 8');
+
+        query.matches = true;
+        query.change();
+        expect(rows()).toHaveLength(8);
+        expect(more().hidden).toBe(true);
+    });
+
+    it('keeps the panels where they are scrolled until the project changes', () => {
+        stubWidth(true);
+        show(eight());
+        const panels = [$('.pipelineSectionBody'), $('.pipelineFinishedList')];
+        const scrolled = () => panels.map((p) => p.scrollTop);
+        panels.forEach((p) => { p.scrollTop = 40; });
+        show(eight());
+        expect(scrolled()).toEqual([40, 40]);
+        selected = 'Beta';
+        view.render();
+        expect(scrolled()).toEqual([0, 0]);
     });
 
     it('takes a run that ships from Running to the top, leaving the other rows alone', () => {

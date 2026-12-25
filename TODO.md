@@ -981,7 +981,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: 422ae677-eb32-4056-afd3-8fa8aa35bc25 -->
 
-- [ ] **[MEDIUM]** Stretch the Pipeline view's Ready and Finished lists to fill the desktop window
+- [x] **[MEDIUM]** Stretch the Pipeline view's Ready and Finished lists to fill the desktop window — Completed: 2026-12-25
   - Type: feature
   - Description: At 1024px and wider the Pipeline view (`#pipelineView`, built in `pipelineView.js`) is a centred column capped at 960px (`.pipelineViewColumn`) in normal block flow, and Finished stops at five rows behind "Show all" (`FINISHED_LIMIT`). On a 1400x1250 window that leaves a strip down each side and more than half the height blank under the Repos row. Make the view use the window on desktop: the column widens, Ready and Finished become two panels that stretch down to the Repos row, and each list scrolls inside its panel. Below 1024px nothing changes.
     - Behavior (in the existing `@media (min-width: 1024px)` block of `style.css` that already sets `.pipelineColumns`, unless said otherwise):

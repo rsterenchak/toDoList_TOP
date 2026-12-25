@@ -9,7 +9,9 @@
 // line under the heading says why.
 // The Finished section lists the assistant's Runs tab rows, built by its own row
 // builder, and repaints on the same signal as that tab. On a phone its heading also
-// holds the button that opens the assistant sheet. The Repos row at the end has a
+// holds the button that opens the assistant sheet. On desktop Ready and Finished are
+// panels that fill the window and scroll inside, so Finished lists every run there;
+// below that it stops at five rows behind "Show all". The Repos row at the end has a
 // chip for each linked repo that selects its project. Whatever the view needs
 // from the app arrives as deps (main.js wires them), so this module imports neither
 // main.js, toDoRow.js, listLogic.js nor claudeSheet.js.
@@ -23,6 +25,8 @@ const NOTHING_RUNNING_TEXT = 'Nothing running';
 const UNLINKED_TEXT = 'This project has no repo linked.';
 const NO_RUNS_TEXT = 'No runs yet. Entries you run show up here.';
 const FINISHED_LIMIT = 5;
+// Where style.css turns Ready and Finished into panels that scroll inside.
+const PANELS_QUERY = '(min-width: 1024px)';
 
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -311,7 +315,7 @@ export function createPipelineView(deps) {
     assistantBtn.setAttribute('aria-haspopup', 'dialog');
     assistantBtn.setAttribute('aria-expanded', 'false');
     finishedHead.append(finishedTitle, assistantBtn);
-    const finishedList = el('div');
+    const finishedList = el('div', 'pipelineFinishedList');
     const finishedEmpty = el('p', 'pipelineEmpty', NO_RUNS_TEXT);
     const moreBtn = buildButton('pipelineBtn', null, function() {
         expanded = !expanded;
@@ -324,6 +328,7 @@ export function createPipelineView(deps) {
     let finishedRows = new Map();
     let finishedProject = null;
     let expanded = false;
+    const panelsMq = window.matchMedia ? window.matchMedia(PANELS_QUERY) : null;
 
     // Hidden, it waits: main.js renders the view on the way in.
     function renderFinished() {
@@ -332,10 +337,14 @@ export function createPipelineView(deps) {
         if (project !== finishedProject) {
             finishedProject = project;
             expanded = false;
+            // The panels scroll on their own, so another project starts at its top.
+            readyBody.scrollTop = 0;
+            finishedList.scrollTop = 0;
         }
         const records = deps.getRunRecords().filter(isFinished);
+        const panels = !!panelsMq && panelsMq.matches;
         const rows = new Map();
-        records.slice(0, expanded ? records.length : FINISHED_LIMIT).forEach(function(record) {
+        records.slice(0, panels || expanded ? records.length : FINISHED_LIMIT).forEach(function(record) {
             const key = rowKey(record);
             rows.set(key, finishedRows.get(key) || deps.buildFinishedRow(record));
         });
@@ -349,7 +358,7 @@ export function createPipelineView(deps) {
         }
         finishedTitle.textContent = 'Finished ' + records.length;
         finishedEmpty.hidden = records.length > 0;
-        moreBtn.hidden = records.length <= FINISHED_LIMIT;
+        moreBtn.hidden = panels || records.length <= FINISHED_LIMIT;
         moreBtn.textContent = expanded ? 'Show fewer' : 'Show all ' + records.length;
         moreBtn.setAttribute('aria-expanded', String(expanded));
     }
@@ -447,6 +456,7 @@ export function createPipelineView(deps) {
 
     deps.onReadyCount(renderRuns);
     deps.onRunsChange(renderFinished);
+    if (panelsMq) panelsMq.addEventListener('change', renderFinished);
     deps.onQueueChange(renderRuns);
     document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, renderRuns);
     document.addEventListener('visibilitychange', renderRunning);
