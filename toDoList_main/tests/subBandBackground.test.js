@@ -10,15 +10,14 @@ function read(relative) {
 }
 
 // Pins the contract that the desktop view-tab sub-band (#desktopViewSubBand)
-// has been RETIRED: the STREAM / STRUCTURE view tabs now ride inside the top
-// header row (#navBar) rather than in a dedicated sub-band beneath it. This
+// has been RETIRED: the view tabs now ride inside the footer line (#footBar)
+// rather than in a dedicated sub-band beneath the header. This
 // suite previously pinned the sub-band's --bg-base paint and its box-shadow
 // row-fill; it is rewritten to pin the removal — no #desktopViewSubBand rule
 // survives anywhere, and the view tabs keep the base bordered-pill treatment
-// (the flat underlined-text override was retired) now that they are
-// #navBar-scoped. Verified via source inspection because jsdom does no layout
+// (the flat underlined-text override was retired). Verified via source inspection because jsdom does no layout
 // and main.js is too large to instantiate (per CLAUDE.md guidance).
-describe('desktop view sub-band retired (view tabs moved into the header)', () => {
+describe('desktop view sub-band retired (view tabs moved into the footer line)', () => {
     const css = read('style.css');
 
     // The desktop header consolidation media region (>= 1024px) that used to
@@ -38,14 +37,9 @@ describe('desktop view sub-band retired (view tabs moved into the header)', () =
         expect(css).not.toMatch(/#desktopViewSubBand\s*\{/);
     });
 
-    it('(b) the view tabs are seated in #navBar and clear their base auto margin', () => {
-        // #viewSwitcher rides inside the top header row. Its base
-        // margin-right:auto is cleared at desktop so it hugs the workspace pill;
-        // the chip cluster stays right-anchored via #pomodoroToggle alone.
-        const block = consolidationBlock();
-        const m = block.match(/#navBar\s+#viewSwitcher\s*\{([^}]*)\}/);
-        expect(m).not.toBeNull();
-        expect(m[1]).toMatch(/margin-right:\s*0/);
+    it('(b) no rule still styles the view tabs as part of #navBar, and they take no auto margin', () => {
+        expect(css).not.toMatch(/#navBar\s+(#viewSwitcher|\.viewPill)/);
+        expect(css.match(/\n#viewSwitcher\s*\{([^}]*)\}/)[1]).not.toMatch(/margin/);
     });
 
     it('(c) the view tabs keep the base bordered-pill treatment, with no #navBar override', () => {
@@ -64,10 +58,10 @@ describe('desktop view sub-band retired (view tabs moved into the header)', () =
         expect(active[1]).toMatch(/border-color:\s*var\(--accent-strong\)/);
     });
 
-    it('(d) main.js seats #viewSwitcher in #navBar, never in a sub-band', () => {
+    it('(d) main.js seats #viewSwitcher in #footBar, never in the header or a sub-band', () => {
         const js = read('main.js');
-        // The tablist is inserted into the header row before the chip cluster.
-        expect(js).toMatch(/nav\.insertBefore\(viewSwitcher,\s*pomodoroToggle\)/);
+        expect(js).toMatch(/foot\.insertBefore\(viewSwitcher,\s*footCounts\)/);
+        expect(js).not.toMatch(/nav\.(insertBefore|appendChild)\(viewSwitcher/);
         // The retired sub-band element is not constructed or appended.
         expect(js).not.toMatch(/desktopViewSubBand/);
     });

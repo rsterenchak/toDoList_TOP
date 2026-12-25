@@ -90,13 +90,10 @@ describe('Stream / Structure view switcher', () => {
             expect(main).not.toMatch(/viewPillAgent/);
         });
 
-        it('mounts the pill bar inside the top header row (#navBar)', () => {
-            // The view tabs ride inside #navBar, inserted before the chip
-            // cluster (pomodoroToggle) so the header reads pill → view tabs →
-            // chips. They are desktop-only (display:none on mobile), so a single
-            // permanent home in the header is correct at every breakpoint; the
-            // chip cluster's own margin-left:auto keeps it right-anchored.
-            expect(main).toMatch(/nav\.insertBefore\(\s*viewSwitcher\s*,\s*pomodoroToggle\s*\)/);
+        it('mounts the pill bar inside the footer line (#footBar), before the counts', () => {
+            // Desktop-only (display:none on mobile, like the footer itself), so
+            // this single home is correct at every breakpoint.
+            expect(main).toMatch(/foot\.insertBefore\(\s*viewSwitcher\s*,\s*footCounts\s*\)/);
         });
 
         it('wires both pill buttons to applyActiveView', () => {
@@ -105,7 +102,7 @@ describe('Stream / Structure view switcher', () => {
         });
 
         it('appends pills in STREAM, UNDERSTANDING, STRUCTURE order', () => {
-            // Visual order in the top bar: STREAM first, then UNDERSTANDING,
+            // Visual order in the footer line: STREAM first, then UNDERSTANDING,
             // then STRUCTURE. Pinned so a future refactor can't silently
             // re-shuffle the pill sequence.
             expect(main).toMatch(
@@ -245,7 +242,7 @@ describe('Stream / Structure view switcher', () => {
             expect(rule).toMatch(/display:\s*flex/);
         });
 
-        it('sizes .viewPill compactly (12px font, 4px 12px padding) for a slim top-bar nav element', () => {
+        it('sizes .viewPill compactly (12px font, 4px 12px padding) for a slim nav element', () => {
             const idx = css.indexOf('.viewPill {');
             expect(idx).toBeGreaterThan(-1);
             const rule = css.slice(idx, css.indexOf('}', idx));

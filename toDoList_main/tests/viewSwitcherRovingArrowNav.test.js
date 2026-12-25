@@ -14,9 +14,9 @@ function read(relative) {
 // the view-switcher pills (PIPELINE / STREAM / UNDERSTANDING / STRUCTURE). They form an
 // ARIA tablist: exactly one is in the Tab order (tabindex 0) while the others are
 // tabindex -1, and Left/Right move among them WITHOUT wraparound: Right on
-// STRUCTURE and Left on PIPELINE are left for the header-wide nav walk, which
-// carries on along the top bar. Between pills the handler stops propagation, so
-// that walk never also moves focus. Enter/Space activation is left to native
+// STRUCTURE and Left on PIPELINE are left for the footer line's own handler,
+// which walks between the pills and the version label. Between pills the handler
+// stops propagation, so that walk never also moves focus. Enter/Space activation is left to native
 // <button> behaviour.
 describe('view-switcher roving-tabindex arrow-key navigation', () => {
     const main = read('main.js');
@@ -40,22 +40,6 @@ describe('view-switcher roving-tabindex arrow-key navigation', () => {
             }
         }
         throw new Error('unterminated body for: ' + name);
-    }
-
-    function extractBlock(signature) {
-        const start = main.indexOf(signature);
-        if (start === -1) throw new Error('signature not found: ' + signature);
-        const bodyStart = main.indexOf('{', start);
-        let depth = 0;
-        for (let i = bodyStart; i < main.length; i++) {
-            const c = main[i];
-            if (c === '{') depth++;
-            else if (c === '}') {
-                depth--;
-                if (depth === 0) return main.slice(bodyStart, i + 1);
-            }
-        }
-        throw new Error('unterminated block for: ' + signature);
     }
 
     it('wires the roving arrow-nav keydown handler on both pills', () => {
@@ -98,7 +82,7 @@ describe('view-switcher roving-tabindex arrow-key navigation', () => {
         expect(body).toMatch(/===\s*-1/);
     });
 
-    it('between pills, the arrow-nav handler takes priority over the header walk by stopping propagation', () => {
+    it('between pills, the arrow-nav handler takes priority over the footer walk by stopping propagation', () => {
         const body = extractNamedFn('viewSwitcherArrowNav', viewSwitcher);
         // Without stopPropagation the document-level cross-pane ArrowLeft/Right
         // handler would also fire in Projects view and yank focus into the task
@@ -118,23 +102,13 @@ describe('view-switcher roving-tabindex arrow-key navigation', () => {
     it('applyActiveView keeps the active pill as the sole Tab stop', () => {
         const body = extractNamedFn('applyActiveView');
         // The active view's pill must own tabindex 0 while the other drops to
-        // -1, so a Tab press into the header lands on the current view's pill —
-        // the roving marker the nav walk also uses to enter the group.
+        // -1, so a Tab press into the footer line lands on the current view's
+        // pill.
         expect(body).toMatch(/pillProjects\.setAttribute\(\s*['"]tabindex['"]\s*,\s*safe === 'projects' \? '0' : '-1'\s*\)/);
         expect(body).toMatch(/pillStructure\.setAttribute\(\s*['"]tabindex['"]\s*,\s*safe === 'structure' \? '0' : '-1'\s*\)/);
         expect(body).toMatch(/pillUnderstanding\.setAttribute\(\s*['"]tabindex['"]\s*,\s*safe === 'understanding' \? '0' : '-1'\s*\)/);
         expect(body).toMatch(/pillPipeline\.setAttribute\(\s*['"]tabindex['"]\s*,\s*safe === 'pipeline' \? '0' : '-1'\s*\)/);
         expect(body).not.toMatch(/pillAgent\.setAttribute/);
-    });
-
-    it('the header nav walk enters the switcher at the roving tab stop, not a fixed pill', () => {
-        const body = extractBlock("nav.addEventListener('keydown'");
-        // Entering the switcher from either neighbour must land on whichever
-        // pill currently owns tabindex 0 (the active view), so the switcher
-        // reads as one internally-navigable group rather than a single fixed
-        // stop pinned to Task View.
-        expect(body).toMatch(/#viewSwitcher \.viewPill\[tabindex="0"\]/);
-        expect(body).toMatch(/nextBtn === viewPillProjects/);
     });
 });
 
@@ -157,7 +131,7 @@ describe('view-switcher arrow walk across four pills', () => {
         });
         const nav = createViewSwitcher({ viewSwitcherPills: pills }).viewSwitcherArrowNav;
         pills.forEach((p) => p.addEventListener('keydown', nav));
-        // Stands in for the #navBar handler: whatever arrives here was handed on.
+        // Stands in for the #footBar handler: whatever arrives here was handed on.
         handedOn = [];
         bar.addEventListener('keydown', (e) => handedOn.push([e.target.id, e.key, e.defaultPrevented]));
     });

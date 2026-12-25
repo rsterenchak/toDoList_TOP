@@ -13,9 +13,8 @@ function read(relative) {
 //   (1) the STREAM / STRUCTURE tabs render as bordered pills (the base
 //       .viewPill treatment) rather than the flat underlined-text override the
 //       old tab-strip band used, and
-//   (2) the taller two-line project block gets vertical + horizontal breathing
-//       room in the header instead of sitting flush against the top edge and
-//       crowding the pills.
+//   (2) the taller two-line project block gets vertical breathing room in the
+//       header instead of sitting flush against the top edge.
 // Verified via CSS source inspection because jsdom does no layout and main.js
 // is too large to instantiate (per CLAUDE.md guidance).
 describe('header — bordered STREAM/STRUCTURE pills + project-block spacing', () => {
@@ -51,17 +50,21 @@ describe('header — bordered STREAM/STRUCTURE pills + project-block spacing', (
         expect(active[1]).toMatch(/border-color:\s*var\(--accent-strong\)/);
     });
 
-    it('(2) opens horizontal space between the project block and the pills without a second auto margin', () => {
-        const block = consolidationBlock();
-        const m = block.match(/#navBar\s+#viewSwitcher\s*\{([^}]*)\}/);
-        expect(m).not.toBeNull();
-        const ml = m[1].match(/margin-left:\s*(\d+)px/);
-        expect(ml).not.toBeNull();
-        expect(parseInt(ml[1], 10)).toBeGreaterThanOrEqual(8);
-        // The row's only auto margin stays the chip cluster's margin-left:auto;
-        // the switcher's own margin-right:auto is still cleared to 0.
-        expect(m[1]).not.toMatch(/margin-left:\s*auto/);
-        expect(m[1]).toMatch(/margin-right:\s*0/);
+    it('(1) centers the pills on the footer line between two equal tracks, at least 32px tall', () => {
+        const foot = css.match(/\n#footBar\s*\{([^}]*)\}/)[1];
+        expect(foot).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
+        expect(css).toMatch(/--foot-h:\s*48px/);
+        expect(css).toMatch(/#footBar #viewSwitcher \.viewPill\s*\{\s*min-height:\s*32px/);
+        // The counts are what shrinks when the line is short of room.
+        const counts = css.match(/\n#footCounts\s*\{([^}]*)\}/)[1];
+        expect(counts).toMatch(/max-width:\s*100%/);
+        expect(counts).toMatch(/overflow:\s*hidden/);
+    });
+
+    it('(1) the bottom toasts clear the footer line at desktop', () => {
+        expect(css).toMatch(
+            /@media \(min-width: 1024px\) \{\s*#undoToast,\s*\.agentViewToast \{ bottom: calc\(36px \+ var\(--foot-h\)\); \}/
+        );
     });
 
     it('(2) gives the header extra height at desktop so the two-line block breathes', () => {

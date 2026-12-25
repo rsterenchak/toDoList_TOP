@@ -224,13 +224,13 @@ describe('the Pipeline view in the app', () => {
         expect(titles()).toEqual(['b1']);
     });
 
-    it('ArrowDown on the pill lands on the first button of the view', () => {
+    it('ArrowUp on the pill lands on the first button of the view', () => {
         $('viewPillPipeline').focus();
-        press('ArrowDown');
+        press('ArrowUp');
         expect(document.activeElement).toBe(document.querySelector('.pipelineRunDeckBtn'));
     });
 
-    it('ArrowDown never aims at the Assistant button, which desktop hides', () => {
+    it('ArrowUp never aims at the Assistant button, which desktop hides', () => {
         document.querySelectorAll('#pipelineView button').forEach((b) => {
             b.disabled = b.id !== 'pipelineAssistantBtn';
         });

@@ -9,24 +9,20 @@ function read(relative) {
     return readFileSync(resolve(srcDir, relative), 'utf8');
 }
 
-// Pins the contract for the ArrowDown / ArrowUp boundary between the
-// view-switcher pills (PROJECTS / AGENT) and the visible main pane below
-// them. Mirrors the sidebarToggle ↔ first-project-row pattern so keyboard
-// users can flow vertically out of the header chrome into the rendered
-// items without grabbing the mouse:
-//   • ArrowDown from a pill drops focus into the visible main pane's first
-//     focusable element (placeholder #toDoInput in PROJECTS).
+// Pins the contract for the ArrowUp boundaries around the visible main pane,
+// which sits between the top bar and the view pills in the footer line:
+//   • ArrowUp from the PIPELINE or STREAM pill moves focus into the visible main
+//     pane (the filter bar in STREAM).
 //   • ArrowUp from the blank-placeholder #toDoInput or #emptyStateInput in
-//     #mainList escapes back up to the active view pill.
+//     #mainList escapes up to the filter bar, then to the top bar.
+// The keys themselves are pressed in the real shell in footerViewDock.test.js.
 describe('view-pill arrow-key navigation into and out of the main pane', () => {
     const main = read('main.js');
     // dropFocusIntoMainView was extracted into viewFocusNav.js; the pill
     // drop-in handler's body now lives there, while its wiring (the
     // addEventListener call sites) and firstFocusableInActiveMainView stay
-    // in main.js. Search both sources so the behaviour contract holds
-    // regardless of which file each piece lives in.
+    // in main.js.
     const viewFocusNav = read('viewFocusNav.js');
-    const mainAndViewFocusNav = main + '\n' + viewFocusNav;
 
     function extractBlock(signature) {
         const start = main.indexOf(signature);
@@ -45,18 +41,18 @@ describe('view-pill arrow-key navigation into and out of the main pane', () => {
     }
 
     function extractViewPillKeydown() {
-        // The handler is wired on all three pills via a shared function;
-        // identify it by the inner ArrowDown branch and the call to
+        // The handler is wired on the pills via a shared function; identify it
+        // by the inner ArrowUp branch and the call to
         // isAnyModalOrPopoverOpen (both are required guards).
-        const re = /function\s+([a-zA-Z_$][\w$]*)\s*\([^)]*\)\s*\{[\s\S]*?ArrowDown[\s\S]*?isAnyModalOrPopoverOpen[\s\S]*?\}/g;
+        const re = /function\s+([a-zA-Z_$][\w$]*)\s*\([^)]*\)\s*\{[\s\S]*?ArrowUp[\s\S]*?isAnyModalOrPopoverOpen[\s\S]*?\}/g;
         let match;
-        while ((match = re.exec(mainAndViewFocusNav)) !== null) {
+        while ((match = re.exec(viewFocusNav)) !== null) {
             const candidate = match[0];
             if (/preventDefault/.test(candidate) && /stopPropagation/.test(candidate)) {
                 return { name: match[1], body: candidate };
             }
         }
-        throw new Error('view-pill ArrowDown handler not found in main.js');
+        throw new Error('view-pill ArrowUp handler not found in viewFocusNav.js');
     }
 
     function extractTodoArrowNavHandler() {
@@ -87,7 +83,7 @@ describe('view-pill arrow-key navigation into and out of the main pane', () => {
         throw new Error('todo arrow-nav handler not found in main.js');
     }
 
-    it('wires a keydown listener on the STREAM pill that runs the pill-down handler', () => {
+    it('wires a keydown listener on the STREAM pill that runs the pill drop-in handler', () => {
         // Without a dedicated handler, the document-level todo arrow-nav
         // handler at best lands focus on a stale .todo-active row and at
         // worst silently no-ops — leaving the rendered items unreachable
@@ -98,14 +94,15 @@ describe('view-pill arrow-key navigation into and out of the main pane', () => {
         expect(main).not.toMatch(/viewPillAgent\.addEventListener\(\s*['"]keydown['"]/);
     });
 
-    it('the pill drop-in handler bails on ArrowDown only and ignores modifier-key chords', () => {
+    it('the pill drop-in handler acts on ArrowUp only and ignores modifier-key chords', () => {
         const { body } = extractViewPillKeydown();
-        // Unmodified ArrowDown only — Shift/Ctrl/Meta/Alt+Arrow are
+        // Unmodified ArrowUp only — Shift/Ctrl/Meta/Alt+Arrow are
         // reserved for native selection and OS-level chords. Other keys
-        // (Up/Left/Right/Enter/etc.) must pass through so the sibling
-        // handlers (nav ArrowLeft/Right walk, pill click activation) own
+        // (Down/Left/Right/Enter/etc.) must pass through so the sibling
+        // handlers (the footer's own walk, pill click activation) own
         // them.
-        expect(body).toMatch(/['"]ArrowDown['"]/);
+        expect(body).toMatch(/e\.key !== 'ArrowUp'\) return/);
+        expect(body).not.toMatch(/['"]ArrowDown['"]/);
         expect(body).toMatch(/ctrlKey/);
         expect(body).toMatch(/metaKey/);
         expect(body).toMatch(/altKey/);
@@ -132,7 +129,7 @@ describe('view-pill arrow-key navigation into and out of the main pane', () => {
 
     it('the pill drop-in handler picks its target from the active view', () => {
         const { body, name } = extractViewPillKeydown();
-        // Resolving the target via getActiveView() means the pill ArrowDown
+        // Resolving the target via getActiveView() means the pill ArrowUp
         // lands on whichever surface is currently visible — placeholder
         // input in PROJECTS. A view-agnostic mainList target would drop
         // focus on a hidden node when AGENT is the active view.
@@ -150,7 +147,7 @@ describe('view-pill arrow-key navigation into and out of the main pane', () => {
         // The blank placeholder at the top of #mainList is the canonical
         // "first focusable" of the projects view — same target that
         // ArrowUp from the first committed row already lands on. The
-        // pill ArrowDown must reach the same node so the entry path
+        // pill ArrowUp must reach the same node so the entry path
         // and the intra-list ArrowUp path agree on what "first row"
         // means.
         const usesPlaceholder = /querySelector\(\s*['"]#emptyStateInput['"]/.test(main) &&
@@ -159,21 +156,22 @@ describe('view-pill arrow-key navigation into and out of the main pane', () => {
         expect(usesPlaceholder).toBe(true);
     });
 
-    it('document arrow-nav handler escapes ArrowUp from the placeholder / empty-state input to a .viewPill.active', () => {
+    it('document arrow-nav handler escapes ArrowUp from the placeholder / empty-state input to the top bar', () => {
         const body = extractTodoArrowNavHandler();
-        // Mirrors the ArrowDown drop-in wired on each pill. Without this
+        // Without this
         // escape the user has no way to return to the header chrome from
         // the new-task input without clicking — pressing ArrowUp from
         // the placeholder currently falls through to the committed-list
         // logic and jumps to the last committed row, which is the wrong
         // direction.
-        expect(body).toMatch(/viewPill\.active|\.viewPill\.active/);
+        expect(body).toMatch(/firstFocusableInTopBar\(\s*\)/);
+        expect(body).not.toMatch(/viewPill/);
         expect(body).toMatch(/['"]#emptyStateInput['"]|emptyStateInput/);
     });
 
     it('the placeholder ArrowUp escape preventDefaults and stops propagation', () => {
         const body = extractTodoArrowNavHandler();
-        const idx = body.indexOf('viewPill.active');
+        const idx = body.indexOf('firstFocusableInTopBar()');
         expect(idx).toBeGreaterThan(-1);
         const window = body.slice(idx, Math.min(body.length, idx + 400));
         // Without preventDefault, the keystroke would still scroll the

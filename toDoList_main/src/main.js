@@ -120,7 +120,7 @@ import { createMobileUpdatePill } from './mobileUpdatePill.js';
 import { wireStatusLabelDelegation, setReviewBadgeTapHandler, setAgentRouteBadgeTapHandler } from './todoStatus.js';
 import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler, addDraftCountListener, getDraftItems, triggerRunDeck } from './taskFilter.js';
 import { openRunDeck, runEntryAfterCountdown } from './runDeck.js';
-import { dropFocusIntoMainView } from './viewFocusNav.js';
+import { dropFocusIntoMainView, firstFocusableInTopBar } from './viewFocusNav.js';
 import { updateAllProjectBadges, navigateToProjectByIndex, navigateToProjectByName } from './projectBadges.js';
 import { prefersReducedMotion } from './dragDrop.js';
 import { applyDueUrgency, updateDuePillLabel } from './dueDate.js';
@@ -547,12 +547,10 @@ function component() {
     nav.appendChild(settingsToggle);
 
     // Header arrow-key navigation. ArrowLeft / ArrowRight walk focus
-    // across the header controls (sidebarToggle → the view pills
-    // → pomodoroToggle → musicToggle → focusModeToggle → spendToggle
-    // → assistantToggle → settingsToggle), passing over any that are hidden,
-    // so keyboard users can flow across the chrome without tabbing. The
-    // pill references resolve at handler execution time, by which point
-    // component() has finished initialising them. Bails when any
+    // across the header controls (sidebarToggle → pomodoroToggle
+    // → musicToggle → focusModeToggle → spendToggle → assistantToggle
+    // → settingsToggle), passing over any that are hidden, so keyboard
+    // users can flow across the chrome without tabbing. Bails when any
     // popover/modal is open so the in-popover focus management owns the
     // keystrokes; bails on any modifier so OS-level chords pass through.
     // stopPropagation keeps the document-level cross-pane handler from
@@ -561,11 +559,8 @@ function component() {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
-        const order = [sidebarToggle, viewPillProjects, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle];
-        // viewPillProjects holds the whole view switcher's place in the order. A key
-        // only gets here from a pill at the end it is leaving by.
-        const from = e.target.closest('#viewSwitcher .viewPill') ? viewPillProjects : e.target;
-        const idx = order.indexOf(from);
+        const order = [sidebarToggle, pomodoroToggle, musicToggle, focusModeToggle, spendToggle, assistantToggle, settingsToggle];
+        const idx = order.indexOf(e.target);
         if (idx === -1) return;
         const step = e.key === 'ArrowRight' ? 1 : -1;
         let nextIdx = idx + step;
@@ -573,18 +568,8 @@ function component() {
         e.preventDefault();
         e.stopPropagation();
         while (order[nextIdx] && !isRendered(order[nextIdx])) nextIdx += step;
-        let nextBtn = order[nextIdx];
-        if (!nextBtn) return;
-        // The view switcher is one internally-navigable group in this chain, not
-        // a fixed tab stop: entering it from either neighbour lands on the pill
-        // that currently owns the roving tabindex (the active view's pill), and
-        // the switcher's own ArrowLeft/Right handler then walks the pills until
-        // focus leaves by either end. Fall back to the Projects pill if the roving
-        // marker is somehow absent.
-        if (nextBtn === viewPillProjects) {
-            nextBtn = document.querySelector('#viewSwitcher .viewPill[tabindex="0"]') || viewPillProjects;
-        }
-        nextBtn.focus();
+        const nextBtn = order[nextIdx];
+        if (nextBtn) nextBtn.focus();
     });
 
     // sidebarToggle ArrowDown — drop focus into the projects sidebar by
@@ -698,7 +683,8 @@ function component() {
     }
 
     // Footer — version label on the left, open/done counts for the selected
-    // project on the right. Counts are recomputed by a MutationObserver that
+    // project on the right; the view switcher joins them in the middle once it
+    // is built below. Counts are recomputed by a MutationObserver that
     // watches #mainList (todo add/remove, .completed toggle) and #sideMa
     // (project selection class change), so they stay in sync without needing
     // hand-wired calls at every mutation site.
@@ -1074,22 +1060,22 @@ function component() {
     });
 
     // ── top-level view switcher ──
-    // Pill bar in the top nav (anchored immediately right of the
-    // hamburger) toggles between the Pipeline, Stream, Understanding
-    // and Structure views. The active view is persisted in
+    // Pill bar centered in the footer line, between the version label
+    // and the open/done counts, toggles between the Pipeline, Stream,
+    // Understanding and Structure views. The active view is persisted in
     // localStorage under `todoapp_active_view` and restored on load;
     // the pill click handlers below route through applyActiveView so
     // the same code path runs for user clicks, initial restore, and
     // the auto-switch fired when a project row is clicked. The actual
     // show/hide is driven by a `data-view` attribute on #mainBar so
     // CSS can swap surfaces without per-element style writes. The
-    // pills are inserted into `nav` after main2's children are wired
-    // up below; insertBefore(pomodoroToggle) leaves the right-side
-    // icon cluster's existing order untouched.
+    // footer is this bar's one home: below 1024px both are hidden and
+    // #mobileTabBar navigates.
     const viewSwitcher = document.createElement('div');
     viewSwitcher.id = 'viewSwitcher';
     viewSwitcher.setAttribute('role', 'tablist');
     viewSwitcher.setAttribute('aria-label', 'Switch view');
+    foot.insertBefore(viewSwitcher, footCounts);
 
     // PIPELINE — the selected project's entries waiting to run.
     const viewPillPipeline = document.createElement('button');
@@ -1181,9 +1167,8 @@ function component() {
         applyActiveView('structure');
     });
 
-    // ArrowDown drop-in from the view pills into the visible main pane lives in
-    // viewFocusNav.js (dropFocusIntoMainView); it mirrors the sidebarToggle →
-    // first project row transition for the content directly beneath the pills.
+    // ArrowUp drop-in from the view pills into the visible main pane above them
+    // lives in viewFocusNav.js (dropFocusIntoMainView).
     viewPillPipeline.addEventListener('keydown', dropFocusIntoMainView);
     viewPillProjects.addEventListener('keydown', dropFocusIntoMainView);
 
@@ -1191,26 +1176,20 @@ function component() {
     // pills. The switcher is an ARIA tablist, so exactly one pill is in the Tab
     // order at a time (tabindex 0) while the others are tabindex -1; ArrowLeft /
     // ArrowRight move focus among them and hand the roving 0 to the newly-focused
-    // pill. At either end the key is left to the header-wide nav walk, which
-    // carries on along the top bar. The active pill's tabindex is kept in sync by
-    // applyActiveView; the baseline below just seeds the pre-restore state
-    // (PROJECTS is the default view).
-    //
-    // Between pills this takes priority over that header-wide walk: the
-    // handler stopPropagation()s so neither the document-level cross-pane
-    // handler (which would yank focus into the task pane in Projects view) nor
-    // any ancestor listener also fires. Enter/Space activation is left to native
-    // <button> behaviour, so the click handlers above keep switching views on
-    // those keys. The nav walk still enters the switcher as one group via
-    // viewSwitcherEntryPill(), so from the header chrome the switcher reads as a
-    // single, internally-navigable stop rather than one fixed tab stop.
+    // pill. At either end the key is left to the footer's own handler, which
+    // walks between the pills and the version label. The active pill's tabindex is
+    // kept in sync by applyActiveView; the baseline below just seeds the
+    // pre-restore state (PROJECTS is the default view). Enter/Space activation is
+    // left to native <button> behaviour, so the click handlers above keep
+    // switching views on those keys.
     const viewSwitcherPills = [viewPillPipeline, viewPillProjects, viewPillUnderstanding, viewPillStructure]
         .filter(function(pill) { return pill.parentNode === viewSwitcher; });
     viewPillPipeline.setAttribute('tabindex', '-1');
     viewPillProjects.setAttribute('tabindex', '0');
     viewPillUnderstanding.setAttribute('tabindex', '-1');
     viewPillStructure.setAttribute('tabindex', '-1');
-    const { viewSwitcherArrowNav } = createViewSwitcher({ viewSwitcherPills });
+    const { viewSwitcherArrowNav, footBarArrowNav } = createViewSwitcher({ viewSwitcherPills, footVersion });
+    foot.addEventListener('keydown', footBarArrowNav);
     viewPillPipeline.addEventListener('keydown', viewSwitcherArrowNav);
     viewPillProjects.addEventListener('keydown', viewSwitcherArrowNav);
     viewPillUnderstanding.addEventListener('keydown', viewSwitcherArrowNav);
@@ -1229,16 +1208,6 @@ function component() {
     // shelf. Toggled via #mainBar's data-view like the Structure container.
     const understandingView = document.createElement('div');
     understandingView.id = 'understandingView';
-
-    // The view tabs ride inside the top header row (#navBar), seated between
-    // the workspace pill and the pomodoro/music/settings chip cluster. Insert
-    // before pomodoroToggle (the chip cluster's leftmost member) so the DOM
-    // order is pill → view tabs → chips; placeDesktopHeader() then inserts the
-    // workspace pill + counts before #viewSwitcher, landing them to its left.
-    // The tabs are desktop-only (display:none on mobile, where #mobileTabBar
-    // owns navigation), so this single permanent home in the header is correct
-    // at every breakpoint.
-    nav.insertBefore(viewSwitcher, pomodoroToggle);
 
     const taskFilterBar = buildTaskFilterBar();
 
@@ -1305,11 +1274,11 @@ function component() {
     mountBackupNudge(mainList);
 
     // Arrow-key nav for the status/sort filter bar, making it a two-way stop
-    // between #viewSwitcher and the todo list. A focused control on that row
+    // between the top bar and the todo list. A focused control on that row
     // (a desktop phase pill, the mobile cycle pill, Accept all, the run deck
-    // button, or a Sort trigger) escapes up to the active view pill on ArrowUp
-    // and drops into the todo list on ArrowDown — reusing the same list-only
-    // target the pill drop-in and intra-list ArrowUp already agree on. Delegated
+    // button, or a Sort trigger) escapes up to the top bar's first control on
+    // ArrowUp and drops into the todo list on ArrowDown — reusing the same
+    // list-only target the intra-list ArrowUp already agrees on. Delegated
     // on main2 because the desktop Sort trigger (#taskSortBtn) lives in the
     // sibling #bulkDescActions overlay, not in the bar. Its selector list must
     // stay identical to the Left/Right handler's below. Gated to PROJECTS (the
@@ -1327,12 +1296,14 @@ function component() {
             e.target.closest('.taskPhaseFilterPill, .taskCyclePill, .taskFilterSeg, .taskAcceptAllBtn, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile');
         if (!control) return;
         const target = isUp
-            ? document.querySelector('#viewSwitcher .viewPill.active')
+            ? firstFocusableInTopBar()
             : firstFocusableInActiveMainView();
-        if (!target) return;
+        // With no top bar (below 1024px) ArrowUp stops here rather than falling
+        // through to the todo rows.
+        if (!target && !isUp) return;
         e.preventDefault();
         e.stopPropagation();
-        target.focus();
+        if (target) target.focus();
     });
 
     // Left/Right roving focus between the status filter control and the Sort
@@ -1665,14 +1636,12 @@ function component() {
     // swipe-to-navigate) and the single updateMobileProjHeader writer that
     // drives the counts all survive the move. Idempotent: a no-op when the
     // nodes already sit in the container matching the current breakpoint, so it
-    // is safe to call on every resize. The view tabs already have a permanent
-    // home in the top header (#viewSwitcher); the pill + counts are inserted
-    // just before them at desktop and only they shuttle across the 1024px
-    // boundary.
+    // is safe to call on every resize. At desktop the pill + counts are inserted
+    // just before #pomodoroToggle, the first of the header's right-hand controls.
     const { placeDesktopHeader } = createDesktopHeaderPlacement({
         nav,
         main2,
-        viewSwitcher,
+        pomodoroToggle,
         mobileProjHeader,
         mobileProjStats,
         mobileProjMain,
@@ -2164,8 +2133,7 @@ function component() {
 
         // ArrowUp escape from the blank-placeholder #toDoInput (or
         // #emptyStateInput when the project is empty) back up to the
-        // active view pill. Mirrors the ArrowDown drop-in wired on each
-        // pill so the entry and exit paths are symmetric. Handled BEFORE
+        // top bar, by way of the filter bar. Handled BEFORE
         // the isInputLike bail-out below so the #emptyStateInput branch
         // isn't filtered out by it. Without this escape, ArrowUp from
         // the placeholder falls through to the committed-list logic and
@@ -2181,12 +2149,10 @@ function component() {
             }
             if (onPlaceholderInput || isEmptyStateInput) {
                 // Land on the status/sort filter bar first (it sits between the
-                // list and the view switcher); only a second ArrowUp from there
-                // reaches the active view pill. The filter bar is display:none
-                // outside PROJECTS, so firstFocusableInTaskFilterBar returns
-                // null and we fall straight back to the pill.
-                const target = firstFocusableInTaskFilterBar() ||
-                    document.querySelector('#viewSwitcher .viewPill.active');
+                // list and the top bar); only a second ArrowUp from there
+                // reaches the top bar. When the filter bar isn't showing we go
+                // straight to it.
+                const target = firstFocusableInTaskFilterBar() || firstFocusableInTopBar();
                 if (target) {
                     e.preventDefault();
                     e.stopPropagation();

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { createDesktopHeaderPlacement } from '../src/desktopHeaderPlacement.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(here, '../src');
@@ -137,8 +138,7 @@ describe('D1c — desktop project pill', () => {
 });
 
 // The desktop header consolidation: at >=1024px the workspace pill + open/done
-// counts move up into the top header (#navBar), the STREAM / STRUCTURE view
-// tabs sit inline in that same header row (restyled as underlined text), and
+// counts move up into the top header (#navBar), and
 // SORT BY DUE / EXPAND ALL drop onto the status-filter row. Verified via source
 // + CSS inspection because main.js is too large to instantiate in jsdom (per
 // CLAUDE.md guidance).
@@ -159,14 +159,9 @@ describe('desktop header consolidation', () => {
         return css.slice(start, end);
     }
 
-    it('(a) the view tabs ride in #navBar — no sub-band element survives', () => {
-        // The dedicated #desktopViewSubBand is retired; the tablist is seated
-        // in the header row instead, and its base auto margin is cleared there.
+    it('(a) the header no longer styles the view tabs — they live in the footer line', () => {
         expect(css).not.toMatch(/#desktopViewSubBand\s*\{/);
-        const block = consolidationBlock();
-        const m = block.match(/#navBar\s+#viewSwitcher\s*\{([^}]*)\}/);
-        expect(m).not.toBeNull();
-        expect(m[1]).toMatch(/margin-right:\s*0/);
+        expect(css).not.toMatch(/#navBar\s+(#viewSwitcher|\.viewPill)/);
         // Still hidden at mobile widths (bottom tab bar is the sole navigator).
         expect(css).toMatch(/@media \(max-width:\s*1023px\)[\s\S]*?#viewSwitcher\s*\{\s*display:\s*none/);
     });
@@ -174,13 +169,13 @@ describe('desktop header consolidation', () => {
     it('(b) the workspace pill is moved into the top header (#navBar) at desktop', () => {
         // placeDesktopHeader() re-parents #mobileProjHeader into #navBar at
         // desktop widths (and back into #mainBar at mobile), inserting it just
-        // before #viewSwitcher so the header reads pill → view tabs → chips.
+        // before #pomodoroToggle so the header reads pill → timer → Menu.
         // The pill is MOVED, not duplicated, so its drawer/swipe wiring survives.
         const fnIdx = dhp.indexOf('function placeDesktopHeader(');
         expect(fnIdx).toBeGreaterThan(-1);
         const fn = dhp.slice(fnIdx, dhp.indexOf('return {', fnIdx));
         expect(fn).toMatch(/window\.innerWidth\s*>=\s*1024/);
-        expect(fn).toMatch(/nav\.insertBefore\(\s*mobileProjHeader\s*,\s*viewSwitcher\s*\)/);
+        expect(fn).toMatch(/nav\.insertBefore\(\s*mobileProjHeader\s*,\s*pomodoroToggle\s*\)/);
         // Mobile branch returns it to the task pane (#mainBar / main2).
         expect(fn).toMatch(/main2\.insertBefore\(\s*mobileProjHeader\s*,\s*taskFilterBar\s*\)/);
         // Re-placed on every viewport-crossing resize.
@@ -215,7 +210,7 @@ describe('desktop header consolidation', () => {
         expect(block).toMatch(/#navBar\s+#mobileProjStats\s*\{[^}]*display:\s*none/);
         const fnIdx = dhp.indexOf('function placeDesktopHeader(');
         const fn = dhp.slice(fnIdx, dhp.indexOf('return {', fnIdx));
-        expect(fn).toMatch(/nav\.insertBefore\(\s*mobileProjStats\s*,\s*viewSwitcher\s*\)/);
+        expect(fn).toMatch(/nav\.insertBefore\(\s*mobileProjStats\s*,\s*pomodoroToggle\s*\)/);
         expect(fn).toMatch(/mobileProjMain\.appendChild\(\s*mobileProjStats\s*\)/);
     });
 
@@ -252,5 +247,44 @@ describe('desktop header consolidation', () => {
         expect(css).toMatch(/\.mobileTab\s*\{/);
         const block = consolidationBlock();
         expect(block).not.toMatch(/mobileTab/);
+    });
+});
+
+describe('placeDesktopHeader across the 1024px breakpoint', () => {
+    const realInnerWidth = window.innerWidth;
+    afterEach(() => { window.innerWidth = realInnerWidth; });
+
+    it('seats the pill and counts just before the timer button, and hands them back below 1024px', () => {
+        const el = (id, ...children) => {
+            const node = document.createElement('div');
+            node.id = id;
+            node.append(...children);
+            return node;
+        };
+        const mobileProjStats = el('mobileProjStats');
+        const mobileProjMain = el('mobileProjMain', mobileProjStats);
+        const mobileProjHeader = el('mobileProjHeader', mobileProjMain);
+        const taskFilterBar = el('taskFilterBar');
+        const main2 = el('mainBar', mobileProjHeader, taskFilterBar);
+        const pomodoroToggle = el('pomodoroToggle');
+        const nav = el('navBar', el('sidebarToggle'), pomodoroToggle, el('settingsToggle'));
+        const { placeDesktopHeader } = createDesktopHeaderPlacement({
+            nav, main2, pomodoroToggle, mobileProjHeader, mobileProjStats, mobileProjMain, taskFilterBar,
+        });
+        const ids = (node) => [...node.children].map((n) => n.id);
+
+        for (let pass = 0; pass < 2; pass++) {
+            window.innerWidth = 1024;
+            placeDesktopHeader();
+            placeDesktopHeader();
+            expect(ids(nav)).toEqual(['sidebarToggle', 'mobileProjHeader', 'mobileProjStats', 'pomodoroToggle', 'settingsToggle']);
+            expect(ids(main2)).toEqual(['taskFilterBar']);
+
+            window.innerWidth = 1023;
+            placeDesktopHeader();
+            expect(ids(nav)).toEqual(['sidebarToggle', 'pomodoroToggle', 'settingsToggle']);
+            expect(ids(main2)).toEqual(['mobileProjHeader', 'taskFilterBar']);
+            expect(ids(mobileProjMain)).toEqual(['mobileProjStats']);
+        }
     });
 });

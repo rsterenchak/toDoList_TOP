@@ -424,8 +424,8 @@ function isOnScreenFocusable(el) {
 
 
 // Return the first visible, focusable control inside #taskFilterBar so the
-// arrow-key nav chain can land a stop on the status/sort bar between the view
-// switcher and the todo list. The bar holds a desktop cycle pill, a mobile
+// arrow-key nav chain can land a stop on the status/sort bar between the top
+// bar and the todo list. The bar holds a desktop cycle pill, a mobile
 // three-segment control, and the mobile Sort trigger; desktop and mobile
 // controls are CSS-hidden complements of each other, so getClientRects()
 // (empty for display:none and any display:none ancestor — including the whole
