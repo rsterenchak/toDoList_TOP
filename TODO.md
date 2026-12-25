@@ -855,7 +855,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /, /?cornerGuard=show
   <!-- id: 5ef34af8-5e8c-487f-871b-6ee999c3433f -->
 
-- [ ] **[MEDIUM]** Refuse to start a second run while the repo already has one in flight, from every button and every device
+- [x] **[MEDIUM]** Refuse to start a second run while the repo already has one in flight, from every button and every device — Completed: 2026-12-25
   - Type: bug
   - Description: The app's rule is one run per project at a time, but only some of the ways to start a run enforce it, and most of those ask this device's own record (`readActiveRun` in `runState.js`, kept in `localStorage`). Three ways around the lock are left. A run started on the phone is unknown to the desktop's run deck, chat Ship and "Run this entry now?" prompt, and the other way round, so a second run can be started there and queues up behind the first. The record expires after `RUN_GIVE_UP_MS` (20 minutes), so a longer run frees the lock while it is still going. And the Dispatch and Retry buttons in a task's description panel (`dispatchDraft`, then `shipEntryForTodo`) check nothing at all. The Worker's `dispatch` route starts whatever it is asked to. Close all three in two layers: a hard stop where every run is dispatched, which asks GitHub through the Worker, and a shared lock for the buttons that also sees runs started elsewhere.
     - Behavior:
