@@ -6,13 +6,11 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-25',
-        added: [
-            'Finished runs now show their pull request number, a link that opens the pull request, in the Pipeline view and the assistant\'s Runs tab.',
-        ],
         changed: [
             'The app now opens on the Pipeline view at every launch, while a reload comes back to the view you were on.',
             'Run on a Ready entry in the Pipeline view now starts that run after a five-second countdown you can undo, and tapping the entry\'s text opens the run deck on it.',
             'The Pipeline tab now shows how many entries are ready and a dot while a run is going, replacing the Ready, Runs and Repos chips in the desktop top bar.',
+            'On desktop the timer, music, focus mode, API spend and assistant buttons now live under Tools in a single top-bar Menu, with a running timer still counting down in the bar.',
         ],
         fixed: [
             'A second run can no longer start while the project already has one in progress, from any button, even when the first was started on another device or has been going for a long time.',

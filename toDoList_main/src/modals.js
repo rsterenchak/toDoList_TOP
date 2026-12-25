@@ -278,7 +278,7 @@ export function showTextPromptModal(options) {
 
 
 // ── CLEAR CACHES CONFIRM ──
-// The Settings "Clear caches" action, shared by the desktop gear dropdown and
+// The Settings "Clear caches" action, shared by the desktop Menu dropdown and
 // the mobile settings modal. Destructive, so it confirms first and names what
 // goes; tasks, settings and sign-in are never touched.
 export function confirmClearCaches() {
@@ -1835,7 +1835,7 @@ export function showChangelogModal() {
 
 // ── HELP MODAL ──
 // Opens from the floating `?` help button (bottom-right of the viewport),
-// from the global `?` keydown, and from the "Help" item in the ghost menu.
+// from the global `?` keydown, and from the "Help" item in the top bar's menu.
 // Mirrors showChangelogModal for close-on-X, close-on-backdrop, and
 // close-on-Escape. The body is a stack of topic-based sections explaining
 // the app's chrome — Tasks, Projects, Ghost Menu — followed by a Keyboard
@@ -1864,15 +1864,15 @@ const HELP_TOPICS = [
     {
         category: 'Ghost Menu',
         items: [
-            'Click the small ghost icon at the top-right of the nav to open the global menu.',
-            'The menu hosts Export JSON, Import JSON, Theme (light/dark), Toggle floating ghost, and Help.',
-            'Click outside the menu, press Escape, or click the ghost again to close it.',
+            'Click Menu at the top-right of the nav to open the global menu.',
+            'Tools, at the top of the menu, opens the timer, music, focus mode, API spend and the assistant; below it are Theme, Toggle floating ghost, Help, and Export / Import JSON. A running timer also shows in the top bar.',
+            'Click outside the menu, press Escape, or click Menu again to close it.',
         ],
     },
     {
         category: 'Music',
         items: [
-            'Click the equalizer button (between the pomodoro and the ghost menu) to open the focus-music popover.',
+            'Choose Music under Tools in the menu to open the focus-music popover.',
             'Pick a curated lofi/ambient station, or paste a YouTube watch / playlist / live URL to add your own. Custom stations sit at the top of the picker; remove one with its × button.',
             'Audio plays through a small embedded YouTube iframe — internet connection required. Live streams play continuously; non-live playlists may include YouTube ads.',
             'When a Pomodoro session ends, music auto-pauses so the chime cuts through; it resumes after you acknowledge the alert if you were playing.',

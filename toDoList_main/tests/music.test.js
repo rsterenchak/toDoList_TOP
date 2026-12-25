@@ -9,6 +9,7 @@ import { dirname, resolve } from 'node:path';
 
 import {
     createMusic,
+    createMusicUI,
     parseYouTubeUrl,
     createPomodoroSubscriber,
     CURATED_STATIONS,
@@ -514,5 +515,64 @@ describe('music — live player node lookups', () => {
         wrap.appendChild(frame);
         document.body.appendChild(wrap);
         expect(getMusicPlayerFrame(document)).toBe(frame);
+    });
+});
+
+
+// The desktop top bar hides the music button, so a popover opened from the
+// menu hangs from the Menu button instead.
+describe('music — popover anchor', () => {
+    let toggle;
+    let menu;
+    const rectAt = (right) => () => ({ top: 10, bottom: 46, left: right - 36, right, width: 36, height: 36 });
+    const popover = () => document.querySelector('#musicPopover.open');
+    const outsideClick = (el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    beforeEach(() => {
+        document.body.innerHTML = '<button id="musicToggle"></button><button id="settingsToggle"></button>' +
+            '<div id="elsewhere"></div><input id="field">';
+        [toggle, menu] = document.querySelectorAll('button');
+        toggle.getBoundingClientRect = rectAt(500);
+        menu.getBoundingClientRect = rectAt(900);
+        createMusicUI({ musicToggle: toggle });
+    });
+    afterEach(() => {
+        // An open popover holds document listeners; Escape drops them.
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        destroyMusic();
+        document.body.innerHTML = '';
+    });
+
+    it('hangs from its own button, and gives focus back to it, while that shows', () => {
+        toggle.click();
+        expect(popover().style.left).toBe('500px');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        expect(popover()).toBeNull();
+        expect(document.activeElement).toBe(toggle);
+    });
+
+    it.each(['Escape', 'Backspace'])('hangs from Menu when hidden, and %s gives focus back to Menu', (key) => {
+        toggle.style.display = 'none';
+        toggle.click();
+        expect(popover().style.top).toBe('50px');
+        expect(popover().style.left).toBe('900px');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+        expect(popover()).toBeNull();
+        expect(document.activeElement).toBe(menu);
+    });
+
+    it('an outside click gives focus to Menu, unless the click took it elsewhere', () => {
+        toggle.style.display = 'none';
+        toggle.click();
+        outsideClick(document.getElementById('elsewhere'));
+        expect(popover()).toBeNull();
+        expect(document.activeElement).toBe(menu);
+
+        toggle.click();
+        const field = document.getElementById('field');
+        field.focus();
+        outsideClick(field);
+        expect(popover()).toBeNull();
+        expect(document.activeElement).toBe(field);
     });
 });

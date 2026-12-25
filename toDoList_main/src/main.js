@@ -69,6 +69,7 @@ import { hasAccount } from './accessMode.js';
 import { mountBackupNudge } from './backupNudge.js';
 import { syncClaudeSheetForProject, openChatWithTask, openIterateForEntry, setBookRefOpener } from './claudeSheet.js';
 import { openSpendPanel } from './claudeSheet.js';
+import { isRendered } from './popoverNav.js';
 import { resolveRunTitle } from './claudeSheet.js';
 import { getDisplayRunRecords, buildRunRow, onRunsChange } from './claudeSheet.js';
 import { isClaudeUnavailable, showClaudeUnavailableTooltip, syncAssistantToggle } from './claudeSheet.js';
@@ -320,19 +321,17 @@ function component() {
     // overlay drawer at every breakpoint, so the nav-anchored toggle slides
     // the same drawer in/out on desktop and mobile alike.
 
-    // ── ghost menu trigger (far right of nav) ──
-    // Single 36px ghost icon button replaces the previous save/import/kebab
-    // cluster. Clicking it opens a dropdown with Theme and Toggle floating
-    // ghost rows. The trigger itself stays anchored to the top-right; the
-    // floating-ghost companion (toggled from inside the menu) is the one
-    // that drifts around the viewport. A subtle hover-pulse animation on
-    // the trigger hints first-time users that it's clickable — see
-    // #settingsToggle keyframes in style.css.
+    // ── right end of the nav ──
+    // One "Menu" button, #settingsToggle, whose dropdown (settingsMenu.js)
+    // reaches the five tools built below from its Tools section. Their buttons
+    // stay in the nav, holding each tool's state and click handler, but
+    // style.css hides them on desktop; the timer's shows while a session is
+    // running, paused or waiting to be acknowledged.
 
-    // ── pomodoro clock icon (sits left of the ghost menu trigger) ──
-    // Single 36px clock icon button. Click opens a small popover with mode
-    // tabs (Focus / Short / Long), an inline-editable MM:SS countdown, and
-    // Start / Pause / Reset controls. While a session is running the icon
+    // ── pomodoro clock icon (sits left of the Menu button) ──
+    // Clock icon button, in the bar only while a session is in progress. Click
+    // opens a small popover with mode tabs (Focus / Short / Long), an
+    // inline-editable MM:SS countdown, and Start / Pause / Reset controls. While a session is running the icon
     // recolors to the accent and the SVG minute hand sweeps clockwise over
     // the session duration as ambient progress feedback. The popover follows
     // the same dismissal vocabulary as the settings menu (outside click,
@@ -368,7 +367,7 @@ function component() {
 
     createPomodoroUI({ pomodoroToggle });
 
-    // ── focus-music button (sits between pomodoro and the ghost menu) ──
+    // ── focus-music button (sits between pomodoro and focus mode) ──
     // 36×36 button with a 5-bar equalizer glyph that animates while playing
     // and settles flat when paused or idle. Click opens an anchored popover
     // hosting the YouTube IFrame Player iframe + station picker. The popover
@@ -417,9 +416,8 @@ function component() {
         }
     }, 0);
 
-    // ── focus-mode button (sits between music and the settings gear) ──
-    // Desktop-only — hidden on mobile the same way the pomodoro/music/settings
-    // toggles are. Clicking it enters focus mode: a calm, endlessly-drifting
+    // ── focus-mode button (sits between music and API spend) ──
+    // Clicking it enters focus mode: a calm, endlessly-drifting
     // space scene that hides the dashboard for distraction-free studying. The
     // scene + transition live in style.css; the controller (overlay DOM, the
     // music/pomodoro corner cluster, Esc/affordance exit) lives in
@@ -449,7 +447,7 @@ function component() {
         if (ctl) ctl.activate();
     });
 
-    // ── API-spend button (sits left of the ghost menu trigger) ──
+    // ── API-spend button (sits between focus mode and the assistant) ──
     // 36px button with a bar-chart glyph. Click opens the shared API-spend panel
     // (built in claudeSheet.js and opened from both here and the mobile chat
     // header). There is no pre-existing header stats icon to rebind — this is a
@@ -478,22 +476,24 @@ function component() {
     // ── Assistant button (sits between API spend and the menu trigger) ──
     // The desktop assistant pane's one door: a click opens it, another closes
     // it. aria-expanded and the "Open / Close assistant" label are written by
-    // syncAssistantToggle, which reads body.chatPaneCollapsed. Desktop-only via
-    // CSS; phones open the assistant from the Pipeline view.
+    // syncAssistantToggle, which reads body.chatPaneCollapsed. Phones open the
+    // assistant from the Pipeline view.
     const assistantToggle = document.createElement('button');
     assistantToggle.id = 'assistantToggle';
     assistantToggle.type = 'button';
     assistantToggle.setAttribute('aria-controls', 'desktopChatPane');
     assistantToggle.textContent = '✦';
-    assistantToggle.addEventListener('click', function() {
+    // `anchor` is the button the note about an unavailable assistant hangs from.
+    function toggleAssistantPane(anchor) {
         // On a project with no routed repo the pane is unavailable, not merely
         // closed: the click opens nothing and explains why instead.
         if (isClaudeUnavailable()) {
-            showClaudeUnavailableTooltip(assistantToggle);
+            showClaudeUnavailableTooltip(anchor);
             return;
         }
         applyChatPaneCollapsed(!document.body.classList.contains('chatPaneCollapsed'));
-    });
+    }
+    assistantToggle.addEventListener('click', function() { toggleAssistantPane(assistantToggle); });
 
     const settingsToggle = document.createElement('button');
     settingsToggle.id = 'settingsToggle';
@@ -502,29 +502,35 @@ function component() {
     settingsToggle.setAttribute('aria-expanded', 'false');
     settingsToggle.setAttribute('aria-label', 'Open menu');
     settingsToggle.title = 'Menu';
-    // Solid settings gear: a filled gear body in currentColor with a hollow
-    // centre hub punched out via fill-rule="evenodd" (the inner circle subpath
-    // overlaps the gear body, so the overlap renders empty). currentColor ties
-    // the glyph to #settingsToggle's themed `color`, so it adapts to dark and
-    // light without per-theme overrides.
+    // Three-line glyph and the word beside it, both in the button's own color.
     settingsToggle.innerHTML =
-        '<svg class="gearIcon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
-        '<path fill="currentColor" fill-rule="evenodd" d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.3 7.3 0 0 0-1.69-.98l-.38-2.65A.49.49 0 0 0 14.1 2h-4a.49.49 0 0 0-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64L4.27 11.02c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46c.14.24.43.34.69.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.26.12.55.02.69-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.11-1.65zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>' +
-        '</svg>';
+        '<svg class="settingsToggleGlyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+        '<line x1="4" y1="6" x2="20" y2="6"/>' +
+        '<line x1="4" y1="12" x2="20" y2="12"/>' +
+        '<line x1="4" y1="18" x2="20" y2="18"/>' +
+        '</svg>' +
+        '<span class="settingsToggleLabel">Menu</span>';
 
-    // Desktop settings-menu (gear dropdown) subsystem — extracted into
-    // settingsMenu.js following the projectPicker.js closure-to-factory
-    // pattern. The gear button (settingsToggle, built just above) is passed
-    // in as a DOM node; the five view/render helpers the menu items call live
-    // in main.js / component() and are injected (importing them back from
-    // main.js would be circular). The factory imports the rest of its
-    // dependencies (theme, companion, modals, inject, etc.) directly.
+    // Desktop Menu dropdown subsystem — extracted into settingsMenu.js
+    // following the projectPicker.js closure-to-factory pattern. The Menu
+    // button (settingsToggle, built just above) is passed in as a DOM node; the
+    // view/render helpers and tool actions the menu items call live in main.js /
+    // component() and are injected (importing them back from main.js would be
+    // circular). The factory imports the rest of its dependencies (theme,
+    // companion, modals, inject, etc.) directly.
     const settingsMenu = createSettingsMenu({
         settingsToggle,
         applyActiveView,
         applyCompanionGhostPreference,
         rebuildAfterImport,
         seedSampleTodosIntoActiveProjectIfEmpty,
+        openTimer: function() { pomodoroToggle.click(); },
+        openMusic: function() { musicToggle.click(); },
+        enterFocusMode: function() { focusModeToggle.click(); },
+        openApiSpend: function() { openSpendPanel(settingsToggle); },
+        toggleAssistant: function() { toggleAssistantPane(settingsToggle); },
+        getTimerState: function() { return getPomodoroController().getState(); },
+        getMusicState: function() { return getMusicController().getState(); },
     });
 
     settingsToggle.addEventListener('click', function(event) {
@@ -543,7 +549,7 @@ function component() {
     // Header arrow-key navigation. ArrowLeft / ArrowRight walk focus
     // across the header controls (sidebarToggle → the view pills
     // → pomodoroToggle → musicToggle → focusModeToggle → spendToggle
-    // → assistantToggle → settingsToggle)
+    // → assistantToggle → settingsToggle), passing over any that are hidden,
     // so keyboard users can flow across the chrome without tabbing. The
     // pill references resolve at handler execution time, by which point
     // component() has finished initialising them. Bails when any
@@ -561,7 +567,12 @@ function component() {
         const from = e.target.closest('#viewSwitcher .viewPill') ? viewPillProjects : e.target;
         const idx = order.indexOf(from);
         if (idx === -1) return;
-        const nextIdx = e.key === 'ArrowRight' ? idx + 1 : idx - 1;
+        const step = e.key === 'ArrowRight' ? 1 : -1;
+        let nextIdx = idx + step;
+        if (!order[nextIdx]) return;
+        e.preventDefault();
+        e.stopPropagation();
+        while (order[nextIdx] && !isRendered(order[nextIdx])) nextIdx += step;
         let nextBtn = order[nextIdx];
         if (!nextBtn) return;
         // The view switcher is one internally-navigable group in this chain, not
@@ -573,8 +584,6 @@ function component() {
         if (nextBtn === viewPillProjects) {
             nextBtn = document.querySelector('#viewSwitcher .viewPill[tabindex="0"]') || viewPillProjects;
         }
-        e.preventDefault();
-        e.stopPropagation();
         nextBtn.focus();
     });
 

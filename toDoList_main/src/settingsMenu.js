@@ -1,7 +1,7 @@
-// Desktop settings-menu (gear dropdown) subsystem, extracted from the
+// Desktop Menu dropdown subsystem (the top bar's Menu button), extracted from the
 // ~5,900-line component() in main.js following the same closure-to-factory
-// pattern as projectPicker.js. createSettingsMenu() receives the gear button
-// DOM node component() builds plus the four component()/main.js functions the
+// pattern as projectPicker.js. createSettingsMenu() receives the Menu button
+// DOM node component() builds plus the component()/main.js functions the
 // menu calls (injected, never imported back from main.js — that would be
 // circular) and returns the menu's public methods { open, close, toggle }.
 //
@@ -12,7 +12,8 @@
 // supabaseClient.js, and the replay-tour entry through coachmark.js +
 // welcomeCarousel.js. The shared `isFocusInTextInput` popover-keyboard helper
 // is imported from popoverNav.js. Only what is built or defined inside main.js's
-// component() — the gear button and the four view/render helpers — is injected.
+// component() — the Menu button, the four view/render helpers, and the Tools
+// section's five actions and two state readers — is injected.
 import { listLogic } from './listLogic.js';
 import { hasAccount } from './accessMode.js';
 import { showAuthModal } from './auth.js';
@@ -29,6 +30,7 @@ import {
 } from './theme.js';
 import { showHelpModal, confirmClearCaches } from './modals.js';
 import { appStorageBytes, formatBytes } from './storage.js';
+import { formatMMSS } from './pomodoro.js';
 import { exportToJson, openImportPicker } from './jsonImportExport.js';
 import { startCoachmarkTour } from './coachmark.js';
 import { startWelcomeCarousel, isMobileCarouselViewport } from './welcomeCarousel.js';
@@ -48,6 +50,13 @@ export function createSettingsMenu(deps) {
         applyCompanionGhostPreference,
         rebuildAfterImport,
         seedSampleTodosIntoActiveProjectIfEmpty,
+        openTimer,
+        openMusic,
+        enterFocusMode,
+        openApiSpend,
+        toggleAssistant,
+        getTimerState,
+        getMusicState,
     } = deps;
 
     // When the no-projects empty state is showing, its Create button is the
@@ -68,7 +77,12 @@ export function createSettingsMenu(deps) {
         document.removeEventListener('click', onSettingsOutsideClick, true);
         document.removeEventListener('keydown', onSettingsKeydown, true);
         window.removeEventListener('resize', hideSettingsMenu);
-        window.removeEventListener('scroll', hideSettingsMenu, true);
+        window.removeEventListener('scroll', onSettingsScroll, true);
+    }
+
+    // The menu scrolls inside itself when the window is too short for all of it.
+    function onSettingsScroll(event) {
+        if (event.target.id !== 'settingsMenu') hideSettingsMenu();
     }
 
     function onSettingsOutsideClick(event) {
@@ -99,9 +113,9 @@ export function createSettingsMenu(deps) {
             return;
         }
 
-        // Arrow / Home / End nav across the menuitem rows. ArrowDown from the
-        // toggle drops focus on the first item; ArrowUp from the toggle lands
-        // on the last item. Within the menu, Up/Down wrap around so a long
+        // Arrow / Home / End nav across the menuitem rows. The menu opens with
+        // focus on its first item; if focus has gone back to the toggle,
+        // ArrowDown enters at the first item and ArrowUp at the last. Within the menu, Up/Down wrap around so a long
         // press cycles indefinitely. Dividers have role="separator" and are
         // skipped naturally by the [role="menuitem"] selector. Enter/Space
         // activation is handled by the native <button> elements.
@@ -126,7 +140,7 @@ export function createSettingsMenu(deps) {
         } else if (isEnd) {
             nextIdx = items.length - 1;
         } else if (currentIdx === -1) {
-            // Focus is on the toggle (menu just opened) or somewhere outside
+            // Focus is on the toggle or somewhere outside
             // the item list — entry direction picks the target.
             nextIdx = isDown ? 0 : items.length - 1;
         } else {
@@ -179,6 +193,8 @@ export function createSettingsMenu(deps) {
         menu.id = 'settingsMenu';
         menu.setAttribute('role', 'menu');
 
+        appendToolsSection(menu);
+
         // Theme — cycles Dark → Light → Phosphor → Onyx and persists,
         // labelling the current one. switchTheme (theme.js) owns the
         // `theme-transitioning` cross-fade and the THEME_KEY write shared by
@@ -220,7 +236,7 @@ export function createSettingsMenu(deps) {
         // fully armed (enabled AND a PIN stored), so a half-finished setup
         // can never advertise itself as protecting anything. The menu hides
         // before the modal opens (buildSettingsMenuItem closes first), so the
-        // pill re-reads current state on the next gear open with no explicit
+        // pill re-reads current state on the next menu open with no explicit
         // refresh wire.
         const appLockItem = buildSettingsMenuItem(
             'App lock (PIN)',
@@ -425,17 +441,14 @@ export function createSettingsMenu(deps) {
 
         document.body.appendChild(menu);
 
-        // Anchor the menu beneath the trigger, right-aligned with it. Clamp
-        // to the viewport so the menu always renders fully on-screen.
+        // Anchor the menu beneath the trigger, right-aligned with it. Where the
+        // window is too short for all of it, it stops at the bottom edge and
+        // scrolls rather than rise over the button.
         const rect = settingsToggle.getBoundingClientRect();
-        const menuRect = menu.getBoundingClientRect();
-        let top = rect.bottom + 4;
-        let left = rect.right - menuRect.width;
-        if (left < 4) left = 4;
-        if (top + menuRect.height > window.innerHeight) {
-            top = Math.max(4, window.innerHeight - menuRect.height - 4);
-        }
+        const top = rect.bottom + 4;
         menu.style.top = top + 'px';
+        menu.style.maxHeight = (window.innerHeight - top - 4) + 'px';
+        const left = Math.max(4, rect.right - menu.getBoundingClientRect().width);
         menu.style.left = left + 'px';
 
         settingsToggle.setAttribute('aria-expanded', 'true');
@@ -445,10 +458,45 @@ export function createSettingsMenu(deps) {
         document.addEventListener('click', onSettingsOutsideClick, true);
         document.addEventListener('keydown', onSettingsKeydown, true);
         window.addEventListener('resize', hideSettingsMenu);
-        window.addEventListener('scroll', hideSettingsMenu, true);
+        window.addEventListener('scroll', onSettingsScroll, true);
+
+        menu.querySelector('[role="menuitem"]').focus({ preventScroll: true });
     }
 
-    // Presence-check toggle: the gear click handler in main.js routes here
+    // Time left on the timer as m:ss, or '' with no session in progress.
+    function timerStateText() {
+        const timer = getTimerState();
+        if (timer.status !== 'RUNNING' && timer.status !== 'PAUSED') return '';
+        return formatMMSS(timer.remainingMs / 1000).replace(/^0(?=\d)/, '');
+    }
+
+    // Tools section: the desktop way in to the timer, music, focus mode, API
+    // spend and the assistant, whose own top bar buttons are hidden. Offline
+    // mode has neither of the last two.
+    function appendToolsSection(menu) {
+        const heading = document.createElement('div');
+        heading.className = 'settingsMenuSectionHeading';
+        heading.textContent = 'Tools';
+        heading.setAttribute('role', 'presentation');
+        menu.appendChild(heading);
+
+        menu.appendChild(buildSettingsMenuItem('Timer', timerStateText(), openTimer));
+
+        const musicStatus = getMusicState().status;
+        const musicOn = musicStatus === 'PLAYING' || musicStatus === 'BUFFERING';
+        menu.appendChild(buildSettingsMenuItem('Music', musicOn ? 'Playing' : '', openMusic));
+
+        menu.appendChild(buildSettingsMenuItem('Focus mode', '', enterFocusMode));
+
+        if (hasAccount()) {
+            menu.appendChild(buildSettingsMenuItem('API spend', '', openApiSpend));
+            const paneOpen = !document.body.classList.contains('chatPaneCollapsed');
+            menu.appendChild(buildSettingsMenuItem('Assistant', paneOpen ? 'Open' : '', toggleAssistant));
+        }
+        menu.appendChild(buildSettingsMenuDivider());
+    }
+
+    // Presence-check toggle: the Menu button's click handler in main.js routes here
     // so there is one open/close decision, mirroring the inline check the
     // handler used before the extraction.
     function toggleSettingsMenu() {

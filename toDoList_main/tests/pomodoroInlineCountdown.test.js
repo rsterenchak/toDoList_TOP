@@ -112,6 +112,10 @@ describe('pomodoro inline countdown — CSS presentation', () => {
         expect(css).toMatch(/#pomodoroToggle\[data-pomo-status="PAUSED"\]\s+\.pomodoroCountdownInline/);
     });
 
+    it('shows the toggle at desktop width only while running, paused or unacknowledged', () => {
+        expect(css).toMatch(/@media \(min-width: 1024px\) \{[^}]*#pomodoroToggle:not\(\[data-pomo-status="RUNNING"\], \[data-pomo-status="PAUSED"\], \[data-pomo-status="COMPLETE_UNACKED"\]\) \{\s*display: none;/);
+    });
+
     it('expands the toggle to width:auto with an accent border when active', () => {
         // Find the RUNNING/PAUSED rule on the toggle itself (not the inner span).
         const m = /#pomodoroToggle\[data-pomo-status="RUNNING"\],\s*#pomodoroToggle\[data-pomo-status="PAUSED"\]\s*\{([\s\S]*?)\}/.exec(css);
