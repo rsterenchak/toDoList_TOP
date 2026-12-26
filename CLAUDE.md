@@ -196,11 +196,29 @@ The row mirrors `listLogic.addEntryTodo` + `toTodoRowPayload`, except that its `
 The Run button dispatches through the Worker, which needs the signed-in admin's session. `.github/workflows/claude-run-trigger.yml` is the way to start a run without one: it runs `.github/scripts/run-trigger.cjs`, which dispatches `claude-run.yml` in entry mode with the workflow's own token. It acts only when asked:
 
 - a push to `main` in which a person's commit message carries the trailer `Run-Entry: <entry id>` on a line of its own, starting in the first column. A second trailer, `Run-Auto-Merge: false`, starts the run with its pull request left open. The same commit may carry `Todo-Sync: create`, so one commit can add an entry and start it; an empty commit with only the trailer starts an entry already in the file.
-- **Run workflow** with an `entry_id` — the retry path, with `hold` and `dry_run` options.
+- **Run workflow** with an `entry_id` — the retry path, with `hold`, `gate` and `dry_run` options.
+
+A third trailer, `Run-Gate: report` or `Run-Gate: merge` (the `gate` option on a manual run), hands the run's pull request to the merge gate below. A value it does not know reads as `report`.
 
 It refuses, with a red job and nothing started, an id that is not an open entry in the registered backlog file at that commit, a push that names more than one entry, and any request made while the repo has a Claude run queued or in progress. A run can never start another: a push made by a bot is skipped at the job `if`, and the script ignores every commit a bot wrote or committed. Keep the trailer words out of any commit message that is not a request.
 
 After the dispatch the script writes the run's `agent_queue` row as `recordEntryRunOnQueue` in `todoMdViewer.js` does (the todo's newest row is patched, otherwise one is inserted in the shape of `listLogic.insertDispatchedRun`), so the run shows in the Pipeline view, holds the run lock and gets its screenshots like one started from the app. A failed row write is a warning, since the run is already going. The model is the registry's `run` pick for the repo, then the owner's global pick, then the workflow default; a third-party model starts with auto-merge off unless `auto_merge_3p` is set, as the Worker's dispatch does. The script's functions, and the whole job against fakes, are covered by `toDoList_main/tests/runTrigger.test.js`.
+
+## The merge gate
+
+A run normally merges its own pull request inside the routine. A run started with `gate: report` or `gate: merge` (an input of `claude-run.yml`, passed through by the run trigger) leaves its pull request open instead, and the workflow's `gate` job runs `.github/scripts/merge-gate.cjs` on it. The job has its own token, so the routine's token never gains the right to start workflows, and it checks out the commit the run was started on, so the rules, the entry and the script are the default branch's, never the run's branch.
+
+The rules are data, in `.github/merge-gate.json`: the folders a run may change alone (`allowed_roots`), the files that count as tests or bookkeeping and are not held to the limits, the `never` list, the `visual` files, the two `limits` (source files and changed lines), the `checks` that must be green, and the workflows to start after a merge (`after_merge_workflows`, because a merge made with a workflow's token starts none). The gate holds a pull request when any of these is true:
+
+- the entry carries a `Verify:` line, or the change touches a file on the `visual` list;
+- a changed file is on the `never` list, is deleted or moved, is outside `allowed_roots`, or is a source file the entry's `File:` line does not name;
+- more source files or more changed lines than the limits, tests and bookkeeping not counted;
+- the backlog file changes by anything other than this entry's own tick;
+- a check failed, a required check never finished, or GitHub cannot merge it cleanly.
+
+It writes its verdict on the pull request every time and labels it (`label`). `report` never merges. `merge` merges only when every rule passes, the run was not started held, and the gate has already judged `hold_first` earlier pull requests (counted by the label), so the first ones all wait for a person and show what the rules would have done. A pull request left open gets a review request for `request_review_from` (`owner` is the repo's owner). The gate never fails a run: a pull request it could not judge stays open.
+
+When changing the gate: a rule belongs in the rules file, not in the script; `.github/**` stays on the `never` list so a run cannot merge a change to its own gate; and `toDoList_main/tests/mergeGate.test.js` reads the shipped rules file, so loosening a rule shows there.
 
 ## Instrumentation & operating lessons
 

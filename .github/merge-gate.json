@@ -1,0 +1,65 @@
+{
+  "backlog": "TODO.md",
+  "branch_prefix": "claude/",
+  "label": "merge-gate",
+  "hold_first": 5,
+  "request_review_from": "owner",
+  "visual": {
+    "hold_entries_with_verify_line": true,
+    "files": [
+      "**/*.css",
+      "**/*.html",
+      "**/*.svg",
+      "**/*.ttf",
+      "**/*.otf",
+      "**/*.png",
+      "**/*.webmanifest"
+    ]
+  },
+  "allowed_roots": [
+    "toDoList_main/src/",
+    "toDoList_main/tests/"
+  ],
+  "tests": [
+    "toDoList_main/tests/**"
+  ],
+  "bookkeeping": [
+    "toDoList_main/src/changelog.js",
+    "toDoList_main/codemap.json",
+    "toDoList_main/codetour.json",
+    "toDoList_main/codebook.json"
+  ],
+  "never": [
+    ".github/**",
+    ".claude/**",
+    "CLAUDE.md",
+    "**/package.json",
+    "**/package-lock.json",
+    "**/webpack.config.js",
+    "**/.babelrc",
+    "**/vitest.config.js",
+    "**/wrangler.jsonc",
+    "toDoList_main/src/auth.js",
+    "toDoList_main/src/accessMode.js",
+    "toDoList_main/src/supabaseClient.js",
+    "toDoList_main/src/appLock.js",
+    "toDoList_main/src/pinLockModal.js",
+    "toDoList_main/src/migration.js",
+    "toDoList_main/src/exportImport.js",
+    "toDoList_main/src/jsonImportExport.js",
+    "toDoList_main/src/sw.js"
+  ],
+  "limits": {
+    "source_files": 6,
+    "changed_lines": 300
+  },
+  "checks": {
+    "required": [
+      "test"
+    ],
+    "wait_minutes": 20
+  },
+  "after_merge_workflows": [
+    "deploy.yml"
+  ]
+}
