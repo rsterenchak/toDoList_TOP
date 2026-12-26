@@ -240,15 +240,6 @@ function resolveProjectRepo(projectName) {
     return target && target.repo ? target.repo : null;
 }
 
-// Read the active project's manifest file list synchronously from the cache.
-// Returns [] when there is no linked repo or the manifest was never loaded.
-// Retained as a no-fetch convenience for callers that only want what is already
-// in hand; createFilePicker now loads on demand rather than relying on it.
-export function resolveManifestFilesForProject(projectName) {
-    const repo = resolveProjectRepo(projectName || '');
-    return filesFromManifest(getCachedManifest(repo));
-}
-
 // Build the shared File:-path picker (trigger chip + searchable panel) and wire
 // it, returning the two mount points plus an `available` flag reporting whether
 // the project has a routing target. The trigger self-hides only when there is no
