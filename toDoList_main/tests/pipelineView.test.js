@@ -1338,3 +1338,211 @@ describe('empty states', () => {
         expect($('.pipelineEmpty').textContent).toBe('Nothing waiting. Injected entries show up here.');
     });
 });
+
+describe('Ready while TODO.md is unread', () => {
+    let state;
+    const body = () => $('.pipelineSectionBody');
+    const heading = () => $('#pipelineReadyTitle').textContent;
+    const line = () => body().querySelector('.pipelineEmpty');
+    const tryAgain = () => Array.from(body().querySelectorAll('.pipelineBtn')).find((b) => b.textContent === 'Try again');
+    const retries = () => deps.retryMarkers.mock.calls.length;
+    const asks = () => deps.refreshShippedMarkers.mock.calls.length;
+    const landed = () => document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
+
+    function setVisibility(value) {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+        document.dispatchEvent(new Event('visibilitychange'));
+    }
+
+    function mount(first) {
+        state = first;
+        view = createPipelineView(deps);
+        document.body.replaceChildren(view.el);
+    }
+
+    // Every read fails: the retry ends at once, with the state it had.
+    function exhaust() {
+        vi.advanceTimersByTime(2000);
+        vi.advanceTimersByTime(5000);
+        vi.advanceTimersByTime(15000);
+    }
+
+    beforeEach(() => {
+        documentListeners.mock.calls.forEach(([type, fn]) => document.removeEventListener(type, fn));
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+        ready = [];
+        deps.readyState = () => state;
+        deps.retryMarkers = vi.fn();
+        deps.refreshShippedMarkers.mockClear();
+    });
+
+    it('says it is checking, with no count, and asks for the read', () => {
+        mount('loading');
+        expect(body().children).toHaveLength(1);
+        expect(line().textContent).toBe('Checking TODO.md…');
+        expect(line().getAttribute('role')).toBe('status');
+        expect(heading()).toBe('Ready');
+        expect($('#pipelineReadyTitle .pipelineTitleCount').hidden).toBe(true);
+        expect($('.pipelineRunDeckBtn').disabled).toBe(true);
+        expect(deps.refreshShippedMarkers).toHaveBeenCalledWith('Alpha');
+        expect(retries()).toBe(0);
+    });
+
+    it('lists the entries, or says nothing waits, when the read lands', () => {
+        mount('loading');
+        state = 'known';
+        landed();
+        expect(line().textContent).toContain('Nothing waiting.');
+        expect(line().hasAttribute('role')).toBe(false);
+        expect(heading()).toBe('Ready 0');
+
+        ready = [entry('First thing', 'HIGH', 'feature')];
+        landed();
+        expect(titles()).toEqual(['First thing']);
+        expect(heading()).toBe('Ready 1');
+        expect($('#pipelineReadyTitle .pipelineTitleCount').hidden).toBe(false);
+    });
+
+    it('paints entries as usual while the read is out, and keeps their rows when it lands', () => {
+        stuck = [entry('Broken thing', 'HIGH', 'bug')];
+        mount('loading');
+        expect(titles()).toEqual(['Broken thing']);
+        expect(line()).toBeNull();
+        expect(heading()).toBe('Ready 0 · 1 stuck');
+        const row = textButtons()[0];
+        row.focus();
+        state = 'known';
+        landed();
+        expect(document.activeElement).toBe(row);
+    });
+
+    it('sends an unlinked project to the settings at once', () => {
+        linked = false;
+        mount('known');
+        expect(line().textContent).toBe('This project has no repo linked.');
+        expect(body().querySelector('.pipelineBtn').textContent).toBe('Link a repo');
+        expect(heading()).toBe('Ready 0');
+    });
+
+    it('retries a failed read after 2, 5 and 15 seconds, then offers a button', () => {
+        mount('failed');
+        [[2000, 1], [5000, 2], [15000, 3]].forEach(([delay, count]) => {
+            expect(line().textContent).toBe('Checking TODO.md…');
+            landed(); // another pass must not start a second timer
+            vi.advanceTimersByTime(delay - 1);
+            expect(retries()).toBe(count - 1);
+            vi.advanceTimersByTime(1);
+            expect(retries()).toBe(count);
+        });
+        expect(deps.retryMarkers).toHaveBeenCalledWith('Alpha');
+        expect(line().textContent).toBe('Couldn\'t read TODO.md.');
+        expect(tryAgain()).toBeTruthy();
+        expect(heading()).toBe('Ready');
+        expect($('.pipelineRunDeckBtn').disabled).toBe(true);
+        vi.advanceTimersByTime(MINUTE);
+        expect(retries()).toBe(3);
+    });
+
+    it('waits for the read it asked for before counting down to the next', () => {
+        deps.retryMarkers.mockImplementation(() => { state = 'loading'; });
+        mount('failed');
+        vi.advanceTimersByTime(2000);
+        expect(retries()).toBe(1);
+        vi.advanceTimersByTime(20000);
+        expect(retries()).toBe(1);
+        expect(line().textContent).toBe('Checking TODO.md…');
+        state = 'failed';
+        landed();
+        vi.advanceTimersByTime(4999);
+        expect(retries()).toBe(1);
+        vi.advanceTimersByTime(1);
+        expect(retries()).toBe(2);
+    });
+
+    it('starts over on Try again', () => {
+        mount('failed');
+        exhaust();
+        tryAgain().click();
+        expect(retries()).toBe(4);
+        expect(line().textContent).toBe('Checking TODO.md…');
+        vi.advanceTimersByTime(2000);
+        expect(retries()).toBe(5);
+    });
+
+    it('starts over on another project and after a good read', () => {
+        mount('failed');
+        exhaust();
+        selected = 'Beta';
+        view.render();
+        expect(line().textContent).toBe('Checking TODO.md…');
+        vi.advanceTimersByTime(1000);
+        selected = 'Gamma';
+        view.render();
+        vi.advanceTimersByTime(1999);
+        expect(retries()).toBe(3);
+        vi.advanceTimersByTime(1);
+        expect(deps.retryMarkers.mock.calls.map(([p]) => p)).toEqual(['Alpha', 'Alpha', 'Alpha', 'Gamma']);
+
+        state = 'known';
+        landed();
+        state = 'failed';
+        landed();
+        vi.advanceTimersByTime(2000);
+        expect(retries()).toBe(5);
+    });
+
+    it('retries behind listed entries too, and leaves them as they are', () => {
+        ready = [entry('First thing', 'HIGH', 'feature')];
+        mount('failed');
+        const row = textButtons()[0];
+        exhaust();
+        expect(retries()).toBe(3);
+        expect(textButtons()[0]).toBe(row);
+        expect(tryAgain()).toBeUndefined();
+        expect(heading()).toBe('Ready 1');
+    });
+
+    it('runs no timer and asks for nothing while the view is not the active one', () => {
+        active = false;
+        mount('loading');
+        expect(asks()).toBe(0);
+        state = 'failed';
+        landed();
+        vi.advanceTimersByTime(MINUTE);
+        expect(retries()).toBe(0);
+
+        active = true;
+        view.render();
+        active = false;
+        view.render();
+        vi.advanceTimersByTime(MINUTE);
+        expect(retries()).toBe(0);
+    });
+
+    it('stops while the document is hidden, and reads again and starts over on the way back', () => {
+        mount('failed');
+        exhaust();
+        setVisibility('hidden');
+        vi.advanceTimersByTime(MINUTE);
+        expect(retries()).toBe(3);
+        const asked = asks();
+
+        setVisibility('visible');
+        expect(asks()).toBe(asked + 1);
+        expect(retries()).toBe(4);
+        expect(line().textContent).toBe('Checking TODO.md…');
+        setVisibility('hidden');
+        vi.advanceTimersByTime(MINUTE);
+        expect(retries()).toBe(4);
+    });
+
+    it('coming back with a good read only asks, and does not force', () => {
+        mount('known');
+        const asked = asks();
+        setVisibility('hidden');
+        setVisibility('visible');
+        expect(asks()).toBe(asked + 1);
+        expect(retries()).toBe(0);
+    });
+});

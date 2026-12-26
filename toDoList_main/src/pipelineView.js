@@ -10,6 +10,9 @@
 // next, each with a link to it. While the project has a run or a redeploy in
 // flight every Run and Retry button is disabled, and one line under the heading says why.
 // A thin bar above that line shows how the entries split between stuck, held and ready.
+// Which entries wait is known only once the project's TODO.md has been read, so until
+// then an empty Ready says it is checking. A failed read is tried again three times
+// before Ready says so and offers a button.
 // The Finished section lists the assistant's Runs tab rows, built by its own row
 // builder, and repaints on the same signal as that tab. On a phone its heading also
 // holds the button that opens the assistant sheet. On desktop Ready and Finished are
@@ -30,6 +33,10 @@ const REPAINT_MS = 30 * 1000;
 const NOTHING_RUNNING_TEXT = 'Nothing running';
 const UNLINKED_TEXT = 'This project has no repo linked.';
 const NO_RUNS_TEXT = 'No runs yet. Entries you run show up here.';
+const CHECKING_TEXT = 'Checking TODO.md…';
+const READ_FAILED_TEXT = 'Couldn\'t read TODO.md.';
+// How long after each failed read of TODO.md the view asks for the next one.
+const RETRY_DELAYS_MS = [2000, 5000, 15000];
 const FINISHED_LIMIT = 5;
 // Where style.css turns Ready and Finished into panels that scroll inside.
 const PANELS_QUERY = '(min-width: 1024px)';
@@ -51,8 +58,11 @@ function buildButton(className, text, onClick) {
 }
 
 // style.css shows the count first and large. The text keeps the order a screen reader reads.
+// A null count is one not known yet: the label then stands alone.
 function setHeading(title, label, count) {
-    title.replaceChildren(el('span', 'pipelineTitleLabel', label), ' ', el('span', 'pipelineTitleCount', count));
+    const countEl = el('span', 'pipelineTitleCount', count);
+    countEl.hidden = count === null;
+    title.replaceChildren(el('span', 'pipelineTitleLabel', label), count === null ? '' : ' ', countEl);
 }
 
 // A run whose outcome could not be confirmed keeps its last status, but is over.
@@ -92,6 +102,10 @@ function rowKey(record) {
 //   buildFinishedRow(record) — the Runs tab's row for one of those
 //   onRunsChange(fn)     — register for every change the Runs tab repaints on
 //   refreshShippedMarkers(project) — re-read which of its entries have shipped
+//   readyState()         — whether the selected project's TODO.md has been read: 'loading',
+//                          'failed' or 'known'. 'known' when there is nothing to read, and
+//                          when this dep is left out
+//   retryMarkers(project) — read it now, however fresh the last read is
 //   openAssistant()      — open the assistant sheet on the tab it was last on
 //   isAssistantUnavailable() — true on a project with no routed repo
 //   showAssistantUnavailable(anchorEl)
@@ -363,6 +377,52 @@ export function createPipelineView(deps) {
         ];
     }
 
+    // The retries of a failed read: how many this project has had since its last good
+    // one, and the timer of the next.
+    let retriesUsed = 0;
+    let retryTimer = null;
+    let retryProject = null;
+
+    // What an empty Ready says while the project's TODO.md is unread.
+    function buildUnreadBody(unread) {
+        if (unread === 'checking') {
+            const line = el('p', 'pipelineEmpty', CHECKING_TEXT);
+            line.setAttribute('role', 'status');
+            return [line];
+        }
+        return [
+            el('p', 'pipelineEmpty', READ_FAILED_TEXT),
+            buildButton('pipelineBtn', 'Try again', function() {
+                retriesUsed = 0;
+                deps.retryMarkers(deps.getSelectedProjectName());
+                renderReady();
+            }),
+        ];
+    }
+
+    function readState() {
+        return deps.readyState ? deps.readyState() : 'known';
+    }
+
+    function syncRetries(project, state) {
+        const moved = project !== retryProject;
+        retryProject = project;
+        if (moved || state === 'known') retriesUsed = 0;
+        const wanted = state === 'failed' && retriesUsed < RETRY_DELAYS_MS.length
+            && deps.isActive() && document.visibilityState === 'visible';
+        if (retryTimer && (moved || !wanted)) {
+            clearTimeout(retryTimer);
+            retryTimer = null;
+        }
+        if (!wanted || retryTimer) return;
+        retryTimer = setTimeout(function() {
+            retryTimer = null;
+            retriesUsed += 1;
+            deps.retryMarkers(project);
+            renderReady();
+        }, RETRY_DELAYS_MS[retriesUsed]);
+    }
+
     // In place, so a row's text button keeps focus while a run starts or lands.
     function paintRunButtons(cards) {
         lockLine.hidden = !locked || !runButtons.some(Boolean);
@@ -391,8 +451,11 @@ export function createPipelineView(deps) {
     }
 
     function renderReady() {
-        locked = deps.isRunLocked(deps.getSelectedProjectName());
+        const project = deps.getSelectedProjectName();
+        locked = deps.isRunLocked(project);
         syncTicker();
+        const state = readState();
+        syncRetries(project, state);
         const stuckItems = deps.getStuckItems();
         const heldItems = deps.getHeldItems();
         const readyItems = deps.getReadyItems();
@@ -403,12 +466,19 @@ export function createPipelineView(deps) {
             return Object.assign(parseDeckCard(item), { held: true }, deps.heldInfo(item));
         }), readyItems.map(parseDeckCard));
         const linked = deps.hasLinkedRepo();
+        // '' once TODO.md has been read, and whenever there are entries to list anyway.
+        let unread = '';
+        if (linked && !cards.length && state !== 'known') {
+            unread = state === 'failed' && retriesUsed === RETRY_DELAYS_MS.length ? 'failed' : 'checking';
+            // Joins a read already out, so asking on every pass costs nothing.
+            if (state === 'loading' && deps.isActive()) deps.refreshShippedMarkers(project);
+        }
         // Filter passes are frequent and mostly change nothing. Leaving the rows
         // alone then keeps focus on a Run button, a reason open and a tap in progress alive.
-        const next = JSON.stringify([linked, cards]);
+        const next = JSON.stringify([linked, unread, cards]);
         if (next !== painted) {
             painted = next;
-            setHeading(readyTitle, 'Ready', readyItems.length);
+            setHeading(readyTitle, 'Ready', unread ? null : readyItems.length);
             if (stuckItems.length) {
                 readyTitle.append(el('span', 'pipelineStuckCount', ' · ' + stuckItems.length + ' stuck'));
             }
@@ -418,7 +488,7 @@ export function createPipelineView(deps) {
             paintMeter(stuckItems.length, heldItems.length, readyItems.length);
             deckBtn.disabled = readyItems.length === 0;
             runButtons = [];
-            readyBody.replaceChildren(...buildBody(cards, linked));
+            readyBody.replaceChildren(...(unread ? buildUnreadBody(unread) : buildBody(cards, linked)));
         }
         paintRunButtons(cards);
     }
@@ -644,6 +714,19 @@ export function createPipelineView(deps) {
         syncShippedMarkers();
     }
 
+    // Coming back to the app asks for TODO.md again, as a new visit does.
+    function onVisibilityChange() {
+        renderRunning();
+        if (deps.isActive() && document.visibilityState === 'visible') {
+            retriesUsed = 0;
+            markersProject = '';
+            syncShippedMarkers();
+            // A failed read counts as fresh for a minute, so that ask can be a no-op.
+            if (readState() === 'failed') deps.retryMarkers(deps.getSelectedProjectName());
+        }
+        renderReady();
+    }
+
     function renderForTargets() {
         markersProject = '';
         askedFor.clear();
@@ -655,11 +738,14 @@ export function createPipelineView(deps) {
     if (panelsMq) panelsMq.addEventListener('change', renderFinished);
     deps.onQueueChange(renderRuns);
     document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, renderRuns);
-    document.addEventListener('visibilitychange', renderRunning);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     // On a cold start the rows can land before the projects they belong to do.
     document.addEventListener('listLogicHydrated', renderRunning);
-    // Fires when a read of a repo's markers lands, which only the counts wait for.
-    document.addEventListener(TODO_RUN_STATUS_EVENT, renderRepos);
+    // Fires when a read of a repo's markers ends, well or badly.
+    document.addEventListener(TODO_RUN_STATUS_EVENT, function() {
+        renderReady();
+        renderRepos();
+    });
     document.addEventListener('listLogicRemoteChange', followRemoteChange);
     // Linking or unlinking a repo leaves the task list, and so the filter, alone.
     // That event comes before the target cache is read again, so the chips wait for it.

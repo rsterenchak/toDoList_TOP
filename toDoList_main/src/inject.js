@@ -285,6 +285,10 @@ export const TODO_RUN_STATUS_EVENT = 'todoapp:todoRunStatusChange';
 const shippedMarkerCache = new Map();
 const shippedMarkersInFlight = new Map();
 export const SHIPPED_MARKERS_TTL_MS = 60 * 1000;
+// How each repo's latest marker read went, keyed like the cache. Kept apart from it
+// because a failed read leaves an older good cache entry in place.
+const markerReadStates = new Map();
+const MARKER_READ_TIMEOUT_MS = 20 * 1000;
 
 // True once the entry's `<!-- id -->` marker has been seen on a CHECKED
 // top-level TODO.md entry (i.e. its run merged). Reads the in-memory cache
@@ -341,6 +345,13 @@ export function getShippedMarkersForRepo(repo) {
 export function hasMarkersForRepo(repo) {
     const entry = shippedMarkerCache.get(repo);
     return !!(entry && entry.read);
+}
+
+// How the latest read of `repo`'s TODO.md went: 'none' before the first one,
+// 'reading' while one is out, then 'read' or 'failed'. A failed read says 'failed'
+// even when hasMarkersForRepo still has an older good one to answer from.
+export function markerReadState(repo) {
+    return markerReadStates.get(repo) || 'none';
 }
 
 // Optimistically record a just-injected entry's marker as present (unshipped)
@@ -660,8 +671,8 @@ export async function generateMockupsFromWorker(prompt, repo, opts) {
 // `{ ok: true, content, sha }` on success, or `{ ok: false, reason }`
 // on any failure. Used by the read-only TODO.md viewer card in main.js;
 // callers pass the resolved inject_targets row so the repo/filePath
-// match the project's routing.
-export async function readTodoMdFromWorker(target) {
+// match the project's routing. `opts` is handed to postToWorker, for a time limit.
+export async function readTodoMdFromWorker(target, opts) {
     if (!target || !target.repo || !target.file_path) {
         return { ok: false, reason: 'No target' };
     }
@@ -670,7 +681,7 @@ export async function readTodoMdFromWorker(target) {
             read: true,
             repo: target.repo,
             filePath: target.file_path,
-        });
+        }, opts);
         if (!res || typeof res.content !== 'string') {
             return { ok: false, reason: 'Empty response' };
         }
@@ -895,6 +906,8 @@ function parseTodoMdMarkers(text) {
 // resolved read also stamps `shippedAt` on any todo whose entry is newly observed
 // as shipped (see stampNewlyShippedEntries), which is the only ship timestamp
 // entries dispatched outside the agent queue ever get.
+// A read that fails, throws or gets no answer in MARKER_READ_TIMEOUT_MS is announced
+// the same way, and markerReadState says which ending it was.
 // Returns a promise that settles when the cache is up to date.
 // Seed a repo's marker cache with empty sets ONLY when it has no entry yet, so a
 // first-ever failed read still reads as "no glyph" (fresh timestamp, so the TTL
@@ -954,10 +967,12 @@ export function refreshShippedMarkers(target, force) {
     }
     const inFlight = shippedMarkersInFlight.get(repo);
     if (inFlight) return inFlight;
-    const p = readTodoMdFromWorker(target).then(function(res) {
+    markerReadStates.set(repo, 'reading');
+    const p = readTodoMdFromWorker(target, { timeoutMs: MARKER_READ_TIMEOUT_MS }).then(function(res) {
         if (!res || !res.ok || typeof res.content !== 'string') {
             // Failed read: preserve any good cache (see seedEmptyMarkersIfAbsent).
             seedEmptyMarkersIfAbsent(repo);
+            markerReadStates.set(repo, 'failed');
             announcingRead = true;
             emitTodoRunStatusChange();
             announcingRead = false;
@@ -970,6 +985,7 @@ export function refreshShippedMarkers(target, force) {
             fetchedAt: Date.now(),
             read: true,
         });
+        markerReadStates.set(repo, 'read');
         // Stamp before the emit so the repaint the event triggers (the Runs list
         // re-sorts on it) already sees the fresh `shippedAt` values.
         stampNewlyShippedEntries(markers.shipped);
@@ -978,6 +994,10 @@ export function refreshShippedMarkers(target, force) {
         announcingRead = false;
     }).catch(function() {
         seedEmptyMarkersIfAbsent(repo);
+        markerReadStates.set(repo, 'failed');
+        announcingRead = true;
+        emitTodoRunStatusChange();
+        announcingRead = false;
     }).then(function() {
         shippedMarkersInFlight.delete(repo);
     });

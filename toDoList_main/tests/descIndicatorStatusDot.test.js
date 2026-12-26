@@ -485,7 +485,7 @@ describe('wiring — dot is driven by the shared TODO.md, synced entry id, and e
 
     it('refreshShippedMarkers reads TODO.md through the Worker and dispatches the event', () => {
         expect(inject).toMatch(
-            /export\s+function\s+refreshShippedMarkers\s*\([\s\S]{0,600}readTodoMdFromWorker\(target\)[\s\S]{0,400}emitTodoRunStatusChange\(\)/
+            /export\s+function\s+refreshShippedMarkers\s*\([\s\S]{0,600}readTodoMdFromWorker\(target,[\s\S]{0,400}emitTodoRunStatusChange\(\)/
         );
     });
 

@@ -156,6 +156,9 @@ import {
     refreshShippedMarkers,
     refreshShippedMarkersForProject,
     hasMarkersForRepo,
+    markerReadState,
+    findTargetById,
+    targetsLoaded,
     isInjectConfigured,
     showInjectSettingsModal,
     showInjectToast,
@@ -1254,6 +1257,17 @@ function component() {
             buildFinishedRow: buildRunRow,
             onRunsChange,
             refreshShippedMarkers: refreshShippedMarkersForProject,
+            readyState: function() {
+                const targetId = listLogic.getProjectTargetId(activeProjectNameForViewer());
+                if (!targetId || !isInjectConfigured()) return 'known';
+                if (!targetsLoaded()) return 'loading';
+                const target = findTargetById(targetId);
+                if (!target) return 'known';
+                const read = markerReadState(target.repo);
+                if (read === 'failed') return 'failed';
+                return read === 'read' ? 'known' : 'loading';
+            },
+            retryMarkers: function(project) { return refreshShippedMarkersForProject(project, true); },
             openAssistant: openClaudeSheet,
             isAssistantUnavailable: isClaudeUnavailable,
             showAssistantUnavailable: showClaudeUnavailableTooltip,
