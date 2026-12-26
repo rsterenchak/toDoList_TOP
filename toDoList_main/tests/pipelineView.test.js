@@ -86,7 +86,8 @@ beforeEach(() => {
         onReadyCount: (fn) => { countListener = fn; },
         openRunDeck: vi.fn(),
         runEntry: vi.fn(),
-        isRunLocked: (name) => !!readActiveRun(name) || !!readActiveRedeploy(name),
+        isRunLocked: (name) => !!readActiveRedeploy(name),
+        isRunGoing: (name) => !!readActiveRun(name) || !!readActiveRedeploy(name),
         hasLinkedRepo: () => linked,
         openInjectSettings: vi.fn(),
         getInFlightRuns: () => runs,
@@ -470,12 +471,12 @@ describe('starting a run from Ready', () => {
         writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
         hooks().onStarted();
         expect(words()).toEqual(['Run', 'Run']);
-        expect(disabled()).toEqual([true, true]);
+        expect(disabled()).toEqual([false, false]);
         expect(lockLine().hidden).toBe(false);
         ready = ready.slice(1);
         countListener(1);
         expect(titles()).toEqual(['Second thing']);
-        expect(disabled()).toEqual([true]);
+        expect(disabled()).toEqual([false]);
     });
 
     it('goes back to Run when the dispatch is refused, also at once', () => {
@@ -488,18 +489,20 @@ describe('starting a run from Ready', () => {
         expect(disabled()).toEqual([false, false]);
     });
 
-    it('is locked while the project has a run or a redeploy in flight, and says why', () => {
+    it('stays enabled while the project has a run in flight, is locked during a redeploy, and says so', () => {
         expect(lockLine().hidden).toBe(true);
         const text = textButtons()[0];
         text.focus();
         [
-            [() => writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() }), () => clearActiveRun('Alpha')],
-            [() => writeActiveRedeploy('Alpha', { startedAt: Date.now() }), () => clearActiveRedeploy('Alpha')],
-        ].forEach(([lock, unlock]) => {
+            [() => writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() }), () => clearActiveRun('Alpha'),
+                false, 'A run is going. The next one you start waits its turn.'],
+            [() => writeActiveRedeploy('Alpha', { startedAt: Date.now() }), () => clearActiveRedeploy('Alpha'),
+                true, 'A redeploy is in progress. Run unlocks when it lands.'],
+        ].forEach(([lock, unlock, blocked, line]) => {
             lock();
-            expect(disabled()).toEqual([true, true]);
+            expect(disabled()).toEqual([blocked, blocked]);
             expect(lockLine().hidden).toBe(false);
-            expect(lockLine().textContent).toBe('One run per project at a time. Run unlocks when this one lands.');
+            expect(lockLine().textContent).toBe(line);
             expect($('#pipelineReadyTitle').parentElement.nextElementSibling).toBe(lockLine());
             expect(text.disabled).toBe(false);
             unlock();
@@ -509,7 +512,20 @@ describe('starting a run from Ready', () => {
         });
     });
 
-    it('locks and unlocks on a queue change alone, for a run from another device', () => {
+    it('says the next run waits on a queue change alone, for a run from another device', () => {
+        let going = true;
+        deps.isRunGoing = () => going;
+        queueListener();
+        expect(disabled()).toEqual([false, false]);
+        expect(lockLine().hidden).toBe(false);
+        runButtons()[1].click();
+        expect(deps.runEntry).toHaveBeenCalledTimes(1);
+        going = false;
+        queueListener();
+        expect(lockLine().hidden).toBe(true);
+    });
+
+    it('locks and unlocks on a queue change alone', () => {
         let locked = true;
         deps.isRunLocked = () => locked;
         queueListener();
@@ -601,11 +617,11 @@ describe('stuck entries in Ready', () => {
         expect($('.pipelineRunDeckBtn').disabled).toBe(true);
         expect($('.pipelineSectionBody .pipelineEmpty')).toBeNull();
         expect(lockLine().hidden).toBe(true);
-        writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
+        writeActiveRedeploy('Alpha', { startedAt: Date.now() });
         expect(disabled()).toEqual([true]);
         expect(lockLine().hidden).toBe(false);
 
-        clearActiveRun('Alpha');
+        clearActiveRedeploy('Alpha');
         stuck = [];
         queueListener();
         expect($('.pipelineSectionBody .pipelineEmpty').textContent).toBe('Nothing waiting. Injected entries show up here.');
@@ -652,7 +668,7 @@ describe('stuck entries in Ready', () => {
         writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
         hooks().onStarted();
         expect(words()).toEqual(['Retry', 'Run', 'Run']);
-        expect(disabled()).toEqual([true, true, true]);
+        expect(disabled()).toEqual([false, false, false]);
         stuck = [];
         queueListener();
         expect(titles()).toEqual(['First thing', 'Second thing']);
@@ -699,7 +715,7 @@ describe('held entries in Ready', () => {
     const row = () => $('.pipelineRow--held');
     const link = () => row().querySelector('a');
     const buttons = () => Array.from(view.el.querySelectorAll('.pipelineRow > button.pipelineBtn'));
-    const lock = () => writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
+    const lock = () => writeActiveRedeploy('Alpha', { startedAt: Date.now() });
 
     beforeEach(() => {
         stuck = [entry('Broken thing', 'HIGH', 'bug')];
@@ -757,7 +773,7 @@ describe('held entries in Ready', () => {
         expect($('.pipelineRunDeckBtn').disabled).toBe(true);
         expect($('.pipelineLocked').hidden).toBe(true);
         expect($('.pipelineSectionBody .pipelineEmpty')).toBeNull();
-        clearActiveRun('Alpha');
+        clearActiveRedeploy('Alpha');
     });
 
     it('keep their link while Run and Retry are locked, which still find their own rows', () => {
@@ -766,7 +782,7 @@ describe('held entries in Ready', () => {
         expect(buttons().map((b) => b.disabled)).toEqual([true, true, true]);
         expect($('.pipelineLocked').hidden).toBe(false);
         expect(link()).toBe(before);
-        clearActiveRun('Alpha');
+        clearActiveRedeploy('Alpha');
         buttons()[1].click();
         expect(deps.runEntry.mock.lastCall[0]).toBe(ready[0]);
         expect(buttons().map((b) => b.textContent)).toEqual(['Retry', 'Starting…', 'Run']);

@@ -34,7 +34,8 @@ vi.mock('../src/listLogic.js', () => ({
 import { openRunDeck, parseDeckCard, runEntryAfterCountdown, isCountdownPending } from '../src/runDeck.js';
 import { writeActiveRun, clearActiveRun, writeActiveRedeploy, clearActiveRedeploy } from '../src/runState.js';
 
-const LOCKED = 'One run per project at a time. Run unlocks when this one lands.';
+const LOCKED = 'A redeploy is in progress. Run unlocks when it lands.';
+const ABOUT_TO_START = 'Another run is about to start. Try again once it has.';
 
 function items(...names) {
     return names.map((n) => ({ id: 'id-' + n, entryId: 'e-' + n, tit: n, desc: 'Body of ' + n }));
@@ -269,30 +270,25 @@ describe('running an entry', () => {
         press('ArrowRight');
         press('ArrowRight');
         expect(topTitle()).toBe('b');
-        expect(hint()).toBe(LOCKED);
+        expect(hint()).toBe(ABOUT_TO_START);
         await vi.advanceTimersByTimeAsync(5000);
         expect(h.dispatch).toHaveBeenCalledTimes(1);
     });
 
-    it('is locked while the project has an active run, and repaints when it lands', () => {
+    it('starts another run while the project has one going, and repaints when it lands', async () => {
         startFakeRun();
         openRunDeck(items('a', 'b'));
         expect($('.runDeckStatusText').textContent).toBe('A run is in progress');
         expect($('.runDeckSpinner').hidden).toBe(false);
-        expect($('.runDeckAction--run').disabled).toBe(true);
-        const card = swipe(150);
-        expect(card.style.transform).toBe('');
-        press('ArrowRight');
-        expect(topTitle()).toBe('a');
-        expect(hint()).toBe(LOCKED);
-        expect($('#undoToast')).toBe(null);
-        press('ArrowLeft');
+        expect($('.runDeckAction--run').disabled).toBe(false);
+        expect(hint()).not.toBe(LOCKED);
+        $('.runDeckAction--run').click();
         expect(topTitle()).toBe('b');
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(h.dispatch.mock.calls.map((c) => c[0].entryId)).toEqual(['e-a']);
 
         clearActiveRun('P');
-        expect($('.runDeckAction--run').disabled).toBe(false);
         expect($('.runDeckSpinner').hidden).toBe(true);
-        expect(hint()).not.toBe(LOCKED);
     });
 
     it('is locked during a redeploy, and ignores another project\'s run', () => {
@@ -301,14 +297,17 @@ describe('running an entry', () => {
         openRunDeck(items('a'));
         expect($('.runDeckAction--run').disabled).toBe(true);
         expect($('.runDeckStatusText').textContent).toBe('A redeploy is in progress');
+        const card = swipe(150);
+        expect(card.style.transform).toBe('');
         press('ArrowRight');
         expect(topTitle()).toBe('a');
         expect(hint()).toBe(LOCKED);
+        expect($('#undoToast')).toBe(null);
         clearActiveRedeploy('P');
         expect(hint()).not.toBe(LOCKED);
     });
 
-    it('is locked by a run from another device, and unlocks when it lands', () => {
+    it('stays enabled for a run from another device, and says it is going until it lands', () => {
         const queueChanged = (runs) => {
             h.inFlight = runs;
             h.queueListeners.forEach((fn) => fn());
@@ -319,15 +318,12 @@ describe('running an entry', () => {
         expect($('.runDeckAction--run').disabled).toBe(false);
 
         queueChanged([elsewhere]);
-        expect($('.runDeckAction--run').disabled).toBe(true);
+        expect($('.runDeckAction--run').disabled).toBe(false);
         expect($('.runDeckStatusText').textContent).toBe('A run is in progress');
-        expect(hint()).toBe(LOCKED);
-        press('ArrowRight');
-        expect($('#undoToast')).toBe(null);
+        expect(hint()).not.toBe(LOCKED);
 
         queueChanged([]);
-        expect($('.runDeckAction--run').disabled).toBe(false);
-        expect(hint()).not.toBe(LOCKED);
+        expect($('.runDeckStatusText').textContent).toBe('No run in progress');
 
         press('Escape');
         expect(h.queueListeners.size).toBe(0);
@@ -422,22 +418,29 @@ describe('running an entry without the deck', () => {
         expect(calls()).toEqual([0, 0, 1]);
     });
 
-    it('starts nothing during another countdown, a run or a redeploy', async () => {
+    it('starts nothing during another countdown or a redeploy', async () => {
         const first = { onUndo: vi.fn(), onStarted: vi.fn(), onFailed: vi.fn() };
         runEntryAfterCountdown(items('a')[0], first);
         runEntryAfterCountdown(items('b')[0], hooks);
-        expect(h.toast).toHaveBeenLastCalledWith(LOCKED);
+        expect(h.toast).toHaveBeenLastCalledWith(ABOUT_TO_START);
         expect($('.undoToastLabel').textContent).toBe('Run starts in 5s: a');
         $('.undoToastButton').click();
-        startFakeRun();
-        runEntryAfterCountdown(items('b')[0], hooks);
-        clearActiveRun('P');
         writeActiveRedeploy('P', { startedAt: Date.now() });
         runEntryAfterCountdown(items('b')[0], hooks);
-        expect(calls()).toEqual([0, 0, 3]);
+        expect(h.toast).toHaveBeenLastCalledWith(LOCKED);
+        expect(calls()).toEqual([0, 0, 2]);
         expect(isCountdownPending()).toBe(false);
         await vi.advanceTimersByTimeAsync(10000);
         expect(h.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('counts down and dispatches while the project has a run going', async () => {
+        startFakeRun();
+        runEntryAfterCountdown(items('b')[0], hooks);
+        expect(h.toast).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(calls()).toEqual([0, 1, 0]);
     });
 
     it('locks the deck, which leaves the toast and its UNDO alone', async () => {
@@ -447,15 +450,15 @@ describe('running an entry without the deck', () => {
         await vi.advanceTimersByTimeAsync(0);
         $('.runDeckAction--run').click();
         expect(topTitle()).toBe('b');
-        expect(hint()).toBe(LOCKED);
+        expect(hint()).toBe(ABOUT_TO_START);
         press('Escape');
         expect($('.undoToastLabel').textContent).toBe('Run starts in 5s: a');
 
         openRunDeck(items('b', 'c'));
         press('ArrowRight');
-        expect(hint()).toBe(LOCKED);
+        expect(hint()).toBe(ABOUT_TO_START);
         $('.undoToastButton').click();
-        expect(hint()).not.toBe(LOCKED);
+        expect(hint()).not.toBe(ABOUT_TO_START);
         expect(calls()).toEqual([1, 0, 0]);
         press('ArrowRight');
         expect(topTitle()).toBe('c');

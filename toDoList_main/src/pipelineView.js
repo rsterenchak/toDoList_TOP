@@ -7,8 +7,9 @@
 // five-second countdown, and a tap on its text opens the deck on it. Entries whose
 // last run failed or merged nothing come first, with the reason and a Retry button
 // that starts the run the same way. Entries whose run left its pull request open come
-// next, each with a link to it. While the project has a run or a redeploy in
-// flight every Run and Retry button is disabled, and one line under the heading says why.
+// next, each with a link to it. A run started while another is going waits its turn on
+// GitHub, and one line under the heading says so. Only a redeploy disables every Run and
+// Retry button, and the same line then says why.
 // A thin bar above that line shows how the entries split between stuck, held and ready.
 // Which entries wait is known only once the project's TODO.md has been read, so until
 // then an empty Ready says it is checking. A failed read is tried again three times
@@ -33,6 +34,7 @@ const REPAINT_MS = 30 * 1000;
 const NOTHING_RUNNING_TEXT = 'Nothing running';
 const UNLINKED_TEXT = 'This project has no repo linked.';
 const NO_RUNS_TEXT = 'No runs yet. Entries you run show up here.';
+const WAITS_TEXT = 'A run is going. The next one you start waits its turn.';
 const CHECKING_TEXT = 'Checking TODO.md…';
 const READ_FAILED_TEXT = 'Couldn\'t read TODO.md.';
 // How long after each failed read of TODO.md the view asks for the next one.
@@ -87,7 +89,8 @@ function rowKey(record) {
 //   openRunDeck(item)    — open the run deck, with `item` on top when one is given
 //   runEntry(item, hooks) — start its run behind the countdown toast; ends in one of
 //                          hooks.onUndo, onStarted and onFailed
-//   isRunLocked(project) — true while it has a run, from any device, or a redeploy in flight
+//   isRunLocked(project) — true while none of its entries can be started, during a redeploy
+//   isRunGoing(project)  — true while it has a run, from any device, or a redeploy in flight
 //   hasLinkedRepo()      — true when the selected project has a routed inject target
 //   openInjectSettings()
 //   getInFlightRuns()    — agentQueueStore's plain in-flight run objects
@@ -129,10 +132,11 @@ export function createPipelineView(deps) {
     let runTimes = [];
     let paintedRuns = null;
     let ticker = null;
-    // Whether the selected project has a run or a redeploy in flight, as Ready last
-    // painted it. The ticker runs for it too: a flag left behind by a closed tab
-    // expires on its own, and only a read notices.
+    // Whether the selected project has a redeploy in flight, and whether it has a run
+    // or a redeploy, as Ready last painted them. The ticker runs for them too: a flag
+    // left behind by a closed tab expires on its own, and only a read notices.
     let locked = false;
+    let runGoing = false;
     // The projects those rows belong to, which the Repos chips mark.
     let runningProjects = [];
     // Runs that have had a queue row. This device's own record of a run can outlive
@@ -201,7 +205,7 @@ export function createPipelineView(deps) {
     }
 
     function syncTicker() {
-        const wanted = (runTimes.length > 0 || locked) && deps.isActive() && document.visibilityState === 'visible';
+        const wanted = (runTimes.length > 0 || locked || runGoing) && deps.isActive() && document.visibilityState === 'visible';
         if (wanted && !ticker) {
             ticker = setInterval(renderRuns, REPAINT_MS);
         } else if (!wanted && ticker) {
@@ -247,7 +251,7 @@ export function createPipelineView(deps) {
     const meter = el('div', 'pipelineReadyMeter');
     meter.setAttribute('aria-hidden', 'true'); // the heading says it
     readyHead.append(readyTitle, deckBtn, meter);
-    const lockLine = el('p', 'pipelineLocked', HINT_LOCKED);
+    const lockLine = el('p', 'pipelineLocked');
     const readyBody = el('div', 'pipelineSectionBody');
     ready.append(readyHead, lockLine, readyBody);
 
@@ -425,7 +429,8 @@ export function createPipelineView(deps) {
 
     // In place, so a row's text button keeps focus while a run starts or lands.
     function paintRunButtons(cards) {
-        lockLine.hidden = !locked || !runButtons.some(Boolean);
+        lockLine.hidden = !(locked || runGoing) || !runButtons.some(Boolean);
+        lockLine.textContent = locked ? HINT_LOCKED : WAITS_TEXT;
         runButtons.forEach(function(btn, i) {
             if (!btn) return; // a held row's link starts nothing
             const starting = startingId !== null && items[i].entryId === startingId;
@@ -453,6 +458,7 @@ export function createPipelineView(deps) {
     function renderReady() {
         const project = deps.getSelectedProjectName();
         locked = deps.isRunLocked(project);
+        runGoing = deps.isRunGoing(project);
         syncTicker();
         const state = readState();
         syncRetries(project, state);

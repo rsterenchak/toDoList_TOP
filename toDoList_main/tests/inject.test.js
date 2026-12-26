@@ -989,6 +989,51 @@ describe('dispatchRun — one run per repo', () => {
         expect(bodies('dispatch')).toEqual([]);
     });
 
+    describe('a run that may wait', () => {
+        const isRunActive = () => Promise.resolve({ ok: true, json: async () => ({ active: true, count: 1 }) });
+        const wait = (entryId, target) => start(target, { entryId, mayWait: true });
+
+        it('is sent while a run is active, without asking', async () => {
+            probe = isRunActive;
+            expect(await wait('e1')).toEqual({ ok: true, dispatched: true });
+            expect(await wait('e2')).toEqual({ ok: true, dispatched: true });
+            expect(bodies('active_runs')).toEqual([]);
+            expect(bodies('dispatch').map((b) => b.entry_id)).toEqual(['e1', 'e2']);
+            // One that may not wait is refused as before.
+            expect(await start()).toEqual(ACTIVE);
+        });
+
+        it('goes out after the one before it has been answered', async () => {
+            const replies = [];
+            dispatchReply = () => new Promise((resolve) => {
+                replies.push(() => resolve({ ok: true, json: async () => ({ dispatched: true }) }));
+            });
+            const sent = () => bodies('dispatch').map((b) => b.entry_id);
+            const all = [wait('e1'), wait('e2'), wait('e3'), wait('x1', OTHER)];
+            await vi.waitFor(() => expect(sent()).toEqual(['e1', 'x1']));
+            replies[0]();
+            await vi.waitFor(() => expect(sent()).toEqual(['e1', 'x1', 'e2']));
+            expect(await start()).toEqual(ACTIVE);
+            replies[2]();
+            await vi.waitFor(() => expect(sent()).toEqual(['e1', 'x1', 'e2', 'e3']));
+            replies[1]();
+            replies[3]();
+            expect((await Promise.all(all)).map((r) => r.ok)).toEqual([true, true, true, true]);
+        });
+
+        it('waits for a caller that holds the slot, and goes out when that one fails', async () => {
+            let fail;
+            const held = withRunSlot(TARGET, () => new Promise((_, reject) => { fail = reject; }));
+            await vi.waitFor(() => expect(fail).toBeTypeOf('function'));
+            const waiting = wait('e2');
+            await Promise.resolve();
+            expect(bodies('dispatch')).toEqual([]);
+            fail(new Error('boom'));
+            await expect(held).rejects.toThrow('boom');
+            expect((await waiting).ok).toBe(true);
+        });
+    });
+
     it('frees the slot when the work throws', async () => {
         await expect(withRunSlot(TARGET, () => { throw new Error('boom'); })).rejects.toThrow('boom');
         expect((await start()).ok).toBe(true);

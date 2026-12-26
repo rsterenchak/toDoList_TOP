@@ -38,9 +38,11 @@ import {
     isReconcilePollerActive,
     loadAllQueueRows,
     getInFlightRuns,
+    noteRunDispatched,
     onQueueChange,
     stopDispatchReconciler,
 } from '../src/agentQueueStore.js';
+import { isRunWaiting } from '../src/inject.js';
 
 // The injected Worker-call bundle. Each test scripts the relevant spy; defaults
 // keep a run un-shipped and un-resolved so a test only sets what it exercises.
@@ -63,6 +65,7 @@ beforeEach(() => {
     setStateSpy = vi.spyOn(listLogic, 'setAgentRunState').mockResolvedValue({ ok: true });
     deps = {
         pollRunStatus: vi.fn(() => Promise.resolve({ ok: true, found: false })),
+        isRunWaiting,
         fetchRunResult: vi.fn(() => Promise.resolve({ ok: true, result: '' })),
         resolveEntryByMarker: vi.fn(() => Promise.resolve({ ok: true, found: false })),
         findTargetById: vi.fn(() => null),
@@ -143,6 +146,25 @@ describe('reconcileDispatchRow — completed run outcomes', () => {
         // A neutral conclusion is not a positive failure — the row stays in flight.
         expect(findCall('r1', 'failed')).toBeFalsy();
         expect(findCall('r1', 'no_change')).toBeFalsy();
+    });
+});
+
+describe('reconcileDispatchRow — a run GitHub has not started', () => {
+    const poll = (status, state) => {
+        deps.pollRunStatus.mockResolvedValue({ ok: true, found: true, status, runId: 7 });
+        return reconcileDispatchRow({ id: 'r1', state, entry_id: 'e1', correlation_id: 'c1' });
+    };
+
+    it.each(['queued', 'pending', 'waiting'])('keeps a row dispatched on "%s"', async (status) => {
+        await poll(status, 'dispatched');
+        expect(setStateSpy).not.toHaveBeenCalled();
+        await poll(status, 'running');
+        expect(setStateSpy.mock.calls).toEqual([['r1', { state: 'dispatched' }]]);
+    });
+
+    it('makes it running on "in_progress"', async () => {
+        await poll('in_progress', 'dispatched');
+        expect(setStateSpy.mock.calls).toEqual([['r1', { state: 'running' }]]);
     });
 });
 
@@ -513,6 +535,15 @@ describe('reconcileDispatchRow — the run\'s real start', () => {
         await flush();
         expect(deps.fetchActiveRuns).toHaveBeenCalledTimes(1);
         expect(notified).toHaveBeenCalledTimes(1);
+    });
+
+    it('uses the time this page dispatched the run until GitHub\'s own is known', async () => {
+        noteRunDispatched('c1', 1000);
+        evaluateReconciler([]);
+        expect(startedAt()).toBe(1000);
+        await reconcileDispatchRow(row);
+        await flush();
+        expect(startedAt()).toBe(Date.parse(STARTED));
     });
 
     it('asks again for the row\'s next run', async () => {

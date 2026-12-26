@@ -264,7 +264,7 @@ describe('redeploy → run controls greyed while a redeploy owns the project', (
         const block = main.slice(start, start + 700);
         expect(block).toMatch(/redeployBlocked\s*=\s*!!readActiveRedeploy\(\s*projectName\s*\)/);
         // Disabled while a run is tracked OR a redeploy owns the project.
-        expect(block).toMatch(/\.disabled\s*=\s*runActive\s*\|\|\s*redeployBlocked/);
+        expect(block).toMatch(/\.disabled\s*=\s*redeployBlocked/);
         expect(block).toMatch(/todoMdViewerRunEntryBtn--redeployblocked['"]\s*,\s*redeployBlocked/);
     });
 

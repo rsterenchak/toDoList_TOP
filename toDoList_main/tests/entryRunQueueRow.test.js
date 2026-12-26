@@ -65,6 +65,8 @@ vi.mock('../src/inject.js', async (importOriginal) => ({
     readTodoMdFromWorker: (...a) => worker.readTodoMdFromWorker(...a),
     showInjectToast: (...a) => worker.showInjectToast(...a),
     refreshShippedMarkers: () => Promise.resolve(),
+    fetchActiveRuns: () => Promise.resolve({ ok: true, active: false }),
+    findTargetById: () => TARGET,
 }));
 
 // The real reconciler, unless a test makes its kick fail.
@@ -81,10 +83,11 @@ vi.mock('../src/agentQueueStore.js', async (importOriginal) => {
 });
 
 const { listLogic } = await import('../src/listLogic.js');
-const { dispatchEntryRun } = await import('../src/todoMdViewer.js');
+const { dispatchEntryRun, resetEntryDispatchesForTests } = await import('../src/todoMdViewer.js');
 const { getDisplayRunRecords, mountClaudeSheet } = await import('../src/claudeSheet.js');
 const { buildDispatchBlock } = await import('../src/toDoRow.js');
 const store = await import('../src/agentQueueStore.js');
+const { selectShownRuns, describeRun } = await import('../src/runBanner.js');
 const { readActiveRun, clearActiveRun, writeActiveRun, writeActiveRedeploy, clearActiveRedeploy } =
     await import('../src/runState.js');
 
@@ -120,6 +123,7 @@ async function loadRows() {
 beforeEach(async () => {
     vi.useFakeTimers();
     localStorage.clear();
+    resetEntryDispatchesForTests();
     document.body.innerHTML = '';
     db.rows = [];
     db.inserts = [];
@@ -274,9 +278,6 @@ describe('dispatchEntryRun — the queue row', () => {
         expect((await run()).ok).toBe(false);
         clearActiveRedeploy(PROJECT);
 
-        writeActiveRun(PROJECT, { correlationId: 'other', project: PROJECT, dispatchedAt: Date.now() });
-        expect((await run()).ok).toBe(false);
-
         await settle();
         expect(worker.dispatchRun).toHaveBeenCalledTimes(1);
         expect(db.inserts).toEqual([]);
@@ -316,7 +317,159 @@ describe('dispatchEntryRun — the Runs tab and the run guard', () => {
         expect(getDisplayRunRecords()).toHaveLength(1);
         // Settled, the local copy goes like any other record a queue row covers.
         expect(JSON.parse(localStorage.getItem('todoapp_claudeRuns'))).toEqual([]);
+        // Past the 30 seconds in which the same entry is not sent twice.
+        await vi.advanceTimersByTimeAsync(30000);
         expect((await run()).ok).toBe(true);
+    });
+});
+
+describe('dispatchEntryRun — behind another run', () => {
+    const SECOND = 'entry-def';
+    const REPEAT = ['This entry is already running or waiting'];
+    // The Running strip's lines, as the Pipeline view reads them.
+    const strip = () => selectShownRuns(store.getInFlightRuns(), readActiveRun, Date.now())
+        .map((entry) => [entry.run.correlationId, describeRun(entry, '', Date.now())])
+        .map(([id, line]) => [id, line.running ? 'Running' : 'Queued', line.time]);
+
+    beforeEach(() => {
+        listLogic.addEntryTodo(PROJECT, 'Second', '- [ ] Second\n  <!-- id: ' + SECOND + ' -->', SECOND);
+    });
+
+    it('sends it as a run that may wait, and leaves the first run\'s record in place', async () => {
+        const first = await run();
+        const second = await run({ entryId: SECOND, title: 'Second' });
+        await settle();
+        expect(second).toEqual({ ok: true, correlationId: expect.any(String), waiting: true });
+        expect(worker.dispatchRun.mock.calls.map((c) => [c[0].entryId, c[0].mayWait]))
+            .toEqual([[ENTRY, true], [SECOND, true]]);
+        expect(readActiveRun(PROJECT).correlationId).toBe(first.correlationId);
+        expect(getDisplayRunRecords().map((r) => r.correlationId).sort())
+            .toEqual([first.correlationId, second.correlationId].sort());
+    });
+
+    it('lists it as queued from the moment it was sent, also on a row days old', async () => {
+        db.rows = [{
+            id: 'old', project_id: listLogic.getProjectId(PROJECT), entry_id: SECOND, state: 'failed',
+            todo_id: listLogic.getEntryReviewInfo(SECOND).todoId, created_at: '2020-01-01T00:00:00Z',
+        }];
+        await loadRows();
+        const first = await run();
+        await vi.advanceTimersByTimeAsync(1000);
+        const second = await run({ entryId: SECOND });
+        await settle();
+        await vi.advanceTimersByTimeAsync(3 * 60 * 1000);
+        expect(strip()).toEqual([
+            [first.correlationId, 'Queued', 'queued 3m'],
+            [second.correlationId, 'Queued', 'queued 3m'],
+        ]);
+    });
+
+    it('sends nothing for the same entry twice within 30 seconds, also while the first is unanswered', async () => {
+        db.failWrites = true; // no queue row to go by
+        let answer;
+        worker.dispatchRun.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+        const first = run();
+        await vi.advanceTimersByTimeAsync(60000);
+        expect((await run()).ok).toBe(false);
+        expect(worker.showInjectToast.mock.lastCall).toEqual(REPEAT);
+        answer({ ok: true });
+        expect((await first).ok).toBe(true);
+        await vi.advanceTimersByTimeAsync(29000);
+        expect((await run()).ok).toBe(false);
+        expect(worker.dispatchRun).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['dispatched', 'running'])('sends nothing for an entry whose row is %s', async (state) => {
+        db.rows = [{ id: 'q', project_id: listLogic.getProjectId(PROJECT), todo_id: todoId, entry_id: ENTRY, state }];
+        await loadRows();
+        expect((await run()).ok).toBe(false);
+        expect(worker.dispatchRun).not.toHaveBeenCalled();
+        expect(worker.showInjectToast.mock.calls).toEqual([REPEAT]);
+    });
+
+    it('can be sent again at once after a dispatch that failed', async () => {
+        worker.dispatchRun.mockResolvedValueOnce({ ok: false, reason: 'nope' });
+        expect((await run()).ok).toBe(false);
+        expect((await run()).ok).toBe(true);
+    });
+
+    it.each(['first', 'second'])('ends only the run that landed when the %s one does', async (which) => {
+        const ids = { first: (await run()).correlationId };
+        ids.second = (await run({ entryId: SECOND })).correlationId;
+        await settle();
+        worker.pollRunStatus.mockImplementation(({ correlationId }) => Promise.resolve(correlationId === ids[which]
+            ? { ok: true, found: true, status: 'completed', conclusion: 'failure', runId: 7 }
+            : { ok: true, found: true, status: 'pending', runId: 8 }));
+        db.rows.find((r) => r.correlation_id === ids[which]).state = 'failed';
+        await vi.advanceTimersByTimeAsync(15000);
+        await loadRows();
+
+        const other = which === 'first' ? 'second' : 'first';
+        const active = readActiveRun(PROJECT);
+        expect(active && active.correlationId).toBe(which === 'first' ? null : ids.first);
+        expect(strip().map((line) => line.slice(0, 2))).toEqual([[ids[other], 'Queued']]);
+        const status = Object.fromEntries(getDisplayRunRecords().map((r) => [r.correlationId, r.status]));
+        expect(status).toEqual({ [ids[which]]: 'FAILED', [ids[other]]: 'QUEUED' });
+    });
+});
+
+describe('the viewer card with two entries', () => {
+    const SECOND = 'entry-def';
+    const button = (id) => document.querySelectorAll('.todoMdViewerRunEntryBtn')[id === ENTRY ? 0 : 1];
+    const pill = () => document.querySelector('.todoMdViewerRunPillLabel');
+
+    beforeEach(async () => {
+        worker.readTodoMdFromWorker.mockResolvedValue({
+            ok: true, content: [ENTRY, SECOND].map((id) => '- [ ] Do ' + id + '\n  <!-- id: ' + id + ' -->\n').join('\n'),
+        });
+        vi.spyOn(listLogic, 'getProjectTargetId').mockReturnValue('t1');
+        document.body.innerHTML = '<div class="selectedProject"><input id="projInput"></div><div id="mainList"></div>';
+        document.getElementById('projInput').value = PROJECT;
+        document.dispatchEvent(new CustomEvent('mainListRendered'));
+        await settle();
+    });
+
+    it('keeps the pill on the first run, and lets the second wait with its button enabled', async () => {
+        button(ENTRY).click();
+        await settle();
+        const first = readActiveRun(PROJECT).correlationId;
+        expect(button(SECOND).disabled).toBe(false);
+        button(SECOND).click();
+        await settle();
+        expect(worker.dispatchRun.mock.calls.map((c) => c[0].entryId)).toEqual([ENTRY, SECOND]);
+        expect(readActiveRun(PROJECT).correlationId).toBe(first);
+
+        const second = worker.dispatchRun.mock.calls[1][0].correlationId;
+        const answer = { [first]: 'in_progress', [second]: 'pending' };
+        worker.pollRunStatus.mockImplementation(({ correlationId }) => Promise.resolve(
+            { ok: true, found: true, status: answer[correlationId], conclusion: 'failure' }));
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(pill().textContent).toBe('Running…');
+
+        answer[first] = 'completed';
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(readActiveRun(PROJECT)).toBeNull();
+        const status = getDisplayRunRecords().find((r) => r.correlationId === second).status;
+        expect(status).toBe('QUEUED');
+    });
+
+    it('says nothing about a run that took the pill over while a poll was out', async () => {
+        button(ENTRY).click();
+        await settle();
+        const first = readActiveRun(PROJECT).correlationId;
+        let answer;
+        worker.pollRunStatus.mockImplementation(({ correlationId }) => (correlationId === first
+            ? new Promise((resolve) => { answer = resolve; })
+            : Promise.resolve({ ok: true, found: true, status: 'pending' })));
+        await vi.advanceTimersByTimeAsync(5000);
+        clearActiveRun(PROJECT);
+        button(SECOND).click();
+        await settle();
+        expect(pill().textContent).toBe('Queued');
+        answer({ ok: true, found: true, status: 'completed', conclusion: 'success' });
+        await settle();
+        expect(pill().textContent).toBe('Queued');
+        expect(readActiveRun(PROJECT)).not.toBeNull();
     });
 });
 

@@ -1037,6 +1037,7 @@ setPublishedRelay(postToWorker);
 // these through a registered bundle instead.
 setDispatchReconcilerDeps({
     pollRunStatus: pollRunStatus,
+    isRunWaiting: isRunWaiting,
     fetchActiveRuns: fetchActiveRuns,
     fetchRunResult: fetchRunResult,
     resolveEntryByMarker: resolveEntryByMarker,
@@ -1092,6 +1093,8 @@ const RUN_ACTIVE_REASON = 'A run is already in progress for this repo';
 const RUN_UNKNOWN_REASON = 'Could not check for a run in progress. Try again.';
 const heldRunSlots = new Set();
 const lastDispatchedAt = new Map();
+// Per repo, the entry runs waiting for its slot, first come first served.
+const slotWaiters = new Map();
 
 function runSlotKey(target) {
     return (target && target.repo) || '';
@@ -1122,13 +1125,40 @@ export async function withRunSlot(target, work) {
     try {
         return (await probeForActiveRun(target)) || (await work());
     } finally {
-        heldRunSlots.delete(key);
+        releaseRunSlot(key);
+    }
+}
+
+// Pass the slot straight to the next one waiting, or free it when nobody is.
+function releaseRunSlot(key) {
+    const waiters = slotWaiters.get(key);
+    if (waiters && waiters.length) waiters.shift()();
+    else heldRunSlots.delete(key);
+}
+
+// Run `work` while holding the repo's slot, waiting for the slot instead of being
+// refused, and without asking whether a run is active: GitHub queues the run.
+async function takeRunSlotInTurn(target, work) {
+    const key = runSlotKey(target);
+    if (heldRunSlots.has(key)) {
+        await new Promise(function(resolve) {
+            if (!slotWaiters.has(key)) slotWaiters.set(key, []);
+            slotWaiters.get(key).push(resolve);
+        });
+    } else {
+        heldRunSlots.add(key);
+    }
+    try {
+        return await work();
+    } finally {
+        releaseRunSlot(key);
     }
 }
 
 // Forget every held slot and recent dispatch, as a page reload does.
 export function resetRunSlotsForTests() {
     heldRunSlots.clear();
+    slotWaiters.clear();
     lastDispatchedAt.clear();
 }
 
@@ -1150,6 +1180,10 @@ export function resetRunSlotsForTests() {
 // flight (see withRunSlot). A caller that already holds the slot sets
 // `holdsRunSlot`. GitHub is asked again even then, since a run can have started
 // elsewhere while that caller was writing its entry.
+//
+// `mayWait` is for a run that names one entry already in TODO.md. It is sent
+// whatever is in flight, since the `queue: max` in claude-run.yml makes GitHub hold
+// it until its turn. Two such dispatches for one repo still go out one at a time.
 //
 // `model` is the OPTIONAL per-run override — one ship on one model, distinct
 // from the per-repo/global defaults the Models panel writes. It is sent only
@@ -1180,6 +1214,7 @@ export async function dispatchRun(options) {
         }
     }
 
+    if (opts.mayWait) return takeRunSlotInTurn(target, send);
     if (opts.holdsRunSlot) return (await probeForActiveRun(target)) || send();
     return withRunSlot(target, send);
 }
@@ -1419,6 +1454,13 @@ export async function readRunOutput(correlationId) {
 // still in flight and the watcher keeps waiting.
 function isTerminalRunOutput(row) {
     return !!row && (row.status === 'done' || row.status === 'failed');
+}
+
+
+// Whether a run's status means GitHub has not started it. One held back by its
+// concurrency group reads `pending`, not `queued`, and more words mean the same.
+export function isRunWaiting(status) {
+    return status !== 'in_progress' && status !== 'completed';
 }
 
 
