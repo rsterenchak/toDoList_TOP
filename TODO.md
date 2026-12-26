@@ -1169,7 +1169,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: 7b4ec97d-0915-429f-9217-ac7e717f67fa -->
 
-- [ ] **[LOW]** Make the selected repo and the dock's active tab stand out
+- [x] **[LOW]** Make the selected repo and the dock's active tab stand out — Completed: 2026-12-26
   - Type: feature
   - Description: Two places on the Pipeline page mark "this one" too quietly. In the Repos section the selected project's repo differs from the others only by a thin accent border, and every row carries a grey "0 ready". In the dock (`#viewSwitcher` in the footer line) the three inactive tabs are written in `var(--text-muted)`, the faintest text colour the app has, and the active one is a pale tint. Give the selected repo an accent stripe and tint, show a repo's ready count only when it has something ready, as a solid amber badge, and make the dock's active tab a solid accent pill with readable inactive tabs. Theme tokens only, so all four themes get it and none changes. The dock is one bar for all four views, so its new look shows on Stream, Understanding and Structure too.
     - Behavior (all in `style.css`):
