@@ -1275,3 +1275,10 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/tests/pureHelpers.test.js`
   - Unattended: yes
   <!-- id: 4e434f55-070e-4b32-845b-6feec7572272 -->
+
+- [ ] **[LOW]** Remove the unused sidebar width setting and correct CLAUDE.md
+  - Type: feature
+  - Description: `prefs.js` still carries a saved sidebar width that nothing in the app reads or writes: the constant `SIDEBAR_WIDTH_KEY` and the functions `readSidebarWidthPref`, `writeSidebarWidthPref` and `hasSidebarWidthPref`. `CLAUDE.md` still lists the sidebar width as saved user data and gives `todoapp_sidebarWidth` as an example key, so it describes a setting the app no longer has. First search `toDoList_main/src` and `toDoList_main/tests` for the four names. If anything outside `prefs.js` uses one, leave the code and `CLAUDE.md` as they are and say what uses it in the run's summary. Otherwise remove the constant, the three functions and their "sidebar width" comment block. In the same file, change "sidebar width" to "queue width" in the header comment, and reword the queue-rail comment that says it mirrors the sidebar-width accessors so it stands on its own. The queue width functions themselves stay exactly as they are. In `CLAUDE.md`, asked for explicitly here, change only the "All user data" paragraph: "sidebar width" becomes "queue rail width", and the example key `todoapp_sidebarWidth` becomes `todoapp_queueWidth`. In `queueRailResizeHandle.test.js`, reword only the header comment that mentions the sidebar-width accessors. Nothing a user sees changes, so add no test, and the existing tests must pass. Out of scope: `migration.js` and `migration.test.js`, where the sidebar width is only an example of a device setting that sign-out leaves alone, the sentence in `codetour.json` that says the same, and clearing the old key from browsers that still hold it.
+  - File: `toDoList_main/src/prefs.js`, `toDoList_main/tests/queueRailResizeHandle.test.js`, `CLAUDE.md`
+  - Unattended: yes
+  <!-- id: bad7b9bb-3163-4ada-9adf-c7b373cba0d1 -->
