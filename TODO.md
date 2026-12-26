@@ -1340,3 +1340,19 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/tests/runBanner.test.js`
   - Unattended: yes
   <!-- id: 52f4af8d-c33c-4d84-9d4c-e6eb3ea848c5 -->
+
+- [ ] **[MEDIUM]** Keep a repeating task's stats when it is renamed
+  - Type: bug
+  - Description: Renaming a repeating task empties its stats. `getRecurringTaskStats` in `listLogic.js` finds past completions by comparing titles, and the completed copies keep the title they were finished under, so after a rename none of them match: a daily task with 9 days done shows 0 done and a streak of 0. Remember the old title inside the task's own `recurrence` object, which is saved, synced and exported whole, so there is no new column and no new `localStorage` key. The completed copies themselves are never changed, renamed or deleted.
+  - Behavior:
+    1. Add a function to `listLogic` that takes the project, the task and the title it had before. When the task repeats, the title really changed and completed copies carry the old title, add `{ tit, until }` to an optional `recurrence.pastTitles` list, where `until` is the latest due date among those copies, for example `{ tit: 'Run', until: '1-9-2027' }`. An old title already on the list gets its date updated instead of a second line. Without such copies `recurrence` stays exactly as it is.
+    2. Call it wherever a title is renamed in `toDoRow.js`: on Enter in the row's title field and in the description window's `onTitleSave`, both before `editToDoItem` so the same update carries it, and when the title field loses focus with a changed title. Use the title from before the edit started, never the half typed ones that each keystroke saves. Escape, an emptied field and a new task's first title add nothing.
+    3. `getRecurringTaskStats` counts a completed copy when its title is the task's title, as today, or when it is on the list and the copy's due date is on or before its `until`. A task never renamed gives exactly the numbers it gives today.
+    4. `sanitizeRecurrence` keeps valid lines (a non-empty title and a readable due date), drops the others and leaves the key out when none are left, so the list survives a reload, a sync and an export and import.
+    5. Closing the due-date popover calls `setRecurrence` with settings that know nothing of the list. Keep the list whatever was changed there. Turning the repeat off drops it. `advanceRecurringTodo` keeps it too, next to `shortMonth`.
+    6. A task renamed before this fix is not repaired by itself, because nothing says which copies were its own. Giving it its old name back and then the new one again must bring the whole history back.
+  - Tests: in `listLogic.test.js`, cover a daily series renamed after 9 completions, two more completions after that, a second rename, the old name given back, a popover close with nothing changed and with a changed pattern, an advance, a reload and an import, bad lines in the list, a rename with no completions and an unchanged `recurrence`, a task that does not repeat, a new completion under the old title after `until` that must not count, and the steps in point 6. Cover the three places in `toDoRow.js` that report a rename, and Escape. The first must fail before the fix. The existing tests must pass unchanged.
+  - Out of scope: two repeating tasks with the same title in one project, which share their history as they do today, a new task that takes over an old name, a task moved to another project, and any change to how titles or stats look.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/listLogic.test.js`
+  - Unattended: yes
+  <!-- id: 32ba0e14-3397-42a5-a9d1-534359e81726 -->
