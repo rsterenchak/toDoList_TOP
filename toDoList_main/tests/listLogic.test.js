@@ -1534,6 +1534,57 @@ describe('listLogic — recurrence helpers', () => {
     });
 });
 
+// The due-date popover saves the end date as "YYYY-MM-DD", which `new Date`
+// reads as midnight UTC. Behind UTC that is still the evening before, so the
+// repeat used to stop a day early. Checked on both sides of UTC.
+describe('listLogic — repeat end date in the local time zone', () => {
+    let savedTZ;
+
+    beforeEach(() => {
+        savedTZ = process.env.TZ;
+        listLogic._reset();
+        listLogic.addProject('R');
+        listLogic.addToDo('R', 'Brush teeth');
+    });
+
+    afterEach(() => {
+        // Assigning undefined would store the text "undefined".
+        if (savedTZ === undefined) delete process.env.TZ;
+        else process.env.TZ = savedTZ;
+    });
+
+    function dailyItemDue(due) {
+        const item = listLogic.listItems('R').find(i => i.tit === 'Brush teeth');
+        item.due = due;
+        listLogic.setRecurrence('R', item, { pattern: 'daily', endDate: '2026-01-31' });
+        return item;
+    }
+
+    [
+        { zone: 'America/Los_Angeles', offset: 480 },
+        { zone: 'UTC', offset: 0 },
+        { zone: 'Europe/Berlin', offset: -60 },
+    ].forEach(({ zone, offset }) => {
+        it('moves on to the end date itself in ' + zone, () => {
+            process.env.TZ = zone;
+            // Guards the test itself: the zone really took effect.
+            expect(new Date(2026, 0, 31).getTimezoneOffset()).toBe(offset);
+
+            const item = dailyItemDue('1-30-2026');
+            expect(listLogic.advanceRecurringTodo('R', item)).toBe(true);
+            expect(item.due).toBe('1-31-2026');
+        });
+
+        it('does not move past the end date in ' + zone, () => {
+            process.env.TZ = zone;
+            expect(new Date(2026, 0, 31).getTimezoneOffset()).toBe(offset);
+
+            const item = dailyItemDue('1-31-2026');
+            expect(listLogic.advanceRecurringTodo('R', item)).toBe(false);
+            expect(item.due).toBe('1-31-2026');
+        });
+    });
+});
 
 describe('listLogic — recurrence persistence', () => {
     beforeEach(() => {

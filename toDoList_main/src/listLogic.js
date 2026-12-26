@@ -5199,6 +5199,11 @@ function parseEndDate(end) {
     if (end instanceof Date) return new Date(end.getFullYear(), end.getMonth(), end.getDate());
     const parsed = new Date(end);
     if (isNaN(parsed.getTime())) return null;
+    // A plain "YYYY-MM-DD" (what the due-date popover saves) parses as midnight
+    // UTC, whose local parts are the day before in any zone behind UTC. Read
+    // its own year, month and day as a local date instead.
+    const plain = /^(\d{4})-(\d{2})-(\d{2})$/.exec(end);
+    if (plain) return new Date(Number(plain[1]), Number(plain[2]) - 1, Number(plain[3]));
     return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
 }
 
