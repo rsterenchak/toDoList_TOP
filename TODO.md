@@ -1190,3 +1190,16 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/todayDashboardView.test.js`
   - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: f97a421a-b65c-4dff-856d-288cc0763466 -->
+
+- [ ] **[LOW]** Fix the defaults row showing as a repo named "*" on the Pipeline view
+  - Type: bug
+  - Description: The Pipeline view's Repos section lists a row that reads only "*", and the heading counts it ("Repos 8" with seven repos). It is not a repo: the inject target registry keeps a row whose `repo` is `'*'` for the per-user model defaults (see the "MODEL SETTINGS" comments in `inject.js`, which call it a sentinel that is never a real repo), and the cached targets include it. `enabledTargets` in `pipelineBar.js`, which builds the Repos list and its count for `pipelineView.js`, filters only on `enabled`. Make it also leave out any target whose `repo` is `'*'`, so the row and its place in the count go. A tap on that row today finds no project and opens Inject settings, so nothing else depends on it being listed. Inject settings and the Models panel keep reading the defaults row as they do.
+    - Acceptance criteria:
+      - With seven linked repos and the defaults row in the cache, Repos lists seven rows, none of them "*", and its heading reads "Repos 7".
+      - A target with `enabled: false` is still left out, and one with no `enabled` value still counts.
+      - Inject settings and the Models panel behave as before.
+    - Tests: in `pipelineBar.test.js` add a case with a `'*'` target in the list, for both `enabledTargets` and `countEnabledRepos`. Every existing case must still pass.
+    - Out of scope: the registry and the Worker, the other readers of the cached targets, and how the Repos rows look.
+  - File: `toDoList_main/src/pipelineBar.js`, `toDoList_main/tests/pipelineBar.test.js`
+  - Verify: 1300x900, 469x669 → /
+  <!-- id: 490b687a-9158-4533-98ad-82303737084f -->
