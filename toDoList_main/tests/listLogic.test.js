@@ -2130,6 +2130,121 @@ describe('listLogic — getRecurringTaskStats', () => {
             expect(d.getTime()).toBeLessThan(now.getTime());
         });
     });
+
+    // A series is over once its end date has passed: the walk stops there and
+    // the task's own completion, which leaves no copy, counts as its last hit.
+    describe('a repeat with an end date', () => {
+        // Complete `times` occurrences from `due` on. The one that cannot move
+        // past the end date ticks off the task itself, as the checkbox does.
+        function runSeries(due, recurrence, times) {
+            const item = listLogic.listItems('R').find(i => i.tit === 'Brush teeth' && !i.completed);
+            item.due = due;
+            listLogic.setRecurrence('R', item, recurrence);
+            for (let i = 0; i < times; i++) {
+                if (!listLogic.advanceRecurringTodo('R', item)) {
+                    listLogic.setToDoCompleted('R', item, true);
+                }
+            }
+            return item;
+        }
+
+        function statsOn(item, windowKey, year, month, day) {
+            const stats = listLogic.getRecurringTaskStats(
+                'R', item, windowKey, new Date(year, month - 1, day, 12)
+            );
+            const asMD = d => (d.getMonth() + 1) + '-' + d.getDate();
+            return {
+                expected: stats.expectedDates.map(asMD),
+                misses: stats.misses.map(asMD),
+                done: stats.completedCount,
+                hitRate: stats.hitRate,
+                streak: stats.currentStreak,
+                best: stats.bestStreak,
+            };
+        }
+
+        const lastDays = ['1-28', '1-29', '1-30', '1-31'];
+        const daily = { pattern: 'daily', endDate: '2026-01-31' };
+        const doneInFull = {
+            expected: lastDays, misses: [], done: 4, hitRate: 1, streak: 4, best: 4,
+        };
+
+        it('done in full, read on the end date', () => {
+            const item = runSeries('1-28-2026', daily, 4);
+            expect(item.completed).toBe(true);
+            expect(statsOn(item, 'all', 2026, 1, 31)).toEqual(doneInFull);
+        });
+
+        it('done in full, reads the same ten days after the end date', () => {
+            const item = runSeries('1-28-2026', daily, 4);
+            expect(statsOn(item, 'all', 2026, 2, 10)).toEqual(doneInFull);
+            expect(statsOn(item, '14d', 2026, 2, 10)).toEqual(doneInFull);
+        });
+
+        it('done in full, reads the same in a time zone behind UTC', () => {
+            const savedTZ = process.env.TZ;
+            process.env.TZ = 'America/Los_Angeles';
+            try {
+                const item = runSeries('1-28-2026', daily, 4);
+                expect(statsOn(item, 'all', 2026, 2, 10)).toEqual(doneInFull);
+            } finally {
+                if (savedTZ === undefined) delete process.env.TZ;
+                else process.env.TZ = savedTZ;
+            }
+        });
+
+        it('leaves a window empty once the series ended before it, and keeps All', () => {
+            const item = runSeries('1-28-2026', daily, 4);
+            expect(statsOn(item, '14d', 2026, 4, 30)).toMatchObject({
+                expected: [], misses: [], done: 0, hitRate: 0,
+            });
+            expect(statsOn(item, 'all', 2026, 4, 30)).toEqual(doneInFull);
+        });
+
+        it('still counts dates missed up to the end date', () => {
+            const item = runSeries('1-28-2026', daily, 2);
+            expect(item.completed).toBe(false);
+            expect(statsOn(item, 'all', 2026, 2, 10)).toEqual({
+                expected: lastDays, misses: ['1-30', '1-31'], done: 2, hitRate: 0.5, streak: 0, best: 2,
+            });
+        });
+
+        it('weekly with an end date between two dates stops at the last one before it', () => {
+            const item = runSeries('1-7-2026', { pattern: 'weekly', endDate: '2026-01-24' }, 3);
+            expect(item.completed).toBe(true);
+            const whole = {
+                expected: ['1-7', '1-14', '1-21'], misses: [], done: 3, hitRate: 1, streak: 3, best: 3,
+            };
+            // The last date is done, so nothing changes before the end date either.
+            expect(statsOn(item, 'all', 2026, 1, 22)).toEqual(whole);
+            expect(statsOn(item, 'all', 2026, 2, 10)).toEqual(whole);
+        });
+
+        it('a series of one date counts that date', () => {
+            const item = runSeries('1-31-2026', daily, 1);
+            expect(item.completed).toBe(true);
+            expect(statsOn(item, 'all', 2026, 2, 10)).toEqual({
+                expected: ['1-31'], misses: [], done: 1, hitRate: 1, streak: 1, best: 1,
+            });
+        });
+
+        [
+            { name: 'an end date still ahead', endDate: '2026-02-28' },
+            { name: 'no end date', endDate: null },
+        ].forEach(({ name, endDate }) => {
+            it(name + ' keeps counting up to today', () => {
+                const item = runSeries('1-28-2026', { pattern: 'daily', endDate }, 2);
+                expect(statsOn(item, 'all', 2026, 2, 1)).toEqual({
+                    expected: lastDays.concat('2-1'),
+                    misses: ['1-30', '1-31'],
+                    done: 2,
+                    hitRate: 0.4,
+                    streak: 0,
+                    best: 2,
+                });
+            });
+        });
+    });
 });
 
 

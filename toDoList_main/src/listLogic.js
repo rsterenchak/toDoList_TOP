@@ -3163,6 +3163,9 @@ export const listLogic = (function () {
     // the day isn't over, so it stays "in-flight" for miss purposes until
     // midnight rolls over.
     //
+    // A repeat whose end date has passed is over: the sequence stops at the
+    // end date, so its numbers stay as they were when it ended.
+    //
     // Returns `{ expectedDates, hits, misses, currentStreak, bestStreak,
     // hitRate, completedCount }`. `expectedDates` and `misses` are clipped
     // to the window; `hits` is the full set of completed-clone YYYY-MM-DD
@@ -3193,6 +3196,8 @@ export const listLogic = (function () {
             referenceNow.getMonth(),
             referenceNow.getDate()
         );
+        const endDate = parseEndDate(recurrence.endDate);
+        const lastDay = endDate && endDate < today ? endDate : today;
 
         // Build the hit-key set from every completed sibling sharing the
         // original's title — these are the frozen clones spawned by
@@ -3212,11 +3217,18 @@ export const listLogic = (function () {
             if (!latestClone || d > latestClone) latestClone = d;
         });
 
+        // The last occurrence before an end date ticks off the task itself
+        // and leaves no clone, so its due date is a hit of its own.
+        const itemDue = parseDueParts(item.due);
+        if (endDate && item.completed && itemDue) {
+            cloneHitKeys.add(formatCalendarKey(itemDue));
+        }
+
         // Anchor preference (per task spec): earliest completed clone's
         // due, falling back to the original's current due (proxy for
         // creation since the data model doesn't store a created-at), and
         // finally today so the function never throws on missing data.
-        let anchor = earliestClone || parseDueParts(item.due) || today;
+        let anchor = earliestClone || itemDue || today;
         anchor = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
 
         // Monthly and yearly repeats: `meantDay` is the day of the month the
@@ -3225,7 +3237,6 @@ export const listLogic = (function () {
         // due date) tell which day that is where the anchor or a repeat from
         // before `shortMonth` existed leaves it open.
         const months = monthsPerRepeat(recurrence);
-        const itemDue = parseDueParts(item.due);
         const knownKeys = new Set(cloneHitKeys);
         let lastKnown = latestClone || anchor;
         if (itemDue) {
@@ -3235,14 +3246,14 @@ export const listLogic = (function () {
         let meantDay = months ? findMeantDay(anchor, months, knownKeys, lastKnown) : 0;
 
         // Walk expected occurrences forward from anchor up to and
-        // including today. The safety cap prevents pathological data
-        // (e.g. a malformed recurrence whose `next` doesn't advance) from
-        // hanging the renderer.
+        // including today, or the end date once that has passed. The safety
+        // cap prevents pathological data (e.g. a malformed recurrence whose
+        // `next` doesn't advance) from hanging the renderer.
         const allExpected = [];
         const MAX_OCCURRENCES = 5000;
         let current = anchor;
         let safety = 0;
-        while (current.getTime() <= today.getTime() && safety < MAX_OCCURRENCES) {
+        while (current.getTime() <= lastDay.getTime() && safety < MAX_OCCURRENCES) {
             allExpected.push(current);
             let next;
             if (months) {
