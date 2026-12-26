@@ -45,6 +45,11 @@
   --type-bug:      #e48a96;
   --type-modify:   #d9b88a;
 
+  /* The amber of an entry waiting to run, and the words on a solid fill of it.
+     The same in every theme. */
+  --run-amber:     #ffbd5e;
+  --run-amber-ink: #1d1408;
+
   --radius-sm:     4px;
   --radius-md:     6px;
 
@@ -5850,15 +5855,22 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   padding: 0;
   list-style: none;
 }
+/* The stripe and tint are the colour of the entry's state. The stripe is a shadow over
+   the row's padding, so it takes no room from the text. */
 .pipelineRow {
+  --row-signal: var(--run-amber);
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 10px 12px;
-  background: var(--bg-row);
-  border: 1px solid var(--border-mid);
+  background: color-mix(in srgb, var(--row-signal) 8%, var(--bg-row));
+  background-clip: padding-box; /* or the fill shows as a line outside the stripe */
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
+  box-shadow: inset 3px 0 0 var(--row-signal);
 }
+.pipelineRow--stuck { --row-signal: var(--text-danger); }
+.pipelineRow--held { --row-signal: var(--text-warning); }
 /* A button that opens the deck on this entry. As tall as the row, so it is easy to tap. */
 .pipelineRowText {
   flex: 1 1 auto;
@@ -5949,19 +5961,20 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   opacity: 0.45;
   cursor: default;
 }
-/* The run deck button's amber, on the outline and tint. The word stays in the
-   text colour, which amber would wash out in Light. */
 .pipelineBtn--run {
   min-width: 100px; /* fits "Starting…", so the title never rewraps */
-  border-color: #ffbd5e;
-  background: color-mix(in srgb, #ffbd5e 16%, transparent);
+  color: var(--run-amber-ink);
+  background: var(--run-amber);
+  border-color: var(--run-amber);
 }
-.pipelineBtn--run:hover:not(:disabled) { background: color-mix(in srgb, #ffbd5e 26%, transparent); }
+.pipelineBtn--run:hover:not(:disabled) { background: color-mix(in srgb, var(--run-amber) 82%, white); }
 .pipelineBtn--retry {
   min-width: 100px;
+  color: var(--bg-base);
+  background: var(--text-danger);
   border-color: var(--text-danger);
 }
-.pipelineBtn--retry:hover:not(:disabled) { background: color-mix(in srgb, var(--text-danger) 16%, transparent); }
+.pipelineBtn--retry:hover:not(:disabled) { background: color-mix(in srgb, var(--text-danger) 86%, var(--text-primary)); }
 /* A link, so it centers its own words. */
 .pipelineBtn--pr {
   box-sizing: border-box;
@@ -5973,6 +5986,46 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   text-decoration: none;
 }
 .pipelineBtn--pr:hover:not(:disabled) { background: color-mix(in srgb, var(--text-warning) 16%, transparent); }
+
+/* A finished run's row (buildRunRow in claudeSheet.js) gets the same stripe here, and a
+   tint when it wants attention. :where() keeps these below the row's own hover and
+   focus rules, which bring its border back. */
+:where(#pipelineView) .claudeRunRow {
+  --row-signal: var(--text-muted); /* no change */
+  border-color: transparent;
+  background-clip: padding-box;
+  box-shadow: inset 3px 0 0 var(--row-signal);
+}
+#pipelineView .claudeRunRow[data-status="shipped"] { --row-signal: var(--type-feature); }
+#pipelineView .claudeRunRow[data-status="awaiting"] { --row-signal: var(--accent); }
+#pipelineView .claudeRunRow[data-status="failed"] { --row-signal: var(--text-danger); }
+#pipelineView .claudeRunRow:is([data-status="held"], [data-status="unconfirmed"]) { --row-signal: var(--text-warning); }
+#pipelineView .claudeRunRow:is([data-status="failed"], [data-status="held"], [data-status="unconfirmed"]) {
+  background-color: color-mix(in srgb, var(--row-signal) 8%, var(--bg-row));
+}
+
+/* Chips and badges are filled here and outlined in the run deck and the Runs tab. The
+   outline turns transparent rather than going away, so they stay the size they are. */
+#pipelineView .runDeckChip {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-color: transparent;
+  border-radius: 4px;
+}
+#pipelineView .claudeRunBadge {
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  border-radius: 4px;
+}
+#pipelineView .claudeRunBadge:not(.claudeRunBadge--unconfirmed) { border-color: transparent; }
+/* On its own fill the plain colour is too faint to read for "No change" in every theme,
+   and for the badges and the amber chip in Light. */
+#pipelineView .claudeRunBadge--nochange,
+:root[data-theme="light"] #pipelineView .claudeRunBadge {
+  color: color-mix(in srgb, var(--c) 75%, var(--text-primary));
+}
+:root[data-theme="light"] #pipelineView .pipelineHeldChip {
+  color: color-mix(in srgb, var(--text-warning) 75%, var(--text-primary));
+}
 
 /* The linked repos, one chip each, below both lists. The selected project's has
    the accent border. From 1280px they are rows in a third panel. */

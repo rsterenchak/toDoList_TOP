@@ -100,6 +100,29 @@ describe('Runs tab — sourced from the agent_queue store (cross-device)', () =>
         expect(badges()).toEqual(['Queued', 'Running', 'Shipped', 'Failed', 'No change']);
     });
 
+    it('names each row\'s state in data-status', () => {
+        const at = (minute) => '2026-07-31T10:0' + minute + ':00Z';
+        localStorage.setItem('todoapp_claudeRuns', JSON.stringify([
+            { entryId: 'e8', correlationId: 'c8', title: 'Awaiting', status: 'AWAITING', awaitingPrUrl: 'https://github.com/me/app/pull/8', dispatchedAt: Date.parse(at(2)) },
+            { entryId: 'e9', correlationId: 'c9', title: 'Unknown', status: 'FAILED', unconfirmed: true, dispatchedAt: Date.parse(at(1)) },
+        ]));
+        setQueueRows([
+            { id: 'r1', state: 'dispatched', entry_id: 'e1', correlation_id: 'c1', draft: draftFor('Queued'), created_at: at(8) },
+            { id: 'r2', state: 'running', entry_id: 'e2', correlation_id: 'c2', draft: draftFor('Running'), created_at: at(7) },
+            { id: 'r3', state: 'shipped', entry_id: 'e3', correlation_id: 'c3', draft: draftFor('Shipped'), created_at: at(6) },
+            { id: 'r4', state: 'failed', entry_id: 'e4', correlation_id: 'c4', draft: draftFor('Failed'), created_at: at(5) },
+            { id: 'r5', state: 'no_change', entry_id: 'e5', correlation_id: 'c5', draft: draftFor('Held'), pr_url: 'https://github.com/me/app/pull/5', created_at: at(4) },
+            { id: 'r6', state: 'no_change', entry_id: 'e6', correlation_id: 'c6', draft: draftFor('No change'), created_at: at(3) },
+        ], 'ProjA');
+        mountClaudeSheet(document.body);
+
+        const rows = Array.from(document.querySelectorAll('.claudeRunRow'));
+        expect(rows.map((row) => [row.querySelector('.claudeRunTitle').textContent, row.dataset.status])).toEqual([
+            ['Queued', 'queued'], ['Running', 'running'], ['Shipped', 'shipped'], ['Failed', 'failed'],
+            ['Held', 'held'], ['No change', 'nochange'], ['Awaiting', 'awaiting'], ['Unknown', 'unconfirmed'],
+        ]);
+    });
+
     it('surfaces a no-change run summary from the row without a fetch', () => {
         setQueueRows([
             { id: 'r1', state: 'no_change', entry_id: 'e1', correlation_id: 'c1', draft: draftFor('Nothing shipped'), failure_reason: 'The entry was already satisfied.', created_at: '2026-07-31T10:00:00Z' },
