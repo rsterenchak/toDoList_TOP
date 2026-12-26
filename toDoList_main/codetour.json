@@ -1090,7 +1090,7 @@
         },
         {
           "title": "Server rows rebuild tasks",
-          "body": "A synced project takes its tasks from the server. Newer updated_at decides project fields only."
+          "body": "A synced project takes its tasks from the server, under any unsent change made here."
         }
       ],
       "steps": [
@@ -1158,8 +1158,8 @@
             "if (localEntry && localUpdatedAt > remoteUpdatedAt) {",
             "if (!_pendingTodoInserts.has(it.id)) return;"
           ],
-          "title": "Merge: server rows, pending inserts kept.",
-          "why": "Newer updated_at picks project fields only. Tasks come from server rows; local ones stay only while pending."
+          "title": "Merge: server rows, unsent changes on top.",
+          "why": "Newer updated_at picks project fields only. Tasks come from server rows with this device's unsent changes on top."
         },
         {
           "file": "main.js",
@@ -1180,19 +1180,19 @@
       "recap": [
         {
           "title": "Fire-and-forget",
-          "body": "persistMutation logs a failed write and never tries it again."
+          "body": "persistMutation logs a failed write. A task write also stays on the unsent record."
         },
         {
           "title": "No session, no write",
-          "body": "Without a session the write stops before anything is sent."
+          "body": "Without a session nothing is sent. A signed-in user's task change is still recorded."
         },
         {
-          "title": "The server copy wins",
-          "body": "A synced project's tasks are rebuilt from server rows, so an unsent edit is replaced."
+          "title": "The unsent change wins",
+          "body": "The next sync lays the record over the server's rows, then sends each entry again."
         },
         {
-          "title": "Pending until reload",
-          "body": "An unconfirmed new task is carried over only while its id is in the in-memory pending set."
+          "title": "It survives a restart",
+          "body": "The record is in localStorage, one entry per task, filed under the user's id."
         }
       ],
       "steps": [
@@ -1216,7 +1216,7 @@
             "_pendingTodoInserts.add(payload.id);"
           ],
           "title": "A new task's id is noted as unconfirmed.",
-          "why": "Edits and deletes are not tracked here. The set is in memory only, so a reload empties it."
+          "why": "This set is in memory only. The unsent record beside it holds edits and deletes too, and survives a reload."
         },
         {
           "file": "listLogic.js",
@@ -1227,7 +1227,7 @@
             "if (!session) return;"
           ],
           "title": "No session: the write simply stops.",
-          "why": "Nothing is sent and nothing is queued. The change exists on this device only."
+          "why": "Nothing is sent. If the session could not be read, the change is already recorded for the last known user."
         },
         {
           "file": "listLogic.js",
@@ -1237,8 +1237,8 @@
             "console.warn('[persistMutation] update error:', result.error);",
             "console.warn('[persistMutation] failed:', e);"
           ],
-          "title": "A server error is logged, not retried.",
-          "why": "The warning goes to the console. Nothing rolls back the edit and nothing tries the write again."
+          "title": "A server error is logged, not rolled back.",
+          "why": "The warning goes to the console and the edit stays. A task write waits on the record for the next sync."
         },
         {
           "file": "index.js",
@@ -1248,7 +1248,7 @@
             "rehydrateUnlessEditing();"
           ],
           "title": "Back online triggers a full re-sync.",
-          "why": "This re-reads the server. It does not replay the write that failed."
+          "why": "This re-reads the server, and that sync is what sends the failed write again."
         },
         {
           "file": "listLogic.js",
@@ -1260,7 +1260,7 @@
             "tit: t.title || '',"
           ],
           "title": "Tasks are rebuilt from the server's rows.",
-          "why": "A project on both sides takes its tasks' fields from server rows, so an edit that never arrived is replaced."
+          "why": "The rows already carry the unsent record: applyUnsentTodos laid it over them just before this merge."
         },
         {
           "file": "listLogic.js",
@@ -1270,8 +1270,8 @@
             "localItems.forEach(function(it) {",
             "if (!_pendingTodoInserts.has(it.id)) return;"
           ],
-          "title": "Only pending inserts are carried over.",
-          "why": "A local-only task survives while its id is in the pending set. After a reload it is gone."
+          "title": "A new task keeps its live item.",
+          "why": "A task created moments ago, which the server's rows don't show yet, is carried over as it is."
         }
       ]
     },
