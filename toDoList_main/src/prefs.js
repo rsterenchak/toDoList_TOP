@@ -6,14 +6,13 @@
 // app — failures degrade silently to the documented default.
 //
 // Theme persistence stays alongside the theme module; everything else
-// (completed section, sidebar width, changelog last-seen) is consolidated
+// (completed section, queue width, changelog last-seen) is consolidated
 // here so the persisted surface is auditable in one place.
 
 import { safeSetItem, capBookNotesStore, CACHE_BYTE_BUDGET } from './storage.js';
 import { hasAccount } from './accessMode.js';
 
 export const COMPLETED_SECTION_KEY = 'todoapp_completedSectionOpen';
-export const SIDEBAR_WIDTH_KEY = 'todoapp_sidebarWidth';
 export const QUEUE_WIDTH_KEY = 'todoapp_queueWidth';
 export const CHANGELOG_LAST_SEEN_KEY = 'todoapp_changelogLastSeen';
 export const ACTIVE_VIEW_KEY = 'todoapp_active_view';
@@ -46,38 +45,12 @@ export function setCompletedSectionOpen(open) {
     } catch (e) { /* ignore quota/private-mode */ }
 }
 
-// ── sidebar width ──
-// Returns NaN when nothing is stored or the value can't be parsed; callers
-// fall back to the responsive CSS default in that case.
-export function readSidebarWidthPref() {
-    try {
-        return parseInt(localStorage.getItem(SIDEBAR_WIDTH_KEY), 10);
-    } catch (e) {
-        return NaN;
-    }
-}
-
-export function writeSidebarWidthPref(width) {
-    try {
-        localStorage.setItem(SIDEBAR_WIDTH_KEY, String(width));
-    } catch (e) { /* ignore quota/private-mode */ }
-}
-
-export function hasSidebarWidthPref() {
-    try {
-        return localStorage.getItem(SIDEBAR_WIDTH_KEY) !== null;
-    } catch (e) {
-        return false;
-    }
-}
-
 // ── desktop queue-rail width (Stream view split) ──
 // At ≥1024px the STREAM view nests a queue|detail split inside #mainSec. A
 // draggable handle between the two lets the user widen the queue rail; the
-// chosen width persists here so a resized split is restored on reload. Mirrors
-// the sidebar-width accessors above: readQueueWidthPref returns NaN when nothing
-// is stored or the value can't be parsed, and callers fall back to the
-// responsive CSS default in that case.
+// chosen width persists here so a resized split is restored on reload.
+// readQueueWidthPref returns NaN when nothing is stored or the value can't be
+// parsed, and callers fall back to the responsive CSS default in that case.
 export function readQueueWidthPref() {
     try {
         return parseInt(localStorage.getItem(QUEUE_WIDTH_KEY), 10);

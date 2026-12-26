@@ -2,8 +2,8 @@
 // detail pane in Stream view (desktop)".
 //
 // Three invariants are pinned:
-//   1. prefs.js persists the chosen queue width behind a todoapp_-prefixed key,
-//      mirroring the sidebar-width accessors (NaN default, round-trip, has-pref).
+//   1. prefs.js persists the chosen queue width behind a todoapp_-prefixed key
+//      (NaN default, round-trip, has-pref).
 //   2. The desktop CSS drives the queue track from a --queue-width custom
 //      property (so the drag can update it live and the STRUCTURE single-track
 //      collapse still wins), with the handle gated to STREAM view and styled as

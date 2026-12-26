@@ -45,7 +45,7 @@ When a change renames or moves code that a tour step in `toDoList_main/codetour.
 
 ## Persistence
 
-All user data (projects, todo items, theme choice, sidebar width, and any other user preferences) persists in `localStorage`. Key names use the prefix `todoapp_` (e.g., `todoapp_theme`, `todoapp_sidebarWidth`). State must survive page reloads.
+All user data (projects, todo items, theme choice, queue rail width, and any other user preferences) persists in `localStorage`. Key names use the prefix `todoapp_` (e.g., `todoapp_theme`, `todoapp_queueWidth`). State must survive page reloads.
 
 ## UI conventions
 
