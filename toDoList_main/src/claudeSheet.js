@@ -6235,6 +6235,10 @@ export function buildRunRow(rec) {
             }
         }
     }
+    // Read by the Pipeline view's colours.
+    if (rec.unconfirmed) row.dataset.status = 'unconfirmed';
+    else if (status === 'AWAITING' && rec.held) row.dataset.status = 'held';
+    else row.dataset.status = status.toLowerCase();
 
     row.appendChild(title);
 

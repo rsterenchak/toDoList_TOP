@@ -5,10 +5,14 @@
 export const changelog = [
     {
         version: '1.1',
-        date: '2026-12-25',
-        added: [
-            'A run that finished but left its pull request open now shows as Held for review with a link to it, instead of Stuck, and moves to Review once you merge it.',
+        date: '2026-12-26',
+        changed: [
+            'In the Pipeline view every task and finished run has a colour stripe for its state, red and yellow ones are tinted, and the labels, Run and Retry are filled in so what needs you stands out.',
         ],
+    },
+    {
+        version: '1.1',
+        date: '2026-12-25',
         changed: [
             'On desktop the Pipeline, Stream, Understanding and Structure tabs moved from the top bar to the center of the footer line, so views switch from the bottom edge as they do on the phone.',
             'On desktop the Pipeline view now fills the window: Ready and Finished are full-height panels that scroll on their own, and Finished lists every run.',

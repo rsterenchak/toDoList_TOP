@@ -358,6 +358,62 @@ describe('phone rules', () => {
         expect(wide).toMatch(/\.pipelineRepoCount--ready:not\(\[hidden\]\) \{\s*color: var\(--text-primary\);\s*background: color-mix\(in srgb, #ffbd5e 16%, transparent\);\s*border-color: #ffbd5e;/);
     });
 
+    // Body of the first rule with exactly this selector.
+    function rule(selector) {
+        const at = css.indexOf('\n' + selector + ' {');
+        expect(at, selector).toBeGreaterThan(-1);
+        return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
+    }
+
+    it('names the run amber once, for every theme', () => {
+        expect(css.match(/--run-amber:\s*#ffbd5e;/g)).toHaveLength(1);
+        expect(css.match(/--run-amber-ink:\s*#1d1408;/g)).toHaveLength(1);
+        expect(rule(':root')).toMatch(/--run-amber:[^;]*;\s*--run-amber-ink:/);
+    });
+
+    it('marks a Ready row with a stripe and tint in the colour of its state', () => {
+        const row = rule('.pipelineRow');
+        expect(row).toMatch(/--row-signal: var\(--run-amber\);/);
+        expect(row).toMatch(/background: color-mix\(in srgb, var\(--row-signal\) 8%, var\(--bg-row\)\);/);
+        expect(row).toMatch(/border: 1px solid transparent;/);
+        expect(row).toMatch(/box-shadow: inset 3px 0 0 var\(--row-signal\);/);
+        expect(rule('.pipelineRow--stuck')).toMatch(/--row-signal: var\(--text-danger\);/);
+        expect(rule('.pipelineRow--held')).toMatch(/--row-signal: var\(--text-warning\);/);
+    });
+
+    it('marks a finished row the same way, in the Pipeline view only', () => {
+        // :where() adds no weight, so the row's own hover and focus border still wins.
+        const row = rule(':where(#pipelineView) .claudeRunRow');
+        expect(row).toMatch(/--row-signal: var\(--text-muted\);/);
+        expect(row).toMatch(/border-color: transparent;/);
+        expect(row).toMatch(/box-shadow: inset 3px 0 0 var\(--row-signal\);/);
+        const signal = (match) => rule('#pipelineView .claudeRunRow' + match);
+        expect(signal('[data-status="shipped"]')).toMatch(/--row-signal: var\(--type-feature\);/);
+        expect(signal('[data-status="awaiting"]')).toMatch(/--row-signal: var\(--accent\);/);
+        expect(signal('[data-status="failed"]')).toMatch(/--row-signal: var\(--text-danger\);/);
+        expect(signal(':is([data-status="held"], [data-status="unconfirmed"])')).toMatch(/--row-signal: var\(--text-warning\);/);
+        expect(signal(':is([data-status="failed"], [data-status="held"], [data-status="unconfirmed"])'))
+            .toMatch(/background-color: color-mix\(in srgb, var\(--row-signal\) 8%, var\(--bg-row\)\);/);
+        expect(css).not.toMatch(/\n\.claudeRunRow\[data-status/);
+    });
+
+    it('fills the chips and badges there, and leaves the run deck and the Runs tab outlined', () => {
+        const chip = rule('#pipelineView .runDeckChip');
+        expect(chip).toMatch(/background: color-mix\(in srgb, currentColor 16%, transparent\);/);
+        expect(chip).toMatch(/border-color: transparent;\s*border-radius: 4px;/);
+        const badge = rule('#pipelineView .claudeRunBadge');
+        expect(badge).toMatch(/color: var\(--c\);\s*background: color-mix\(in srgb, var\(--c\) 20%, transparent\);\s*border-radius: 4px;/);
+        expect(rule('#pipelineView .claudeRunBadge:not(.claudeRunBadge--unconfirmed)')).toMatch(/border-color: transparent;/);
+        expect(rule('.runDeckChip')).toMatch(/border: 0\.5px solid currentColor;/);
+        expect(rule('.claudeRunBadge')).toMatch(/border-radius: 999px;[^}]*border: 0\.5px solid/);
+    });
+
+    it('makes Run and Retry solid', () => {
+        expect(rule('.pipelineBtn--run')).toMatch(/color: var\(--run-amber-ink\);\s*background: var\(--run-amber\);\s*border-color: var\(--run-amber\);/);
+        expect(rule('.pipelineBtn--retry')).toMatch(/color: var\(--bg-base\);\s*background: var\(--text-danger\);\s*border-color: var\(--text-danger\);/);
+        expect(rule('.pipelineBtn:disabled')).toMatch(/opacity: 0\.45;/);
+    });
+
     it('cuts a tab label that does not fit instead of wrapping it', () => {
         expect(css).toMatch(/\.mobileTabLabel\s*\{\s*max-width: 100%;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
     });
