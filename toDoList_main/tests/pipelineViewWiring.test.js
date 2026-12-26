@@ -258,6 +258,56 @@ describe('the Pipeline view in the app', () => {
         });
     });
 
+    it('says it is checking until TODO.md is read, and reads again by itself after a failure', async () => {
+        const { supabase } = await import('../src/supabaseClient.js');
+        const from = vi.spyOn(supabase, 'from').mockReturnValue({
+            select: () => ({ order: async () => ({ data: [{ id: 't9', repo: 'me/unread', file_path: 'TODO.md' }], error: null }) }),
+        });
+        const setWorker = (url, secret) => {
+            localStorage.setItem('todoapp_injectWorkerUrl', url);
+            localStorage.setItem('todoapp_injectSharedSecret', secret);
+            inject.initInjectConfig();
+        };
+        const answers = [];
+        vi.stubGlobal('fetch', vi.fn((url, init) => new Promise((resolve) => {
+            // Only the marker read has a time limit. The TODO.md viewer reads the same file.
+            if (JSON.parse(init.body).read && init.signal) answers.push(resolve);
+        })));
+        const lines = () => document.querySelector('#pipelineView .pipelineSectionBody').textContent;
+        try {
+            await inject.loadInjectTargets();
+            listLogic.addProject('Unread');
+            listLogic.addToDo('Unread', 'u1');
+            listLogic.listItems('Unread').find((i) => i.tit === 'u1').entryId = 'e-unread';
+            listLogic.setProjectTargetId('Unread', 't9');
+            setWorker('https://worker.example.com', 'secret');
+            $('sideMa').replaceChildren();
+            $('mainList').replaceChildren();
+            main.restoreFromStorage({ selectProject: 'Unread' });
+            await settle();
+            expect(lines()).toBe('Checking TODO.md…');
+            expect($('pipelineReadyTitle').textContent).toBe('Ready');
+            expect(answers).toHaveLength(1);
+
+            vi.useFakeTimers();
+            answers[0]({ ok: false, status: 502, json: async () => ({}), text: async () => '' });
+            await vi.advanceTimersByTimeAsync(1900);
+            expect(lines()).toBe('Checking TODO.md…');
+            expect(answers).toHaveLength(1);
+            await vi.advanceTimersByTimeAsync(200);
+            expect(answers).toHaveLength(2);
+            answers[1]({ ok: true, status: 200, json: async () => ({ content: '- [ ] u1\n  <!-- id: e-unread -->' }) });
+            await vi.advanceTimersByTimeAsync(0);
+            expect(titles()).toEqual(['u1']);
+            expect($('pipelineReadyTitle').textContent).toBe('Ready 1');
+        } finally {
+            vi.useRealTimers();
+            vi.unstubAllGlobals();
+            from.mockRestore();
+            setWorker('', '');
+        }
+    });
+
     it('a repo chip selects its project, in sidebar order, and stays on Pipeline', async () => {
         const { supabase } = await import('../src/supabaseClient.js');
         const data = [{ id: 't1', repo: 'me/one' }, { id: 't2', repo: 'me/two' }];

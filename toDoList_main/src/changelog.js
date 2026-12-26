@@ -10,12 +10,14 @@ export const changelog = [
             'In the Pipeline view every task and finished run has a colour stripe for its state, red and yellow ones are tinted, and the labels, Run and Retry are filled in so what needs you stands out.',
             'The Pipeline view shows its counts large, a bar under Ready splits its tasks into stuck, held and ready, and a run in flight is a green row labelled Running.',
         ],
+        fixed: [
+            'Ready in the Pipeline view says it is checking until your tasks have been read, and tries again by itself when that fails, instead of saying nothing is waiting.',
+        ],
     },
     {
         version: '1.1',
         date: '2026-12-25',
         changed: [
-            'On desktop the Pipeline view now fills the window: Ready and Finished are full-height panels that scroll on their own, and Finished lists every run.',
             'On wide desktops the Pipeline view lists the linked repos as rows in a third full-height panel beside Ready and Finished, with Manage in its heading.',
         ],
         fixed: [
