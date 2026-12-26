@@ -1283,7 +1283,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: bad7b9bb-3163-4ada-9adf-c7b373cba0d1 -->
 
-- [ ] **[HIGH]** Fix repeating tasks ending a day early west of UTC
+- [x] **[HIGH]** Fix repeating tasks ending a day early west of UTC — Completed: 2026-12-26
   - Type: bug
   - Description: A repeating task with an end date stops one day too soon in any time zone behind UTC, such as Los Angeles: a daily task that ends January 31 is finished for good when January 30 is checked off, so the 31st never comes up. It should still come up on the end date itself and finish after that. The due-date popover saves the end date as `YYYY-MM-DD`, and `parseEndDate` in `listLogic.js` reads that text with `new Date(end)`, which means midnight UTC, so its local parts are the day before. In `parseEndDate`, read a plain `YYYY-MM-DD` value by its year, month and day parts as a local date. Leave every other input as it is handled now: a `Date`, an empty value, other date text, and text that is not a date. Change nothing else in the repeat logic and nothing a user sees. In `listLogic.test.js`, add regression tests that set `process.env.TZ` to `America/Los_Angeles` and put the old value back afterwards: a daily task due the day before its end date moves on to the end date, and one due on the end date does not move on. The first must fail before the fix. Also run both checks in `UTC` and in `Europe/Berlin`, so zones on both sides are covered. Out of scope: how the end date is shown in the stats panel, monthly repeats that drift to the 28th, and the stats of a repeat that has ended.
   - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogic.test.js`
