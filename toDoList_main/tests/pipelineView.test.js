@@ -175,6 +175,26 @@ describe('the Running strip', () => {
         expect(rows().map(green)).toEqual([true, false, true]);
     });
 
+    it('labels each run Running or Queued ahead of its text, and follows one that starts', () => {
+        const labels = () => rows().map((r) => [
+            r.classList.contains('pipelineRun--running'),
+            r.querySelector('.pipelineRunState').textContent,
+        ]);
+        const queued = run({ id: 'q2', projectName: 'Beta', correlationId: 'c2', state: 'dispatched', createdAt: NOW });
+        show([run(), queued]);
+        expect(labels()).toEqual([[true, 'Running'], [false, 'Queued']]);
+        rows().forEach((r) => {
+            expect(r.querySelector('.pipelineRunState').nextElementSibling).toBe(r.querySelector('.runBannerText'));
+        });
+        show([run(), Object.assign({}, queued, { state: 'running' })]);
+        expect(labels()).toEqual([[true, 'Running'], [true, 'Running']]);
+
+        show([]);
+        expect($('.pipelineRunState')).toBeNull();
+        writeActiveRun('Alpha', { correlationId: 'b1', dispatchedAt: NOW });
+        expect(labels()).toEqual([[true, 'Running']]);
+    });
+
     it('says when it starts and stops listing runs, also while hidden', () => {
         const told = () => deps.onRunningChange.mock.calls.map(([any]) => any);
         expect(told()).toEqual([false]);
@@ -334,6 +354,58 @@ describe('the Ready section', () => {
         expect(document.activeElement).toBe(runButtons()[1]);
         document.activeElement.click();
         expect(deps.runEntry.mock.calls[0][0]).toBe(replaced);
+    });
+});
+
+describe('the section headings', () => {
+    it('hold the label and the count in spans of their own, and read as before', () => {
+        targets = [{ id: 't1', repo: 'me/one' }, { id: 't2', repo: 'me/two' }];
+        records = [{ correlationId: 'r1', title: 'Done', status: 'SHIPPED' }];
+        stuck = [entry('Broken thing', 'HIGH', 'bug')];
+        view.render();
+        const parts = (id) => Array.from($(id).children, (n) => [n.className, n.textContent]);
+        expect($('#pipelineReadyTitle').textContent).toBe('Ready 2 · 1 stuck');
+        expect(parts('#pipelineReadyTitle')).toEqual([
+            ['pipelineTitleLabel', 'Ready'], ['pipelineTitleCount', '2'], ['pipelineStuckCount', ' · 1 stuck'],
+        ]);
+        expect($('#pipelineFinishedTitle').textContent).toBe('Finished 1');
+        expect(parts('#pipelineFinishedTitle')).toEqual([['pipelineTitleLabel', 'Finished'], ['pipelineTitleCount', '1']]);
+        expect($('#pipelineReposTitle').textContent).toBe('Repos 2');
+        expect(parts('#pipelineReposTitle')).toEqual([['pipelineTitleLabel', 'Repos'], ['pipelineTitleCount', '2']]);
+    });
+});
+
+describe('the bar under the Ready heading', () => {
+    const meter = () => $('.pipelineReadyMeter');
+    const segments = () => Array.from(meter().children, (n) => [n.className.replace('pipelineMeter--', ''), n.style.flexGrow]);
+    const some = (count, prefix) => Array.from({ length: count }, (_, i) => entry(prefix + i, 'LOW', 'bug'));
+
+    it('sits between the heading and the lock line, out of the accessibility tree', () => {
+        const head = $('#pipelineReadyTitle').parentElement;
+        expect(head.lastElementChild).toBe(meter());
+        expect(head.nextElementSibling).toBe($('.pipelineLocked'));
+        expect(meter().getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it.each([
+        [1, 1, 2, [['stuck', '1'], ['held', '1'], ['ready', '2']]],
+        [0, 0, 3, [['ready', '3']]],
+        [2, 0, 1, [['stuck', '2'], ['ready', '1']]],
+        [0, 2, 0, [['held', '2']]],
+        [0, 0, 0, []],
+    ])('with %i stuck, %i held and %i ready', (stuckCount, heldCount, readyCount, expected) => {
+        stuck = some(stuckCount, 's');
+        held = some(heldCount, 'h');
+        ready = some(readyCount, 'r');
+        view.render();
+        expect(segments()).toEqual(expected);
+        expect(meter().hidden).toBe(expected.length === 0);
+    });
+
+    it('is left alone by a pass that changes nothing', () => {
+        const before = meter().firstElementChild;
+        countListener(2);
+        expect(meter().firstElementChild).toBe(before);
     });
 });
 
@@ -1241,6 +1313,15 @@ describe('empty states', () => {
         expect($('.pipelineEmpty').textContent).toBe('Nothing waiting. Injected entries show up here.');
         expect($('.pipelineRunDeckBtn').disabled).toBe(true);
         expect(view.el.textContent).not.toContain('Link a repo');
+    });
+
+    it('puts the first sentence on a line of its own', () => {
+        ready = [];
+        view.render();
+        expect(Array.from($('.pipelineEmpty').children, (n) => [n.className, n.textContent])).toEqual([
+            ['pipelineEmptyTitle', 'Nothing waiting.'],
+            ['pipelineEmptyHint', 'Injected entries show up here.'],
+        ]);
     });
 
     it('offers Inject settings on a project with no repo, and clears once one is linked', () => {

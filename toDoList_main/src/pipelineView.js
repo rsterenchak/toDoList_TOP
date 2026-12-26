@@ -9,6 +9,7 @@
 // that starts the run the same way. Entries whose run left its pull request open come
 // next, each with a link to it. While the project has a run or a redeploy in
 // flight every Run and Retry button is disabled, and one line under the heading says why.
+// A thin bar above that line shows how the entries split between stuck, held and ready.
 // The Finished section lists the assistant's Runs tab rows, built by its own row
 // builder, and repaints on the same signal as that tab. On a phone its heading also
 // holds the button that opens the assistant sheet. On desktop Ready and Finished are
@@ -47,6 +48,11 @@ function buildButton(className, text, onClick) {
     btn.type = 'button';
     btn.addEventListener('click', onClick);
     return btn;
+}
+
+// style.css shows the count first and large. The text keeps the order a screen reader reads.
+function setHeading(title, label, count) {
+    title.replaceChildren(el('span', 'pipelineTitleLabel', label), ' ', el('span', 'pipelineTitleCount', count));
 }
 
 // A run whose outcome could not be confirmed keeps its last status, but is over.
@@ -151,9 +157,10 @@ export function createPipelineView(deps) {
         return backlog ? rows.concat(backlog) : rows;
     }
 
-    // The dot, text and time are the running banner's own.
+    // The dot, text and time are the running banner's own. style.css hides the dot
+    // here, since the label says the same.
     function buildRunRow(row) {
-        const item = el('li', 'pipelineRun');
+        const item = el('li', 'pipelineRun' + (row.running ? ' pipelineRun--running' : ''));
         let main = el('div', 'pipelineRunMain');
         if (row.switchTo) {
             main = buildButton('pipelineRunMain', null, function() { deps.switchProject(row.switchTo); });
@@ -161,7 +168,12 @@ export function createPipelineView(deps) {
         }
         const dot = el('span', 'runBannerDot' + (row.running ? ' runBannerDot--running' : ''));
         dot.setAttribute('aria-hidden', 'true');
-        main.append(dot, el('span', 'runBannerText', row.text), el('span', 'runBannerTime'));
+        main.append(
+            dot,
+            el('span', 'pipelineRunState', row.running ? 'Running' : 'Queued'),
+            el('span', 'runBannerText', row.text),
+            el('span', 'runBannerTime')
+        );
         item.append(main);
         if (row.url) {
             const link = el('a', 'pipelineRunLink', 'GitHub ↗');
@@ -218,7 +230,9 @@ export function createPipelineView(deps) {
         deps.openRunDeck();
     });
     deckBtn.setAttribute('aria-haspopup', 'dialog');
-    readyHead.append(readyTitle, deckBtn);
+    const meter = el('div', 'pipelineReadyMeter');
+    meter.setAttribute('aria-hidden', 'true'); // the heading says it
+    readyHead.append(readyTitle, deckBtn, meter);
     const lockLine = el('p', 'pipelineLocked', HINT_LOCKED);
     const readyBody = el('div', 'pipelineSectionBody');
     ready.append(readyHead, lockLine, readyBody);
@@ -324,13 +338,25 @@ export function createPipelineView(deps) {
         return link;
     }
 
+    // EMPTY_TEXT with its first sentence as a title over the rest.
+    function buildEmptyLine() {
+        const split = EMPTY_TEXT.indexOf('.') + 1;
+        const line = el('p', 'pipelineEmpty');
+        line.append(
+            el('span', 'pipelineEmptyTitle', EMPTY_TEXT.slice(0, split)),
+            ' ',
+            el('span', 'pipelineEmptyHint', EMPTY_TEXT.slice(split).trim())
+        );
+        return line;
+    }
+
     function buildBody(cards, linked) {
         if (cards.length) {
             const list = el('ul', 'pipelineRows');
             list.append(...cards.map(buildRow));
             return [list];
         }
-        if (linked) return [el('p', 'pipelineEmpty', EMPTY_TEXT)];
+        if (linked) return [buildEmptyLine()];
         return [
             el('p', 'pipelineEmpty', UNLINKED_TEXT),
             buildButton('pipelineBtn', 'Link a repo', function() { deps.openInjectSettings(); }),
@@ -352,6 +378,18 @@ export function createPipelineView(deps) {
         });
     }
 
+    // One segment for each state that has entries, as wide as its share of them.
+    function paintMeter(stuckCount, heldCount, readyCount) {
+        const parts = [['stuck', stuckCount], ['held', heldCount], ['ready', readyCount]]
+            .filter(function(part) { return part[1] > 0; });
+        meter.replaceChildren(...parts.map(function(part) {
+            const segment = el('span', 'pipelineMeter--' + part[0]);
+            segment.style.flexGrow = part[1];
+            return segment;
+        }));
+        meter.hidden = parts.length === 0;
+    }
+
     function renderReady() {
         locked = deps.isRunLocked(deps.getSelectedProjectName());
         syncTicker();
@@ -370,13 +408,14 @@ export function createPipelineView(deps) {
         const next = JSON.stringify([linked, cards]);
         if (next !== painted) {
             painted = next;
-            readyTitle.textContent = 'Ready ' + readyItems.length;
+            setHeading(readyTitle, 'Ready', readyItems.length);
             if (stuckItems.length) {
                 readyTitle.append(el('span', 'pipelineStuckCount', ' · ' + stuckItems.length + ' stuck'));
             }
             if (heldItems.length) {
                 readyTitle.append(el('span', 'pipelineHeldCount', ' · ' + heldItems.length + ' held'));
             }
+            paintMeter(stuckItems.length, heldItems.length, readyItems.length);
             deckBtn.disabled = readyItems.length === 0;
             runButtons = [];
             readyBody.replaceChildren(...buildBody(cards, linked));
@@ -442,7 +481,7 @@ export function createPipelineView(deps) {
         if (next.length !== current.length || next.some(function(row, i) { return row !== current[i]; })) {
             finishedList.replaceChildren(...next);
         }
-        finishedTitle.textContent = 'Finished ' + records.length;
+        setHeading(finishedTitle, 'Finished', records.length);
         finishedEmpty.hidden = records.length > 0;
         moreBtn.hidden = panels || records.length <= FINISHED_LIMIT;
         moreBtn.textContent = expanded ? 'Show fewer' : 'Show all ' + records.length;
@@ -565,7 +604,7 @@ export function createPipelineView(deps) {
         if (next !== paintedTargets) {
             paintedTargets = next;
             repoChips = targets.map(buildRepoChip);
-            reposTitle.textContent = 'Repos ' + countEnabledRepos(deps);
+            setHeading(reposTitle, 'Repos', countEnabledRepos(deps));
             reposRow.replaceChildren(...repoChips.map(function(entry) { return entry.chip; }));
             placeManageBtn();
         }
