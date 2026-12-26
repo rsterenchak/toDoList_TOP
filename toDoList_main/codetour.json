@@ -2202,7 +2202,7 @@
             "saveToStorage();"
           ],
           "title": "The original moves on to its next date.",
-          "why": "It stays open and keeps its recurrence; only its due date changes before the local save."
+          "why": "It stays open and keeps repeating; a day cut down by a short month is remembered for the date after."
         },
         {
           "file": "listLogic.js",

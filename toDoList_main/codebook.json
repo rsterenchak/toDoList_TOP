@@ -102,7 +102,7 @@
         "inject.js:mintEntryId": "05d62a790bad5969.8ea237c0943aec1a",
         "inject.js:showInjectToast": "dc3d7457dc9cd688.77559dfe3d78f824",
         "listLogic.js": "3da570150344d322.e216ae59e1cc673c",
-        "listLogic.js:listLogic": "4e438e1e3d0ed91d.e216ae59e1cc673c",
+        "listLogic.js:listLogic": "2d8ea0c220f64693.e216ae59e1cc673c",
         "listLogic.js:sortItemsByDueForRender": "f9a073f9ed76ce3f.97cee0727a66f7ef",
         "listLogic.js:sortItemsByStatusForRender": "c9543c65468d1449.97cee0727a66f7ef",
         "modalDismiss.js": "72f8ba6b02de976f.2a06ba95bd728d82",
@@ -293,7 +293,7 @@
         "Status and done are separate ideas. The status badge sets Active, In Progress or Idea through `showStatusPopover` and `setToDoStatus`; the checkbox sets completed. `sortCompletedToBottom` keeps finished tasks under open ones, and `refreshTodoStatusUI` repaints only the badge and the row's class, so anything else in progress on the row is left alone.",
         "Due dates are stored as m-d-y text. `showDueDatePopover` offers Today, Tomorrow, a week ahead, a calendar grid and a Repeat section. Picking a day calls `setItemDue`, which saves locally and recolors the row, while urgency is never stored: `applyDueUrgency` works out overdue and due-soon from today's date every time it paints.",
         "There are two ways to delete. The × button asks first, in a confirm modal that names the task. A left swipe deletes straight away and offers an undo instead, through `showUndoToast`. Deleting matches the item itself in `removeToDoByItem`, never its title, so two tasks with the same name can't be confused, and undo is a fresh insert at the remembered slot through `insertToDoAt`.",
-        "Ticking a task that repeats takes a different path. `advanceRecurringTodo` adds a completed copy for the occurrence you just finished and moves the original on to its next due date; with no next date, or one past the end date, the task simply completes. A right swipe fires the same change as a tap, unless the task is waiting for review. Clear all, built by `buildClearCompletedPill`, confirms the count through `confirmClearCompleted`, and `removeCompletedToDos` deletes every completed task in one save and one batched delete, with no undo."
+        "Ticking a task that repeats takes a different path. `advanceRecurringTodo` adds a completed copy for the occurrence you just finished and moves the original on to its next due date; with no next date, or one past the end date, the task simply completes. When a short month cuts the next date down, the day that was meant is stored with it, so a monthly task on the 31st goes back to the 31st. A right swipe fires the same change as a tap, unless the task is waiting for review. Clear all, built by `buildClearCompletedPill`, confirms the count through `confirmClearCompleted`, and `removeCompletedToDos` deletes every completed task in one save and one batched delete, with no undo."
       ],
       "fingerprint": {
         "completedClearAll.js:buildClearCompletedPill": "6d103a29c6ee5b72.28f7d5e2a230c4c2",
@@ -304,7 +304,7 @@
         "inject.js:dispatchRun": "cdb0bcd2d4340242.059b16c03f090744",
         "inject.js:makeInjectButton": "cf89b4ba111093a0.529989ddedef22c1",
         "listLogic.js": "3da570150344d322.e216ae59e1cc673c",
-        "listLogic.js:listLogic.advanceRecurringTodo": "bf873d8274c4d469.e216ae59e1cc673c",
+        "listLogic.js:listLogic.advanceRecurringTodo": "c851ec6a34d1dbd2.e216ae59e1cc673c",
         "listLogic.js:listLogic.commitBlankPlaceholder": "5e701e879be2df7e.e216ae59e1cc673c",
         "listLogic.js:listLogic.editToDoItem": "98c8283921ecacd6.e216ae59e1cc673c",
         "listLogic.js:listLogic.insertToDoAt": "d27b66cea81b781d.e216ae59e1cc673c",
