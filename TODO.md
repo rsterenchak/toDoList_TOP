@@ -1191,7 +1191,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: f97a421a-b65c-4dff-856d-288cc0763466 -->
 
-- [ ] **[LOW]** Fix the defaults row showing as a repo named "*" on the Pipeline view
+- [x] **[LOW]** Fix the defaults row showing as a repo named "*" on the Pipeline view — Completed: 2026-12-26
   - Type: bug
   - Description: The Pipeline view's Repos section lists a row that reads only "*", and the heading counts it ("Repos 8" with seven repos). It is not a repo: the inject target registry keeps a row whose `repo` is `'*'` for the per-user model defaults (see the "MODEL SETTINGS" comments in `inject.js`, which call it a sentinel that is never a real repo), and the cached targets include it. `enabledTargets` in `pipelineBar.js`, which builds the Repos list and its count for `pipelineView.js`, filters only on `enabled`. Make it also leave out any target whose `repo` is `'*'`, so the row and its place in the count go. A tap on that row today finds no project and opens Inject settings, so nothing else depends on it being listed. Inject settings and the Models panel keep reading the defaults row as they do.
     - Acceptance criteria:
