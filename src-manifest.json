@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T13:24:52.236Z",
-  "sha": "5b0b42a839cfff444617f19c5873d68ef7ab0747",
+  "generatedAt": "2026-12-26T14:00:06.154Z",
+  "sha": "cd5fa471437282450f294c3ecf73fde7e903605f",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -17814,11 +17814,11 @@
       "selector": ".filePickEmpty",
       "label": "File Pick Empty",
       "file": "filePicker.js",
-      "line": 336,
+      "line": 327,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 336
+          "line": 327
         },
         {
           "file": "style.css",
@@ -17830,11 +17830,11 @@
       "selector": ".filePickList",
       "label": "File Pick List",
       "file": "filePicker.js",
-      "line": 317,
+      "line": 308,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 317
+          "line": 308
         },
         {
           "file": "style.css",
@@ -17846,11 +17846,11 @@
       "selector": ".filePickPanel",
       "label": "File Pick Panel",
       "file": "filePicker.js",
-      "line": 304,
+      "line": 295,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 304
+          "line": 295
         },
         {
           "file": "style.css",
@@ -17862,11 +17862,11 @@
       "selector": ".filePickRegionFile",
       "label": "File Pick Region File",
       "file": "filePicker.js",
-      "line": 374,
+      "line": 365,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 374
+          "line": 365
         },
         {
           "file": "style.css",
@@ -17878,11 +17878,11 @@
       "selector": ".filePickRegionLabel",
       "label": "File Pick Region Label",
       "file": "filePicker.js",
-      "line": 377,
+      "line": 368,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 377
+          "line": 368
         },
         {
           "file": "style.css",
@@ -17894,11 +17894,11 @@
       "selector": ".filePickRegionRow",
       "label": "File Pick Region Row",
       "file": "filePicker.js",
-      "line": 371,
+      "line": 362,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 371
+          "line": 362
         },
         {
           "file": "style.css",
@@ -17910,11 +17910,11 @@
       "selector": ".filePickRow",
       "label": "File Pick Row",
       "file": "filePicker.js",
-      "line": 355,
+      "line": 346,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 355
+          "line": 346
         },
         {
           "file": "style.css",
@@ -17926,11 +17926,11 @@
       "selector": ".filePickSearch",
       "label": "File Pick Search",
       "file": "filePicker.js",
-      "line": 309,
+      "line": 300,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 309
+          "line": 300
         },
         {
           "file": "style.css",
@@ -17942,11 +17942,11 @@
       "selector": ".filePickSectionLabel",
       "label": "File Pick Section Label",
       "file": "filePicker.js",
-      "line": 346,
+      "line": 337,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 346
+          "line": 337
         },
         {
           "file": "style.css",
@@ -17958,11 +17958,11 @@
       "selector": ".filePickTrigger",
       "label": "File Pick Trigger",
       "file": "filePicker.js",
-      "line": 293,
+      "line": 284,
       "files": [
         {
           "file": "filePicker.js",
-          "line": 293
+          "line": 284
         },
         {
           "file": "style.css",
@@ -33566,7 +33566,7 @@
     },
     {
       "path": "filePicker.js",
-      "lines": 485,
+      "lines": 476,
       "imports": [
         "claudeSheet.js",
         "inject.js",
