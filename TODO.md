@@ -1168,3 +1168,25 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `CLAUDE.md`
   - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: 7b4ec97d-0915-429f-9217-ac7e717f67fa -->
+
+- [ ] **[LOW]** Make the selected repo and the dock's active tab stand out
+  - Type: feature
+  - Description: Two places on the Pipeline page mark "this one" too quietly. In the Repos section the selected project's repo differs from the others only by a thin accent border, and every row carries a grey "0 ready". In the dock (`#viewSwitcher` in the footer line) the three inactive tabs are written in `var(--text-muted)`, the faintest text colour the app has, and the active one is a pale tint. Give the selected repo an accent stripe and tint, show a repo's ready count only when it has something ready, as a solid amber badge, and make the dock's active tab a solid accent pill with readable inactive tabs. Theme tokens only, so all four themes get it and none changes. The dock is one bar for all four views, so its new look shows on Stream, Understanding and Structure too.
+    - Behavior (all in `style.css`):
+      1. Tokens. On `:root` only, add `--run-amber: #ffbd5e` and `--run-amber-ink: #1d1408` unless another entry has already added them.
+      2. Selected repo. `.pipelineRepoChip[aria-current="true"]` gets `border-color: transparent`, `background: color-mix(in srgb, var(--accent) 14%, transparent)` and `box-shadow: inset 3px 0 0 var(--accent)`, keeping `color: var(--text-primary)`. This holds for the rows from 1280px and for the chips below that.
+      3. Other repo rows. From 1280px a row that is not selected has `border-color: transparent` on its `var(--bg-row)` fill. Below 1280px the chips keep their `var(--border-mid)` outline.
+      4. Ready counts (from 1280px, where they show). `.pipelineRepoCount--ready` becomes a solid badge: `background` and `border-color` `var(--run-amber)`, `color: var(--run-amber-ink)`, bold, 4px corners. A count that is not `--ready`, which is a zero, is not displayed, so the repo's name has the row. The button's `aria-label` still says "0 ready". No JavaScript changes.
+      5. Dock. `.viewPill` is written in `var(--text-secondary)` with a 0.5px `var(--border-bright)` outline. `.viewPill.active` is solid: `background` and `border-color` `var(--accent)`, `color: var(--bg-base)`. The running dot inside the active tab is `var(--bg-base)` so it shows on the fill, and stays green on an inactive tab. The no-repo ring keeps following the tab's text colour. Hover, focus rings, sizes, capitals and the arrow keys are unchanged.
+    - Acceptance criteria:
+      - At 1400x1250 and 1300x900 the selected project's repo row has an accent stripe and a faint accent tint, the other rows have no outline, a repo with entries ready shows a solid amber "2 ready" with dark words, and a repo with none shows only its name and, while it runs, its dot.
+      - At 1100x800, 469x669 and 390x844 the selected chip has the stripe and tint and the other chips keep their outline. No count shows there, as today.
+      - The dock's active tab is a solid accent pill with dark words on every view, and the three inactive tabs are clearly readable. With a run in flight the dot on PIPELINE shows whether or not that tab is active.
+      - A tap on a repo, "Manage", the tabs and their arrow keys all behave as before.
+      - Void, Light, Phosphor and Onyx all read correctly: in each, the words on the active tab and on the amber badge are easy to read.
+    - Tests: in `pipelineViewWiring.test.js` update 'shows a repo row's ready count from 1280px only, as an amber pill above zero' for the solid badge and the hidden zero, and add CSS-rule cases for the selected repo. `todayDashboardView.test.js` has the case 'fills the active pill with a semi-transparent accent tint', which pins the tint this entry replaces: rewrite it for the solid fill, and add a case for the inactive tabs' colour. Every other existing case must still pass.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with eight linked repos, one selected, one with two entries ready and one with a run in flight.
+    - Out of scope: the phone's tab bar, what a tap on a repo does, Inject settings, and the rest of the Pipeline view.
+  - File: `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/todayDashboardView.test.js`
+  - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
+  <!-- id: f97a421a-b65c-4dff-856d-288cc0763466 -->
