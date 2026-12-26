@@ -190,13 +190,13 @@ describe('desktop header consolidation', () => {
         const block = consolidationBlock();
         expect(block).not.toMatch(/#navBar\s+\.viewPill\s*\{/);
         expect(block).not.toMatch(/\.viewPill\.active::after/);
-        // The base active-pill treatment carries the accent — filled tint,
-        // accent text, and a solid purple border.
+        // The base active-pill treatment carries the accent — a solid fill and
+        // border of it, with the text in the base colour.
         const active = css.match(/\n\.viewPill\.active\s*\{([^}]*)\}/);
         expect(active).not.toBeNull();
-        expect(active[1]).toMatch(/color:\s*var\(--accent-soft\)/);
-        expect(active[1]).toMatch(/background:\s*color-mix\(in srgb, var\(--accent-strong\)/);
-        expect(active[1]).toMatch(/border-color:\s*var\(--accent-strong\)/);
+        expect(active[1]).toMatch(/\n\s*color:\s*var\(--bg-base\)/);
+        expect(active[1]).toMatch(/background:\s*var\(--accent\)/);
+        expect(active[1]).toMatch(/border-color:\s*var\(--accent\)/);
     });
 
     it('(d) the desktop counts collapse into the in-pill count badge', () => {

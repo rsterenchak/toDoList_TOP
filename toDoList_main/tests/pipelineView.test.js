@@ -1145,9 +1145,9 @@ describe('the Repos row', () => {
         expect(deps.openInjectSettings).toHaveBeenCalledTimes(1);
     });
 
-    it('wraps the chips and gives the current one the accent border', () => {
+    it('wraps the chips and gives the current one the accent stripe', () => {
         expect(css).toMatch(/\.pipelineRepoRow \{[^}]*flex-wrap: wrap;/);
-        expect(css).toMatch(/\.pipelineRepoChip\[aria-current="true"\] \{[^}]*border-color: var\(--accent\);/);
+        expect(css).toMatch(/\.pipelineRepoChip\[aria-current="true"\] \{[^}]*box-shadow: inset 3px 0 0 var\(--accent\);/);
         expect(css).toMatch(/\.pipelineRepoChip--running \.agentWorkingMarker,[^{]*\{\s*display: inline-block;/);
     });
 });
