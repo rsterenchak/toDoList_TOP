@@ -50,12 +50,12 @@ describe('desktop view sub-band retired (view tabs moved into the footer line)',
         const block = consolidationBlock();
         expect(block).not.toMatch(/#navBar\s+\.viewPill\s*\{/);
         expect(block).not.toMatch(/\.viewPill\.active::after/);
-        // The base active-pill treatment carries the accent — a filled tint,
-        // accent text, and a solid purple border.
+        // The base active-pill treatment carries the accent — a solid fill and
+        // border of it, with the text in the base colour.
         const active = css.match(/\n\.viewPill\.active\s*\{([^}]*)\}/);
         expect(active).not.toBeNull();
-        expect(active[1]).toMatch(/color:\s*var\(--accent-soft\)/);
-        expect(active[1]).toMatch(/border-color:\s*var\(--accent-strong\)/);
+        expect(active[1]).toMatch(/\n\s*color:\s*var\(--bg-base\)/);
+        expect(active[1]).toMatch(/border-color:\s*var\(--accent\)/);
     });
 
     it('(d) main.js seats #viewSwitcher in #footBar, never in the header or a sub-band', () => {

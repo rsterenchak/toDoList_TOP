@@ -250,11 +250,27 @@ describe('Stream / Structure view switcher', () => {
             expect(rule).toMatch(/padding:\s*4px\s+12px/);
         });
 
-        it('fills the active pill with a semi-transparent accent tint', () => {
-            const idx = css.indexOf('.viewPill.active');
+        it('fills the active pill with the solid accent, its words in the base colour', () => {
+            const idx = css.indexOf('.viewPill.active {');
             expect(idx).toBeGreaterThan(-1);
             const rule = css.slice(idx, css.indexOf('}', idx));
-            expect(rule).toMatch(/background:\s*color-mix\(in srgb, var\(--accent-strong\) 20%, transparent\)/);
+            expect(rule).toMatch(/background:\s*var\(--accent\);/);
+            expect(rule).toMatch(/\n\s*color:\s*var\(--bg-base\);/);
+            expect(rule).toMatch(/border-color:\s*var\(--accent\);/);
+        });
+
+        it('writes the inactive pills in the secondary text colour on a bright outline', () => {
+            const idx = css.indexOf('\n.viewPill {');
+            expect(idx).toBeGreaterThan(-1);
+            const rule = css.slice(idx, css.indexOf('}', idx));
+            expect(rule).toMatch(/\n\s*color:\s*var\(--text-secondary\);/);
+            expect(rule).toMatch(/border:\s*0\.5px solid var\(--border-bright\);/);
+        });
+
+        it('keeps the running dot and the ready count readable on the active pill', () => {
+            // The ids in the green dot's own rule outrank a plain class rule.
+            expect(css).toMatch(/\n#viewSwitcher \.viewPill\.active \.agentWorkingMarker \{ background: var\(--bg-base\); \}/);
+            expect(css).toMatch(/\n\.viewPill\.active \.viewTabCount \{\s*color: var\(--run-amber-ink\);\s*background: var\(--run-amber\);/);
         });
 
         it('drops the #inboxView rules entirely', () => {

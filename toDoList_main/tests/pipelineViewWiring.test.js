@@ -398,14 +398,28 @@ describe('phone rules', () => {
         expect(wide).toMatch(/\.pipelineRepoChip \{\s*min-height: 44px;\s*padding: 0 12px;\s*background: var\(--bg-row\);/);
     });
 
-    it('shows a repo row\'s ready count from 1280px only, as an amber pill above zero', () => {
+    it('shows a repo row\'s ready count from 1280px only, as a solid amber badge above zero', () => {
         expect(css).toMatch(/\n\.pipelineRepoCount \{ display: none; \}/);
-        const shown = css.indexOf('  .pipelineRepoCount:not([hidden]) {');
+        const shown = css.indexOf('  .pipelineRepoCount--ready:not([hidden]) {');
         const from = css.slice(css.lastIndexOf('@media', shown));
         const wide = from.slice(0, from.indexOf('\n}'));
         expect(wide).toMatch(/^@media \(min-width: 1280px\) \{/);
-        expect(wide).toMatch(/\.pipelineRepoCount:not\(\[hidden\]\) \{\s*display: block;[^}]*margin-left: auto;[^}]*color: var\(--text-secondary\);/);
-        expect(wide).toMatch(/\.pipelineRepoCount--ready:not\(\[hidden\]\) \{\s*color: var\(--text-primary\);\s*background: color-mix\(in srgb, #ffbd5e 16%, transparent\);\s*border-color: #ffbd5e;/);
+        const badge = rule('  .pipelineRepoCount--ready:not([hidden])');
+        expect(badge).toMatch(/display: block;[^}]*margin-left: auto;[^}]*font-weight: 700;/);
+        expect(badge).toMatch(/color: var\(--run-amber-ink\);\s*background: var\(--run-amber\);\s*border: 0\.5px solid var\(--run-amber\);\s*border-radius: 4px;/);
+        // A zero has no rule of its own, so it stays hidden.
+        expect(css.match(/\.pipelineRepoCount(?!--ready)[^{]*\{/g)).toHaveLength(1);
+    });
+
+    it('marks the selected repo with an accent stripe and tint', () => {
+        const selected = rule('.pipelineRepoChip[aria-current="true"]');
+        expect(selected).toMatch(/color: var\(--text-primary\);\s*background: color-mix\(in srgb, var\(--accent\) 14%, transparent\);/);
+        expect(selected).toMatch(/border-color: transparent;\s*box-shadow: inset 3px 0 0 var\(--accent\);/);
+    });
+
+    it('outlines the other repos as chips, and not as the rows from 1280px', () => {
+        expect(rule('.pipelineRepoChip')).toMatch(/border-color: var\(--border-mid\);/);
+        expect(rule('  .pipelineRepoChip')).toMatch(/background: var\(--bg-row\);\s*border-color: transparent;/);
     });
 
     // Body of the first rule with exactly this selector.

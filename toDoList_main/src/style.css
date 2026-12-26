@@ -5542,7 +5542,7 @@ button.claudeAttachChipLabel { cursor: pointer; }
 /* ── TOP-LEVEL VIEW SWITCHER ──
    Pill bar that swaps the main panel between the top-level views.
    Desktop only, centered in the footer line (see #footBar). The active
-   pill takes the accent. */
+   pill is a solid fill of the accent. */
 #viewSwitcher {
   display: flex;
   flex-direction: row;
@@ -5557,8 +5557,8 @@ button.claudeAttachChipLabel { cursor: pointer; }
   letter-spacing: 0.12em;
   text-transform: uppercase;
   background: transparent;
-  color: var(--text-muted);
-  border: 0.5px solid color-mix(in srgb, var(--accent-strong) 35%, transparent);
+  color: var(--text-secondary);
+  border: 0.5px solid var(--border-bright);
   border-radius: 6px;
   padding: 4px 12px;
   line-height: 1;
@@ -5579,9 +5579,9 @@ button.claudeAttachChipLabel { cursor: pointer; }
 }
 
 .viewPill.active {
-  background: color-mix(in srgb, var(--accent-strong) 20%, transparent);
-  color: var(--accent-soft);
-  border-color: var(--accent-strong);
+  background: var(--accent);
+  color: var(--bg-base);
+  border-color: var(--accent);
 }
 
 /* STRUCTURE tab "no-repo" marker — the active project has no routed repo, so the
@@ -5628,6 +5628,12 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
   border-radius: 999px;
 }
 .viewTabCount[hidden] { display: none; }
+/* On the active pill's solid accent the tint would leave the number hard to read. */
+.viewPill.active .viewTabCount {
+  color: var(--run-amber-ink);
+  background: var(--run-amber);
+  border-color: var(--run-amber);
+}
 
 /* STREAM tab "agent working" dot — a live agent (a triage sweep or a ship run in
    flight) reads as alive at a glance even after the Agent board was demoted from
@@ -5650,6 +5656,8 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
   background: #2ea043;
   vertical-align: middle;
 }
+/* Green would sink into the active pill's fill. */
+#viewSwitcher .viewPill.active .agentWorkingMarker { background: var(--bg-base); }
 @media (prefers-reduced-motion: no-preference) {
   #viewPillPipeline.viewPill--running .agentWorkingMarker,
   .pipelineRepoChip--running .agentWorkingMarker,
@@ -6106,7 +6114,7 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 
 /* The linked repos, one chip each, below both lists. The selected project's has
-   the accent border. From 1280px they are rows in a third panel. */
+   an accent stripe and tint. From 1280px they are rows in a third panel. */
 .pipelineRepoRow {
   display: flex;
   flex-wrap: wrap;
@@ -6121,7 +6129,10 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 .pipelineRepoChip[aria-current="true"] {
   color: var(--text-primary);
-  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background-clip: padding-box; /* or the fill shows as a line outside the stripe */
+  border-color: transparent;
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .pipelineRepoName {
   min-width: 0;
@@ -6129,7 +6140,8 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   text-overflow: ellipsis;
 }
 .pipelineRepoChip .agentWorkingMarker { flex: 0 0 auto; }
-/* How many entries the repo has ready. Only the rows from 1280px have room for it. */
+/* How many entries the repo has ready. Only the rows from 1280px have room for it, and
+   only a count above zero shows. */
 .pipelineRepoCount { display: none; }
 /* No outline, or it would read as one more marked chip. */
 .pipelineManageBtn {
@@ -24704,25 +24716,22 @@ body.claudeUnavailable #assistantToggle:hover {
     min-height: 44px;
     padding: 0 12px;
     background: var(--bg-row);
+    border-color: transparent;
   }
   .pipelineRepoName { margin-right: 6px; }
   .pipelineRepoChip .agentWorkingMarker { margin: 0 6px 0 0; }
-  .pipelineRepoCount:not([hidden]) {
+  .pipelineRepoCount--ready:not([hidden]) {
     display: block;
     flex: 0 0 auto;
     margin-left: auto;
     padding: 2px 6px;
     font-size: 11px;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--text-secondary);
-    border: 0.5px solid transparent;
-    border-radius: 999px;
-  }
-  /* The Pipeline tab count's amber pill. */
-  .pipelineRepoCount--ready:not([hidden]) {
-    color: var(--text-primary);
-    background: color-mix(in srgb, #ffbd5e 16%, transparent);
-    border-color: #ffbd5e;
+    color: var(--run-amber-ink);
+    background: var(--run-amber);
+    border: 0.5px solid var(--run-amber);
+    border-radius: 4px;
   }
   /* Inside the row, or the scrolling list would cut it off. */
   .pipelineRepoChip:focus-visible { outline-offset: -2px; }

@@ -46,8 +46,8 @@ describe('header — bordered STREAM/STRUCTURE pills + project-block spacing', (
         expect(rule[1]).toMatch(/border-radius:\s*6px/);
         const active = css.match(/\n\.viewPill\.active\s*\{([^}]*)\}/);
         expect(active).not.toBeNull();
-        expect(active[1]).toMatch(/background:\s*color-mix\(in srgb, var\(--accent-strong\)/);
-        expect(active[1]).toMatch(/border-color:\s*var\(--accent-strong\)/);
+        expect(active[1]).toMatch(/background:\s*var\(--accent\)/);
+        expect(active[1]).toMatch(/border-color:\s*var\(--accent\)/);
     });
 
     it('(1) centers the pills on the footer line between two equal tracks, at least 32px tall', () => {
