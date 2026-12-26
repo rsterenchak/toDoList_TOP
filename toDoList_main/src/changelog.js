@@ -13,13 +13,7 @@ export const changelog = [
         ],
         fixed: [
             'Ready in the Pipeline view says it is checking until your tasks have been read, and tries again by itself when that fails, instead of saying nothing is waiting.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-12-25',
-        fixed: [
-            'A second run can no longer start while the project already has one in progress, from any button, even when the first was started on another device or has been going for a long time.',
+            'Repos in the Pipeline view no longer lists or counts a stray row named "*".',
         ],
     },
 ];

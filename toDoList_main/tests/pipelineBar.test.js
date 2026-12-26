@@ -11,6 +11,18 @@ describe('enabled inject targets', () => {
         expect(countEnabledRepos(depsFor(targets))).toBe(2);
     });
 
+    it("leaves out the registry's '*' model-defaults row", () => {
+        const targets = [
+            { id: 1, repo: 'o/a', enabled: true },
+            { id: 2, repo: '*', enabled: true },
+            { id: 3, repo: 'o/b' },
+            { id: 4, repo: '*' },
+            { id: 5, repo: 'o/c', enabled: false },
+        ];
+        expect(enabledTargets(depsFor(targets)).map((t) => t.repo)).toEqual(['o/a', 'o/b']);
+        expect(countEnabledRepos(depsFor(targets))).toBe(2);
+    });
+
     it('counts none when no target is cached', () => {
         expect(enabledTargets(depsFor([]))).toEqual([]);
         expect(countEnabledRepos(depsFor([]))).toBe(0);
