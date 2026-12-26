@@ -1232,7 +1232,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /
   <!-- id: 05ca52df-c78b-4996-b3a6-dfb8950f9315 -->
 
-- [ ] **[MEDIUM]** Let a Run pressed while another run is going wait its turn instead of being refused
+- [x] **[MEDIUM]** Let a Run pressed while another run is going wait its turn instead of being refused — Completed: 2026-12-26
   - Type: feature
   - Description: Since the run lock (`runLock.js`, and the `active_runs` refusal in `dispatchRun` in `inject.js`), a Run pressed while the repo has a Claude run in flight starts nothing: Run and Retry on the Pipeline view and Run in the run deck are disabled, and a dispatch that gets that far is refused with "A run is already in progress for this repo". The lock was needed because GitHub kept one waiting run per concurrency group and dropped it when another arrived. `claude-run.yml` now sets `queue: max` on its `claude-run` group, so GitHub keeps every later run waiting in order, and its `wait` job holds a run until the repo's other workflows (Deploy, Tests, Test, TestFlight, the Pages publish) have finished. So for a run that names one entry, stop refusing: send it, and show it as waiting until GitHub starts it. GitHub holds the queue. The app keeps no queue of its own and adds no timer that dispatches later. Before changing anything, read `.github/workflows/claude-run.yml` on main: if it has no `queue: max` line, stop and report that the workflow change has to land first, because without it a third run would replace the second.
     - Behavior:
