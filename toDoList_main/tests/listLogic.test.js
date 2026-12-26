@@ -1586,6 +1586,281 @@ describe('listLogic — repeat end date in the local time zone', () => {
     });
 });
 
+// A month without the 29th, 30th or 31st used to cut the day down for good:
+// January 31, February 28, March 28. The meant day is now remembered in the
+// recurrence as `shortMonth` until a month has it again.
+describe('listLogic — repeats that pass through a shorter month', () => {
+    beforeEach(() => {
+        listLogic._reset();
+        listLogic.addProject('R');
+        listLogic.addToDo('R', 'Pay rent');
+    });
+
+    function repeatItem(due, recurrence) {
+        const item = listLogic.listItems('R').find(i => i.tit === 'Pay rent' && !i.completed);
+        item.due = due;
+        listLogic.setRecurrence('R', item, recurrence);
+        return item;
+    }
+
+    // Complete `times` occurrences and list the due date after each one.
+    function advance(item, times) {
+        const dues = [];
+        for (let i = 0; i < times; i++) {
+            expect(listLogic.advanceRecurringTodo('R', item)).toBe(true);
+            dues.push(item.due);
+        }
+        return dues;
+    }
+
+    // What closing the due-date popover with nothing changed sends.
+    const popoverMonthly = {
+        pattern: 'monthly', interval: 1, intervalUnit: 'day', basis: 'dueDate', endDate: null,
+    };
+
+    it('monthly from the 31st goes back to the 31st whenever a month has it', () => {
+        const item = repeatItem('1-31-2027', { pattern: 'monthly' });
+        expect(advance(item, 5)).toEqual([
+            '2-28-2027', '3-31-2027', '4-30-2027', '5-31-2027', '6-30-2027',
+        ]);
+    });
+
+    it('monthly from the 30th goes back to the 30th after February', () => {
+        const item = repeatItem('12-30-2026', { pattern: 'monthly' });
+        expect(advance(item, 4)).toEqual([
+            '1-30-2027', '2-28-2027', '3-30-2027', '4-30-2027',
+        ]);
+    });
+
+    it('remembers the meant day only while the due date is a cut-down one', () => {
+        const item = repeatItem('1-31-2027', { pattern: 'monthly' });
+        const before = JSON.parse(JSON.stringify(item.recurrence));
+
+        advance(item, 1);
+        expect(item.recurrence).toEqual({
+            ...before, shortMonth: { day: 31, due: '2-28-2027' },
+        });
+
+        advance(item, 1);
+        expect(item.recurrence).toEqual(before);
+        expect('shortMonth' in item.recurrence).toBe(false);
+    });
+
+    it('monthly on the 15th keeps exactly the recurrence it had', () => {
+        const item = repeatItem('1-15-2027', { pattern: 'monthly' });
+        const before = JSON.stringify(item.recurrence);
+        expect(advance(item, 3)).toEqual(['2-15-2027', '3-15-2027', '4-15-2027']);
+        expect(JSON.stringify(item.recurrence)).toBe(before);
+    });
+
+    it('yearly from February 29 returns to it in the next leap year', () => {
+        const item = repeatItem('2-29-2024', { pattern: 'yearly' });
+        expect(advance(item, 4)).toEqual([
+            '2-28-2025', '2-28-2026', '2-28-2027', '2-29-2028',
+        ]);
+        expect('shortMonth' in item.recurrence).toBe(false);
+    });
+
+    it('every 2 months from the 31st goes back to the 31st', () => {
+        const item = repeatItem('12-31-2026', {
+            pattern: 'custom', interval: 2, intervalUnit: 'month',
+        });
+        expect(advance(item, 4)).toEqual([
+            '2-28-2027', '4-30-2027', '6-30-2027', '8-31-2027',
+        ]);
+    });
+
+    it('reaches an end date of March 31 and stops there', () => {
+        const item = repeatItem('1-31-2027', { pattern: 'monthly', endDate: '2027-03-31' });
+        expect(advance(item, 2)).toEqual(['2-28-2027', '3-31-2027']);
+        expect(listLogic.advanceRecurringTodo('R', item)).toBe(false);
+        expect(item.due).toBe('3-31-2027');
+    });
+
+    it('closing the popover with nothing changed keeps the meant day', () => {
+        const item = repeatItem('1-31-2027', popoverMonthly);
+        advance(item, 1);
+        listLogic.setRecurrence('R', item, popoverMonthly);
+        expect(advance(item, 1)).toEqual(['3-31-2027']);
+    });
+
+    it('a new end date keeps the meant day', () => {
+        const item = repeatItem('1-31-2027', popoverMonthly);
+        advance(item, 1);
+        listLogic.setRecurrence('R', item, { ...popoverMonthly, endDate: '2027-12-31' });
+        expect(advance(item, 1)).toEqual(['3-31-2027']);
+        expect(item.recurrence.endDate).toBe('2027-12-31');
+    });
+
+    it('ignores a leftover interval that a monthly repeat does not use', () => {
+        // Switching the popover from Custom to Monthly saves the hidden custom
+        // fields; the next time it opens it sends the defaults for them.
+        const item = repeatItem('1-31-2027', { ...popoverMonthly, interval: 3, intervalUnit: 'week' });
+        advance(item, 1);
+        listLogic.setRecurrence('R', item, popoverMonthly);
+        expect(advance(item, 1)).toEqual(['3-31-2027']);
+    });
+
+    it('a date the user picks starts fresh from that date', () => {
+        const item = repeatItem('1-31-2027', popoverMonthly);
+        advance(item, 1);
+
+        // Before the popover closes the remembered day is still stored.
+        item.due = '2-27-2027';
+        expect(asMDY(nextDueDate(item.due, item.recurrence))).toBe('3-27-2027');
+
+        listLogic.setRecurrence('R', item, popoverMonthly);
+        expect('shortMonth' in item.recurrence).toBe(false);
+        expect(advance(item, 2)).toEqual(['3-27-2027', '4-27-2027']);
+    });
+
+    it('a changed pattern, interval, unit or basis drops the meant day', () => {
+        const custom = { pattern: 'custom', interval: 1, intervalUnit: 'month', basis: 'dueDate' };
+        [
+            { pattern: 'yearly' },
+            { interval: 2 },
+            { intervalUnit: 'year' },
+            { basis: 'completionDate' },
+        ].forEach(change => {
+            const item = repeatItem('1-31-2027', custom);
+            advance(item, 1);
+            expect(item.recurrence.shortMonth).toEqual({ day: 31, due: '2-28-2027' });
+            listLogic.setRecurrence('R', item, { ...custom, ...change });
+            expect('shortMonth' in item.recurrence).toBe(false);
+        });
+    });
+
+    it('a repeat counted from the completion date never stores the meant day', () => {
+        const item = repeatItem('1-31-2027', { pattern: 'monthly', basis: 'completionDate' });
+        const before = JSON.stringify(item.recurrence);
+        listLogic.advanceRecurringTodo('R', item, new Date(2027, 0, 31));
+        expect(item.due).toBe('2-28-2027');
+        expect(JSON.stringify(item.recurrence)).toBe(before);
+        listLogic.advanceRecurringTodo('R', item, new Date(2027, 1, 28));
+        expect(item.due).toBe('3-28-2027');
+    });
+
+    it('the meant day survives a reload', async () => {
+        const item = repeatItem('1-31-2027', { pattern: 'monthly' });
+        advance(item, 1);
+
+        vi.resetModules();
+        const reloaded = (await import('../src/listLogic.js')).listLogic;
+        const restored = reloaded.listItems('R').find(i => i.tit === 'Pay rent' && !i.completed);
+        expect(restored).not.toBe(item);
+        expect(reloaded.advanceRecurringTodo('R', restored)).toBe(true);
+        expect(restored.due).toBe('3-31-2027');
+    });
+
+    it('the meant day survives an export and import', () => {
+        const item = repeatItem('1-31-2027', { pattern: 'monthly' });
+        advance(item, 1);
+
+        const file = JSON.parse(JSON.stringify(listLogic.snapshotProjects()));
+        listLogic._reset();
+        listLogic.replaceAllProjects(file);
+
+        const restored = listLogic.listItems('R').find(i => i.tit === 'Pay rent' && !i.completed);
+        expect(advance(restored, 1)).toEqual(['3-31-2027']);
+    });
+
+    it('sanitizeRecurrence keeps a valid shortMonth and drops anything else', () => {
+        const shortMonth = { day: 31, due: '2-28-2027' };
+        expect(sanitizeRecurrence({ pattern: 'monthly', shortMonth }).shortMonth).toEqual(shortMonth);
+        [
+            null, 31, 'x', {},
+            { day: 28, due: '2-28-2027' },
+            { day: 32, due: '2-28-2027' },
+            { day: 30.5, due: '2-28-2027' },
+            { day: '31', due: '2-28-2027' },
+            { day: 31 },
+            { day: 31, due: '' },
+            { day: 31, due: 'soon' },
+        ].forEach(bad => {
+            expect('shortMonth' in sanitizeRecurrence({ pattern: 'monthly', shortMonth: bad })).toBe(false);
+        });
+    });
+
+    describe('stats', () => {
+        function addClones(dues) {
+            dues.forEach(due => {
+                listLogic.listItems('R').push({
+                    tit: 'Pay rent', desc: '', due, pri: 1, pos: 0, completed: true, recurrence: null,
+                });
+            });
+        }
+
+        function statsOn(item, now) {
+            const stats = listLogic.getRecurringTaskStats('R', item, 'all', now);
+            return {
+                expected: stats.expectedDates.map(asMDY),
+                misses: stats.misses.map(asMDY),
+                streak: stats.currentStreak,
+            };
+        }
+
+        it('a new series done in full has no misses', () => {
+            const item = repeatItem('1-31-2027', { pattern: 'monthly' });
+            advance(item, 5);
+            expect(statsOn(item, new Date(2027, 5, 15))).toEqual({
+                expected: ['1-31-2027', '2-28-2027', '3-31-2027', '4-30-2027', '5-31-2027'],
+                misses: [],
+                streak: 5,
+            });
+        });
+
+        it('dates past a cut-down due date are expected on the meant day', () => {
+            const item = repeatItem('1-31-2027', { pattern: 'monthly' });
+            advance(item, 1);
+            expect(statsOn(item, new Date(2027, 3, 1)).misses).toEqual(['2-28-2027', '3-31-2027']);
+        });
+
+        it('a new series whose first copies were cleared has no misses', () => {
+            const item = repeatItem('1-31-2027', { pattern: 'monthly' });
+            advance(item, 1);
+            listLogic.removeCompletedToDos('R');
+            advance(item, 4);
+            expect(statsOn(item, new Date(2027, 5, 15))).toEqual({
+                expected: ['2-28-2027', '3-31-2027', '4-30-2027', '5-31-2027'],
+                misses: [],
+                streak: 4,
+            });
+        });
+
+        it('a series that had already moved to the 28th gains no misses', () => {
+            const item = repeatItem('5-28-2027', { pattern: 'monthly' });
+            addClones(['1-31-2027', '2-28-2027', '3-28-2027', '4-28-2027']);
+            expect(statsOn(item, new Date(2027, 4, 10))).toEqual({
+                expected: ['1-31-2027', '2-28-2027', '3-28-2027', '4-28-2027'],
+                misses: [],
+                streak: 4,
+            });
+        });
+
+        it('a series whose current due date just moved to the 28th follows it', () => {
+            const item = repeatItem('3-28-2027', { pattern: 'monthly' });
+            addClones(['1-31-2027', '2-28-2027']);
+            expect(statsOn(item, new Date(2027, 2, 28)).expected).toEqual([
+                '1-31-2027', '2-28-2027', '3-28-2027',
+            ]);
+        });
+
+        it('a moved series with one deleted copy misses only that date', () => {
+            const item = repeatItem('6-28-2027', { pattern: 'monthly' });
+            addClones(['1-31-2027', '2-28-2027', '4-28-2027', '5-28-2027']);
+            expect(statsOn(item, new Date(2027, 5, 10)).misses).toEqual(['3-28-2027']);
+        });
+
+        it('a series that slipped to the 30th before the fix and kept it after has no misses', () => {
+            const item = repeatItem('8-30-2026', { pattern: 'monthly' });
+            addClones(['3-31-2026', '4-30-2026', '5-30-2026', '6-30-2026', '7-30-2026']);
+            advance(item, 8);
+            expect(item.due).toBe('4-30-2027');
+            expect(statsOn(item, new Date(2027, 3, 10)).misses).toEqual([]);
+        });
+    });
+});
+
 describe('listLogic — recurrence persistence', () => {
     beforeEach(() => {
         listLogic._reset();

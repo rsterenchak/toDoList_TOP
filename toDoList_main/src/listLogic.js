@@ -3041,6 +3041,10 @@ export const listLogic = (function () {
     // downstream date math: missing fields fall back to safe defaults, the
     // pattern is clamped to a known value, and `interval` is forced to a
     // positive integer.
+    //
+    // The caller's settings know nothing of `shortMonth` (see
+    // advanceRecurringTodo), so whether the item's own one is kept is decided
+    // here: only while the due date and the repeat itself are unchanged.
     // @category: user-mutation-only
     function setRecurrence(project, item, recurrence) {
         if (!allProjects[project]) return;
@@ -3049,7 +3053,11 @@ export const listLogic = (function () {
             item.recurrence = null;
             saveToStorage();
         } else {
-            item.recurrence = sanitizeRecurrence(recurrence);
+            const previous = sanitizeRecurrence(item.recurrence);
+            const next = sanitizeRecurrence(recurrence);
+            const keepsMeantDay = rememberedDay(item.due, previous) !== null
+                && isSameRepeat(previous, next);
+            item.recurrence = withShortMonth(next, keepsMeantDay ? previous.shortMonth : null);
             saveToStorage();
         }
         if (item.id && item.tit !== '') {
@@ -3078,6 +3086,10 @@ export const listLogic = (function () {
     // is cleared so the clone itself doesn't chain. Repeated advances
     // therefore stack one completed entry per occurrence alongside the
     // still-recurring original.
+    //
+    // When a short month cuts the next date down (January 31 to February 28),
+    // the day that was meant is stored on the recurrence as `shortMonth`, with
+    // the due date it belongs to, so the repeat can go back to it.
     // @category: user-mutation-only
     function advanceRecurringTodo(project, item, completionDate) {
         if (!allProjects[project] || !item || !item.recurrence) return false;
@@ -3106,7 +3118,15 @@ export const listLogic = (function () {
         };
         arr.push(completedClone);
 
+        const recurrence = sanitizeRecurrence(item.recurrence);
+        const meantDay = rememberedDay(item.due, recurrence)
+            || (parseDueParts(item.due) || new Date()).getDate();
+        const isCutShort = monthsPerRepeat(recurrence) > 0 && next.getDate() < meantDay;
         item.due = formatDueParts(next);
+        item.recurrence = withShortMonth(
+            item.recurrence,
+            isCutShort ? { day: meantDay, due: item.due } : null
+        );
         item.completed = false;
         sortCompletedInPlace(arr);
         saveToStorage();
@@ -3180,6 +3200,7 @@ export const listLogic = (function () {
         // the expected-occurrence walk.
         const cloneHitKeys = new Set();
         let earliestClone = null;
+        let latestClone = null;
         entry.items.forEach(function(it) {
             if (it === item) return;
             if (!it || !it.completed) return;
@@ -3188,6 +3209,7 @@ export const listLogic = (function () {
             if (!d) return;
             cloneHitKeys.add(formatCalendarKey(d));
             if (!earliestClone || d < earliestClone) earliestClone = d;
+            if (!latestClone || d > latestClone) latestClone = d;
         });
 
         // Anchor preference (per task spec): earliest completed clone's
@@ -3196,6 +3218,21 @@ export const listLogic = (function () {
         // finally today so the function never throws on missing data.
         let anchor = earliestClone || parseDueParts(item.due) || today;
         anchor = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
+
+        // Monthly and yearly repeats: `meantDay` is the day of the month the
+        // series is on, which a short month cuts down for one date only. The
+        // dates the series is known to have used (its copies and its current
+        // due date) tell which day that is where the anchor or a repeat from
+        // before `shortMonth` existed leaves it open.
+        const months = monthsPerRepeat(recurrence);
+        const itemDue = parseDueParts(item.due);
+        const knownKeys = new Set(cloneHitKeys);
+        let lastKnown = latestClone || anchor;
+        if (itemDue) {
+            knownKeys.add(formatCalendarKey(itemDue));
+            if (itemDue > lastKnown) lastKnown = itemDue;
+        }
+        let meantDay = months ? findMeantDay(anchor, months, knownKeys, lastKnown) : 0;
 
         // Walk expected occurrences forward from anchor up to and
         // including today. The safety cap prevents pathological data
@@ -3207,7 +3244,19 @@ export const listLogic = (function () {
         let safety = 0;
         while (current.getTime() <= today.getTime() && safety < MAX_OCCURRENCES) {
             allExpected.push(current);
-            const next = nextDueDate(formatDueParts(current), recurrence, current);
+            let next;
+            if (months) {
+                if (itemDue && current.getTime() === itemDue.getTime()) {
+                    // From here on, count as advanceRecurringTodo will.
+                    meantDay = rememberedDay(item.due, recurrence) || current.getDate();
+                }
+                if (stayedOnShortDay(current, months, meantDay, knownKeys, lastKnown)) {
+                    meantDay = current.getDate();
+                }
+                next = addMonths(current, months, meantDay);
+            } else {
+                next = nextDueDate(formatDueParts(current), recurrence, current);
+            }
             if (!next || next.getTime() <= current.getTime()) break;
             current = next;
             safety++;
@@ -5391,18 +5440,17 @@ function clampToMonthEnd(year, monthIdx, day) {
     return Math.min(day, lastDay);
 }
 
-function addMonths(date, months) {
+// `day` is the day of the month that is meant, which is later than the date's
+// own day when a short month has cut that one down.
+function addMonths(date, months, day) {
     const targetMonth = date.getMonth() + months;
     const targetYear  = date.getFullYear() + Math.floor(targetMonth / 12);
     const wrappedMonth = ((targetMonth % 12) + 12) % 12;
-    const day = clampToMonthEnd(targetYear, wrappedMonth, date.getDate());
-    return new Date(targetYear, wrappedMonth, day);
+    return new Date(targetYear, wrappedMonth, clampToMonthEnd(targetYear, wrappedMonth, day));
 }
 
-function addYears(date, years) {
-    const targetYear = date.getFullYear() + years;
-    const day = clampToMonthEnd(targetYear, date.getMonth(), date.getDate());
-    return new Date(targetYear, date.getMonth(), day);
+function addYears(date, years, day) {
+    return addMonths(date, 12 * years, day);
 }
 
 function addDays(date, days) {
@@ -5473,13 +5521,106 @@ export function sanitizeRecurrence(recurrence) {
         endDate = recurrence.endDate;
     }
 
-    return {
+    return withShortMonth({
         pattern: pattern,
         interval: interval,
         intervalUnit: intervalUnit,
         basis: basis,
         endDate: endDate,
-    };
+    }, sanitizeShortMonth(recurrence.shortMonth));
+}
+
+// `shortMonth` is `{ day, due }`: the day of the month a repeat is meant for,
+// and the due date a short month cut down from it. Only the 29th to the 31st
+// can be cut down. Returns null for anything else.
+function sanitizeShortMonth(shortMonth) {
+    if (!shortMonth || typeof shortMonth !== 'object') return null;
+    const day = shortMonth.day;
+    if (!Number.isInteger(day) || day < 29 || day > 31) return null;
+    if (typeof shortMonth.due !== 'string' || !parseDueParts(shortMonth.due)) return null;
+    return { day: day, due: shortMonth.due };
+}
+
+// A copy of the recurrence carrying this `shortMonth`, or none at all when it
+// is null, so a repeat that is never cut short has no trace of the key.
+function withShortMonth(recurrence, shortMonth) {
+    const out = Object.assign({}, recurrence);
+    delete out.shortMonth;
+    if (shortMonth) out.shortMonth = shortMonth;
+    return out;
+}
+
+// The day of the month remembered for this due date, or null when there is
+// none: the date was never cut down, or it has been changed since. Expects a
+// sanitized recurrence or null.
+function rememberedDay(due, recurrence) {
+    if (!recurrence || !recurrence.shortMonth || recurrence.basis === 'completionDate') return null;
+    const date = parseDueParts(due);
+    if (!date || date.getTime() !== parseDueParts(recurrence.shortMonth.due).getTime()) return null;
+    return recurrence.shortMonth.day;
+}
+
+// Whether two sanitized recurrences repeat the same way, whatever their end
+// dates. Only a custom repeat uses the interval and its unit; on the others
+// they are leftovers that the due-date popover resets.
+function isSameRepeat(a, b) {
+    if (a.pattern !== b.pattern || a.basis !== b.basis) return false;
+    return a.pattern !== 'custom'
+        || (a.interval === b.interval && a.intervalUnit === b.intervalUnit);
+}
+
+// How many months lie between two dates of a repeat that keeps to a day of the
+// month. 0 for every other repeat, and for one counted from the completion
+// date, which has no day of its own. Expects a sanitized recurrence.
+function monthsPerRepeat(recurrence) {
+    if (recurrence.basis === 'completionDate') return 0;
+    if (recurrence.pattern === 'monthly') return 1;
+    if (recurrence.pattern === 'yearly') return 12;
+    if (recurrence.pattern !== 'custom') return 0;
+    if (recurrence.intervalUnit === 'month') return recurrence.interval;
+    if (recurrence.intervalUnit === 'year') return 12 * recurrence.interval;
+    return 0;
+}
+
+// The day of the month a series is meant for, judged from its first date. A
+// first date on the last day of a short month may itself be cut down (the
+// copies before it were cleared), so the later days are tried as well, and the
+// day that meets the most known dates wins. A tie goes to the date's own day.
+function findMeantDay(first, months, knownKeys, lastKnown) {
+    const ownDay = first.getDate();
+    if (clampToMonthEnd(first.getFullYear(), first.getMonth(), 31) !== ownDay) return ownDay;
+    let best = ownDay;
+    let bestCount = -1;
+    for (let day = ownDay; day <= 31; day++) {
+        let count = 0;
+        let date = addMonths(first, months, day);
+        while (date <= lastKnown) {
+            if (knownKeys.has(formatCalendarKey(date))) count++;
+            date = addMonths(date, months, day);
+        }
+        if (count > bestCount) {
+            best = day;
+            bestCount = count;
+        }
+    }
+    return best;
+}
+
+// Whether a series went on from a cut-down date on that date's own day, as all
+// of them did before `shortMonth` existed. Follows both ways of counting to the
+// first date only one of them has a known date for. Without one, the series is
+// taken to go back to the meant day.
+function stayedOnShortDay(current, months, meantDay, knownKeys, lastKnown) {
+    if (current.getDate() === meantDay) return false;
+    let meant = addMonths(current, months, meantDay);
+    let stayed = addMonths(current, months, current.getDate());
+    while (stayed <= lastKnown) {
+        const isStayedKnown = knownKeys.has(formatCalendarKey(stayed));
+        if (isStayedKnown !== knownKeys.has(formatCalendarKey(meant))) return isStayedKnown;
+        meant = addMonths(meant, months, meantDay);
+        stayed = addMonths(stayed, months, stayed.getDate());
+    }
+    return false;
 }
 
 // Compute the next due date for a recurring todo. Returns a Date in local
@@ -5501,6 +5642,10 @@ export function nextDueDate(currentDue, recurrence, completionDate) {
         ? new Date(basisDate.getFullYear(), basisDate.getMonth(), basisDate.getDate())
         : new Date();
 
+    // Monthly and yearly repeats go back to the day they are meant for once a
+    // month has it again.
+    const day = rememberedDay(currentDue, sanitized) || seed.getDate();
+
     switch (sanitized.pattern) {
         case 'daily':
             return addDays(seed, 1);
@@ -5516,15 +5661,15 @@ export function nextDueDate(currentDue, recurrence, completionDate) {
         case 'weekly':
             return addDays(seed, 7);
         case 'monthly':
-            return addMonths(seed, 1);
+            return addMonths(seed, 1, day);
         case 'yearly':
-            return addYears(seed, 1);
+            return addYears(seed, 1, day);
         case 'custom':
             switch (sanitized.intervalUnit) {
                 case 'day':   return addDays(seed, sanitized.interval);
                 case 'week':  return addDays(seed, 7 * sanitized.interval);
-                case 'month': return addMonths(seed, sanitized.interval);
-                case 'year':  return addYears(seed, sanitized.interval);
+                case 'month': return addMonths(seed, sanitized.interval, day);
+                case 'year':  return addYears(seed, sanitized.interval, day);
                 default:      return addDays(seed, sanitized.interval);
             }
         default:

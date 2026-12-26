@@ -6,14 +6,12 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-26',
-        changed: [
-            'A task you run while another run is going now waits its turn and shows as Queued, instead of being refused.',
-        ],
         fixed: [
             'Ready in the Pipeline view says it is checking until your tasks have been read, and tries again by itself when that fails, instead of saying nothing is waiting.',
             'Repos in the Pipeline view no longer lists or counts a stray row named "*".',
             'A repeating task with an end date now comes up on the end date itself, instead of ending a day early in time zones west of UTC.',
             'A task you add, edit, tick or delete while offline is kept and sent at the next sync, instead of going back to the old version.',
+            'A task that repeats monthly or yearly on the 29th, 30th or 31st goes back to that day after a shorter month, instead of staying on the 28th.',
         ],
     },
 ];
