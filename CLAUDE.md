@@ -220,6 +220,16 @@ It writes its verdict on the pull request every time and labels it (`label`). `r
 
 When changing the gate: a rule belongs in the rules file, not in the script; `.github/**` stays on the `never` list so a run cannot merge a change to its own gate; and `toDoList_main/tests/mergeGate.test.js` reads the shipped rules file, so loosening a rule shows there.
 
+## Unattended runs (the timer)
+
+`.github/workflows/claude-unattended.yml` runs `.github/scripts/unattended.cjs` hourly. It starts the next open entry that carries the sub-bullet `- Unattended: yes`, through the run trigger's own code (`run-trigger.cjs`), always with the merge gate. It calls no model.
+
+It is off unless the repository variable `UNATTENDED_RUNS` is exactly `on`; unset, the job is skipped on every tick. `UNATTENDED_DAILY_CAP` (default 10) caps the Claude runs a workflow may start in a day, runs started through the run trigger included. `UNATTENDED_GATE` is `merge` or, for any other value, `report`. `UNATTENDED_TZ` (default `America/Los_Angeles`) is the zone a day is counted in.
+
+A tick starts at most one entry, and nothing at all while a Claude run is queued or going, while a pull request carrying the gate's label (or any run's own pull request) is open, while the newest finished run was started by a workflow and did not succeed, or once the cap is reached. An entry is started once, ever: one with a run record in `agent_queue` or a pull request carrying its id is skipped, and retrying it is a person's. A reason to wait is a green job with the reason in its summary; a red job means GitHub or the registry could not be read, or the start was refused.
+
+The mark is a person's to set. Never add `Unattended: yes` to an entry in a run: the gate holds any pull request that changes the backlog file by more than its own entry's tick.
+
 ## Instrumentation & operating lessons
 
 The pipeline looks deceptively simple from the outside — a green "Shipped" badge and a fresh changelog bullet suggest the work landed and works. It doesn't suggest that, and treating it as proof is how regressions slip through. The governing principle: **a green Shipped status plus a changelog entry is NOT proof a fix worked — only behavior on real data is. Always instrument, never trust the surface.** Every operating habit below exists because the surface lied at least once.
