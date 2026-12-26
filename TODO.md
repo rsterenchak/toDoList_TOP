@@ -1144,7 +1144,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: c5cadde1-be1f-4919-9053-c2905245faa3 -->
 
-- [ ] **[MEDIUM]** Give the Pipeline view large counts, a state bar under Ready and a green Running bar
+- [x] **[MEDIUM]** Give the Pipeline view large counts, a state bar under Ready and a green Running bar — Completed: 2026-12-26
   - Type: feature
   - Description: The Pipeline view's three headings ("Ready 2", "Finished 58", "Repos 8") are small bold lines, a run in flight is one grey row with a 6px dot, and an empty Ready is a single grey sentence in a large panel. Make the numbers the first thing read: a large count in the app's mono font in each heading, a thin bar under Ready that shows how its entries split between stuck, held and ready, a Running row that is plainly green with a "Running" label, and an empty line that sits in a dashed box. This restyles the Pipeline view only, with the theme tokens, so all four themes get it and none changes. What each heading says to a screen reader, and every test that reads its text, stays the same.
     - Behavior:
