@@ -49,6 +49,9 @@
      The same in every theme. */
   --run-amber:     #ffbd5e;
   --run-amber-ink: #1d1408;
+  /* The green of a run in flight, and the words on a solid fill of it. */
+  --run-green:     #2ea043;
+  --run-green-ink: #04140a;
 
   --radius-sm:     4px;
   --radius-md:     6px;
@@ -5803,6 +5806,32 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
 }
 button.pipelineRunMain { cursor: pointer; }
 button.pipelineRunMain:hover { background: var(--bg-hover); }
+.pipelineRun--running {
+  background: color-mix(in srgb, var(--run-green) 12%, var(--bg-base));
+  border-color: color-mix(in srgb, var(--run-green) 55%, transparent);
+}
+.pipelineRun--running button.pipelineRunMain:hover { background: color-mix(in srgb, var(--run-green) 14%, transparent); }
+/* The label says what the banner's dot does. */
+.pipelineRun .runBannerDot { display: none; }
+.pipelineRunState {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--run-amber) 16%, transparent);
+  border-radius: 4px;
+}
+.pipelineRun--running .pipelineRunState {
+  color: var(--run-green-ink);
+  background: var(--run-green);
+}
+.pipelineRun .runBannerTime {
+  font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px; /* leaves the title more room on a phone */
+  color: var(--text-primary);
+}
 .pipelineRunLink {
   flex: 0 0 auto;
   min-height: 44px;
@@ -5833,20 +5862,56 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   align-items: start;
 }
 .pipelineSectionHead {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  /* As tall as the button in Ready's, so both lists start level. */
+  /* As tall as the button in Ready's, so the headings stay level. */
   min-height: 32px;
   margin-bottom: 12px;
 }
+/* The count reads first and large. Ready's stuck and held counts wrap under it when the
+   column is narrow, so the button beside the title keeps its place. */
 .pipelineSectionTitle {
+  min-width: 0;
   margin: 0;
-  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.pipelineTitleCount {
+  order: -1;
+  font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 26px;
   font-weight: 700;
+  line-height: 1;
   color: var(--text-primary);
 }
+.pipelineStuckCount,
+.pipelineHeldCount {
+  font-size: 12px;
+  white-space: nowrap;
+}
+/* How Ready's entries split between stuck, held and ready: a line of its own under the
+   title and button. */
+.pipelineReadyMeter {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 3px;
+  height: 4px;
+}
+.pipelineReadyMeter[hidden] { display: none; }
+.pipelineReadyMeter > span {
+  flex-basis: 0; /* pipelineView.js sets flex-grow to the segment's count */
+  border-radius: 2px;
+}
+.pipelineMeter--stuck { background: var(--text-danger); }
+.pipelineMeter--held { background: var(--text-warning); }
+.pipelineMeter--ready { background: var(--run-amber); }
 .pipelineRows {
   display: flex;
   flex-direction: column;
@@ -5933,8 +5998,21 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 .pipelineEmpty {
   margin: 0 0 12px;
+  padding: 14px;
   font-size: 14px;
   color: var(--text-secondary);
+  border: 1px dashed var(--border-bright);
+  border-radius: var(--radius-md);
+}
+.pipelineEmptyTitle,
+.pipelineEmptyHint { display: block; }
+.pipelineEmptyTitle {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.pipelineEmptyHint {
+  margin-top: 4px;
+  font-size: 12px;
 }
 
 .pipelineBtn {
@@ -31396,8 +31474,8 @@ body.appLocked { overflow: hidden; }
 /* RUNNING BANNER — phone only. One line on top of the tab bar naming the run in
    flight (runBanner.js). It hides and fades with the bar. */
 #runBanner { display: none; }
-/* The dot, text and time also make up a row of the Pipeline view's Running strip,
-   at every width. */
+/* The text and time also make up a row of the Pipeline view's Running strip, at
+   every width. Its dot is hidden there. */
 .runBannerDot {
   flex: 0 0 auto;
   width: 6px;

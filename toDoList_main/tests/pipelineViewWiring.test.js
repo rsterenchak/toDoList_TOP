@@ -371,6 +371,48 @@ describe('phone rules', () => {
         expect(rule(':root')).toMatch(/--run-amber:[^;]*;\s*--run-amber-ink:/);
     });
 
+    it('names the run green once, for every theme', () => {
+        expect(css.match(/--run-green:\s*#2ea043;/g)).toHaveLength(1);
+        expect(css.match(/--run-green-ink:\s*#04140a;/g)).toHaveLength(1);
+        expect(rule(':root')).toMatch(/--run-green:[^;]*;\s*--run-green-ink:/);
+    });
+
+    it('puts a large count first in each heading, and wraps what does not fit', () => {
+        expect(rule('.pipelineSectionTitle')).toMatch(/display: flex;\s*flex-wrap: wrap;\s*align-items: baseline;/);
+        const count = rule('.pipelineTitleCount');
+        expect(count).toMatch(/order: -1;\s*font-family: 'SpaceMono',/);
+        expect(count).toMatch(/font-size: 26px;\s*font-weight: 700;\s*line-height: 1;\s*color: var\(--text-primary\);/);
+    });
+
+    it('draws the bar under Ready in the colours of the three states', () => {
+        // The heading's second row, across its title and button.
+        expect(rule('.pipelineSectionHead')).toMatch(/display: grid;\s*grid-template-columns: minmax\(0, 1fr\) auto;/);
+        expect(rule('.pipelineReadyMeter')).toMatch(/grid-column: 1 \/ -1;\s*display: flex;\s*gap: 3px;\s*height: 4px;/);
+        expect(rule('.pipelineReadyMeter[hidden]')).toMatch(/display: none;/);
+        expect(rule('.pipelineReadyMeter > span')).toMatch(/flex-basis: 0;[^}]*border-radius: 2px;/);
+        expect(rule('.pipelineMeter--stuck')).toMatch(/background: var\(--text-danger\);/);
+        expect(rule('.pipelineMeter--held')).toMatch(/background: var\(--text-warning\);/);
+        expect(rule('.pipelineMeter--ready')).toMatch(/background: var\(--run-amber\);/);
+    });
+
+    it('makes a running row green with a solid label, and a queued label amber', () => {
+        const row = rule('.pipelineRun--running');
+        expect(row).toMatch(/background: color-mix\(in srgb, var\(--run-green\) 12%, var\(--bg-base\)\);/);
+        expect(row).toMatch(/border-color: color-mix\(in srgb, var\(--run-green\) 55%, transparent\);/);
+        expect(rule('.pipelineRun--running .pipelineRunState')).toMatch(/color: var\(--run-green-ink\);\s*background: var\(--run-green\);/);
+        expect(rule('.pipelineRunState')).toMatch(/color: var\(--text-primary\);\s*background: color-mix\(in srgb, var\(--run-amber\) 16%, transparent\);/);
+        expect(rule('.pipelineRun .runBannerDot')).toMatch(/display: none;/);
+        expect(rule('.pipelineRun .runBannerTime')).toMatch(/color: var\(--text-primary\);/);
+        // The phone's banner keeps its dot and its grey time.
+        expect(rule('.runBannerTime')).toMatch(/color: var\(--text-secondary\);/);
+    });
+
+    it('sets each empty line in a dashed box', () => {
+        const box = rule('.pipelineEmpty');
+        expect(box).toMatch(/padding: 14px;/);
+        expect(box).toMatch(/border: 1px dashed var\(--border-bright\);\s*border-radius: var\(--radius-md\);/);
+    });
+
     it('marks a Ready row with a stripe and tint in the colour of its state', () => {
         const row = rule('.pipelineRow');
         expect(row).toMatch(/--row-signal: var\(--run-amber\);/);
