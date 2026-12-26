@@ -1289,3 +1289,23 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogic.test.js`
   - Unattended: yes
   <!-- id: be6608e2-85ae-43d9-aaad-24de97bbc9ae -->
+
+- [ ] **[HIGH]** Keep task changes that could not be saved and send them at the next sync
+  - Type: bug
+  - Description: For a signed-in user, a task change that cannot reach the server is lost. `persistMutation` in `listLogic.js` only logs the failure, and the next `hydrateFromSupabase` rebuilds the project from the server's rows, so an edit or a tick goes back to the old version, a deleted task returns, and a task added offline disappears after the app restarts. Keep a small record of every task write the server has not confirmed, lay it over the server's rows during the next sync, and send it again. This covers rows of the `todos` table only. Build it inside `listLogic.js` with no new source file, add no visible element, and keep the change well under 300 lines.
+  - Behavior:
+    1. The record: store it in `localStorage` under `todoapp_unsentTodos`, grouped by user id, one entry per task id with the kind of write (insert, update or delete) and the full row payload. Write it before the request goes out and remove it only when that same write is confirmed, so a newer change to the task is never cleared by an older answer. If the session cannot be read because the device is offline, use the last user id seen in this tab. With no account (offline mode), record nothing.
+    2. Several changes to one task become one entry holding the latest values: an insert followed by edits stays an insert, a delete replaces whatever was there, an add after a delete (the undo) is an insert, and columns named in `clear_columns` stay cleared unless they were set again.
+    3. At a sync: after the rows are read and before they are merged, apply the record to them, sort them by position again, then send each entry once more after the merge. Skip any task whose request is still on its way. If an insert finds its row already on the server, send it as an update.
+    4. Edited on another device meanwhile: the unsent local change wins for the whole task, and the live update handler ignores updates to a task that has an unsent change.
+    5. Reordering writes every task in the project. Mark those writes as order only, so an unsent reorder puts back only the position and never overwrites a title, note or tick changed on another device. An order-only write on top of an unsent edit keeps the edit.
+    6. Deletes: a task deleted here stays deleted and the delete is sent again, even if it was edited elsewhere. A task deleted elsewhere stays deleted even if it has an unsent edit here, and its entry is dropped. The same goes for a task whose project no longer exists on the server; a project that exists only on this device keeps its present path, which sends its tasks itself.
+    7. Sign-out: `handleSignOut` keeps the record on the device. It is applied and sent only when the same account signs in again, and it is never shown to or sent for another account.
+    8. A change the server refuses: treat it like any failed write. Keep the local version and try again once at each sync, with no limit and no notice, and keep the `console.warn`. One refused change must not stop the others.
+    9. A wipe and replace (the `truncate` step of an import) empties the record for that account first.
+  - Implementation notes: several tests read the body of `persistMutation` as text (`listLogicSchema.test.js`, `listLogicSupabase.test.js`), so leave its request code in that function. Keep `_pendingTodoInserts`, `_localDeletes` and `_selfEchoIds` working as they do. A failed write to `localStorage` goes to `reportStorageError` and never throws. Update the comments that say failures are only logged and that a retry queue comes later.
+  - Tests: put them in a new `listLogicUnsentTodos.test.js` with a stand-in server, as `listLogicPendingInsertHydrate.test.js` does. Cover an offline edit, tick, add and delete, each in the same tab and after a restart, and one test for each of the numbered rules above. The edit and the restart tests must fail before the fix. The existing tests must pass unchanged.
+  - Out of scope: projects themselves (a rename, color, folder or order changed offline), a visible "not saved yet" sign, `migration.js`, `jsonImportExport.js`, `README.md` and `CLAUDE.md`.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogicUnsentTodos.test.js`
+  - Unattended: yes
+  <!-- id: 25ec6685-91b8-46a6-b764-2238ea6490c2 -->
