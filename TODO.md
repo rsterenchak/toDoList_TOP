@@ -1309,3 +1309,20 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogicUnsentTodos.test.js`
   - Unattended: yes
   <!-- id: 25ec6685-91b8-46a6-b764-2238ea6490c2 -->
+
+- [ ] **[MEDIUM]** Fix monthly and yearly repeats sticking to the shorter month's day
+  - Type: bug
+  - Description: A task that repeats monthly on the 31st moves to February 28 and then stays on the 28th for good: January 31, February 28, March 28, April 28. It should go back to the day it was meant for as soon as a month has it: January 31, February 28, March 31, April 30, May 31. The 29th and 30th have the same fault, and so do yearly repeats on February 29 and custom repeats counted in months or years, because `addMonths` and `addYears` in `listLogic.js` take the day from the current due date, which a short month has already cut down. Remember the meant day inside the task's own `recurrence` object, which is saved and synced whole, so there is no new column, no new `localStorage` key and nothing new to see.
+  - Behavior:
+    1. When `advanceRecurringTodo` lands on an earlier day than the one meant, store on `recurrence` an optional `shortMonth` with the meant day and the due date it belongs to, for example `{ day: 31, due: '2-28-2027' }`. When the next date falls on the meant day again, remove it. A repeat that is never cut short keeps exactly the `recurrence` it has today.
+    2. `nextDueDate` uses the remembered day only while the task's due date is still the one stored with it. A date the user picks therefore starts fresh from that date.
+    3. `sanitizeRecurrence` keeps a valid `shortMonth` (a whole day from 29 to 31 and a due date) and drops anything else, so it survives a reload, a sync and an export and import.
+    4. Closing the due-date popover calls `setRecurrence` with settings that know nothing of `shortMonth`. Keep it when the due date and the pattern, interval, unit and basis are unchanged, and drop it otherwise. A changed end date does not drop it.
+    5. Repeats counted from the completion date stay as they are and never store it.
+    6. `getRecurringTaskStats` walks the same dates, so it must follow the remembered day too, or finished occurrences would count as misses. For history from before this fix: when the two ways of counting give different dates and only the old one has a completed copy or is the task's current due date, follow the old one from there. Stats that show no misses today must not gain any.
+    7. Repeats that have already moved to the 28th are not changed, because the app cannot tell them from a day the user chose. Picking the right day once puts them right.
+  - Tests: in `listLogic.test.js`, cover monthly from the 31st and the 30th through February and on, monthly on the 15th with an unchanged `recurrence`, yearly from February 29 to the next leap year, every 2 months from the 31st, an end date of March 31, a popover close with nothing changed, a date the user moved, a changed pattern, repeats from the completion date, a reload and an import, and the stats for both a new series and one that had already moved to the 28th. The first must fail before the fix. The existing tests must pass unchanged.
+  - Out of scope: a "last day of the month" choice, repairing repeats that have already moved, the stats of a repeat that has ended, and any change to the popover or the stats panel.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogic.test.js`
+  - Unattended: yes
+  <!-- id: e6c1e58e-26ba-41cb-a1be-84ffea076e07 -->
