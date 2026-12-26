@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T14:38:59.371Z",
-  "sha": "a576e74843771d8753724c0b19815d0d74192e27",
+  "generatedAt": "2026-12-26T15:34:55.487Z",
+  "sha": "2e43a1eb84a6fb0d331b0041cef37f2045510610",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -33935,7 +33935,7 @@
     },
     {
       "path": "prefs.js",
-      "lines": 994,
+      "lines": 967,
       "imports": [
         "accessMode.js",
         "storage.js"
