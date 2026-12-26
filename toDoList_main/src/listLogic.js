@@ -6,7 +6,7 @@ import './style.css';
 import { toDo } from './toDo.js';
 import { isSampleSeeded, setSampleSeeded } from './prefs.js';
 import { supabase } from './supabaseClient.js';
-import { reportStorageError, setStorageErrorHandler } from './storage.js';
+import { reportStorageError, safeSetItem, setStorageErrorHandler } from './storage.js';
 
 
 // ── UUID HELPER ──────────────────────────────────────────────────────
@@ -1208,6 +1208,7 @@ export const listLogic = (function () {
                 op: 'update',
                 table: 'todos',
                 payload: toTodoRowPayload(it, projId),
+                order: true,
             });
         });
     }
@@ -1313,6 +1314,7 @@ export const listLogic = (function () {
                 op: 'update',
                 table: 'todos',
                 payload: toTodoRowPayload(it, projId),
+                order: true,
             });
         });
     }
@@ -3725,6 +3727,10 @@ export const listLogic = (function () {
         allProjectsTotal = 0;
         _pendingTodoInserts.clear();
         _localDeletes.clear();
+        _todoRequests.clear();
+        _lastUserId = null;
+        _unsent = null;
+        _unsentDirty = false;
     }
 
 
@@ -4011,8 +4017,9 @@ export const listLogic = (function () {
     // persistMutation is fire-and-forget on the caller side — the in-
     // memory mutation already happened, the localStorage write already
     // ran, and the Supabase round-trip just mirrors that to the server.
-    // Failures log via console.warn without rolling back (Phase 6 adds
-    // an offline retry queue + a visible sync-issues indicator).
+    // Failures log via console.warn without rolling back. A todo write that
+    // fails also stays in the unsent record below, and the next hydrate sends
+    // it again; a failed project write is only logged.
     //
     // Self-echo tracking: every id this client writes goes into the
     // _selfEchoIds set so the realtime subscription can ignore the
@@ -4115,11 +4122,201 @@ export const listLogic = (function () {
             && Date.now() - _localDeletes.get(id) < LOCAL_DELETE_TTL_MS;
     }
 
+    // ── UNSENT TODO WRITES ──
+    // Every todo write the server has not confirmed, kept in localStorage as
+    // `{ [userId]: { [todoId]: { op, payload, order?, token } } }`. A write is
+    // recorded before its request goes out and removed when that same write
+    // (matched by `token`) is confirmed. hydrateFromSupabase lays the record
+    // over the server's rows and sends what is left again. `order: true` marks
+    // a write that only moved the row. Several writes to one todo fold into one
+    // entry: its `op` says whether the server still needs the row created.
+    const UNSENT_TODOS_KEY = 'todoapp_unsentTodos';
+    let _unsent = null;
+    let _unsentRaw = null;
+    let _unsentDirty = false;
+
+    // The signed-in user as last read in this tab, null when signed out. Lets a
+    // write be recorded before the session is read, or when it can't be.
+    let _lastUserId = null;
+
+    // todo id → promise of its newest request, settled when that request is
+    // over. Requests for one todo go out one at a time, so an edit never
+    // overtakes the insert it depends on.
+    const _todoRequests = new Map();
+
+    // Entries confirmed while a hydrate was reading. Its rows can predate the
+    // write, so the hydrate lays these over them too.
+    const _settledDuringSync = new Map();
+
+    // Parsed only when the stored text changed. While a change waits to be
+    // stored (or could not be), the copy in memory is the newer one.
+    function readUnsent() {
+        let raw = _unsentRaw;
+        if (!_unsentDirty) {
+            try { raw = localStorage.getItem(UNSENT_TODOS_KEY); } catch (_) { /* keep the copy */ }
+        }
+        if (!_unsent || raw !== _unsentRaw) {
+            let parsed = null;
+            try { parsed = JSON.parse(raw); } catch (_) { /* malformed: start over */ }
+            _unsent = parsed && typeof parsed === 'object' ? parsed : {};
+            _unsentRaw = raw;
+        }
+        return _unsent;
+    }
+
+    function unsentTodosOf(userId) {
+        return (userId && readUnsent()[userId]) || {};
+    }
+
+    function saveUnsent() {
+        if (!_unsentDirty) return;
+        const raw = JSON.stringify(_unsent);
+        if (!safeSetItem(UNSENT_TODOS_KEY, raw)) return;
+        _unsentRaw = raw;
+        _unsentDirty = false;
+    }
+
+    // Stored a microtask later: a reorder records every row of the project in
+    // one go and should serialize the record once.
+    function touchUnsent() {
+        _unsentDirty = true;
+        Promise.resolve().then(saveUnsent);
+    }
+
+    // Fold a write into its todo's entry. An update to a todo deleted here is
+    // dropped: a late blur on the removed row must not bring it back.
+    function recordTodoWrite(req, write, userId) {
+        write.userId = userId;
+        const all = readUnsent();
+        if (req.op === 'truncate') delete all[userId];
+        else if (!all[userId]) all[userId] = {};
+        const payload = req.payload || {};
+        write.ids.forEach(function(id) {
+            const prev = all[userId][id];
+            const next = { op: req.op, payload: { id: id }, token: write.token };
+            if (req.op !== 'delete') {
+                if (prev && prev.op === 'delete' && req.op === 'update') return;
+                const old = prev && prev.op !== 'delete' ? prev : null;
+                const keepsEdit = !!old && !old.order && !!req.order;
+                next.payload = Object.assign({}, keepsEdit ? old.payload : payload,
+                    { position: payload.position });
+                if (old && req.op === 'update') next.op = old.op;
+                if (req.order && !keepsEdit) next.order = true;
+                const clears = ((old && old.payload.clear_columns) || [])
+                    .concat(payload.clear_columns || [])
+                    .filter(function(col) { return !payload[col]; });
+                if (clears.length > 0) next.payload.clear_columns = Array.from(new Set(clears));
+            }
+            all[userId][id] = next;
+        });
+        touchUnsent();
+    }
+
+    // Queue a todo write behind the earlier requests for the same todos and
+    // record it. Runs before persistMutation's first await for the same reason
+    // as trackPendingTodoWrite. Returns null for a write that is not tracked.
+    function beginTodoWrite(req) {
+        if (req.table !== 'todos') return null;
+        const payload = req.payload || {};
+        if (req.op === 'insert' && !payload.title) return null;
+        const write = {
+            ids: (Array.isArray(payload.ids) ? payload.ids : [payload.id]).filter(Boolean),
+            token: genId(),
+            userId: null,
+        };
+        const earlier = write.ids.filter(function(id) { return _todoRequests.has(id); });
+        write.turn = earlier.length > 0
+            && Promise.all(earlier.map(function(id) { return _todoRequests.get(id); }));
+        write.over = new Promise(function(resolve) { write.finish = resolve; });
+        write.ids.forEach(function(id) { _todoRequests.set(id, write.over); });
+        if (_lastUserId) recordTodoWrite(req, write, _lastUserId);
+        return write;
+    }
+
+    // Take a confirmed write off the record. When a newer change has replaced
+    // it, that change stays, and only learns whether the row exists now.
+    function settleTodoWrite(write, op, result) {
+        if (!write || (result && result.error)) return;
+        const mine = unsentTodosOf(write.userId);
+        write.ids.forEach(function(id) {
+            const entry = mine[id];
+            if (!entry) return;
+            if (entry.token === write.token) {
+                if (hydrationInFlight) _settledDuringSync.set(id, entry);
+                delete mine[id];
+            } else if (entry.op !== 'delete' && op !== 'update') {
+                entry.op = op === 'delete' ? 'insert' : 'update';
+            }
+        });
+        touchUnsent();
+    }
+
+    function finishTodoWrite(write) {
+        if (!write) return;
+        write.ids.forEach(function(id) {
+            if (_todoRequests.get(id) === write.over) _todoRequests.delete(id);
+        });
+        write.finish();
+    }
+
+    // Lay the unsent record over the rows a hydrate just read, and return them
+    // in position order. A row missing from `rows` was deleted elsewhere unless
+    // the server never confirmed it, so its unsent edit is dropped; so is every
+    // write to a project the server does not have.
+    function applyUnsentTodos(userId, rows, remoteById) {
+        const mine = unsentTodosOf(userId);
+        const layer = new Map(_settledDuringSync);
+        Object.keys(mine).forEach(function(id) { layer.set(id, mine[id]); });
+        if (layer.size === 0) return rows;
+        const byId = new Map(rows.map(function(r) { return [r.id, r]; }));
+        layer.forEach(function(entry, id) {
+            const row = byId.get(id);
+            const payload = entry.payload;
+            if (entry.op === 'delete') { byId.delete(id); return; }
+            const known = !!row || entry.op === 'insert' || _pendingTodoInserts.has(id);
+            if (!known || !remoteById[payload.project_id]) {
+                delete mine[id];
+                return;
+            }
+            if (row) entry.op = 'update';
+            const next = Object.assign({}, row);
+            if (row && entry.order) {
+                next.position = payload.position;
+            } else {
+                // The lifecycle columns are written only when set (see
+                // persistMutation), so an unset one keeps the server's value.
+                const clears = payload.clear_columns || [];
+                Object.keys(payload).forEach(function(col) {
+                    const onlyWhenSet = col === 'entry_id' || CLEARABLE_TODO_COLUMNS.indexOf(col) !== -1;
+                    if (payload[col] || !onlyWhenSet || clears.indexOf(col) !== -1) next[col] = payload[col];
+                });
+            }
+            byId.set(id, next);
+        });
+        touchUnsent();
+        const at = function(r) { return r.position == null ? Infinity : r.position; };
+        return Array.from(byId.values()).sort(function(a, b) { return (at(a) - at(b)) || 0; });
+    }
+
+    // Send every entry once more. A todo with a request still on its way is
+    // left to that request.
+    function resendUnsentTodos(userId) {
+        const mine = unsentTodosOf(userId);
+        Object.keys(mine).forEach(function(id) {
+            if (_todoRequests.has(id)) return;
+            const e = mine[id];
+            persistMutation({
+                op: e.op, table: 'todos', payload: e.payload, order: !!e.order, resend: true,
+            });
+        });
+    }
+
     async function persistMutation(req) {
 
         if (!req || !req.op || !req.table) return;
         trackPendingTodoWrite(req);
         trackLocalDelete(req);
+        const write = beginTodoWrite(req);
         try {
             const sessionResult = await supabase.auth.getSession();
             const session = sessionResult
@@ -4127,11 +4324,15 @@ export const listLogic = (function () {
                 && sessionResult.data.session;
             if (!session) return;
             const userId = session.user.id;
+            if (!_lastUserId) _lastUserId = userId;
+            if (write && !write.userId) recordTodoWrite(req, write, userId);
 
-            const op = req.op;
+            let op = req.op;
             const table = req.table;
-            const payload = req.payload || {};
+            let payload = req.payload || {};
             console.log('[persistMutation] called:', op, table, JSON.stringify(payload));
+
+            if (write && write.turn) await write.turn;
 
             // FK ordering gate: serialize child todo writes behind any
             // in-flight INSERT for the same project so the parent row
@@ -4148,6 +4349,21 @@ export const listLogic = (function () {
                         // mutation path stays uniform.
                     }
                 }
+            }
+
+            if (write) {
+                // The user signed out while this write waited: it stays on the
+                // record for the next time they sign in.
+                if (_lastUserId !== userId) return;
+                const entry = unsentTodosOf(userId)[payload.id];
+                if (entry && op !== 'delete') {
+                    // Deleted since; the delete is queued behind this write.
+                    if (entry.op === 'delete') return;
+                    // An edit to a row whose insert failed has to create it.
+                    op = entry.op;
+                    if (entry.token === write.token) payload = entry.payload;
+                }
+                saveUnsent();
             }
 
             if (op === 'insert') {
@@ -4227,6 +4443,7 @@ export const listLogic = (function () {
                 if (result && result.error) {
                     console.warn('[persistMutation] insert error:', result.error);
                 }
+                settleTodoWrite(write, op, result);
                 return result;
             }
 
@@ -4281,6 +4498,9 @@ export const listLogic = (function () {
                     clears.forEach(function (col) {
                         if (CLEARABLE_TODO_COLUMNS.indexOf(col) !== -1) row[col] = null;
                     });
+                    // An unsent reorder puts back only the position, so it
+                    // can't overwrite what another device changed meanwhile.
+                    if (req.resend && req.order) row = { position: payload.position };
                 } else {
                     return;
                 }
@@ -4292,6 +4512,7 @@ export const listLogic = (function () {
                 if (result && result.error) {
                     console.warn('[persistMutation] update error:', result.error);
                 }
+                settleTodoWrite(write, op, result);
                 return result;
             }
 
@@ -4307,6 +4528,7 @@ export const listLogic = (function () {
                     if (result && result.error) {
                         console.warn('[persistMutation] delete error:', result.error);
                     }
+                    settleTodoWrite(write, op, result);
                     return result;
                 }
                 if (!payload.id) return;
@@ -4318,6 +4540,7 @@ export const listLogic = (function () {
                 if (result && result.error) {
                     console.warn('[persistMutation] delete error:', result.error);
                 }
+                settleTodoWrite(write, op, result);
                 return result;
             }
 
@@ -4344,6 +4567,8 @@ export const listLogic = (function () {
             }
         } catch (e) {
             console.warn('[persistMutation] failed:', e);
+        } finally {
+            finishTodoWrite(write);
         }
     }
 
@@ -4389,6 +4614,8 @@ export const listLogic = (function () {
     //   • Rewrite allProjects in place, persist the merged tree to
     //     localStorage, then dispatch listLogicHydrated for the UI to
     //     do a one-shot full re-render.
+    // Todo writes the server never confirmed are laid over the pulled rows
+    // before the merge and sent again after it (see UNSENT TODO WRITES).
     //
     // Blank placeholders are re-pinned to index 0 of every project's
     // items array via sortCompletedInPlace — they never round-trip
@@ -4403,6 +4630,8 @@ export const listLogic = (function () {
                 && sessionResult.data.session;
             if (!session) return;
             const userId = session.user.id;
+            _lastUserId = userId;
+            _settledDuringSync.clear();
 
             const projRes = await supabase
                 .from('projects')
@@ -4430,8 +4659,11 @@ export const listLogic = (function () {
                 return;
             }
 
+            // Signed out while the rows were on their way.
+            if (_lastUserId !== userId) return;
+
             const remoteProjects = (projRes && projRes.data) || [];
-            const remoteTodos = (todoRes && todoRes.data) || [];
+            const serverTodos = (todoRes && todoRes.data) || [];
 
             const remoteByName = {};
             const remoteById = {};
@@ -4439,6 +4671,11 @@ export const listLogic = (function () {
                 remoteByName[p.name] = p;
                 remoteById[p.id] = p;
             });
+
+            // The server has acknowledged these rows, so they are unconfirmed
+            // INSERTs no longer and a later remote deletion of one is honoured.
+            serverTodos.forEach(function(t) { _pendingTodoInserts.delete(t.id); });
+            const remoteTodos = applyUnsentTodos(userId, serverTodos, remoteById);
 
             // Index local entries by their stable id so reconciliation can
             // match a remote row to its local counterpart even after a
@@ -4476,10 +4713,6 @@ export const listLogic = (function () {
                 }
                 todosByProjectId[t.project_id].push(t);
                 remoteTodoIds.add(t.id);
-                // The server has acknowledged this row — it is no longer an
-                // unconfirmed INSERT, so later hydrates treat it like any
-                // other synced todo (including honouring a remote deletion).
-                _pendingTodoInserts.delete(t.id);
             });
 
             const merged = {};
@@ -4533,6 +4766,12 @@ export const listLogic = (function () {
                 };
                 const rows = todosByProjectId[p.id] || [];
                 rows.forEach(function(t) {
+                    // Added here and not on the server yet: keep the live
+                    // item, as the carry-over below does.
+                    if (_pendingTodoInserts.has(t.id) && localTodosById[t.id]) {
+                        merged[p.name].items.push(localTodosById[t.id]);
+                        return;
+                    }
                     merged[p.name].items.push({
                         id: t.id,
                         tit: t.title || '',
@@ -4658,6 +4897,8 @@ export const listLogic = (function () {
             // Refresh the baseline so the next hydrate measures deletions
             // against the server set this run actually saw.
             writeLastSeenServerProjectIds(remoteProjects.map(function(p) { return p.id; }));
+
+            resendUnsentTodos(userId);
 
             if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
                 try {
@@ -4845,6 +5086,8 @@ export const listLogic = (function () {
             return;
         }
         if (isEchoOfLocalDelete(evt, row.id)) return;
+        // An unsent change made here wins for the whole todo.
+        if (evt.eventType === 'UPDATE' && unsentTodosOf(_lastUserId)[row.id]) return;
         const findProjectByPid = function(pid) {
             const names = Object.keys(allProjects);
             for (let i = 0; i < names.length; i++) {
@@ -4906,7 +5149,8 @@ export const listLogic = (function () {
     }
 
     // Sign-out hook: clear in-memory + cached state and tear down the
-    // realtime subscriptions. The auth modal will be re-rendered by
+    // realtime subscriptions. The unsent record stays on the device, under its
+    // user id, for the next time the same account signs in. The auth modal will be re-rendered by
     // index.js's onAuthStateChange listener.
     function handleSignOut() {
         _realtimeChannels.forEach(function(ch) {
@@ -4921,6 +5165,8 @@ export const listLogic = (function () {
         _selfEchoIds.clear();
         _localDeletes.clear();
         _pendingTodoInserts.clear();
+        saveUnsent();
+        _lastUserId = null;
 
         Object.keys(allProjects).forEach(function(k) { delete allProjects[k]; });
         try { localStorage.removeItem('allProjects'); } catch (_) { /* ignore */ }

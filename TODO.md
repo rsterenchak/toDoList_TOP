@@ -1290,7 +1290,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: be6608e2-85ae-43d9-aaad-24de97bbc9ae -->
 
-- [ ] **[HIGH]** Keep task changes that could not be saved and send them at the next sync
+- [x] **[HIGH]** Keep task changes that could not be saved and send them at the next sync — Completed: 2026-12-26
   - Type: bug
   - Description: For a signed-in user, a task change that cannot reach the server is lost. `persistMutation` in `listLogic.js` only logs the failure, and the next `hydrateFromSupabase` rebuilds the project from the server's rows, so an edit or a tick goes back to the old version, a deleted task returns, and a task added offline disappears after the app restarts. Keep a small record of every task write the server has not confirmed, lay it over the server's rows during the next sync, and send it again. This covers rows of the `todos` table only. Build it inside `listLogic.js` with no new source file, add no visible element, and keep the change well under 300 lines.
   - Behavior:
