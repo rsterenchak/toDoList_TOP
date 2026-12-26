@@ -13,6 +13,7 @@ const {
     unfinishedRuns,
     resolveRunModel,
     isThirdPartyModel,
+    normalizeGate,
     buildDispatchInputs,
     buildQueueRow,
     buildQueuePatch,
@@ -55,6 +56,30 @@ describe('run-trigger trailers', () => {
         expect(parseRunTrailers(TRAILER + '\nRun-Auto-Merge: false').hold).toBe(true);
         expect(parseRunTrailers(TRAILER + '\nRun-Auto-Merge: FALSE').hold).toBe(true);
         expect(parseRunTrailers(TRAILER + '\nRun-Auto-Merge: true').hold).toBe(false);
+    });
+
+    test('reads the merge gate trailer, and a value it does not know as report', () => {
+        expect(parseRunTrailers(TRAILER + '\nRun-Gate: merge').gate).toBe('merge');
+        expect(parseRunTrailers(TRAILER + '\nRun-Gate: Report').gate).toBe('report');
+        expect(parseRunTrailers(TRAILER + '\nRun-Gate: merg').gate).toBe('report');
+        expect(parseRunTrailers(TRAILER + '\nRun-Gate: off').gate).toBeUndefined();
+        expect(parseRunTrailers(TRAILER).gate).toBeUndefined();
+        expect(parseRunTrailers(TRAILER + '\n  Run-Gate: merge').gate).toBeUndefined();
+    });
+
+    test('of two gate trailers in one push, the one that never merges wins', () => {
+        expect(readPushRequest([commit(TRAILER + '\nRun-Gate: merge'), commit(TRAILER + '\nRun-Gate: report')]).gate).toBe('report');
+        expect(readPushRequest([commit(TRAILER + '\nRun-Gate: merge')]).gate).toBe('merge');
+        expect(readPushRequest([commit(TRAILER + '\nRun-Gate: merge', BOT)]).gate).toBeUndefined();
+    });
+
+    test('a gate value is merge, report or nothing', () => {
+        expect(normalizeGate('MERGE')).toBe('merge');
+        expect(normalizeGate('report')).toBe('report');
+        expect(normalizeGate('anything')).toBe('report');
+        expect(normalizeGate('off')).toBe('');
+        expect(normalizeGate('')).toBe('');
+        expect(normalizeGate(undefined)).toBe('');
     });
 
     test('ignores the words inside prose, indented or mid-line', () => {
@@ -175,6 +200,15 @@ describe('run-trigger model and inputs', () => {
         expect(buildDispatchInputs({ entryId: OPEN_ID, correlationId: 'c1', model: 'kimi-k2' }).auto_merge).toBe('false');
         expect(buildDispatchInputs({ entryId: OPEN_ID, correlationId: 'c1', model: 'kimi-k2', autoMerge3p: true }).auto_merge)
             .toBeUndefined();
+    });
+
+    test('the gate is sent only when asked for, beside a hold when there is one', () => {
+        expect(buildDispatchInputs({ entryId: OPEN_ID, correlationId: 'c1', gate: 'merge' }))
+            .toEqual({ mode: 'entry', entry_id: OPEN_ID, correlation_id: 'c1', gate: 'merge' });
+        expect(buildDispatchInputs({ entryId: OPEN_ID, correlationId: 'c1', gate: 'report', hold: true }))
+            .toEqual({ mode: 'entry', entry_id: OPEN_ID, correlation_id: 'c1', auto_merge: 'false', gate: 'report' });
+        expect('gate' in buildDispatchInputs({ entryId: OPEN_ID, correlationId: 'c1', gate: '' })).toBe(false);
+        expect('gate' in buildDispatchInputs({ entryId: OPEN_ID, correlationId: 'c1', gate: 'yes' })).toBe(false);
     });
 });
 
@@ -336,6 +370,24 @@ describe('run-trigger job', () => {
         const w = fakeWorld({ commits: [commit(TRAILER + '\nRun-Auto-Merge: false')] });
         expect(await run(w.deps)).toBe(0);
         expect(dispatches(w.calls)[0].body.inputs.auto_merge).toBe('false');
+    });
+
+    test('the gate trailer starts the run with the merge gate', async () => {
+        const w = fakeWorld({ commits: [commit(TRAILER + '\nRun-Gate: report')] });
+        expect(await run(w.deps)).toBe(0);
+        expect(dispatches(w.calls)[0].body.inputs).toEqual({
+            mode: 'entry', entry_id: OPEN_ID, correlation_id: 'corr-1', gate: 'report',
+        });
+        expect(logged()).toMatch('merge gate (report)');
+    });
+
+    test('a manual run takes the gate from its input', async () => {
+        const w = fakeWorld({ env: { GITHUB_EVENT_NAME: 'workflow_dispatch', ENTRY_ID: OPEN_ID, GATE: 'merge' } });
+        expect(await run(w.deps)).toBe(0);
+        expect(dispatches(w.calls)[0].body.inputs.gate).toBe('merge');
+        const off = fakeWorld({ env: { GITHUB_EVENT_NAME: 'workflow_dispatch', ENTRY_ID: OPEN_ID, GATE: 'off' } });
+        expect(await run(off.deps)).toBe(0);
+        expect('gate' in dispatches(off.calls)[0].body.inputs).toBe(false);
     });
 
     test('a push with no trailer does nothing and makes no request', async () => {

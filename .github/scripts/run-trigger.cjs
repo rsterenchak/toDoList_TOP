@@ -11,7 +11,9 @@
 //   - push: a commit message carries the trailer `Run-Entry: <entry id>` on a
 //     line of its own, starting in the first column. An optional second
 //     trailer, `Run-Auto-Merge: false`, starts the run with its pull request
-//     left open for a person to merge.
+//     left open for a person to merge. A third, `Run-Gate: report` or
+//     `Run-Gate: merge`, hands the pull request to the merge gate
+//     (.github/scripts/merge-gate.cjs) instead of letting the run merge it.
 //   - workflow_dispatch: one entry, by id — the retry path, and with dry_run a
 //     safe way to see what would be started.
 //
@@ -51,20 +53,42 @@ const SAFE_ID_RE = /^[A-Za-z0-9._-]+$/;
 // mentions the words (an entry's text, a PR title) never reads as a request.
 const RUN_ENTRY_RE = /^Run-Entry:[ \t]*(\S+)[ \t]*$/;
 const RUN_AUTO_MERGE_RE = /^Run-Auto-Merge:[ \t]*(\S+)[ \t]*$/;
+const RUN_GATE_RE = /^Run-Gate:[ \t]*(\S+)[ \t]*$/;
 
-// The two trailers in one commit message: { entryIds, hold }. entryIds keeps
-// every id named, in order and without repeats; hold is true when auto-merge is
+// A gate value as claude-run.yml takes it: 'merge', 'report' or '' (no gate).
+// A value that is none of them reads as 'report', the one that never merges,
+// so a typo cannot turn a gated run into one that merges by itself.
+function normalizeGate(value) {
+    const v = String(value || '').trim().toLowerCase();
+    if (!v || v === 'off' || v === 'false') return '';
+    return v === 'merge' ? 'merge' : 'report';
+}
+
+// Of two gate values, the one that merges less.
+function stricterGate(a, b) {
+    if (a === 'report' || b === 'report') return 'report';
+    return a || b || '';
+}
+
+// The trailers in one commit message: { entryIds, hold } and, when the message
+// asks for the merge gate, gate ('report' or 'merge'). entryIds keeps every id
+// named, in order and without repeats; hold is true when auto-merge is
 // switched off.
 function parseRunTrailers(message) {
     const entryIds = [];
     let hold = false;
+    let gate = '';
     String(message || '').split(/\r?\n/).forEach(function (line) {
         const e = RUN_ENTRY_RE.exec(line);
         if (e && entryIds.indexOf(e[1]) === -1) entryIds.push(e[1]);
         const a = RUN_AUTO_MERGE_RE.exec(line);
         if (a && a[1].toLowerCase() === 'false') hold = true;
+        const g = RUN_GATE_RE.exec(line);
+        if (g) gate = stricterGate(gate, normalizeGate(g[1]));
     });
-    return { entryIds: entryIds, hold: hold };
+    const out = { entryIds: entryIds, hold: hold };
+    if (gate) out.gate = gate;
+    return out;
 }
 
 // Whether a pushed commit was written or committed by a bot. A Claude run's
@@ -80,18 +104,20 @@ function isBotCommit(commit) {
 }
 
 // What a push asks for, from its commits (the push event's `commits` array):
-// { entryId, hold } for the one entry it names, { entryId: '' } when it names
+// { entryId, hold } (and gate, when asked for) for the one entry it names, { entryId: '' } when it names
 // none, or { error } when it names more than one or an id that is not safe to
 // query with.
 function readPushRequest(commits) {
     const ids = [];
     let hold = false;
+    let gate = '';
     (Array.isArray(commits) ? commits : []).forEach(function (commit) {
         if (isBotCommit(commit)) return;
         const t = parseRunTrailers(commit && commit.message);
         if (!t.entryIds.length) return;
         t.entryIds.forEach(function (id) { if (ids.indexOf(id) === -1) ids.push(id); });
         if (t.hold) hold = true;
+        gate = stricterGate(gate, t.gate || '');
     });
     if (!ids.length) return { entryId: '', hold: false };
     if (ids.length > 1) {
@@ -100,7 +126,9 @@ function readPushRequest(commits) {
     if (!SAFE_ID_RE.test(ids[0])) {
         return { error: 'The entry id in this push has characters an id never has — nothing was started.' };
     }
-    return { entryId: ids[0], hold: hold };
+    const asked = { entryId: ids[0], hold: hold };
+    if (gate) asked.gate = gate;
+    return asked;
 }
 
 // The entry with this id in a backlog file's text: { entry } when it is open,
@@ -152,13 +180,15 @@ function isThirdPartyModel(model) {
     return !!model && !/^claude-/.test(model);
 }
 
-// The inputs claude-run.yml is dispatched with. `model` and `auto_merge` are
-// sent only when they differ from the workflow's own defaults, as the Worker does.
+// The inputs claude-run.yml is dispatched with. `model`, `auto_merge` and
+// `gate` are sent only when they differ from the workflow's own defaults, as
+// the Worker does.
 function buildDispatchInputs(opts) {
     const o = opts || {};
     const inputs = { mode: 'entry', entry_id: o.entryId, correlation_id: o.correlationId };
     if (o.model) inputs.model = o.model;
     if (o.hold || (isThirdPartyModel(o.model) && !o.autoMerge3p)) inputs.auto_merge = 'false';
+    if (o.gate === 'report' || o.gate === 'merge') inputs.gate = o.gate;
     return inputs;
 }
 
@@ -324,6 +354,7 @@ async function run(deps) {
 
     let entryId;
     let hold;
+    let gate;
     let pushHasSync = false;
     if (isPush) {
         let commits = [];
@@ -336,12 +367,14 @@ async function run(deps) {
         }
         entryId = asked.entryId;
         hold = asked.hold;
+        gate = asked.gate || '';
         pushHasSync = (Array.isArray(commits) ? commits : []).some(function (c) {
             return /^\s*Todo-Sync:/im.test(String((c && c.message) || ''));
         });
     } else {
         entryId = String(env.ENTRY_ID || '').trim();
         hold = String(env.HOLD || '').toLowerCase() === 'true';
+        gate = normalizeGate(env.GATE);
         if (!entryId) { notice('error', 'A manual run needs an entry_id.'); return 1; }
         if (!SAFE_ID_RE.test(entryId)) { notice('error', 'That entry id has characters an id never has.'); return 1; }
     }
@@ -406,8 +439,14 @@ async function run(deps) {
         model: model.model,
         autoMerge3p: model.autoMerge3p,
         hold: hold,
+        gate: gate,
     });
-    const merges = inputs.auto_merge === 'false' ? 'pull request left open' : 'auto-merge on';
+    let merges = inputs.auto_merge === 'false' ? 'pull request left open' : 'auto-merge on';
+    if (inputs.gate) {
+        merges = inputs.auto_merge === 'false'
+            ? 'pull request left open, with the merge gate\'s verdict on it'
+            : 'pull request handed to the merge gate (' + inputs.gate + ')';
+    }
     const modelLine = model.model ? model.model + ' (' + model.source + ' pick)' : 'the workflow default';
 
     if (dryRun) {
@@ -477,6 +516,8 @@ module.exports = {
     unfinishedRuns,
     resolveRunModel,
     isThirdPartyModel,
+    normalizeGate,
+    stricterGate,
     buildDispatchInputs,
     buildQueueRow,
     buildQueuePatch,

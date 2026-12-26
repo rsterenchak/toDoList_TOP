@@ -15,6 +15,11 @@ name: Run trigger
 #     on a line of its own, starting in the first column. Add
 #       Run-Auto-Merge: false
 #     to start the run with its pull request left open for a person to merge.
+#     Add
+#       Run-Gate: report      (or: Run-Gate: merge)
+#     to hand the run's pull request to the merge gate instead: it is held
+#     against the rules in .github/merge-gate.json, and merged by the gate only
+#     in merge mode and only when every rule passes.
 #     The entry id is the uuid in the entry's id marker comment. The same commit
 #     may also carry `Todo-Sync: create`, so one commit can add an entry and
 #     start it; an empty commit with only the trailer starts an entry that is
@@ -46,6 +51,11 @@ on:
         description: leave the run's pull request open instead of merging it
         type: boolean
         default: false
+      gate:
+        description: hand the pull request to the merge gate (report never merges)
+        type: choice
+        options: ['off', report, merge]
+        default: 'off'
       dry_run:
         description: report what would be started without starting it
         type: boolean
@@ -83,5 +93,6 @@ jobs:
           COMMITS: ${{ toJSON(github.event.commits) }}
           ENTRY_ID: ${{ inputs.entry_id }}
           HOLD: ${{ inputs.hold }}
+          GATE: ${{ inputs.gate }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: node .github/scripts/run-trigger.cjs
