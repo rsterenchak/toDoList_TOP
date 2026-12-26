@@ -191,6 +191,17 @@ The Worker's `inject` route writes only `TODO.md`; the todo a user sees is a Sup
 
 The row mirrors `listLogic.addEntryTodo` + `toTodoRowPayload`, except that its `status` starts `in_progress` (as a pasted entry's does) rather than `active`. An entry whose id is already on a todo is left alone, and the job fails when an entry could not be given a todo, so file-and-app drift shows in Actions. The script takes the repo from `GITHUB_REPOSITORY` and the backlog path from the registry, so the same two files work in any onboarded repo. Its pure functions are covered by `toDoList_main/tests/todoSync.test.js`.
 
+## Runs started by a commit (run trigger)
+
+The Run button dispatches through the Worker, which needs the signed-in admin's session. `.github/workflows/claude-run-trigger.yml` is the way to start a run without one: it runs `.github/scripts/run-trigger.cjs`, which dispatches `claude-run.yml` in entry mode with the workflow's own token. It acts only when asked:
+
+- a push to `main` in which a person's commit message carries the trailer `Run-Entry: <entry id>` on a line of its own, starting in the first column. A second trailer, `Run-Auto-Merge: false`, starts the run with its pull request left open. The same commit may carry `Todo-Sync: create`, so one commit can add an entry and start it; an empty commit with only the trailer starts an entry already in the file.
+- **Run workflow** with an `entry_id` — the retry path, with `hold` and `dry_run` options.
+
+It refuses, with a red job and nothing started, an id that is not an open entry in the registered backlog file at that commit, a push that names more than one entry, and any request made while the repo has a Claude run queued or in progress. A run can never start another: a push made by a bot is skipped at the job `if`, and the script ignores every commit a bot wrote or committed. Keep the trailer words out of any commit message that is not a request.
+
+After the dispatch the script writes the run's `agent_queue` row as `recordEntryRunOnQueue` in `todoMdViewer.js` does (the todo's newest row is patched, otherwise one is inserted in the shape of `listLogic.insertDispatchedRun`), so the run shows in the Pipeline view, holds the run lock and gets its screenshots like one started from the app. A failed row write is a warning, since the run is already going. The model is the registry's `run` pick for the repo, then the owner's global pick, then the workflow default; a third-party model starts with auto-merge off unless `auto_merge_3p` is set, as the Worker's dispatch does. The script's functions, and the whole job against fakes, are covered by `toDoList_main/tests/runTrigger.test.js`.
+
 ## Instrumentation & operating lessons
 
 The pipeline looks deceptively simple from the outside — a green "Shipped" badge and a fresh changelog bullet suggest the work landed and works. It doesn't suggest that, and treating it as proof is how regressions slip through. The governing principle: **a green Shipped status plus a changelog entry is NOT proof a fix worked — only behavior on real data is. Always instrument, never trust the surface.** Every operating habit below exists because the surface lied at least once.
