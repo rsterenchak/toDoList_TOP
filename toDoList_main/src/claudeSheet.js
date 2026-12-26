@@ -33,6 +33,7 @@ import {
     mintEntryId,
     embedEntryMarker,
     dispatchRun,
+    isRunWaiting,
     withRunSlot,
     pollRunStatus,
     resolveEntryByMarker,
@@ -56,7 +57,7 @@ import {
 // module — a cycle ESM resolves fine here, because every one of these bindings
 // is a hoisted function declaration read at call time, never at module-eval time.
 import { buildPickerList, providerForModel, readAutoMerge3p, resolveSurfaceChip } from './modelsPanel.js';
-import { writeActiveRun, clearActiveRun, activeProjectNameForViewer } from './runState.js';
+import { readActiveRun, writeActiveRun, clearActiveRun, activeProjectNameForViewer } from './runState.js';
 import { describeProjectRunLock } from './runLock.js';
 import {
     GHOST_PLACEHOLDER,
@@ -6804,10 +6805,13 @@ function markRunRecordAlive(correlationId) {
 // own terminal handlers clear it too, but only when that project's viewer is
 // mounted — this covers a chat-shipped run whose project is not on screen, so
 // combined with runState's stale-entry check a project can't get stuck blocked.
-// A no-op for records dispatched before `project` was persisted (undefined).
-function freeProjectRunGuard(project) {
+// The guard holds one run, and another can be waiting behind it, so only the run it
+// names frees it. A no-op for records dispatched before `project` was persisted
+// (undefined).
+function freeProjectRunGuard(project, correlationId) {
     if (project == null) return;
-    clearActiveRun(project);
+    const active = readActiveRun(project);
+    if (active && active.correlationId === correlationId) clearActiveRun(project);
 }
 
 function startRunPoller(rec) {
@@ -6855,7 +6859,7 @@ async function pollRunRecordOnce(correlationId, startedAt, target, project) {
         // "Running" forever.
         markRunRecordUnconfirmed(correlationId);
         stopRunPoller(correlationId);
-        freeProjectRunGuard(project);
+        freeProjectRunGuard(project, correlationId);
         return;
     }
     const res = await pollRunStatus({ correlationId: correlationId, target: target || null });
@@ -6880,10 +6884,10 @@ async function pollRunRecordOnce(correlationId, startedAt, target, project) {
             markRunRecordUnconfirmed(correlationId);
         }
         stopRunPoller(correlationId);
-        freeProjectRunGuard(project);
+        freeProjectRunGuard(project, correlationId);
         return;
     }
-    if (res.status === 'queued') {
+    if (isRunWaiting(res.status)) {
         markRunRecordAlive(correlationId);
         setRunRecordStatus(correlationId, 'QUEUED');
     } else {
@@ -7058,7 +7062,7 @@ async function reconcileSuccessConclusion(correlationId, project, runUrl, target
     const rec = findRunRecord(correlationId);
     const settle = function() {
         stopRunPoller(correlationId);
-        freeProjectRunGuard(project);
+        freeProjectRunGuard(project, correlationId);
     };
     if (!rec) { settle(); return; }
     if (!rec.entryId) {

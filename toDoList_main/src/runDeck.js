@@ -5,8 +5,10 @@
 // countdown with no dialog, through runEntryAfterCountdown, and the app has one
 // countdown at a time. It belongs to this module, not to the undo toast:
 // undoToast.js also fires its onDismiss when a toast is replaced, so only the
-// timer here ever dispatches. main.js registers openRunDeck as the filter bar's
-// "▶ N" handler and hands runEntryAfterCountdown to the Pipeline view.
+// timer here ever dispatches. A run already going stops nothing: GitHub keeps the
+// next one waiting its turn, and only a redeploy disables Run. main.js registers
+// openRunDeck as the filter bar's "▶ N" handler and hands runEntryAfterCountdown to
+// the Pipeline view.
 
 import { listLogic } from './listLogic.js';
 import { hasAccount } from './accessMode.js';
@@ -16,9 +18,8 @@ import { showUndoToast, dismissUndoToast } from './undoToast.js';
 import { findTargetById, refreshShippedMarkersForProject, showInjectToast } from './inject.js';
 import { dispatchEntryRun } from './todoMdViewer.js';
 import { onQueueChange } from './agentQueueStore.js';
-import { isProjectRunLocked } from './runLock.js';
+import { isEntryRunBlocked, isProjectRunLocked } from './runLock.js';
 import {
-    readActiveRedeploy,
     activeProjectNameForViewer,
     ACTIVE_RUN_CHANGE_EVENT,
 } from './runState.js';
@@ -35,7 +36,8 @@ const VISIBLE_CARDS = 3;
 const RUN_GLYPH = '▶\uFE0E';
 
 const HINT_DEFAULT = '← later · run → · tap the card for the full text';
-export const HINT_LOCKED = 'One run per project at a time. Run unlocks when this one lands.';
+export const HINT_LOCKED = 'A redeploy is in progress. Run unlocks when it lands.';
+const HINT_COUNTDOWN = 'Another run is about to start. Try again once it has.';
 export const EMPTY_TEXT = 'Nothing waiting. Injected entries show up here.';
 
 const ENTRY_TYPES = ['feature', 'bug', 'modify'];
@@ -273,13 +275,20 @@ function startRun(item, projectName) {
     })).then(function (res) { return !!(res && res.ok); }, function () { return false; });
 }
 
+// Why a run can't be started right now, or '' when it can.
+function refusalHint(projectName) {
+    if (isEntryRunBlocked(projectName)) return HINT_LOCKED;
+    return countdown ? HINT_COUNTDOWN : '';
+}
+
 // Run one entry of the selected project without the deck: the countdown toast,
 // then the dispatch. The project is the one selected at the tap, whatever is on
 // screen five seconds later. `hooks` are { onUndo, onStarted, onFailed }.
 export function runEntryAfterCountdown(item, hooks) {
     const projectName = activeProjectNameForViewer();
-    if (countdown || isProjectRunLocked(projectName)) {
-        showInjectToast(HINT_LOCKED);
+    const refusal = refusalHint(projectName);
+    if (refusal) {
+        showInjectToast(refusal);
         hooks.onFailed();
         return;
     }
@@ -354,16 +363,17 @@ export function openRunDeck(items) {
     // card under the finger.
     function paintChrome() {
         const running = isProjectRunLocked(projectName);
+        const blocked = isEntryRunBlocked(projectName);
         const dispatching = !!countdown && !countdown.timer && countdown.projectName === projectName;
         count.textContent = deck.length + ' left';
         spinner.hidden = !running && !dispatching;
         statusText.textContent = running
-            ? (readActiveRedeploy(projectName) ? 'A redeploy is in progress' : 'A run is in progress')
+            ? (blocked ? 'A redeploy is in progress' : 'A run is in progress')
             : (dispatching ? 'Starting the run…' : 'No run in progress');
         laterBtn.disabled = deck.length === 0;
-        runBtn.disabled = deck.length === 0 || running;
+        runBtn.disabled = deck.length === 0 || blocked;
         // During a countdown the hint stays as it is, until a tap is refused.
-        if (running) setHint(HINT_LOCKED);
+        if (blocked) setHint(HINT_LOCKED);
         else if (!isCountdownPending()) setHint(HINT_DEFAULT);
     }
 
@@ -431,10 +441,6 @@ export function openRunDeck(items) {
 
     // ── actions ──
 
-    function isLocked() {
-        return isCountdownPending() || isProjectRunLocked(projectName);
-    }
-
     function later() {
         if (!deck.length) return;
         deck.push(deck.shift());
@@ -444,8 +450,9 @@ export function openRunDeck(items) {
     // Returns false when the run is refused, so a swipe knows to snap back.
     function run() {
         if (!deck.length) return false;
-        if (isLocked()) {
-            setHint(HINT_LOCKED);
+        const refusal = refusalHint(projectName);
+        if (refusal) {
+            setHint(refusal);
             return false;
         }
         const item = deck.shift();

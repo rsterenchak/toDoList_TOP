@@ -14,6 +14,8 @@ function read(relative) {
 // that did not start.
 const LOCK_GUARD_RE = /const lock = describeProjectRunLock\(projectName\);\s*if \(lock\) \{\s*showInjectToast\(lock\);\s*return/;
 const NOT_STARTED_TOAST_RE = /function toastRunNotStarted\(res\)[\s\S]{0,250}showInjectToast\('Run failed — ' \+ reason, 'error'\)/;
+// Its counterpart in dispatchEntryRun, which refuses for a redeploy but not for a run.
+const ENTRY_GUARD_RE = /const refusal = describeEntryRunBlock\(projectName\)[\s\S]{0,120}if \(refusal\) \{\s*showInjectToast\(refusal\);\s*return/;
 
 // Source-inspection + unit tests for the read-only TODO.md viewer card.
 // The card mounts below the Completed section for projects routed to an
@@ -646,8 +648,8 @@ describe('todo.md viewer — run-status pill + pollRunStatus helper', () => {
         // completed + success → success pill; any other conclusion → failure.
         expect(block).toMatch(/res\.conclusion\s*===\s*['"]success['"]\s*\)\s*showRunSuccess\(\)/);
         expect(block).toMatch(/else\s+showRunFailure\(/);
-        // queued vs in-progress.
-        expect(block).toMatch(/res\.status\s*===\s*['"]queued['"][\s\S]{0,120}Queued/);
+        // waiting vs in-progress.
+        expect(block).toMatch(/isRunWaiting\(\s*res\.status\s*\)[\s\S]{0,120}Queued/);
         expect(block).toMatch(/Running…/);
     });
 
@@ -812,8 +814,8 @@ describe('todo.md viewer — run-status pill persistence across navigation/reloa
         const start = main.indexOf('export async function dispatchEntryRun');
         expect(start).toBeGreaterThan(-1);
         const block = main.slice(start, main.indexOf('export function promptRunInjectedEntry', start));
-        // The lock's own wording and conditions are covered in runLock.test.js.
-        expect(block).toMatch(LOCK_GUARD_RE);
+        // The block's own wording and conditions are covered in runLock.test.js.
+        expect(block).toMatch(ENTRY_GUARD_RE);
     });
 
     it('re-attaches the pill on mount from this project key (runState scopes it per project)', () => {
@@ -859,13 +861,14 @@ describe('todo.md viewer — run-status pill persistence across navigation/reloa
         expect(polls.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('clears the persisted record on every terminal outcome so a stale record cannot re-attach a finished run', () => {
+    it('clears the persisted record on every terminal outcome, but only when it names the pill\'s own run', () => {
         for (const fn of ['showRunSuccess', 'showRunFailure', 'showRunTimeout']) {
             const start = main.indexOf('function ' + fn);
             expect(start).toBeGreaterThan(-1);
             const block = main.slice(start, start + 600);
-            expect(block).toMatch(/clearActiveRun\(\s*projectName\s*\)/);
+            expect(block).toMatch(/clearPillRunRecord\(\s*\)/);
         }
+        expect(main).toMatch(/rec\.correlationId === runPillId\) clearActiveRun\(\s*projectName\s*\)/);
     });
 });
 
@@ -940,18 +943,11 @@ describe('todo.md viewer — per-entry "Run this entry" control', () => {
         expect(block).toMatch(/writeActiveRun\(\s*projectName\s*,\s*\{[\s\S]{0,260}project:\s*projectName/);
     });
 
-    it('refuses to dispatch a second run while this project already has a fresh active run', () => {
-        // The single-run model is now scoped per project via runState: a run on
-        // a different project no longer blocks; only this project's fresh run does.
-        const block = dispatchEntryRunBlock();
-        expect(block).toMatch(LOCK_GUARD_RE);
-    });
-
-    it('disables every per-entry control while the pill is active', () => {
+    it('leaves every per-entry control enabled while the pill is active', () => {
         expect(main).toMatch(/function\s+syncRunEntryButtonsDisabled\s*\(/);
         const start = main.indexOf('function syncRunEntryButtonsDisabled');
         const block = main.slice(start, start + 500);
-        expect(block).toMatch(/const\s+runActive\s*=\s*!!runPill/);
+        expect(block).not.toMatch(/runPill/);
         expect(block).toMatch(/todoMdViewerRunEntryBtn/);
         // Toggled on both pill start and teardown.
         const pillStart = main.indexOf('function startRunPill');

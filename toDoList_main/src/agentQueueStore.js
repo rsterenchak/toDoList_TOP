@@ -111,8 +111,8 @@ export function setShippedMarkerRefresher(fn) {
 // The Worker-call helpers the persistent dispatch reconciler needs, registered by
 // inject.js at module load (same setter idiom, and for the same TDZ-avoidance
 // reason, as setShippedMarkerRefresher above — the store must not statically
-// import inject.js). The bundle carries `pollRunStatus`, `fetchRunResult`,
-// `fetchActiveRuns`, `resolveEntryByMarker`, `findTargetById`,
+// import inject.js). The bundle carries `pollRunStatus`, `isRunWaiting`,
+// `fetchRunResult`, `fetchActiveRuns`, `resolveEntryByMarker`, `findTargetById`,
 // `refreshShippedMarkersForProject`, and `resolveEntryRunState`. Null until inject
 // registers, so the reconciler is a no-op before then (and under a bare stub).
 let _reconcilerDeps = null;
@@ -576,6 +576,10 @@ const _runStartedAt = new Map();
 // correlation_ids already looked up, whatever the answer. Never pruned: it is
 // what holds the lookup to one call per run per page load.
 const _runStartAsked = new Set();
+// correlation_id → ms this page dispatched the run. A run sent behind another has no
+// record in runState.js, so this holds its start until GitHub's own is learned. Never
+// pruned: a new run's row can take a moment to land.
+const _runDispatchedAt = new Map();
 // Ids of the settled rows whose pull request was already looked up, for the same
 // reason: one call per row per page load.
 const _pullRequestAsked = new Set();
@@ -589,6 +593,10 @@ function getInFlightRows() {
     });
 }
 
+export function noteRunDispatched(correlationId, dispatchedAt) {
+    _runDispatchedAt.set(correlationId, dispatchedAt);
+}
+
 // Every in-flight run across all projects as a plain object, for surfaces that
 // name what is running (the phone's running banner). A row whose project does not
 // resolve is left out.
@@ -600,7 +608,8 @@ export function getInFlightRuns() {
             projectName: idToName[row.project_id] || '',
             state: row.state,
             createdAt: Date.parse(row.created_at) || 0,
-            startedAt: _runStartedAt.get(row.correlation_id) ?? null,
+            startedAt: _runStartedAt.get(row.correlation_id)
+                ?? _runDispatchedAt.get(row.correlation_id) ?? null,
             correlationId: row.correlation_id || null,
             todoId: row.todo_id || null,
             draft: row.draft || '',
@@ -823,7 +832,7 @@ function learnRunStart(correlationId, runId, target) {
 // completed+success reconciles success against the checkbox proof; a recognized
 // failure conclusion flips to failed with the closing summary; any other completed
 // conclusion (neutral/skipped/none) is NOT a positive failure and keeps the row
-// in-progress; queued/running reflect the live state. Exported so a test can drive
+// in-progress; dispatched/running reflect whether GitHub has started it. Exported so a test can drive
 // one reconcile without the interval.
 export function reconcileDispatchRow(row) {
     if (!_reconcilerDeps || !row || !row.id) return Promise.resolve();
@@ -853,12 +862,12 @@ export function reconcileDispatchRow(row) {
                 }
                 return; // neutral / skipped / no conclusion — keep polling
             }
-            // The run is alive (queued / in progress): slide the give-up window
+            // The run is alive (waiting / in progress): slide the give-up window
             // forward so a healthy long build never ages out. The window only trips
             // after RECONCILE_GIVE_UP_MS with no alive signal.
             _rowStartedAt.set(rowId, Date.now());
             learnRunStart(row.correlation_id, res.runId, target);
-            const desired = res.status === 'queued' ? 'dispatched' : 'running';
+            const desired = _reconcilerDeps.isRunWaiting(res.status) ? 'dispatched' : 'running';
             if (row.state !== desired) {
                 return listLogic.setAgentRunState(rowId, { state: desired }).then(refreshQueueAndNotify);
             }
@@ -1099,6 +1108,7 @@ export function stopDispatchReconciler() {
     _settleInFlight.clear();
     _runStartedAt.clear();
     _runStartAsked.clear();
+    _runDispatchedAt.clear();
     _pullRequestAsked.clear();
 }
 

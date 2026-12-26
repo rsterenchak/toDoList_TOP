@@ -12,6 +12,7 @@ import {
     getQueueRowForTodo,
     getQueueRowForEntry,
     kickDispatchReconciler,
+    noteRunDispatched,
 } from './agentQueueStore.js';
 import { trackDispatchedRun } from './claudeSheet.js';
 import {
@@ -29,13 +30,14 @@ import {
     activeProjectNameForViewer,
     ACTIVE_RUN_CHANGE_EVENT,
 } from './runState.js';
-import { describeProjectRunLock } from './runLock.js';
+import { describeEntryRunBlock, describeProjectRunLock } from './runLock.js';
 import {
     findTargetById,
     readTodoMdFromWorker,
     rewriteTodoMd,
     dispatchRun,
     pollRunStatus,
+    isRunWaiting,
     fetchActiveRuns,
     fetchPagesStatus,
     requestPagesRebuild,
@@ -182,13 +184,31 @@ function toastRunNotStarted(res) {
     else showInjectToast('Run failed — ' + reason, 'error');
 }
 
+const ENTRY_REPEAT_MS = 30 * 1000;
+const ENTRY_REPEAT_REASON = 'This entry is already running or waiting';
+// Entry id → ms this page sent its run, for the seconds before the run's queue row
+// lands. Infinity while the dispatch is still unanswered.
+const entrySentAt = new Map();
+
+function isEntryRunInFlight(entryId) {
+    const row = getQueueRowForEntry(entryId);
+    if (row && (row.state === 'dispatched' || row.state === 'running')) return true;
+    return entrySentAt.has(entryId) && entrySentAt.get(entryId) > Date.now() - ENTRY_REPEAT_MS;
+}
+
+// Forget every entry sent, as a page reload does.
+export function resetEntryDispatchesForTests() {
+    entrySentAt.clear();
+}
+
 // ── SHARED SINGLE-ENTRY RUN DISPATCH ──
 // The dispatch body behind every "run exactly this TODO.md entry" surface: the
 // viewer's per-entry "Run this entry" control and the post-inject prompt below.
-// It owns the per-project guards (one automation run at a time; never overlap a
-// manual redeploy), the entry-mode dispatch itself, the persisted active-run
-// record, the Runs-tab mirror, and the run's queue row — so a second caller can't drift from the
-// first by re-implementing a guard slightly differently.
+// It owns the guards (never overlap a manual redeploy; never the same entry twice),
+// the entry-mode dispatch itself, the persisted active-run record, the Runs-tab
+// mirror, and the run's queue row — so a second caller can't drift from the first by
+// re-implementing a guard slightly differently. A run already in flight is no reason
+// to refuse: GitHub keeps this one waiting its turn.
 //
 // Always entry mode: a backlog dispatch lets the routine pick whichever task it
 // likes, which is exactly what a caller naming one entry does not want.
@@ -197,8 +217,9 @@ function toastRunNotStarted(res) {
 // ACTIVE_RUN_CHANGE_EVENT, which a mounted card turns into a pill on its own,
 // and the viewer's own button additionally starts it directly so the pill is up
 // before the event settles. Returns { ok: true, correlationId } on a dispatched
-// run, or { ok: false } when a guard refused or the dispatch failed — both of
-// which have already raised their own toast.
+// run, with `waiting: true` when another run already has the project's record, or
+// { ok: false } when a guard refused or the dispatch failed — both of which have
+// already raised their own toast.
 export async function dispatchEntryRun(options) {
     const opts = options || {};
     const entryId = opts.entryId;
@@ -206,14 +227,14 @@ export async function dispatchEntryRun(options) {
     const projectName = opts.projectName || '';
     const target = opts.target || null;
 
-    // Per-project single-run guard: never dispatch a second run while this
-    // project has one in flight (from any device), or a manual redeploy.
-    const lock = describeProjectRunLock(projectName);
-    if (lock) {
-        showInjectToast(lock);
+    const refusal = describeEntryRunBlock(projectName)
+        || (isEntryRunInFlight(entryId) ? ENTRY_REPEAT_REASON : '');
+    if (refusal) {
+        showInjectToast(refusal);
         return { ok: false };
     }
 
+    entrySentAt.set(entryId, Infinity);
     const correlationId =
         (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
             ? crypto.randomUUID()
@@ -223,19 +244,28 @@ export async function dispatchEntryRun(options) {
         entryId: entryId,
         correlationId: correlationId,
         target: target,
+        mayWait: true,
     });
     if (!res || !res.ok) {
+        entrySentAt.delete(entryId);
         toastRunNotStarted(res);
         return { ok: false };
     }
 
     const dispatchedAt = Date.now();
-    writeActiveRun(projectName, {
-        correlationId: correlationId,
-        project: projectName,
-        target: target ? { repo: target.repo, file_path: target.file_path } : null,
-        dispatchedAt: dispatchedAt,
-    });
+    entrySentAt.set(entryId, dispatchedAt);
+    noteRunDispatched(correlationId, dispatchedAt);
+    // The record names one run. While another holds it, this one is waiting, and its
+    // queue row and Runs-tab record are what track it.
+    const waiting = !!readActiveRun(projectName);
+    if (!waiting) {
+        writeActiveRun(projectName, {
+            correlationId: correlationId,
+            project: projectName,
+            target: target ? { repo: target.repo, file_path: target.file_path } : null,
+            dispatchedAt: dispatchedAt,
+        });
+    }
     // Mirror the dispatch into the chat sheet's Runs tab. Entry runs carry
     // their entry id, so the record joins the shipped entry rather than
     // duplicating it, and the row becomes iterable/revertable once it lands.
@@ -252,7 +282,8 @@ export async function dispatchEntryRun(options) {
     // Not awaited: a slow row write must not hold up the pill or the run deck.
     // After the toast above, so a failed write's toast replaces it, never the reverse.
     recordEntryRunOnQueue(entryId, correlationId, res);
-    return { ok: true, correlationId: correlationId };
+    const started = { ok: true, correlationId: correlationId };
+    return waiting ? Object.assign(started, { waiting: true }) : started;
 }
 
 // ── POST-INJECT "RUN IT NOW?" PROMPT ──
@@ -1754,6 +1785,9 @@ function buildTodoMdViewerCard(projectName, target) {
 
     let runPill = null;
     let runPillLastUrl = null;
+    // Correlation id of the run the pill follows, null while the server probe drives it.
+    // A poll answered after another run took the pill over checks it, and says nothing.
+    let runPillId = null;
     // True only while the mounted pill is driven by the ambient server probe
     // (a cross-device run with no local active-run record) rather than by a
     // local dispatch. The local lifecycle (startRunPill / restoreRunButton)
@@ -1814,29 +1848,25 @@ function buildTodoMdViewerCard(projectName, target) {
             runPill.parentNode.replaceChild(runBacklogBtn, runPill);
         }
         runPill = null;
-        // A run is no longer tracked — re-enable the per-entry controls and the
-        // deploy pill (in case it was blocked by an active run).
+        // A run is no longer tracked — re-enable the deploy pill (in case it was
+        // blocked by an active run).
         syncRunEntryButtonsDisabled();
         syncDeployPillEnabled();
     }
 
-    // While a run is being tracked (the pill is mounted), every per-entry
-    // "Run this entry" control is disabled so a second dispatch can't orphan
-    // the first run's tracking — the pill follows a single-run model. The
-    // controls are ALSO greyed while a manual redeploy owns this project (a
-    // run and a redeploy are mutually exclusive), so the buttons visibly read
-    // as unavailable rather than staying enabled behind the click-time guard.
+    // The per-entry "Run this entry" controls are greyed only while a manual
+    // redeploy owns this project (a run and a redeploy are mutually exclusive), so
+    // the buttons visibly read as unavailable rather than staying enabled behind the
+    // click-time guard. A run in flight leaves them enabled: the next one waits.
     // Reads the shared per-project redeploy state directly so a card remounted
     // (or its body rebuilt) mid-redeploy repaints greyed. Called after each body
     // rebuild and on every pill start / teardown.
     function syncRunEntryButtonsDisabled() {
-        const runActive = !!runPill;
         const redeployBlocked = !!readActiveRedeploy(projectName);
         const btns = card.querySelectorAll('.todoMdViewerRunEntryBtn');
         btns.forEach(function(b) {
             if (b.classList.contains('todoMdViewerRunEntryBtn--loading')) return;
-            b.disabled = runActive || redeployBlocked;
-            b.classList.toggle('todoMdViewerRunEntryBtn--disabled', runActive);
+            b.disabled = redeployBlocked;
             b.classList.toggle('todoMdViewerRunEntryBtn--redeployblocked', redeployBlocked);
         });
     }
@@ -1860,12 +1890,18 @@ function buildTodoMdViewerCard(projectName, target) {
         syncRunEntryButtonsDisabled();
     }
 
+    // The project's record can name another run by the time the pill's own run ends.
+    function clearPillRunRecord() {
+        const rec = readActiveRun(projectName);
+        if (rec && rec.correlationId === runPillId) clearActiveRun(projectName);
+    }
+
     function showRunSuccess() {
         stopViewerRunPoll();
         // Render terminal state before clearing: the clear emits a change event
         // this card hears, and the subscriber keeps a pill only when terminal.
         renderRunPill({ state: 'success', label: 'Done', glyph: runPillCheckGlyph });
-        clearActiveRun(projectName);
+        clearPillRunRecord();
         const successPill = runPill;
         // Auto-dismiss ~5s after success, restoring the Run backlog button —
         // but only if this same pill is still mounted in the success state
@@ -1887,7 +1923,7 @@ function buildTodoMdViewerCard(projectName, target) {
             url: url || runPillLastUrl || actionsFallbackUrl(),
             dismissible: true,
         });
-        clearActiveRun(projectName);
+        clearPillRunRecord();
     }
 
     function showRunTimeout() {
@@ -1899,7 +1935,7 @@ function buildTodoMdViewerCard(projectName, target) {
             url: runPillLastUrl || actionsFallbackUrl(),
             dismissible: true,
         });
-        clearActiveRun(projectName);
+        clearPillRunRecord();
     }
 
     async function pollRunOnce(correlationId, startedAt) {
@@ -1915,7 +1951,7 @@ function buildTodoMdViewerCard(projectName, target) {
         const rec = readActiveRun(projectName);
         const pollTarget = (rec && rec.target && rec.target.repo) ? rec.target : target;
         const res = await pollRunStatus({ correlationId: correlationId, target: pollTarget });
-        if (!runPill) return; // torn down mid-flight
+        if (!runPill || runPillId !== correlationId) return;
         if (!res || res.ok === false) {
             // Transient error (network blip / not-yet-surfaced) — keep the
             // current state and keep polling.
@@ -1932,7 +1968,7 @@ function buildTodoMdViewerCard(projectName, target) {
             else showRunFailure(res.runUrl);
             return;
         }
-        if (res.status === 'queued') {
+        if (isRunWaiting(res.status)) {
             renderRunPill({ state: 'queued', label: 'Queued', spinner: true });
         } else {
             renderRunPill({ state: 'running', label: 'Running…', spinner: true });
@@ -1942,6 +1978,7 @@ function buildTodoMdViewerCard(projectName, target) {
     function startRunPill(correlationId) {
         stopViewerRunPoll();
         serverDrivenPill = false; // a local dispatch always owns the pill
+        runPillId = correlationId;
         // Idempotent restart: drop any pill already mounted (the change-event
         // subscriber and the dispatch finally can both ask to start one) so a
         // single pill ends up in the meta slot, not two stacked nodes.
@@ -1978,7 +2015,6 @@ function buildTodoMdViewerCard(projectName, target) {
         // lands straight on its terminal state instead of waiting a full
         // interval (and never flashing "running" first).
         pollRunOnce(correlationId, startedAt);
-        // A run is now tracked — disable the per-entry controls for its duration.
         syncRunEntryButtonsDisabled();
     }
 
@@ -1989,6 +2025,7 @@ function buildTodoMdViewerCard(projectName, target) {
     // ambient poll tears it down the moment the server reports the repo idle.
     function mountServerRunPill() {
         runPillLastUrl = null;
+        runPillId = null;
         serverDrivenPill = true;
         runPill = document.createElement('div');
         runPill.className = 'todoMdViewerRunPill';
@@ -2335,12 +2372,14 @@ function buildTodoMdViewerCard(projectName, target) {
                 target: target,
                 title: runEntryTitle(btn),
             });
-            if (res.ok) dispatchedId = res.correlationId;
+            // A run waiting behind another leaves the pill to that one.
+            if (res.ok && !res.waiting) dispatchedId = res.correlationId;
         } finally {
             if (btn) {
                 btn.classList.remove('todoMdViewerRunEntryBtn--loading');
                 btn.disabled = false;
             }
+            syncRunEntryButtonsDisabled();
             if (dispatchedId) startRunPill(dispatchedId);
         }
     }

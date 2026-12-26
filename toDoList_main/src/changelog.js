@@ -7,9 +7,9 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-26',
         changed: [
-            'In the Pipeline view every task and finished run has a colour stripe for its state, red and yellow ones are tinted, and the labels, Run and Retry are filled in so what needs you stands out.',
             'The Pipeline view shows its counts large, a bar under Ready splits its tasks into stuck, held and ready, and a run in flight is a green row labelled Running.',
             'The selected repo in the Pipeline view has an accent stripe and tint, only repos with something ready show a count, and the active tab in the desktop footer is a solid accent pill.',
+            'A task you run while another run is going now waits its turn and shows as Queued, instead of being refused.',
         ],
         fixed: [
             'Ready in the Pipeline view says it is checking until your tasks have been read, and tries again by itself when that fails, instead of saying nothing is waiting.',

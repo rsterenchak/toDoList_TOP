@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({ inFlight: [] }));
 vi.mock('../src/agentQueueStore.js', () => ({ getInFlightRuns: () => h.inFlight }));
 
-import { describeProjectRunLock, isProjectRunLocked } from '../src/runLock.js';
+import {
+    describeEntryRunBlock, describeProjectRunLock, isEntryRunBlocked, isProjectRunLocked,
+} from '../src/runLock.js';
 import { writeActiveRedeploy, writeActiveRun } from '../src/runState.js';
 
 const MINUTE = 60 * 1000;
@@ -69,5 +71,22 @@ describe('isProjectRunLocked', () => {
         expect(isProjectRunLocked('Alpha')).toBe(true);
         h.inFlight = [queueRun(91)];
         expect(isProjectRunLocked('Alpha')).toBe(false);
+    });
+});
+
+describe('isEntryRunBlocked', () => {
+    it('is false for a run this device started and for one in the queue, which it waits behind', () => {
+        writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: NOW });
+        h.inFlight = [queueRun(1)];
+        expect(isProjectRunLocked('Alpha')).toBe(true);
+        expect(isEntryRunBlocked('Alpha')).toBe(false);
+        expect(describeEntryRunBlock('Alpha')).toBe('');
+    });
+
+    it('is true during the project\'s own redeploy', () => {
+        writeActiveRedeploy('Alpha', { startedAt: NOW });
+        expect(isEntryRunBlocked('Alpha')).toBe(true);
+        expect(isEntryRunBlocked('Beta')).toBe(false);
+        expect(describeEntryRunBlock('Alpha')).toBe('A redeploy is in progress for this project');
     });
 });

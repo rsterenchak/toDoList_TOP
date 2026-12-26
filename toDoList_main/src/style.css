@@ -18577,7 +18577,6 @@ body.row-dragging * { cursor: grabbing !important; }
   outline-offset: 2px;
 }
 .todoMdViewerRunEntryBtn:disabled,
-.todoMdViewerRunEntryBtn--disabled,
 .todoMdViewerRunEntryBtn--redeployblocked,
 .todoMdViewerRunEntryBtn--loading {
   opacity: 0.5;

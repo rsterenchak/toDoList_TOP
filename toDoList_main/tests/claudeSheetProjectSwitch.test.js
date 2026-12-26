@@ -279,6 +279,7 @@ describe('syncClaudeSheetForProject — gate the assistant off with no repo', ()
             getHeldItems: none,
             onReadyCount() {},
             isRunLocked: () => false,
+            isRunGoing: () => false,
             hasLinkedRepo: () => true,
             getInFlightRuns: none,
             onQueueChange() {},

@@ -116,7 +116,7 @@ describe('post-inject run prompt — shared entry-run dispatch', () => {
         expect(tracked.repo).toBe('owner/name');
     });
 
-    it('refuses a second run while the project already has one in flight', async () => {
+    it('sends a second run while the project already has one in flight, and keeps the first one\'s record', async () => {
         writeActiveRun(PROJECT, {
             correlationId: 'already-running',
             project: PROJECT,
@@ -129,8 +129,8 @@ describe('post-inject run prompt — shared entry-run dispatch', () => {
             target: TARGET,
         });
 
-        expect(res.ok).toBe(false);
-        expect(dispatchRun).not.toHaveBeenCalled();
+        expect(res.ok).toBe(true);
+        expect(dispatchRun).toHaveBeenCalledTimes(1);
         expect(readActiveRun(PROJECT).correlationId).toBe('already-running');
     });
 

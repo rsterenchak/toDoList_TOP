@@ -101,7 +101,7 @@ import { createRunBanner } from './runBanner.js';
 import { createPipelineView } from './pipelineView.js';
 import { countReadyItems } from './phase.js';
 import { activeProjectNameForViewer, readActiveRun } from './runState.js';
-import { isProjectRunLocked } from './runLock.js';
+import { isEntryRunBlocked, isProjectRunLocked } from './runLock.js';
 import {
     addAllToDo_DOM,
     addToDos_restore,
@@ -1237,7 +1237,8 @@ function component() {
             onReadyCount: addDraftCountListener,
             openRunDeck: triggerRunDeck,
             runEntry: runEntryAfterCountdown,
-            isRunLocked: isProjectRunLocked,
+            isRunLocked: isEntryRunBlocked,
+            isRunGoing: isProjectRunLocked,
             hasLinkedRepo: function() {
                 return !!listLogic.getProjectTargetId(activeProjectNameForViewer());
             },

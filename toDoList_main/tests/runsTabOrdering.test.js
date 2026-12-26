@@ -136,7 +136,7 @@ describe('the runs listed outside the sheet', () => {
     ];
     const listed = () => Array.from(document.querySelectorAll('#claudeRunsList .claudeRunRow'), (r) => r.outerHTML);
     const finishedView = () => createPipelineView({
-        getReadyItems: () => [], getStuckItems: () => [], getHeldItems: () => [], onReadyCount() {}, openRunDeck() {}, isRunLocked: () => false, hasLinkedRepo: () => true,
+        getReadyItems: () => [], getStuckItems: () => [], getHeldItems: () => [], onReadyCount() {}, openRunDeck() {}, isRunLocked: () => false, isRunGoing: () => false, hasLinkedRepo: () => true,
         openInjectSettings() {}, getInFlightRuns: () => [], onQueueChange() {}, resolveRunTitle: () => '',
         readActiveRun: () => null, getSelectedProjectName: () => 'ProjA', switchProject() {}, isActive: () => true, onRunningChange() {},
         getRunRecords: getDisplayRunRecords, buildFinishedRow: buildRunRow, onRunsChange, refreshShippedMarkers() {},
