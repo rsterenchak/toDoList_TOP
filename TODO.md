@@ -1310,7 +1310,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 25ec6685-91b8-46a6-b764-2238ea6490c2 -->
 
-- [ ] **[MEDIUM]** Fix monthly and yearly repeats sticking to the shorter month's day
+- [x] **[MEDIUM]** Fix monthly and yearly repeats sticking to the shorter month's day — Completed: 2026-12-26
   - Type: bug
   - Description: A task that repeats monthly on the 31st moves to February 28 and then stays on the 28th for good: January 31, February 28, March 28, April 28. It should go back to the day it was meant for as soon as a month has it: January 31, February 28, March 31, April 30, May 31. The 29th and 30th have the same fault, and so do yearly repeats on February 29 and custom repeats counted in months or years, because `addMonths` and `addYears` in `listLogic.js` take the day from the current due date, which a short month has already cut down. Remember the meant day inside the task's own `recurrence` object, which is saved and synced whole, so there is no new column, no new `localStorage` key and nothing new to see.
   - Behavior:
