@@ -1121,7 +1121,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1300x900, 1100x800, 469x669, 390x844 → /
   <!-- id: e83734cf-6091-485e-ba1a-716f5d2f9560 -->
 
-- [ ] **[MEDIUM]** Mark each Pipeline row's state with a colour stripe, and fill its chips and Run button
+- [x] **[MEDIUM]** Mark each Pipeline row's state with a colour stripe, and fill its chips and Run button — Completed: 2026-12-26
   - Type: feature
   - Description: On the Pipeline view (`#pipelineView`, built in `pipelineView.js`) every row is the same grey box: a ready, a stuck and a held entry differ only by a small outlined chip, and every finished run looks alike whatever became of it. Give each row a 3px stripe down its left edge in the colour of its state, with a faint tint of that colour behind the rows that want attention, fill the chips and status badges instead of outlining them, and make Run and Retry solid. This is a restyle of the Pipeline view only, written with the theme tokens so Void, Light, Phosphor and Onyx all get it; no theme is added, removed or recoloured. Layout, row heights, text and behaviour stay as they are.
     - Behavior (all in `style.css` unless said otherwise):
