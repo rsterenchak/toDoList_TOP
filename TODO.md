@@ -1334,7 +1334,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 9008fb96-e6f9-45ab-ae0b-6a80b341fd85 -->
 
-- [ ] **[MEDIUM]** Speed up the run banner test that can time out
+- [x] **[MEDIUM]** Speed up the run banner test that can time out — Completed: 2026-12-26
   - Type: bug
   - Description: The test "breathes only when motion is allowed" in `runBanner.test.js` can fail with nothing wrong in the app. It searches all of `style.css`, about 640,000 characters once comments are removed, with one nested regular expression that starts over at almost every character. That takes about 2 to 4 seconds on GitHub's runners against the 5 second limit for a test, and in one full run it took just over 5 seconds and failed. A failure like that makes the merge gate hold a good pull request. Replace the one expression with two simple checks that say the same thing: exactly one rule in `style.css` whose selector contains `.runBannerDot--running` sets an `animation`, and that rule stands directly inside a `@media (prefers-reduced-motion: no-preference)` block. Match from the class name forward instead of from the start of each rule, so neither check has to go back over text it has read. Keep the test's name and place, and do not raise its time limit, skip it or weaken what it checks. Before finishing, make sure it still fails when a second animated `.runBannerDot--running` rule is added outside the block and when the media query is taken away, then undo both. It should finish in well under 100 ms. Change no other test and nothing in `src`, except the changelog if the routine needs it.
   - File: `toDoList_main/tests/runBanner.test.js`

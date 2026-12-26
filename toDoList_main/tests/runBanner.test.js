@@ -319,8 +319,12 @@ describe('sitting on the tab bar', () => {
     });
 
     it('breathes only when motion is allowed', () => {
-        const uses = css.match(/[^{}]*\{[^{}]*\{?[^{}]*\.runBannerDot--running[^{}]*\{[^}]*animation[^}]*\}/g) || [];
+        const uses = [...css.matchAll(/\.runBannerDot--running[^{}]*\{[^{}]*animation/g)];
         expect(uses).toHaveLength(1);
-        expect(uses[0]).toContain('prefers-reduced-motion: no-preference');
+        // From the nearest @media down to the rule: the block opens, and only
+        // whole rules stand between, so the rule is directly inside it.
+        const before = css.slice(0, uses[0].index);
+        expect(before.slice(before.lastIndexOf('@media')))
+            .toMatch(/^@media \(prefers-reduced-motion: no-preference\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*$/);
     });
 });
