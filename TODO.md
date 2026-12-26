@@ -1262,7 +1262,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /
   <!-- id: d84a6357-a369-4469-ae39-e81d7ba92575 -->
 
-- [ ] **[LOW]** Remove the unused resolveManifestFilesForProject helper from the file picker
+- [x] **[LOW]** Remove the unused resolveManifestFilesForProject helper from the file picker — Completed: 2026-12-26
   - Type: feature
   - Description: `resolveManifestFilesForProject` in `filePicker.js` (near line 247) is exported but nothing calls it. Its definition is its only mention in the repo, and its own comment says it was kept as a convenience after `createFilePicker` began loading the file list on demand. Remove the function together with the four comment lines above it. First search the whole repo for the name: `toDoList_main/src`, `toDoList_main/tests`, `template.html`, `codemap.json`, `codetour.json`, `codebook.json` and `CLAUDE.md`. If anything other than the definition imports, calls or mentions it, leave the function in place and say what uses it in the run's summary. Keep `resolveProjectRepo`, `filesFromManifest` and the `getCachedManifest` import, which `createFilePicker` still uses. Nothing a user sees changes, so add no test: the tests that import `filePicker.js` (`filePicker.test.js` and the others) must pass unchanged. `codetour.json` anchors its two steps on this file to `createFilePicker` and `loadManifestOnce` by name, so leave it as it is. If the code book's drift check fails, re-stamp only the affected `codebook.json` fingerprints. `CLAUDE.md` does not mention the helper, so leave it untouched.
   - File: `toDoList_main/src/filePicker.js`
