@@ -46,6 +46,8 @@ const ENTRY_TYPES = ['feature', 'bug', 'modify'];
 // ── CARD PARSING ──
 
 const ID_MARKER_RE = /<!--\s*id:[\s\S]*?-->/gi;
+// The mark the hourly timer looks for, tested as .github/scripts/unattended.cjs does.
+const UNATTENDED_RE = /^\s*-\s*Unattended:\s*yes\s*$/im;
 const CHECKBOX_RE = /^\s*- \[[ xX]\]/;
 const PRIORITY_RE = /\*\*\[(HIGH|MEDIUM|LOW)\]\*\*/i;
 const FIELD_NAMES = 'Type|Description|Files?|Verify|Screenshot|Style|Behavior|Acceptance criteria';
@@ -92,6 +94,8 @@ function withoutHeadline(lines, title) {
 // the Description field when there is one, and otherwise the text minus its
 // headline and the fields the card already shows on their own. The entry's id
 // marker comment is dropped before anything is read, so it can never surface.
+// `unattended` is true when the entry is marked for the hourly timer. The deck shows
+// nothing of it; the Pipeline view does.
 export function parseDeckCard(item) {
     const rawTitle = String((item && item.tit) || '').trim();
     const text = String((item && item.desc) || '').replace(ID_MARKER_RE, '');
@@ -124,6 +128,7 @@ export function parseDeckCard(item) {
         body: body,
         files: files ? files.text.replace(/`/g, '') : '',
         verify: verify ? verify.text : '',
+        unattended: UNATTENDED_RE.test(text),
     };
 }
 

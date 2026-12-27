@@ -489,6 +489,63 @@ describe('the Pipeline view in the app', () => {
         }
     });
 
+    it('marks what the timer starts by itself, in TODO.md order over every project of the repo', async () => {
+        const store = await import('../src/agentQueueStore.js');
+        const { supabase } = await import('../src/supabaseClient.js');
+        const from = vi.spyOn(supabase, 'from').mockReturnValue({
+            select: () => ({ order: async () => ({ data: [{ id: 't8', repo: 'me/auto', file_path: 'TODO.md' }], error: null }) }),
+        });
+        const setWorker = (url, secret) => {
+            localStorage.setItem('todoapp_injectWorkerUrl', url);
+            localStorage.setItem('todoapp_injectSharedSecret', secret);
+            inject.initInjectConfig();
+        };
+        const asked = [];
+        vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+            const body = JSON.parse(init.body);
+            if (body.unattended_get) asked.push([body.repo, body.filePath]);
+            const answer = body.read
+                ? { content: ['b1', 'a2', 'a1'].map((t) => '- [ ] ' + t + '\n  <!-- id: auto-' + t + ' -->').join('\n\n') }
+                : { ok: true, state: body.unattended_get ? 'off' : '' };
+            return { ok: true, status: 200, json: async () => answer, text: async () => '' };
+        }));
+        const autoRows = () => Array.from(document.querySelectorAll('.pipelineAutoChip'), (chip) =>
+            chip.closest('.pipelineRow').querySelector('.pipelineRowTitle').textContent);
+        const lineRow = () => $('pipelineAutoLine')
+            && $('pipelineAutoLine').closest('.pipelineRow').querySelector('.pipelineRowTitle').textContent;
+        const push = (rows) => {
+            store.setQueueRows(rows, 'Alpha');
+            store.notifyQueueChange();
+        };
+        try {
+            await inject.loadInjectTargets();
+            [['Alpha', 'a1'], ['Alpha', 'a2'], ['Beta', 'b1']].forEach(([project, title]) => {
+                const item = listLogic.listItems(project).find((i) => i.tit === title);
+                item.entryId = 'auto-' + title;
+                item.desc = '- [ ] ' + title + '\n  - Type: bug\n  - Unattended: yes';
+                listLogic.setProjectTargetId(project, 't8');
+            });
+            setWorker('https://worker.example.com', 'secret');
+            await inject.refreshShippedMarkers(inject.findTargetById('t8'), true);
+            await settle();
+            expect(autoRows().sort()).toEqual(['a1', 'a2']);
+            // Beta's entry comes first in the file, so none of Alpha's is next.
+            expect(lineRow()).toBeNull();
+            expect(asked).toEqual([['me/auto', 'TODO.md']]);
+
+            // A run recorded for it, so the timer passes over it.
+            push([{ id: 'q-b1', todo_id: 'other-device', entry_id: 'auto-b1', state: 'failed', created_at: '2026-12-24T12:00:00Z' }]);
+            expect(lineRow()).toBe('a2');
+            expect($('pipelineAutoLine').textContent).toBe('Auto runs are off for this repo.');
+            expect(asked).toHaveLength(1);
+        } finally {
+            push([]);
+            vi.unstubAllGlobals();
+            from.mockRestore();
+            setWorker('', '');
+        }
+    });
+
     it('a repo chip selects its project, in sidebar order, and stays on Pipeline', async () => {
         const { supabase } = await import('../src/supabaseClient.js');
         const data = [{ id: 't1', repo: 'me/one' }, { id: 't2', repo: 'me/two' }];
@@ -666,6 +723,12 @@ describe('phone rules', () => {
         expect(row).toMatch(/box-shadow: inset 3px 0 0 var\(--row-signal\);/);
         expect(rule('.pipelineRow--stuck')).toMatch(/--row-signal: var\(--text-danger\);/);
         expect(rule('.pipelineRow--held')).toMatch(/--row-signal: var\(--text-warning\);/);
+    });
+
+    it('gives the Auto chip the accent, and lets the line under a title wrap', () => {
+        expect(rule('.pipelineRow .pipelineAutoChip')).toMatch(/color: color-mix\(in srgb, var\(--accent-text\) 60%, var\(--text-primary\)\);/);
+        expect(rule('.pipelineRowReason')).toMatch(/overflow-wrap: anywhere;/);
+        expect(rule('.pipelineRowReason')).not.toMatch(/white-space|line-clamp/);
     });
 
     it('keeps Needs you above the panels, with its reasons and project names cut short', () => {

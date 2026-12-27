@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-    hasMarkersForRepo, initInjectConfig, markerReadState, refreshShippedMarkers, resolveEntryRunState,
+    getPresentMarkersForRepo, hasMarkersForRepo, initInjectConfig, markEntryPresentLocally, markerReadState, refreshShippedMarkers, resolveEntryRunState,
     TODO_RUN_STATUS_EVENT,
 } from '../src/inject.js';
 
@@ -89,5 +89,20 @@ describe('markerReadState', () => {
         answerWith('');
         await refreshShippedMarkers(target, true);
         expect(state()).toBe('read');
+    });
+});
+
+describe('getPresentMarkersForRepo', () => {
+    it('lists every entry in file order, checked or not, with one injected since at the end', async () => {
+        expect(getPresentMarkersForRepo(target.repo)).toEqual([]);
+        answerWith([
+            '- [ ] third\n  <!-- id: pm-3 -->', '- [x] first\n  <!-- id: pm-1 -->', '- [ ] no marker',
+            '- [ ] second\n  - Type: bug\n  <!-- id: pm-2 -->',
+        ].join('\n\n'));
+        await refreshShippedMarkers(target);
+        expect(getPresentMarkersForRepo(target.repo)).toEqual(['pm-3', 'pm-1', 'pm-2']);
+        markEntryPresentLocally(target.repo, 'pm-0');
+        expect(getPresentMarkersForRepo(target.repo)).toEqual(['pm-3', 'pm-1', 'pm-2', 'pm-0']);
+        expect(getPresentMarkersForRepo('me/never-read')).toEqual([]);
     });
 });

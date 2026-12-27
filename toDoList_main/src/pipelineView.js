@@ -15,6 +15,8 @@
 // next, each with a link to it. A run started while another is going waits its turn on
 // GitHub, and one line under the heading says so. Only a redeploy disables every Run and
 // Retry button, and the same line then says why.
+// An entry that the repo's hourly timer starts by itself has an "Auto" chip, and the one
+// that is next says when.
 // A thin bar above that line shows how the entries split between stuck, held and ready.
 // Which entries wait is known only once the project's TODO.md has been read, so until
 // then an empty Ready says it is checking. A failed read is tried again three times
@@ -47,6 +49,13 @@ const RETRY_DELAYS_MS = [2000, 5000, 15000];
 const FINISHED_LIMIT = 5;
 const WAITING_LIMIT = 5;
 const REVIEW_LIMIT = 5;
+const AUTO_OFF_TEXT = 'Auto runs are off for this repo.';
+const AUTO_AFTER_RUN_TEXT = 'Starts by itself after the current run.';
+// The repo's timer (claude-unattended.yml) goes at 17 past each hour, UTC. GitHub can be
+// late, so that time still counts as the next one for a while after it.
+const HOUR_MS = 60 * 60 * 1000;
+const TIMER_OFFSET_MS = 17 * 60 * 1000;
+const TIMER_GRACE_MS = 15 * 60 * 1000;
 // Where style.css turns Ready and Finished into panels that scroll inside.
 const PANELS_QUERY = '(min-width: 1024px)';
 // Where style.css makes Repos a third panel, with a row and a ready count for each repo.
@@ -77,6 +86,13 @@ function setHeading(title, label, count) {
 // A run whose outcome could not be confirmed keeps its last status, but is over.
 function isFinished(record) {
     return !!record.unconfirmed || !['QUEUED', 'RUNNING'].includes(record.status || 'QUEUED');
+}
+
+// When the hourly timer goes next, in the device's own time zone and clock style.
+function nextTimerTime(now) {
+    const hours = Math.floor((now - TIMER_GRACE_MS - TIMER_OFFSET_MS) / HOUR_MS) + 1;
+    return new Date(hours * HOUR_MS + TIMER_OFFSET_MS)
+        .toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
 // Put `nodes` in `list`, in order. Those that stay are never taken out of the page, which
@@ -145,6 +161,11 @@ function rowKey(record) {
 //   countReady(project)  — how many of its entries are ready to run
 //   hasMarkersForRepo(repo) — true once its TODO.md has been read, which that count needs
 //   refreshTargetMarkers(target) — read it, at most once a minute
+//   getPresentMarkersForRepo(repo) — the ids of the entries in it, in file order
+//   getOpenEntries(project) — its items whose entry is still unchecked there, also those
+//                          that are not on the list
+//   wasNeverStarted(item) — true when no run was ever recorded for its entry
+//   fetchUnattended(target) — ask for its repo's hourly timer. Resolves to { ok, state }
 export function createPipelineView(deps) {
     const root = el('div');
     root.id = 'pipelineView';
@@ -234,7 +255,8 @@ export function createPipelineView(deps) {
     }
 
     function syncTicker() {
-        const wanted = (runTimes.length > 0 || locked || runGoing || waitingLocked) && deps.isActive() && document.visibilityState === 'visible';
+        const hasNews = runTimes.length > 0 || locked || runGoing || waitingLocked || !!autoLine.parentElement;
+        const wanted = hasNews && deps.isActive() && document.visibilityState === 'visible';
         if (wanted && !ticker) {
             ticker = setInterval(renderRuns, REPAINT_MS);
         } else if (!wanted && ticker) {
@@ -347,7 +369,8 @@ export function createPipelineView(deps) {
         const text = buildButton('pipelineRowText', null, function() { deps.openRunDeck(items[index]); });
         text.setAttribute('aria-label', 'Open ' + title + ' in the run deck');
         text.setAttribute('aria-haspopup', 'dialog');
-        const chips = buildEntryChips(card);
+        const chips = buildEntryChips(card) || (card.auto ? el('div', 'runDeckChips') : null);
+        if (card.auto) chips.append(el('span', 'runDeckChip pipelineAutoChip', 'Auto'));
         if (chips) text.append(chips);
         text.append(el('span', 'pipelineRowTitle', title));
         return text;
@@ -503,11 +526,95 @@ export function createPipelineView(deps) {
         meter.hidden = parts.length === 0;
     }
 
+    // Says when the next marked entry starts by itself, under that entry's title. One
+    // element that moves between rows, so its text can change with the row left alone.
+    const autoLine = el('span', 'pipelineRowReason');
+    autoLine.id = 'pipelineAutoLine';
+
+    // What each repo's timer answered this visit, by repo: { state, asked }. The state is
+    // '' until it is known.
+    const timers = new Map();
+
+    function readTimer(target) {
+        let timer = timers.get(target.repo);
+        if (!timer) {
+            timer = { state: '', asked: false };
+            timers.set(target.repo, timer);
+        }
+        if (!timer.asked) {
+            timer.asked = true;
+            deps.fetchUnattended(target).then(function(answer) {
+                // Asked again since, or the view was left.
+                if (timers.get(target.repo) !== timer) return;
+                timer.state = answer.ok ? answer.state : '';
+                renderReady();
+            });
+        }
+        return timer.state;
+    }
+
+    // What is known stays up until the new answer is in.
+    function askTimersAgain() {
+        timers.forEach(function(timer, repo) { timers.set(repo, { state: timer.state, asked: false }); });
+    }
+
+    // The entry the timer starts next, over every project routed to the repo: the first
+    // marked one in TODO.md that was never started.
+    function nextAutoEntryId(repo) {
+        if (!deps.hasMarkersForRepo(repo)) return null;
+        const marked = deps.getTargets().filter(function(target) {
+            return target && target.repo === repo;
+        }).flatMap(function(target) {
+            return deps.projectsForTarget(target.id);
+        }).flatMap(deps.getOpenEntries).filter(isAuto).map(function(item) { return item.entryId; });
+        return deps.getPresentMarkersForRepo(repo).find(function(id) { return marked.includes(id); }) || null;
+    }
+
+    function isAuto(item) {
+        return parseDeckCard(item).unattended && deps.wasNeverStarted(item);
+    }
+
+    // '' while the timer is unread, and for a state this line has no words for.
+    function autoLineText(state, cards) {
+        if (state === 'off' || state === 'missing') return AUTO_OFF_TEXT;
+        if (state !== 'on') return '';
+        const held = cards.find(function(card) { return card.held; });
+        if (held) {
+            const pr = held.prNumber != null ? 'pull request ' + held.prNumber : 'its open pull request';
+            return 'Starts by itself once ' + pr + ' is merged or closed.';
+        }
+        if (runGoing) return AUTO_AFTER_RUN_TEXT;
+        return 'Starts by itself at ' + nextTimerTime(Date.now()) + ' or later.';
+    }
+
+    function paintAutoLine(project, cards) {
+        let row = null;
+        let text = '';
+        const target = cards.some(function(card) { return card.auto; }) && deps.isActive()
+            && enabledTargets(deps).find(function(t) { return deps.projectsForTarget(t.id).includes(project); });
+        if (target) {
+            text = autoLineText(readTimer(target), cards);
+            const nextId = nextAutoEntryId(target.repo);
+            const at = cards.findIndex(function(card, i) { return card.auto && items[i].entryId === nextId; });
+            row = readyBody.querySelectorAll('.pipelineRowText')[at];
+        }
+        const home = text && row ? row : null;
+        if (autoLine.parentElement !== home) {
+            if (autoLine.parentElement) autoLine.parentElement.removeAttribute('aria-describedby');
+            autoLine.remove();
+            if (home) {
+                home.append(autoLine);
+                home.setAttribute('aria-describedby', autoLine.id); // the row's label hides its text
+            }
+        }
+        if (autoLine.textContent !== text) autoLine.textContent = text;
+    }
+
     function renderReady() {
         const project = deps.getSelectedProjectName();
         locked = deps.isRunLocked(project);
         runGoing = deps.isRunGoing(project);
-        syncTicker();
+        if (!deps.isActive()) timers.clear();
         const state = readState();
         syncRetries(project, state);
         const stuckItems = deps.getStuckItems();
@@ -518,7 +625,9 @@ export function createPipelineView(deps) {
             return Object.assign(parseDeckCard(item), { stuck: true, reason: deps.stuckReason(item) });
         }).concat(heldItems.map(function(item) {
             return Object.assign(parseDeckCard(item), { held: true }, deps.heldInfo(item));
-        }), readyItems.map(parseDeckCard));
+        }), readyItems.map(function(item) {
+            return Object.assign(parseDeckCard(item), { auto: isAuto(item) });
+        }));
         const linked = deps.hasLinkedRepo();
         // '' once TODO.md has been read, and whenever there are entries to list anyway.
         let unread = '';
@@ -545,6 +654,8 @@ export function createPipelineView(deps) {
             readyBody.replaceChildren(...(unread ? buildUnreadBody(unread) : buildBody(cards, linked)));
         }
         paintRunButtons(cards);
+        paintAutoLine(project, cards);
+        syncTicker();
     }
 
     // ── needs you ──
@@ -978,7 +1089,10 @@ export function createPipelineView(deps) {
     // Coming back to the app asks for TODO.md again, as a new visit does.
     function onVisibilityChange() {
         const isBack = deps.isActive() && document.visibilityState === 'visible';
-        if (isBack) askedFor.clear();
+        if (isBack) {
+            askedFor.clear();
+            askTimersAgain();
+        }
         renderRunning();
         if (isBack) {
             retriesUsed = 0;
