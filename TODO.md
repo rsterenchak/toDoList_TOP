@@ -1489,3 +1489,29 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /
   - Unattended: yes
   <!-- id: 01951a76-624f-4c3c-933e-b8e0cf3903c6 -->
+
+- [ ] **[MEDIUM]** Show what waits on you in other repos at the top of the Pipeline view
+  - Type: feature
+  - Description: The Pipeline view's Ready list reads only the selected project (`openItemsInPhase` in `taskFilter.js` walks the rows on screen), so a pull request held for review or a stuck run in another repo shows nowhere until that project is opened. The hourly timer starts nothing more in that repo while such a pull request is open. List those entries in a section of their own between Running and Ready. The selected project's own held and stuck entries stay in Ready, exactly as today.
+    - Behavior:
+      1. `phase.js` gains `listWaitingItems(items)` beside `countReadyItems`: open items with a title and an `entryId` whose phase, read through `getQueueRowForTodoAnywhere`, is held or stuck. `main.js` gives the view a new dep built on it, which covers every project except the selected one that is routed to an enabled inject target, and returns for each entry its item, project, phase, pull request link and number, and reason.
+      2. With entries to show, the section `.pipelineWaiting` has the heading "Needs you" with the count before it, in the style of "Ready", with "in other repos" as small muted text. Held rows come first, then stuck ones, each group in sidebar order. With none, the whole section is `hidden` and leaves no gap.
+      3. Each row is built like Ready's held and stuck rows, with the same stripe, tint and chip, plus the project's name as the first chip. Its second line is "Pull request N is open. It ships when you merge it." on a held row and the stuck reason on a stuck one. The first five rows show, with "Show all N" and "Show fewer" under them as in Finished.
+      4. A held row has the link "Open PR ↗". A stuck row has "Retry", which runs the same 5 second countdown with UNDO as Ready's, in that row's own project: `runEntryAfterCountdown(item, hooks, projectName)` takes the project as an optional third argument, and leaves today's behavior as it is without it. While that project is locked by a redeploy, or any start is pending in either list, the button is disabled, and a pending one reads "Starting…".
+      5. A tap on a row's text selects that project and stays on Pipeline, through `deps.switchProject`. The entry then leads its Ready list.
+      6. On entering the view and on coming back to the app, the view re-reads TODO.md once for each repo with a held row here, through `refreshTargetMarkers`, so one that was merged settles and leaves. It asks for no other repo.
+      7. The section repaints on the events that already repaint Ready. Unchanged rows stay the same elements, so focus and a tap in progress survive.
+    - Acceptance criteria:
+      - With toDoList_TOP selected, a held pull request in Anchor_Habits and a stuck entry in DustBot_2000 are both listed, held first, and neither is counted in "Ready".
+      - Switching to one of those projects moves its rows into Ready and out of this section, so no entry shows twice.
+      - Retry starts the run in the row's own repo while another project stays selected. UNDO starts nothing and returns focus to the button.
+      - Completed tasks, projects with no repo and repos switched off in Inject settings are never listed.
+      - At 390x844 and 469x669 the button stays beside the text and is at least 44px tall, long titles are cut with an ellipsis, and nothing scrolls sideways. At 1300x900 the three panels below keep their layout and their own scrolling.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `phase.test.js` for `listWaitingItems`; `runDeck.test.js` for the third argument and for leaving it out; `pipelineView.test.js` for steps 2 to 7; `pipelineViewWiring.test.js` for the new dep and the styles.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Pipeline, once with one held and one stuck entry in two other repos and once with nothing waiting.
+    - Out of scope: the count on the Pipeline tab, the order of Ready, what happens when a pull request is closed without merging, the Worker, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/phase.js`, `toDoList_main/src/runDeck.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/phase.test.js`, `toDoList_main/tests/runDeck.test.js`
+  - Verify: 1300x900, 469x669, 390x844 → /
+  - Unattended: yes
+  <!-- id: 76a9b4bc-3f4d-4895-a28e-6fa02add432d -->
