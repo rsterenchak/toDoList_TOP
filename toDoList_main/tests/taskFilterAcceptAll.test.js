@@ -7,6 +7,7 @@ import {
     applyTaskFilter,
     setItemPhaseResolver,
     setAcceptAllHandler,
+    acceptItems,
     firstFocusableInTaskFilterBar,
     taskFilterArrowTarget,
 } from '../src/taskFilter.js';
@@ -123,6 +124,26 @@ describe('Accept all button — click', () => {
         const bar = mount([makeRow('a', 'accept')]);
         expect(() => acceptBtn(bar).click()).not.toThrow();
         expect(bar.querySelector('.taskPhaseFilterPill[data-phase="all"]').classList.contains('selected')).toBe(true);
+    });
+});
+
+describe('acceptItems — the same handler for items from any project', () => {
+    it('hands over exactly the given items, whatever the list on screen holds', () => {
+        const handler = vi.fn();
+        setAcceptAllHandler(handler);
+        mount([makeRow('a', 'accept')]);
+        const elsewhere = [{ id: 'x', tit: 'Elsewhere' }, { id: 'y', tit: 'Also elsewhere' }];
+        acceptItems(elsewhere);
+        expect(handler.mock.calls).toEqual([[elsewhere]]);
+    });
+
+    it('is a no-op with no items and without a handler', () => {
+        const handler = vi.fn();
+        setAcceptAllHandler(handler);
+        acceptItems([]);
+        expect(handler).not.toHaveBeenCalled();
+        setAcceptAllHandler(null);
+        expect(() => acceptItems([{ id: 'x' }])).not.toThrow();
     });
 });
 

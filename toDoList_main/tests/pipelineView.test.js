@@ -8,7 +8,7 @@ import {
 } from '../src/runState.js';
 import { TODO_RUN_STATUS_EVENT } from '../src/inject.js';
 
-// The Pipeline view against stub deps: its Running strip, what waits in other repos, the rows it builds from the unrun entries,
+// The Pipeline view against stub deps: its Running strip, what waits in other repos, the merged work to accept, the rows it builds from the unrun entries,
 // its Finished section, its Repos row, what each button asks for, and when it repaints. pipelineViewWiring.test.js
 // covers the same view inside the real app.
 
@@ -25,6 +25,7 @@ let stuck;
 let reasons;
 let held;
 let waiting;
+let merged;
 let linked;
 let deps;
 let countListener;
@@ -78,6 +79,7 @@ beforeEach(() => {
     reasons = {};
     held = [];
     waiting = [];
+    merged = [];
     linked = true;
     deps = {
         getReadyItems: () => ready.slice(),
@@ -86,6 +88,8 @@ beforeEach(() => {
         getHeldItems: () => held.slice(),
         heldInfo: (item) => ({ prUrl: 'https://github.com/me/r/pull/76', prNumber: 76, reason: reasons[item.tit] }),
         getWaitingItems: () => waiting.filter((e) => e.project !== selected),
+        getReviewItems: () => merged.slice(),
+        acceptItems: vi.fn(),
         onReadyCount: (fn) => { countListener = fn; },
         openRunDeck: vi.fn(),
         runEntry: vi.fn(),
@@ -816,7 +820,6 @@ describe('the Needs you section', () => {
     const retries = () => Array.from(section().querySelectorAll('.pipelineBtn--retry'));
     const more = () => section().querySelector(':scope > .pipelineBtn');
     const hooks = () => deps.runEntry.mock.lastCall[1];
-    const asked = () => deps.refreshTargetMarkers.mock.calls.map(([t]) => t.repo);
 
     const PR = { prUrl: 'https://github.com/me/two/pull/12', prNumber: 12, reason: 'Left the PR open.' };
     const heldIn = (project, title, over) =>
@@ -837,7 +840,7 @@ describe('the Needs you section', () => {
 
     it('sits between Running and Ready, and is hidden with nothing to show', () => {
         expect(section().previousElementSibling).toBe($('.pipelineRunning'));
-        expect(section().nextElementSibling).toBe($('.pipelineColumns'));
+        expect(section().nextElementSibling).toBe($('.pipelineReview'));
         expect(section().hidden).toBe(true);
         expect(section().querySelector('button')).toBeNull(); // nothing for the arrow keys to land on
         show([stuckIn('Beta', 'b1')]);
@@ -1009,25 +1012,234 @@ describe('the Needs you section', () => {
         expect(section().hidden).toBe(true);
     });
 
-    it('re-reads each repo with a held row once a visit and on coming back, and no other', () => {
-        routes.Delta = 't2';
-        show([heldIn('Beta', 'b1'), heldIn('Beta', 'b2'), heldIn('Delta', 'd1'), stuckIn('Gamma', 'g1')]);
+});
+
+describe('the merged, not reviewed section', () => {
+    const section = () => $('.pipelineReview');
+    const line = () => section().querySelector('.pipelineReviewLine');
+    const body = () => section().querySelector('#pipelineReviewBody');
+    const rows = () => Array.from(section().querySelectorAll('.pipelineRow'));
+    const listed = () => rows().map((r) => r.querySelector('.pipelineRowTitle').textContent);
+    const texts = () => rows().map((r) => r.querySelector('.pipelineRowText'));
+    const accepts = () => rows().map((r) => r.querySelector('.pipelineBtn'));
+    const more = () => section().querySelector('.pipelineReviewActions > :first-child');
+    const acceptAll = () => section().querySelector('.pipelineReviewActions > :last-child');
+    const asked = () => deps.refreshTargetMarkers.mock.calls.map(([t]) => t.repo);
+
+    const PR = { prUrl: 'https://github.com/me/two/pull/12', prNumber: 12 };
+    const mergedIn = (project, title, minutesAgo, over) => Object.assign({
+        item: Object.assign(entry(title, 'LOW', 'feature'), {
+            id: 'i-' + title,
+            shippedAt: minutesAgo == null ? null : new Date(NOW - minutesAgo * MINUTE).toISOString(),
+        }),
+        project,
+    }, PR, over);
+    const several = (n) => Array.from({ length: n }, (_, i) => mergedIn('Beta', 'b' + i, i));
+
+    function show(list) {
+        merged = list;
+        queueListener();
+    }
+
+    // The view hears an accept the way the app tells it, before acceptItems returns.
+    beforeEach(() => {
+        deps.acceptItems.mockImplementation((items) => {
+            merged = merged.filter((e) => !items.includes(e.item));
+            document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
+        });
+    });
+
+    it('is one closed line right above Ready, and is gone at zero', () => {
+        expect(section().nextElementSibling).toBe($('.pipelineColumns'));
+        expect(section().hidden).toBe(true);
+        expect(section().querySelector('button')).toBeNull(); // nothing for the arrow keys to land on
+        show([mergedIn('Alpha', 'a1', 1), mergedIn('Beta', 'b1', 2), mergedIn('Gamma', 'g1', 3)]);
+        expect(section().hidden).toBe(false);
+        expect(line().textContent).toBe('3 merged, not reviewed');
+        expect(line().getAttribute('aria-expanded')).toBe('false');
+        expect(line().getAttribute('aria-controls')).toBe(body().id);
+        expect(body().hidden).toBe(true);
+        expect($('#pipelineReadyTitle').textContent).toBe('Ready 2');
+        show([]);
+        expect(section().hidden).toBe(true);
+        expect(section().querySelector('button')).toBeNull();
+    });
+
+    it('opens and closes on a tap, and is closed again on the next visit but not on another project', () => {
+        show([mergedIn('Beta', 'b1', 1)]);
+        line().click();
+        expect(line().getAttribute('aria-expanded')).toBe('true');
+        expect(body().hidden).toBe(false);
+        expect(listed()).toEqual(['b1']);
+        line().click();
+        expect(body().hidden).toBe(true);
+
+        line().click();
+        selected = 'Gamma';
+        view.render();
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(body().hidden).toBe(false);
+        active = false;
+        view.render();
+        active = true;
+        view.render();
+        expect(line().getAttribute('aria-expanded')).toBe('false');
+        expect(body().hidden).toBe(true);
+        expect(deps.acceptItems).not.toHaveBeenCalled();
+    });
+
+    it('lists the newest first and those with no time last, each with its project, link and Accept', () => {
+        show([
+            mergedIn('Alpha', 'undated', null),
+            mergedIn('Alpha', 'old', 90),
+            mergedIn('Beta', 'new', 1),
+            mergedIn('Gamma', 'middle', 30, { prUrl: undefined, prNumber: undefined }),
+            mergedIn('Gamma', 'unnumbered', 95, { prNumber: null }),
+        ]);
+        line().click();
+        expect(listed()).toEqual(['new', 'middle', 'old', 'unnumbered', 'undated']);
+        expect(rows().map((r) => r.querySelector('.pipelineProjectChip').textContent))
+            .toEqual(['Beta', 'Gamma', 'Alpha', 'Gamma', 'Alpha']);
+        const links = rows().map((r) => r.querySelector('a'));
+        expect(links.map((a) => a && a.textContent)).toEqual(['PR 12 ↗', null, 'PR 12 ↗', 'PR ↗', 'PR 12 ↗']);
+        expect([links[0].getAttribute('href'), links[0].target]).toEqual([PR.prUrl, '_blank']);
+        expect(links[0].getAttribute('aria-label')).toBe('PR 12 for new');
+        expect(accepts().map((b) => b.textContent)).toEqual(Array(5).fill('Accept'));
+        expect(accepts()[0].getAttribute('aria-label')).toBe('Accept new');
+    });
+
+    it('shows five rows until Show all, and folds back', () => {
+        show(several(5));
+        line().click();
+        expect(more().hidden).toBe(true);
+        show(several(7));
+        expect(rows()).toHaveLength(5);
+        expect(more().textContent).toBe('Show all 7');
+        expect(more().getAttribute('aria-expanded')).toBe('false');
+        more().focus();
+        more().click();
+        expect(rows()).toHaveLength(7);
+        expect(more().textContent).toBe('Show fewer');
+        expect(more().getAttribute('aria-expanded')).toBe('true');
+        expect(document.activeElement).toBe(more());
+        more().click();
+        expect(rows()).toHaveLength(5);
+    });
+
+    it('accepts one entry, and focus goes to the next row, then the previous, then the Ready heading', () => {
+        show(several(3));
+        line().click();
+        const [first, middle, last] = merged.map((e) => e.item);
+        accepts()[1].click();
+        expect(deps.acceptItems.mock.lastCall).toEqual([[middle]]);
+        expect(line().textContent).toBe('2 merged, not reviewed');
+        expect(listed()).toEqual(['b0', 'b2']);
+        expect(document.activeElement).toBe(accepts()[1]);
+        accepts()[1].click();
+        expect(deps.acceptItems.mock.lastCall).toEqual([[last]]);
+        expect(document.activeElement).toBe(accepts()[0]);
+        accepts()[0].click();
+        expect(deps.acceptItems.mock.lastCall).toEqual([[first]]);
+        expect(section().hidden).toBe(true);
+        expect(document.activeElement).toBe($('#pipelineReadyTitle'));
+        expect($('#pipelineReadyTitle').getAttribute('tabindex')).toBe('-1');
+    });
+
+    it('moves focus to the row that takes the fifth place', () => {
+        show(several(7));
+        line().click();
+        accepts()[4].click();
+        expect(listed()).toEqual(['b0', 'b1', 'b2', 'b3', 'b5']);
+        expect(document.activeElement).toBe(accepts()[4]);
+    });
+
+    it('accepts every counted entry, also those not on screen, and UNDO brings the line back', () => {
+        const all = several(7);
+        show(all);
+        line().click();
+        expect(acceptAll().textContent).toBe('Accept all 7');
+        acceptAll().click();
+        expect(deps.acceptItems.mock.calls).toEqual([[all.map((e) => e.item)]]);
+        expect(section().hidden).toBe(true);
+        expect(document.activeElement).toBe($('#pipelineReadyTitle'));
+        show(all);
+        expect(line().textContent).toBe('7 merged, not reviewed');
+    });
+
+    it('selects a row\'s project from its text, and leaves the selected one alone', () => {
+        show([mergedIn('Beta', 'b1', 1), mergedIn('Alpha', 'a1', 2)]);
+        line().click();
+        texts()[0].click();
+        expect(deps.switchProject.mock.calls).toEqual([['Beta']]);
+        // The app's own handler would open the name of the selected project for editing.
+        texts()[1].click();
+        expect(deps.switchProject).toHaveBeenCalledTimes(1);
+        rows()[0].querySelector('a').addEventListener('click', (e) => e.preventDefault());
+        rows()[0].querySelector('a').click();
+        expect(deps.acceptItems).not.toHaveBeenCalled();
+    });
+
+    it('keeps unchanged rows, and focus on them, while the rows around them come and go', () => {
+        show([mergedIn('Beta', 'b1', 5)]);
+        line().click();
+        const [kept] = rows();
+        const button = accepts()[0];
+        button.focus();
+        const again = mergedIn('Beta', 'b1', 5); // a sync swaps the item objects
+        show([again, mergedIn('Gamma', 'g1', 1)]);
+        expect(listed()).toEqual(['g1', 'b1']);
+        expect(rows()[1]).toBe(kept);
+        expect(document.activeElement).toBe(button);
+        button.click();
+        expect(deps.acceptItems.mock.lastCall[0][0]).toBe(again.item);
+        show([mergedIn('Gamma', 'g1', 1, { prUrl: 'https://github.com/me/three/pull/4', prNumber: 4 })]);
+        expect(rows()[0].querySelector('a').textContent).toBe('PR 4 ↗');
+    });
+
+    it.each([
+        ['a filter pass', () => countListener()],
+        ['a queue change', () => queueListener()],
+        ['a run starting on this device', () => writeActiveRun('Beta', { correlationId: 'c1', dispatchedAt: Date.now() })],
+        ['a marker read landing', () => document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT))],
+        ['coming back to the app', () => document.dispatchEvent(new Event('visibilitychange'))],
+        ['injectTargetsLoaded', () => document.dispatchEvent(new CustomEvent('injectTargetsLoaded'))],
+    ])('repaints on %s', (_, signal) => {
+        merged = [mergedIn('Beta', 'b1', 1)];
+        signal();
+        expect(line().textContent).toBe('1 merged, not reviewed');
+    });
+
+    it('drops the entries of a repo switched off in settings once the targets are read again', async () => {
+        show([mergedIn('Beta', 'b1', 1)]);
+        deps.reloadTargets = async () => { merged = []; };
+        document.dispatchEvent(new CustomEvent('injectTargetsChanged'));
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(section().hidden).toBe(true);
+    });
+
+    it('re-reads each enabled repo with a project once a visit and on coming back', () => {
+        targets = [{ id: 't1', repo: 'me/one' }, { id: 't2', repo: 'me/two' }, { id: 't3', repo: 'me/three' },
+            { id: 't4', repo: 'me/off', enabled: false }];
+        routes = { Alpha: 't1', Beta: 't2', Delta: 't2', Off: 't4' };
         queueListener();
         view.render();
-        expect(asked()).toEqual(['me/two']);
+        expect(asked()).toEqual(['me/one', 'me/two']);
 
         document.dispatchEvent(new Event('visibilitychange'));
-        expect(asked()).toEqual(['me/two', 'me/two']);
+        expect(asked()).toHaveLength(4);
 
         active = false;
         view.render();
         queueListener();
-        expect(asked()).toHaveLength(2);
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(asked()).toHaveLength(4);
         active = true;
         view.render();
-        expect(asked()).toHaveLength(3);
-        show([heldIn('Beta', 'b1'), heldIn('Gamma', 'g2')]); // one that turns held during the visit
-        expect(asked()).toEqual(['me/two', 'me/two', 'me/two', 'me/three']);
+        expect(asked()).toHaveLength(6);
+        routes.Gamma = 't3'; // one linked during the visit
+        queueListener();
+        expect(asked().slice(4)).toEqual(['me/one', 'me/two', 'me/three']);
     });
 });
 
@@ -1521,11 +1733,11 @@ describe('the ready count on each repo row', () => {
         expect(asked()).toEqual(['me/one']);
     });
 
-    it('reads nothing and shows nothing below 1280px, and catches up when widened', () => {
+    it('shows nothing below 1280px, reads each repo once there, and catches up when widened', () => {
         mount(false);
         queueListener();
         fire('listLogicRemoteChange');
-        expect(asked()).toEqual([]);
+        expect(asked()).toEqual(['me/one', 'me/two']);
         expect(badges()).toEqual([null, null, null]);
         expect(labels()).toEqual(['one', 'two', 'three']);
         resize(true);
