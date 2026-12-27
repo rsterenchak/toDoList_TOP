@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T14:41:55.365Z",
-  "sha": "55d64e9a1759cb3603549d55df7fe23a586e5058",
+  "generatedAt": "2026-12-27T15:42:54.221Z",
+  "sha": "b8635a504f0a83a1472eceadcd0640aa18f13182",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -84,6 +84,7 @@
     "repoSetup.js",
     "runBanner.js",
     "runDeck.js",
+    "runHistory.js",
     "runLock.js",
     "runState.js",
     "seedTasksModal.js",
@@ -3454,11 +3455,11 @@
       "selector": "#injectAddTargetBtn",
       "label": "Inject Add Target Btn",
       "file": "inject.js",
-      "line": 4722,
+      "line": 4747,
       "files": [
         {
           "file": "inject.js",
-          "line": 4722
+          "line": 4747
         },
         {
           "file": "style.css",
@@ -3470,11 +3471,11 @@
       "selector": "#injectConnectionEditBtn",
       "label": "Inject Connection Edit Btn",
       "file": "inject.js",
-      "line": 4385,
+      "line": 4410,
       "files": [
         {
           "file": "inject.js",
-          "line": 4385
+          "line": 4410
         }
       ]
     },
@@ -3482,11 +3483,11 @@
       "selector": "#injectConnectionSection",
       "label": "Inject Connection Section",
       "file": "inject.js",
-      "line": 4371,
+      "line": 4396,
       "files": [
         {
           "file": "inject.js",
-          "line": 4371
+          "line": 4396
         }
       ]
     },
@@ -3494,11 +3495,11 @@
       "selector": "#injectOnboardActions",
       "label": "Inject Onboard Actions",
       "file": "inject.js",
-      "line": 3799,
+      "line": 3824,
       "files": [
         {
           "file": "inject.js",
-          "line": 3799
+          "line": 3824
         },
         {
           "file": "style.css",
@@ -3510,11 +3511,11 @@
       "selector": "#injectOnboardAppNameError",
       "label": "Inject Onboard App Name Error",
       "file": "inject.js",
-      "line": 3660,
+      "line": 3685,
       "files": [
         {
           "file": "inject.js",
-          "line": 3660
+          "line": 3685
         }
       ]
     },
@@ -3522,11 +3523,11 @@
       "selector": "#injectOnboardAppNameInput",
       "label": "Inject Onboard App Name Input",
       "file": "inject.js",
-      "line": 3652,
+      "line": 3677,
       "files": [
         {
           "file": "inject.js",
-          "line": 3652
+          "line": 3677
         }
       ]
     },
@@ -3534,11 +3535,11 @@
       "selector": "#injectOnboardBackdrop",
       "label": "Inject Onboard Backdrop",
       "file": "inject.js",
-      "line": 3563,
+      "line": 3588,
       "files": [
         {
           "file": "inject.js",
-          "line": 3563
+          "line": 3588
         },
         {
           "file": "style.css",
@@ -3550,11 +3551,11 @@
       "selector": "#injectOnboardBody",
       "label": "Inject Onboard Body",
       "file": "inject.js",
-      "line": 3585,
+      "line": 3610,
       "files": [
         {
           "file": "inject.js",
-          "line": 3585
+          "line": 3610
         },
         {
           "file": "style.css",
@@ -3566,11 +3567,11 @@
       "selector": "#injectOnboardCancel",
       "label": "Inject Onboard Cancel",
       "file": "inject.js",
-      "line": 3802,
+      "line": 3827,
       "files": [
         {
           "file": "inject.js",
-          "line": 3802
+          "line": 3827
         }
       ]
     },
@@ -3578,11 +3579,11 @@
       "selector": "#injectOnboardCard",
       "label": "Inject Onboard Card",
       "file": "inject.js",
-      "line": 4738,
+      "line": 4763,
       "files": [
         {
           "file": "inject.js",
-          "line": 4738
+          "line": 4763
         }
       ]
     },
@@ -3590,11 +3591,11 @@
       "selector": "#injectOnboardCheck",
       "label": "Inject Onboard Check",
       "file": "inject.js",
-      "line": 3811,
+      "line": 3836,
       "files": [
         {
           "file": "inject.js",
-          "line": 3811
+          "line": 3836
         }
       ]
     },
@@ -3602,11 +3603,11 @@
       "selector": "#injectOnboardClose",
       "label": "Inject Onboard Close",
       "file": "inject.js",
-      "line": 3577,
+      "line": 3602,
       "files": [
         {
           "file": "inject.js",
-          "line": 3577
+          "line": 3602
         },
         {
           "file": "style.css",
@@ -3618,11 +3619,11 @@
       "selector": "#injectOnboardHeader",
       "label": "Inject Onboard Header",
       "file": "inject.js",
-      "line": 3572,
+      "line": 3597,
       "files": [
         {
           "file": "inject.js",
-          "line": 3572
+          "line": 3597
         },
         {
           "file": "style.css",
@@ -3634,11 +3635,11 @@
       "selector": "#injectOnboardModal",
       "label": "Inject Onboard Modal",
       "file": "inject.js",
-      "line": 3566,
+      "line": 3591,
       "files": [
         {
           "file": "inject.js",
-          "line": 3566
+          "line": 3591
         },
         {
           "file": "style.css",
@@ -3650,11 +3651,11 @@
       "selector": "#injectOnboardModeControl",
       "label": "Inject Onboard Mode Control",
       "file": "inject.js",
-      "line": 3592,
+      "line": 3617,
       "files": [
         {
           "file": "inject.js",
-          "line": 3592
+          "line": 3617
         },
         {
           "file": "style.css",
@@ -3666,11 +3667,11 @@
       "selector": "#injectOnboardPurposeControl",
       "label": "Inject Onboard Purpose Control",
       "file": "inject.js",
-      "line": 3689,
+      "line": 3714,
       "files": [
         {
           "file": "inject.js",
-          "line": 3689
+          "line": 3714
         },
         {
           "file": "style.css",
@@ -3682,11 +3683,11 @@
       "selector": "#injectOnboardPurposeLabel",
       "label": "Inject Onboard Purpose Label",
       "file": "inject.js",
-      "line": 3686,
+      "line": 3711,
       "files": [
         {
           "file": "inject.js",
-          "line": 3686
+          "line": 3711
         }
       ]
     },
@@ -3694,11 +3695,11 @@
       "selector": "#injectOnboardRefreshControl",
       "label": "Inject Onboard Refresh Control",
       "file": "inject.js",
-      "line": 3753,
+      "line": 3778,
       "files": [
         {
           "file": "inject.js",
-          "line": 3753
+          "line": 3778
         },
         {
           "file": "style.css",
@@ -3710,11 +3711,11 @@
       "selector": "#injectOnboardRefreshHint",
       "label": "Inject Onboard Refresh Hint",
       "file": "inject.js",
-      "line": 3772,
+      "line": 3797,
       "files": [
         {
           "file": "inject.js",
-          "line": 3772
+          "line": 3797
         }
       ]
     },
@@ -3722,11 +3723,11 @@
       "selector": "#injectOnboardRefreshLabel",
       "label": "Inject Onboard Refresh Label",
       "file": "inject.js",
-      "line": 3750,
+      "line": 3775,
       "files": [
         {
           "file": "inject.js",
-          "line": 3750
+          "line": 3775
         }
       ]
     },
@@ -3734,11 +3735,11 @@
       "selector": "#injectOnboardRepoError",
       "label": "Inject Onboard Repo Error",
       "file": "inject.js",
-      "line": 3624,
+      "line": 3649,
       "files": [
         {
           "file": "inject.js",
-          "line": 3624
+          "line": 3649
         }
       ]
     },
@@ -3746,11 +3747,11 @@
       "selector": "#injectOnboardRepoInput",
       "label": "Inject Onboard Repo Input",
       "file": "inject.js",
-      "line": 3616,
+      "line": 3641,
       "files": [
         {
           "file": "inject.js",
-          "line": 3616
+          "line": 3641
         }
       ]
     },
@@ -3758,11 +3759,11 @@
       "selector": "#injectOnboardShapeSelect",
       "label": "Inject Onboard Shape Select",
       "file": "inject.js",
-      "line": 3728,
+      "line": 3753,
       "files": [
         {
           "file": "inject.js",
-          "line": 3728
+          "line": 3753
         }
       ]
     },
@@ -3770,11 +3771,11 @@
       "selector": "#injectOnboardSubmit",
       "label": "Inject Onboard Submit",
       "file": "inject.js",
-      "line": 3817,
+      "line": 3842,
       "files": [
         {
           "file": "inject.js",
-          "line": 3817
+          "line": 3842
         },
         {
           "file": "style.css",
@@ -3786,11 +3787,11 @@
       "selector": "#injectOnboardTemplateSelect",
       "label": "Inject Onboard Template Select",
       "file": "inject.js",
-      "line": 3636,
+      "line": 3661,
       "files": [
         {
           "file": "inject.js",
-          "line": 3636
+          "line": 3661
         }
       ]
     },
@@ -3798,11 +3799,11 @@
       "selector": "#injectOnboardTitle",
       "label": "Inject Onboard Title",
       "file": "inject.js",
-      "line": 3574,
+      "line": 3599,
       "files": [
         {
           "file": "inject.js",
-          "line": 3574
+          "line": 3599
         },
         {
           "file": "style.css",
@@ -3814,11 +3815,11 @@
       "selector": "#injectOnboardVerdict",
       "label": "Inject Onboard Verdict",
       "file": "inject.js",
-      "line": 3794,
+      "line": 3819,
       "files": [
         {
           "file": "inject.js",
-          "line": 3794
+          "line": 3819
         },
         {
           "file": "style.css",
@@ -3830,11 +3831,11 @@
       "selector": "#injectProjectRoutingBody",
       "label": "Inject Project Routing Body",
       "file": "inject.js",
-      "line": 5300,
+      "line": 5325,
       "files": [
         {
           "file": "inject.js",
-          "line": 5300
+          "line": 5325
         },
         {
           "file": "style.css",
@@ -3846,11 +3847,11 @@
       "selector": "#injectProjectRoutingEmpty",
       "label": "Inject Project Routing Empty",
       "file": "inject.js",
-      "line": 5310,
+      "line": 5335,
       "files": [
         {
           "file": "inject.js",
-          "line": 5310
+          "line": 5335
         }
       ]
     },
@@ -3858,11 +3859,11 @@
       "selector": "#injectProjectRoutingSection",
       "label": "Inject Project Routing Section",
       "file": "inject.js",
-      "line": 5288,
+      "line": 5313,
       "files": [
         {
           "file": "inject.js",
-          "line": 5288
+          "line": 5313
         }
       ]
     },
@@ -3870,11 +3871,11 @@
       "selector": "#injectProjectRoutingTable",
       "label": "Inject Project Routing Table",
       "file": "inject.js",
-      "line": 5326,
+      "line": 5351,
       "files": [
         {
           "file": "inject.js",
-          "line": 5326
+          "line": 5351
         }
       ]
     },
@@ -3882,11 +3883,11 @@
       "selector": "#injectProjectRoutingTitle",
       "label": "Inject Project Routing Title",
       "file": "inject.js",
-      "line": 5294,
+      "line": 5319,
       "files": [
         {
           "file": "inject.js",
-          "line": 5294
+          "line": 5319
         }
       ]
     },
@@ -3894,11 +3895,11 @@
       "selector": "#injectSettingsActions",
       "label": "Inject Settings Actions",
       "file": "inject.js",
-      "line": 4475,
+      "line": 4500,
       "files": [
         {
           "file": "inject.js",
-          "line": 4475
+          "line": 4500
         },
         {
           "file": "style.css",
@@ -3910,11 +3911,11 @@
       "selector": "#injectSettingsBackdrop",
       "label": "Inject Settings Backdrop",
       "file": "inject.js",
-      "line": 4341,
+      "line": 4366,
       "files": [
         {
           "file": "inject.js",
-          "line": 4341
+          "line": 4366
         },
         {
           "file": "style.css",
@@ -3926,11 +3927,11 @@
       "selector": "#injectSettingsBody",
       "label": "Inject Settings Body",
       "file": "inject.js",
-      "line": 4424,
+      "line": 4449,
       "files": [
         {
           "file": "inject.js",
-          "line": 4424
+          "line": 4449
         },
         {
           "file": "style.css",
@@ -3942,11 +3943,11 @@
       "selector": "#injectSettingsClear",
       "label": "Inject Settings Clear",
       "file": "inject.js",
-      "line": 4493,
+      "line": 4518,
       "files": [
         {
           "file": "inject.js",
-          "line": 4493
+          "line": 4518
         }
       ]
     },
@@ -3954,11 +3955,11 @@
       "selector": "#injectSettingsClose",
       "label": "Inject Settings Close",
       "file": "inject.js",
-      "line": 4356,
+      "line": 4381,
       "files": [
         {
           "file": "inject.js",
-          "line": 4356
+          "line": 4381
         },
         {
           "file": "style.css",
@@ -3970,11 +3971,11 @@
       "selector": "#injectSettingsHeader",
       "label": "Inject Settings Header",
       "file": "inject.js",
-      "line": 4351,
+      "line": 4376,
       "files": [
         {
           "file": "inject.js",
-          "line": 4351
+          "line": 4376
         },
         {
           "file": "style.css",
@@ -3986,11 +3987,11 @@
       "selector": "#injectSettingsModal",
       "label": "Inject Settings Modal",
       "file": "inject.js",
-      "line": 4344,
+      "line": 4369,
       "files": [
         {
           "file": "inject.js",
-          "line": 4344
+          "line": 4369
         },
         {
           "file": "style.css",
@@ -4002,11 +4003,11 @@
       "selector": "#injectSettingsSave",
       "label": "Inject Settings Save",
       "file": "inject.js",
-      "line": 4478,
+      "line": 4503,
       "files": [
         {
           "file": "inject.js",
-          "line": 4478
+          "line": 4503
         }
       ]
     },
@@ -4014,11 +4015,11 @@
       "selector": "#injectSettingsScroll",
       "label": "Inject Settings Scroll",
       "file": "inject.js",
-      "line": 5397,
+      "line": 5422,
       "files": [
         {
           "file": "inject.js",
-          "line": 5397
+          "line": 5422
         },
         {
           "file": "style.css",
@@ -4030,11 +4031,11 @@
       "selector": "#injectSettingsStatusRow",
       "label": "Inject Settings Status Row",
       "file": "inject.js",
-      "line": 4382,
+      "line": 4407,
       "files": [
         {
           "file": "inject.js",
-          "line": 4382
+          "line": 4407
         },
         {
           "file": "style.css",
@@ -4046,11 +4047,11 @@
       "selector": "#injectSettingsTest",
       "label": "Inject Settings Test",
       "file": "inject.js",
-      "line": 4484,
+      "line": 4509,
       "files": [
         {
           "file": "inject.js",
-          "line": 4484
+          "line": 4509
         }
       ]
     },
@@ -4058,11 +4059,11 @@
       "selector": "#injectSettingsTitle",
       "label": "Inject Settings Title",
       "file": "inject.js",
-      "line": 4353,
+      "line": 4378,
       "files": [
         {
           "file": "inject.js",
-          "line": 4353
+          "line": 4378
         },
         {
           "file": "style.css",
@@ -4074,11 +4075,11 @@
       "selector": "#injectSharedSecretInput",
       "label": "Inject Shared Secret Input",
       "file": "inject.js",
-      "line": 4444,
+      "line": 4469,
       "files": [
         {
           "file": "inject.js",
-          "line": 4444
+          "line": 4469
         },
         {
           "file": "style.css",
@@ -4090,11 +4091,11 @@
       "selector": "#injectTargetShapeError",
       "label": "Inject Target Shape Error",
       "file": "inject.js",
-      "line": 2608,
+      "line": 2633,
       "files": [
         {
           "file": "inject.js",
-          "line": 2608
+          "line": 2633
         }
       ]
     },
@@ -4102,11 +4103,11 @@
       "selector": "#injectTargetShapeHint",
       "label": "Inject Target Shape Hint",
       "file": "inject.js",
-      "line": 2613,
+      "line": 2638,
       "files": [
         {
           "file": "inject.js",
-          "line": 2613
+          "line": 2638
         }
       ]
     },
@@ -4114,11 +4115,11 @@
       "selector": "#injectTargetShapePanel",
       "label": "Inject Target Shape Panel",
       "file": "inject.js",
-      "line": 2628,
+      "line": 2653,
       "files": [
         {
           "file": "inject.js",
-          "line": 2628
+          "line": 2653
         }
       ]
     },
@@ -4126,11 +4127,11 @@
       "selector": "#injectTargetShapePreview",
       "label": "Inject Target Shape Preview",
       "file": "inject.js",
-      "line": 2618,
+      "line": 2643,
       "files": [
         {
           "file": "inject.js",
-          "line": 2618
+          "line": 2643
         }
       ]
     },
@@ -4138,11 +4139,11 @@
       "selector": "#injectTargetShapeSelect",
       "label": "Inject Target Shape Select",
       "file": "inject.js",
-      "line": 2581,
+      "line": 2606,
       "files": [
         {
           "file": "inject.js",
-          "line": 2581
+          "line": 2606
         }
       ]
     },
@@ -4150,11 +4151,11 @@
       "selector": "#injectTargetSubActions",
       "label": "Inject Target Sub Actions",
       "file": "inject.js",
-      "line": 2372,
+      "line": 2397,
       "files": [
         {
           "file": "inject.js",
-          "line": 2372
+          "line": 2397
         },
         {
           "file": "style.css",
@@ -4166,11 +4167,11 @@
       "selector": "#injectTargetSubBackdrop",
       "label": "Inject Target Sub Backdrop",
       "file": "inject.js",
-      "line": 2299,
+      "line": 2324,
       "files": [
         {
           "file": "inject.js",
-          "line": 2299
+          "line": 2324
         },
         {
           "file": "style.css",
@@ -4182,11 +4183,11 @@
       "selector": "#injectTargetSubBody",
       "label": "Inject Target Sub Body",
       "file": "inject.js",
-      "line": 2321,
+      "line": 2346,
       "files": [
         {
           "file": "inject.js",
-          "line": 2321
+          "line": 2346
         },
         {
           "file": "style.css",
@@ -4198,11 +4199,11 @@
       "selector": "#injectTargetSubCancel",
       "label": "Inject Target Sub Cancel",
       "file": "inject.js",
-      "line": 2375,
+      "line": 2400,
       "files": [
         {
           "file": "inject.js",
-          "line": 2375
+          "line": 2400
         }
       ]
     },
@@ -4210,11 +4211,11 @@
       "selector": "#injectTargetSubClose",
       "label": "Inject Target Sub Close",
       "file": "inject.js",
-      "line": 2313,
+      "line": 2338,
       "files": [
         {
           "file": "inject.js",
-          "line": 2313
+          "line": 2338
         },
         {
           "file": "style.css",
@@ -4226,11 +4227,11 @@
       "selector": "#injectTargetSubHeader",
       "label": "Inject Target Sub Header",
       "file": "inject.js",
-      "line": 2308,
+      "line": 2333,
       "files": [
         {
           "file": "inject.js",
-          "line": 2308
+          "line": 2333
         },
         {
           "file": "style.css",
@@ -4242,11 +4243,11 @@
       "selector": "#injectTargetSubModal",
       "label": "Inject Target Sub Modal",
       "file": "inject.js",
-      "line": 2302,
+      "line": 2327,
       "files": [
         {
           "file": "inject.js",
-          "line": 2302
+          "line": 2327
         },
         {
           "file": "style.css",
@@ -4258,11 +4259,11 @@
       "selector": "#injectTargetSubSave",
       "label": "Inject Target Sub Save",
       "file": "inject.js",
-      "line": 2381,
+      "line": 2406,
       "files": [
         {
           "file": "inject.js",
-          "line": 2381
+          "line": 2406
         }
       ]
     },
@@ -4270,11 +4271,11 @@
       "selector": "#injectTargetSubTitle",
       "label": "Inject Target Sub Title",
       "file": "inject.js",
-      "line": 2310,
+      "line": 2335,
       "files": [
         {
           "file": "inject.js",
-          "line": 2310
+          "line": 2335
         },
         {
           "file": "style.css",
@@ -4286,11 +4287,11 @@
       "selector": "#injectTargetsBody",
       "label": "Inject Targets Body",
       "file": "inject.js",
-      "line": 4548,
+      "line": 4573,
       "files": [
         {
           "file": "inject.js",
-          "line": 4548
+          "line": 4573
         },
         {
           "file": "style.css",
@@ -4302,11 +4303,11 @@
       "selector": "#injectTargetsEmpty",
       "label": "Inject Targets Empty",
       "file": "inject.js",
-      "line": 4697,
+      "line": 4722,
       "files": [
         {
           "file": "inject.js",
-          "line": 4697
+          "line": 4722
         }
       ]
     },
@@ -4314,11 +4315,11 @@
       "selector": "#injectTargetsList",
       "label": "Inject Targets List",
       "file": "inject.js",
-      "line": 4703,
+      "line": 4728,
       "files": [
         {
           "file": "inject.js",
-          "line": 4703
+          "line": 4728
         }
       ]
     },
@@ -4326,11 +4327,11 @@
       "selector": "#injectTargetsSection",
       "label": "Inject Targets Section",
       "file": "inject.js",
-      "line": 4537,
+      "line": 4562,
       "files": [
         {
           "file": "inject.js",
-          "line": 4537
+          "line": 4562
         }
       ]
     },
@@ -4354,11 +4355,11 @@
       "selector": "#injectWorkerUrlInput",
       "label": "Inject Worker Url Input",
       "file": "inject.js",
-      "line": 4430,
+      "line": 4455,
       "files": [
         {
           "file": "inject.js",
-          "line": 4430
+          "line": 4455
         },
         {
           "file": "style.css",
@@ -19290,11 +19291,11 @@
       "selector": ".injectBtn",
       "label": "Inject Btn",
       "file": "inject.js",
-      "line": 1827,
+      "line": 1852,
       "files": [
         {
           "file": "inject.js",
-          "line": 1827
+          "line": 1852
         },
         {
           "file": "style.css",
@@ -19306,11 +19307,11 @@
       "selector": ".injectBtnIcon",
       "label": "Inject Btn Icon",
       "file": "inject.js",
-      "line": 1889,
+      "line": 1914,
       "files": [
         {
           "file": "inject.js",
-          "line": 1889
+          "line": 1914
         },
         {
           "file": "style.css",
@@ -19322,11 +19323,11 @@
       "selector": ".injectBtnLabel",
       "label": "Inject Btn Label",
       "file": "inject.js",
-      "line": 1890,
+      "line": 1915,
       "files": [
         {
           "file": "inject.js",
-          "line": 1890
+          "line": 1915
         },
         {
           "file": "style.css",
@@ -19338,11 +19339,11 @@
       "selector": ".injectEyeBtn",
       "label": "Inject Eye Btn",
       "file": "inject.js",
-      "line": 4452,
+      "line": 4477,
       "files": [
         {
           "file": "inject.js",
-          "line": 4452
+          "line": 4477
         },
         {
           "file": "style.css",
@@ -19354,11 +19355,11 @@
       "selector": ".injectFieldLabel",
       "label": "Inject Field Label",
       "file": "inject.js",
-      "line": 2325,
+      "line": 2350,
       "files": [
         {
           "file": "inject.js",
-          "line": 2325
+          "line": 2350
         },
         {
           "file": "projectRow.js",
@@ -19374,11 +19375,11 @@
       "selector": ".injectOffboardConfirm",
       "label": "Inject Offboard Confirm",
       "file": "inject.js",
-      "line": 4277,
+      "line": 4302,
       "files": [
         {
           "file": "inject.js",
-          "line": 4277
+          "line": 4302
         },
         {
           "file": "projectRow.js",
@@ -19394,11 +19395,11 @@
       "selector": ".injectOffboardSubs",
       "label": "Inject Offboard Subs",
       "file": "inject.js",
-      "line": 4295,
+      "line": 4320,
       "files": [
         {
           "file": "inject.js",
-          "line": 4295
+          "line": 4320
         },
         {
           "file": "style.css",
@@ -19410,11 +19411,11 @@
       "selector": ".injectOnboardCard",
       "label": "Inject Onboard Card",
       "file": "inject.js",
-      "line": 4740,
+      "line": 4765,
       "files": [
         {
           "file": "inject.js",
-          "line": 4740
+          "line": 4765
         },
         {
           "file": "style.css",
@@ -19426,11 +19427,11 @@
       "selector": ".injectOnboardCardIcon",
       "label": "Inject Onboard Card Icon",
       "file": "inject.js",
-      "line": 4742,
+      "line": 4767,
       "files": [
         {
           "file": "inject.js",
-          "line": 4742
+          "line": 4767
         },
         {
           "file": "style.css",
@@ -19442,11 +19443,11 @@
       "selector": ".injectOnboardCardSub",
       "label": "Inject Onboard Card Sub",
       "file": "inject.js",
-      "line": 4751,
+      "line": 4776,
       "files": [
         {
           "file": "inject.js",
-          "line": 4751
+          "line": 4776
         },
         {
           "file": "style.css",
@@ -19458,11 +19459,11 @@
       "selector": ".injectOnboardCardText",
       "label": "Inject Onboard Card Text",
       "file": "inject.js",
-      "line": 4746,
+      "line": 4771,
       "files": [
         {
           "file": "inject.js",
-          "line": 4746
+          "line": 4771
         },
         {
           "file": "style.css",
@@ -19474,11 +19475,11 @@
       "selector": ".injectOnboardCardTitle",
       "label": "Inject Onboard Card Title",
       "file": "inject.js",
-      "line": 4748,
+      "line": 4773,
       "files": [
         {
           "file": "inject.js",
-          "line": 4748
+          "line": 4773
         },
         {
           "file": "style.css",
@@ -19490,11 +19491,11 @@
       "selector": ".injectOnboardFailGlyph",
       "label": "Inject Onboard Fail Glyph",
       "file": "inject.js",
-      "line": 4631,
+      "line": 4656,
       "files": [
         {
           "file": "inject.js",
-          "line": 4631
+          "line": 4656
         },
         {
           "file": "style.css",
@@ -19506,11 +19507,11 @@
       "selector": ".injectOnboardPurposeSeg",
       "label": "Inject Onboard Purpose Seg",
       "file": "inject.js",
-      "line": 3601,
+      "line": 3626,
       "files": [
         {
           "file": "inject.js",
-          "line": 3601
+          "line": 3626
         },
         {
           "file": "style.css",
@@ -19522,11 +19523,11 @@
       "selector": ".injectOnboardRefreshHint",
       "label": "Inject Onboard Refresh Hint",
       "file": "inject.js",
-      "line": 3773,
+      "line": 3798,
       "files": [
         {
           "file": "inject.js",
-          "line": 3773
+          "line": 3798
         },
         {
           "file": "style.css",
@@ -19538,11 +19539,11 @@
       "selector": ".injectOnboardRefreshSeg",
       "label": "Inject Onboard Refresh Seg",
       "file": "inject.js",
-      "line": 3764,
+      "line": 3789,
       "files": [
         {
           "file": "inject.js",
-          "line": 3764
+          "line": 3789
         },
         {
           "file": "style.css",
@@ -19554,11 +19555,11 @@
       "selector": ".injectOnboardShapeSelect",
       "label": "Inject Onboard Shape Select",
       "file": "inject.js",
-      "line": 2582,
+      "line": 2607,
       "files": [
         {
           "file": "inject.js",
-          "line": 2582
+          "line": 2607
         },
         {
           "file": "style.css",
@@ -19570,11 +19571,11 @@
       "selector": ".injectOnboardSpinner",
       "label": "Inject Onboard Spinner",
       "file": "inject.js",
-      "line": 2622,
+      "line": 2647,
       "files": [
         {
           "file": "inject.js",
-          "line": 2622
+          "line": 2647
         },
         {
           "file": "style.css",
@@ -19586,11 +19587,11 @@
       "selector": ".injectOnboardVerdictBack",
       "label": "Inject Onboard Verdict Back",
       "file": "inject.js",
-      "line": 3469,
+      "line": 3494,
       "files": [
         {
           "file": "inject.js",
-          "line": 3469
+          "line": 3494
         },
         {
           "file": "style.css",
@@ -19602,11 +19603,11 @@
       "selector": ".injectOnboardVerdictChip",
       "label": "Inject Onboard Verdict Chip",
       "file": "inject.js",
-      "line": 3520,
+      "line": 3545,
       "files": [
         {
           "file": "inject.js",
-          "line": 3520
+          "line": 3545
         },
         {
           "file": "style.css",
@@ -19618,11 +19619,11 @@
       "selector": ".injectOnboardVerdictChips",
       "label": "Inject Onboard Verdict Chips",
       "file": "inject.js",
-      "line": 3517,
+      "line": 3542,
       "files": [
         {
           "file": "inject.js",
-          "line": 3517
+          "line": 3542
         },
         {
           "file": "style.css",
@@ -19634,11 +19635,11 @@
       "selector": ".injectOnboardVerdictClean",
       "label": "Inject Onboard Verdict Clean",
       "file": "inject.js",
-      "line": 3528,
+      "line": 3553,
       "files": [
         {
           "file": "inject.js",
-          "line": 3528
+          "line": 3553
         },
         {
           "file": "style.css",
@@ -19650,11 +19651,11 @@
       "selector": ".injectOnboardVerdictCount",
       "label": "Inject Onboard Verdict Count",
       "file": "inject.js",
-      "line": 3440,
+      "line": 3465,
       "files": [
         {
           "file": "inject.js",
-          "line": 3440
+          "line": 3465
         },
         {
           "file": "style.css",
@@ -19666,11 +19667,11 @@
       "selector": ".injectOnboardVerdictExpanded",
       "label": "Inject Onboard Verdict Expanded",
       "file": "inject.js",
-      "line": 3460,
+      "line": 3485,
       "files": [
         {
           "file": "inject.js",
-          "line": 3460
+          "line": 3485
         },
         {
           "file": "style.css",
@@ -19682,11 +19683,11 @@
       "selector": ".injectOnboardVerdictGlyph",
       "label": "Inject Onboard Verdict Glyph",
       "file": "inject.js",
-      "line": 3243,
+      "line": 3268,
       "files": [
         {
           "file": "inject.js",
-          "line": 3243
+          "line": 3268
         },
         {
           "file": "style.css",
@@ -19698,11 +19699,11 @@
       "selector": ".injectOnboardVerdictNote",
       "label": "Inject Onboard Verdict Note",
       "file": "inject.js",
-      "line": 3477,
+      "line": 3502,
       "files": [
         {
           "file": "inject.js",
-          "line": 3477
+          "line": 3502
         },
         {
           "file": "style.css",
@@ -19714,11 +19715,11 @@
       "selector": ".injectOnboardVerdictPurpose",
       "label": "Inject Onboard Verdict Purpose",
       "file": "inject.js",
-      "line": 3434,
+      "line": 3459,
       "files": [
         {
           "file": "inject.js",
-          "line": 3434
+          "line": 3459
         },
         {
           "file": "style.css",
@@ -19730,11 +19731,11 @@
       "selector": ".injectOnboardVerdictRepo",
       "label": "Inject Onboard Verdict Repo",
       "file": "inject.js",
-      "line": 3272,
+      "line": 3297,
       "files": [
         {
           "file": "inject.js",
-          "line": 3272
+          "line": 3297
         },
         {
           "file": "style.css",
@@ -19746,11 +19747,11 @@
       "selector": ".injectOnboardVerdictRetry",
       "label": "Inject Onboard Verdict Retry",
       "file": "inject.js",
-      "line": 3291,
+      "line": 3316,
       "files": [
         {
           "file": "inject.js",
-          "line": 3291
+          "line": 3316
         },
         {
           "file": "style.css",
@@ -19762,11 +19763,11 @@
       "selector": ".injectOnboardVerdictShape",
       "label": "Inject Onboard Verdict Shape",
       "file": "inject.js",
-      "line": 3429,
+      "line": 3454,
       "files": [
         {
           "file": "inject.js",
-          "line": 3429
+          "line": 3454
         },
         {
           "file": "style.css",
@@ -19778,11 +19779,11 @@
       "selector": ".injectOnboardVerdictStale",
       "label": "Inject Onboard Verdict Stale",
       "file": "inject.js",
-      "line": 3493,
+      "line": 3518,
       "files": [
         {
           "file": "inject.js",
-          "line": 3493
+          "line": 3518
         },
         {
           "file": "style.css",
@@ -19794,11 +19795,11 @@
       "selector": ".injectOnboardVerdictStaleDirs",
       "label": "Inject Onboard Verdict Stale Dirs",
       "file": "inject.js",
-      "line": 3500,
+      "line": 3525,
       "files": [
         {
           "file": "inject.js",
-          "line": 3500
+          "line": 3525
         },
         {
           "file": "style.css",
@@ -19810,11 +19811,11 @@
       "selector": ".injectOnboardVerdictStaleEdits",
       "label": "Inject Onboard Verdict Stale Edits",
       "file": "inject.js",
-      "line": 3509,
+      "line": 3534,
       "files": [
         {
           "file": "inject.js",
-          "line": 3509
+          "line": 3534
         },
         {
           "file": "style.css",
@@ -19826,11 +19827,11 @@
       "selector": ".injectOnboardVerdictStrip",
       "label": "Inject Onboard Verdict Strip",
       "file": "inject.js",
-      "line": 3269,
+      "line": 3294,
       "files": [
         {
           "file": "inject.js",
-          "line": 3269
+          "line": 3294
         },
         {
           "file": "style.css",
@@ -19842,11 +19843,11 @@
       "selector": ".injectOnboardVerdictWarning",
       "label": "Inject Onboard Verdict Warning",
       "file": "inject.js",
-      "line": 2685,
+      "line": 2710,
       "files": [
         {
           "file": "inject.js",
-          "line": 2685
+          "line": 2710
         },
         {
           "file": "style.css",
@@ -19858,11 +19859,11 @@
       "selector": ".injectProjectRoutingEmpty",
       "label": "Inject Project Routing Empty",
       "file": "inject.js",
-      "line": 5311,
+      "line": 5336,
       "files": [
         {
           "file": "inject.js",
-          "line": 5311
+          "line": 5336
         },
         {
           "file": "style.css",
@@ -19874,11 +19875,11 @@
       "selector": ".injectProjectRoutingName",
       "label": "Inject Project Routing Name",
       "file": "inject.js",
-      "line": 5340,
+      "line": 5365,
       "files": [
         {
           "file": "inject.js",
-          "line": 5340
+          "line": 5365
         },
         {
           "file": "style.css",
@@ -19890,11 +19891,11 @@
       "selector": ".injectProjectRoutingRow",
       "label": "Inject Project Routing Row",
       "file": "inject.js",
-      "line": 5336,
+      "line": 5361,
       "files": [
         {
           "file": "inject.js",
-          "line": 5336
+          "line": 5361
         },
         {
           "file": "style.css",
@@ -19906,11 +19907,11 @@
       "selector": ".injectProjectRoutingSaved",
       "label": "Inject Project Routing Saved",
       "file": "inject.js",
-      "line": 5362,
+      "line": 5387,
       "files": [
         {
           "file": "inject.js",
-          "line": 5362
+          "line": 5387
         },
         {
           "file": "style.css",
@@ -19922,11 +19923,11 @@
       "selector": ".injectProjectRoutingSelect",
       "label": "Inject Project Routing Select",
       "file": "inject.js",
-      "line": 5345,
+      "line": 5370,
       "files": [
         {
           "file": "inject.js",
-          "line": 5345
+          "line": 5370
         },
         {
           "file": "style.css",
@@ -19938,11 +19939,11 @@
       "selector": ".injectProjectRoutingTable",
       "label": "Inject Project Routing Table",
       "file": "inject.js",
-      "line": 5327,
+      "line": 5352,
       "files": [
         {
           "file": "inject.js",
-          "line": 5327
+          "line": 5352
         },
         {
           "file": "style.css",
@@ -19954,11 +19955,11 @@
       "selector": ".injectRefreshAllConfirm",
       "label": "Inject Refresh All Confirm",
       "file": "inject.js",
-      "line": 3349,
+      "line": 3374,
       "files": [
         {
           "file": "inject.js",
-          "line": 3349
+          "line": 3374
         },
         {
           "file": "style.css",
@@ -19970,11 +19971,11 @@
       "selector": ".injectRefreshAllConfirmList",
       "label": "Inject Refresh All Confirm List",
       "file": "inject.js",
-      "line": 3356,
+      "line": 3381,
       "files": [
         {
           "file": "inject.js",
-          "line": 3356
+          "line": 3381
         },
         {
           "file": "style.css",
@@ -19986,11 +19987,11 @@
       "selector": ".injectRefreshAllConfirmPath",
       "label": "Inject Refresh All Confirm Path",
       "file": "inject.js",
-      "line": 3360,
+      "line": 3385,
       "files": [
         {
           "file": "inject.js",
-          "line": 3360
+          "line": 3385
         },
         {
           "file": "style.css",
@@ -20002,11 +20003,11 @@
       "selector": ".injectRefreshAllConfirmRest",
       "label": "Inject Refresh All Confirm Rest",
       "file": "inject.js",
-      "line": 3377,
+      "line": 3402,
       "files": [
         {
           "file": "inject.js",
-          "line": 3377
+          "line": 3402
         }
       ]
     },
@@ -20014,11 +20015,11 @@
       "selector": ".injectSecretWrap",
       "label": "Inject Secret Wrap",
       "file": "inject.js",
-      "line": 4442,
+      "line": 4467,
       "files": [
         {
           "file": "inject.js",
-          "line": 4442
+          "line": 4467
         },
         {
           "file": "style.css",
@@ -20030,11 +20031,11 @@
       "selector": ".injectSectionEditBtn",
       "label": "Inject Section Edit Btn",
       "file": "inject.js",
-      "line": 4387,
+      "line": 4412,
       "files": [
         {
           "file": "inject.js",
-          "line": 4387
+          "line": 4412
         },
         {
           "file": "style.css",
@@ -20046,11 +20047,11 @@
       "selector": ".injectSettingsActionsSpacer",
       "label": "Inject Settings Actions Spacer",
       "file": "inject.js",
-      "line": 4490,
+      "line": 4515,
       "files": [
         {
           "file": "inject.js",
-          "line": 4490
+          "line": 4515
         },
         {
           "file": "style.css",
@@ -20062,11 +20063,11 @@
       "selector": ".injectSettingsBtn",
       "label": "Inject Settings Btn",
       "file": "inject.js",
-      "line": 2377,
+      "line": 2402,
       "files": [
         {
           "file": "inject.js",
-          "line": 2377
+          "line": 2402
         },
         {
           "file": "style.css",
@@ -20078,11 +20079,11 @@
       "selector": ".injectSettingsSection",
       "label": "Inject Settings Section",
       "file": "inject.js",
-      "line": 4372,
+      "line": 4397,
       "files": [
         {
           "file": "inject.js",
-          "line": 4372
+          "line": 4397
         },
         {
           "file": "style.css",
@@ -20094,11 +20095,11 @@
       "selector": ".injectSettingsSectionBody",
       "label": "Inject Settings Section Body",
       "file": "inject.js",
-      "line": 4505,
+      "line": 4530,
       "files": [
         {
           "file": "inject.js",
-          "line": 4505
+          "line": 4530
         },
         {
           "file": "style.css",
@@ -20110,11 +20111,11 @@
       "selector": ".injectSettingsSectionHeader",
       "label": "Inject Settings Section Header",
       "file": "inject.js",
-      "line": 4375,
+      "line": 4400,
       "files": [
         {
           "file": "inject.js",
-          "line": 4375
+          "line": 4400
         },
         {
           "file": "style.css",
@@ -20126,11 +20127,11 @@
       "selector": ".injectSettingsSectionTitle",
       "label": "Inject Settings Section Title",
       "file": "inject.js",
-      "line": 4378,
+      "line": 4403,
       "files": [
         {
           "file": "inject.js",
-          "line": 4378
+          "line": 4403
         },
         {
           "file": "style.css",
@@ -20142,11 +20143,11 @@
       "selector": ".injectShapeField",
       "label": "Inject Shape Field",
       "file": "inject.js",
-      "line": 2575,
+      "line": 2600,
       "files": [
         {
           "file": "inject.js",
-          "line": 2575
+          "line": 2600
         },
         {
           "file": "style.css",
@@ -20158,11 +20159,11 @@
       "selector": ".injectShapeHint",
       "label": "Inject Shape Hint",
       "file": "inject.js",
-      "line": 2614,
+      "line": 2639,
       "files": [
         {
           "file": "inject.js",
-          "line": 2614
+          "line": 2639
         },
         {
           "file": "style.css",
@@ -20174,11 +20175,11 @@
       "selector": ".injectShapePanel",
       "label": "Inject Shape Panel",
       "file": "inject.js",
-      "line": 2629,
+      "line": 2654,
       "files": [
         {
           "file": "inject.js",
-          "line": 2629
+          "line": 2654
         },
         {
           "file": "style.css",
@@ -20190,11 +20191,11 @@
       "selector": ".injectShapePaths",
       "label": "Inject Shape Paths",
       "file": "inject.js",
-      "line": 2666,
+      "line": 2691,
       "files": [
         {
           "file": "inject.js",
-          "line": 2666
+          "line": 2691
         },
         {
           "file": "style.css",
@@ -20206,11 +20207,11 @@
       "selector": ".injectStatusPill",
       "label": "Inject Status Pill",
       "file": "inject.js",
-      "line": 4399,
+      "line": 4424,
       "files": [
         {
           "file": "inject.js",
-          "line": 4399
+          "line": 4424
         },
         {
           "file": "style.css",
@@ -20222,11 +20223,11 @@
       "selector": ".injectTargetDetail",
       "label": "Inject Target Detail",
       "file": "inject.js",
-      "line": 4645,
+      "line": 4670,
       "files": [
         {
           "file": "inject.js",
-          "line": 4645
+          "line": 4670
         },
         {
           "file": "style.css",
@@ -20238,11 +20239,11 @@
       "selector": ".injectTargetIconBtn",
       "label": "Inject Target Icon Btn",
       "file": "inject.js",
-      "line": 4674,
+      "line": 4699,
       "files": [
         {
           "file": "inject.js",
-          "line": 4674
+          "line": 4699
         },
         {
           "file": "style.css",
@@ -20254,11 +20255,11 @@
       "selector": ".injectTargetInfo",
       "label": "Inject Target Info",
       "file": "inject.js",
-      "line": 4641,
+      "line": 4666,
       "files": [
         {
           "file": "inject.js",
-          "line": 4641
+          "line": 4666
         },
         {
           "file": "style.css",
@@ -20270,11 +20271,11 @@
       "selector": ".injectTargetNickname",
       "label": "Inject Target Nickname",
       "file": "inject.js",
-      "line": 4643,
+      "line": 4668,
       "files": [
         {
           "file": "inject.js",
-          "line": 4643
+          "line": 4668
         },
         {
           "file": "style.css",
@@ -20286,11 +20287,11 @@
       "selector": ".injectTargetRefreshActions",
       "label": "Inject Target Refresh Actions",
       "file": "inject.js",
-      "line": 5031,
+      "line": 5056,
       "files": [
         {
           "file": "inject.js",
-          "line": 5031
+          "line": 5056
         },
         {
           "file": "style.css",
@@ -20302,11 +20303,11 @@
       "selector": ".injectTargetRow",
       "label": "Inject Target Row",
       "file": "inject.js",
-      "line": 4625,
+      "line": 4650,
       "files": [
         {
           "file": "inject.js",
-          "line": 4625
+          "line": 4650
         },
         {
           "file": "style.css",
@@ -20318,11 +20319,11 @@
       "selector": ".injectTargetRunDismiss",
       "label": "Inject Target Run Dismiss",
       "file": "inject.js",
-      "line": 4858,
+      "line": 4883,
       "files": [
         {
           "file": "inject.js",
-          "line": 4858
+          "line": 4883
         },
         {
           "file": "style.css",
@@ -20334,11 +20335,11 @@
       "selector": ".injectTargetRunLink",
       "label": "Inject Target Run Link",
       "file": "inject.js",
-      "line": 2880,
+      "line": 2905,
       "files": [
         {
           "file": "inject.js",
-          "line": 2880
+          "line": 2905
         },
         {
           "file": "style.css",
@@ -20350,11 +20351,11 @@
       "selector": ".injectTargetRunStatus",
       "label": "Inject Target Run Status",
       "file": "inject.js",
-      "line": 4829,
+      "line": 4854,
       "files": [
         {
           "file": "inject.js",
-          "line": 4829
+          "line": 4854
         },
         {
           "file": "style.css",
@@ -20366,11 +20367,11 @@
       "selector": ".injectTargetRunText",
       "label": "Inject Target Run Text",
       "file": "inject.js",
-      "line": 4847,
+      "line": 4872,
       "files": [
         {
           "file": "inject.js",
-          "line": 4847
+          "line": 4872
         },
         {
           "file": "style.css",
@@ -20382,11 +20383,11 @@
       "selector": ".injectTargetShape",
       "label": "Inject Target Shape",
       "file": "inject.js",
-      "line": 4819,
+      "line": 4844,
       "files": [
         {
           "file": "inject.js",
-          "line": 4819
+          "line": 4844
         },
         {
           "file": "style.css",
@@ -20398,11 +20399,11 @@
       "selector": ".injectTargetSubError",
       "label": "Inject Target Sub Error",
       "file": "inject.js",
-      "line": 2336,
+      "line": 2361,
       "files": [
         {
           "file": "inject.js",
-          "line": 2336
+          "line": 2361
         },
         {
           "file": "style.css",
@@ -20414,11 +20415,11 @@
       "selector": ".injectTargetSubInput",
       "label": "Inject Target Sub Input",
       "file": "inject.js",
-      "line": 2329,
+      "line": 2354,
       "files": [
         {
           "file": "inject.js",
-          "line": 2329
+          "line": 2354
         },
         {
           "file": "style.css",
@@ -20430,11 +20431,11 @@
       "selector": ".injectTargetToggle",
       "label": "Inject Target Toggle",
       "file": "inject.js",
-      "line": 4774,
+      "line": 4799,
       "files": [
         {
           "file": "inject.js",
-          "line": 4774
+          "line": 4799
         },
         {
           "file": "style.css",
@@ -20446,11 +20447,11 @@
       "selector": ".injectTargetToggleKnob",
       "label": "Inject Target Toggle Knob",
       "file": "inject.js",
-      "line": 4777,
+      "line": 4802,
       "files": [
         {
           "file": "inject.js",
-          "line": 4777
+          "line": 4802
         },
         {
           "file": "style.css",
@@ -20462,11 +20463,11 @@
       "selector": ".injectTargetVerdict",
       "label": "Inject Target Verdict",
       "file": "inject.js",
-      "line": 4874,
+      "line": 4899,
       "files": [
         {
           "file": "inject.js",
-          "line": 4874
+          "line": 4899
         },
         {
           "file": "style.css",
@@ -20478,11 +20479,11 @@
       "selector": ".injectTargetVerdictDismiss",
       "label": "Inject Target Verdict Dismiss",
       "file": "inject.js",
-      "line": 4907,
+      "line": 4932,
       "files": [
         {
           "file": "inject.js",
-          "line": 4907
+          "line": 4932
         },
         {
           "file": "style.css",
@@ -20494,11 +20495,11 @@
       "selector": ".injectTargetsEmpty",
       "label": "Inject Targets Empty",
       "file": "inject.js",
-      "line": 4698,
+      "line": 4723,
       "files": [
         {
           "file": "inject.js",
-          "line": 4698
+          "line": 4723
         },
         {
           "file": "style.css",
@@ -20510,11 +20511,11 @@
       "selector": ".injectTargetsList",
       "label": "Inject Targets List",
       "file": "inject.js",
-      "line": 4704,
+      "line": 4729,
       "files": [
         {
           "file": "inject.js",
-          "line": 4704
+          "line": 4729
         },
         {
           "file": "style.css",
@@ -33638,7 +33639,7 @@
     },
     {
       "path": "inject.js",
-      "lines": 5534,
+      "lines": 5559,
       "imports": [
         "agentQueueStore.js",
         "entryScreenshot.js",
@@ -34066,6 +34067,14 @@
       "purpose": "The run deck: a dialog that shows the project's unrun entries one card at a time, to run or save for later."
     },
     {
+      "path": "runHistory.js",
+      "lines": 210,
+      "imports": [
+        "inject.js"
+      ],
+      "purpose": "How a repo's Claude runs have gone: reads them through the Worker, sorts each into merged, waited, stopped by a rule or failed, and counts…"
+    },
+    {
       "path": "runLock.js",
       "lines": 42,
       "imports": [
@@ -34458,6 +34467,7 @@
         "todoMdViewer.js",
         "runDeck.js",
         "runBanner.js",
+        "runHistory.js",
         "pipelineBar.js",
         "pipelineView.js",
         "mockupFlow.js",
