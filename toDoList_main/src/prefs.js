@@ -73,8 +73,8 @@ export function hasQueueWidthPref() {
     }
 }
 
-// ── active top-level view (pipeline / projects / understanding / structure) ──
-// The main panel hosts four top-level views: the Pipeline view, the project view,
+// ── active top-level view (pipeline / results / projects / understanding / structure) ──
+// The main panel hosts five top-level views: the Pipeline view, the Results view, the project view,
 // the Understanding tab and the Structure tab. The pill bar in the top nav switches between them;
 // this pref restores the active view across reloads (a fresh launch picks its
 // own, see getStartView). Default is 'projects'
@@ -95,6 +95,7 @@ export function getActiveView() {
         if (v === 'structure') return 'structure';
         if (v === 'understanding') return 'understanding';
         if (v === 'pipeline') return 'pipeline';
+        if (v === 'results') return 'results';
         return 'projects';
     } catch (e) {
         return 'projects';
@@ -107,6 +108,7 @@ export function setActiveView(view) {
         if (view === 'structure') stored = 'structure';
         if (view === 'understanding') stored = 'understanding';
         if (view === 'pipeline') stored = 'pipeline';
+        if (view === 'results') stored = 'results';
         localStorage.setItem(ACTIVE_VIEW_KEY, stored);
     } catch (e) { /* ignore quota/private-mode */ }
 }

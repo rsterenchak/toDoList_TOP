@@ -11,7 +11,7 @@ function read(relative) {
 }
 
 // Pins the contract for roving-tabindex ArrowLeft/ArrowRight navigation across
-// the view-switcher pills (PIPELINE / STREAM / UNDERSTANDING / STRUCTURE). They form an
+// the view-switcher pills (PIPELINE / RESULTS / STREAM / UNDERSTANDING / STRUCTURE). They form an
 // ARIA tablist: exactly one is in the Tab order (tabindex 0) while the others are
 // tabindex -1, and Left/Right move among them WITHOUT wraparound: Right on
 // STRUCTURE and Left on PIPELINE are left for the footer line's own handler,
@@ -50,13 +50,14 @@ describe('view-switcher roving-tabindex arrow-key navigation', () => {
         expect(main).toMatch(/viewPillStructure\.addEventListener\(\s*['"]keydown['"]\s*,\s*viewSwitcherArrowNav/);
         expect(main).toMatch(/viewPillUnderstanding\.addEventListener\(\s*['"]keydown['"]\s*,\s*viewSwitcherArrowNav/);
         expect(main).toMatch(/viewPillPipeline\.addEventListener\(\s*['"]keydown['"]\s*,\s*viewSwitcherArrowNav/);
+        expect(main).toMatch(/viewPillResults\.addEventListener\(\s*['"]keydown['"]\s*,\s*viewSwitcherArrowNav/);
         expect(main).not.toMatch(/viewPillAgent\.addEventListener/);
     });
 
-    it('orders the four pills PIPELINE · STREAM · UNDERSTANDING · STRUCTURE in the roving set', () => {
-        expect(main).toMatch(/const viewSwitcherPills = \[viewPillPipeline, viewPillProjects, viewPillUnderstanding, viewPillStructure\]/);
+    it('orders the five pills PIPELINE · RESULTS · STREAM · UNDERSTANDING · STRUCTURE in the roving set', () => {
+        expect(main).toMatch(/const viewSwitcherPills = \[viewPillPipeline, viewPillResults, viewPillProjects, viewPillUnderstanding, viewPillStructure\]/);
         expect(main).toMatch(/viewPillUnderstanding\.textContent = 'UNDERSTANDING'/);
-        const order = ['viewSwitcher.appendChild(viewPillPipeline)', 'viewSwitcher.appendChild(viewPillProjects)', 'viewSwitcher.appendChild(viewPillUnderstanding)', 'viewSwitcher.appendChild(viewPillStructure)']
+        const order = ['viewSwitcher.appendChild(viewPillPipeline)', 'viewSwitcher.appendChild(viewPillResults)', 'viewSwitcher.appendChild(viewPillProjects)', 'viewSwitcher.appendChild(viewPillUnderstanding)', 'viewSwitcher.appendChild(viewPillStructure)']
             .map((sig) => main.indexOf(sig));
         expect(order.every((i) => i > -1)).toBe(true);
         expect(order).toEqual([...order].sort((a, b) => a - b));
@@ -108,13 +109,14 @@ describe('view-switcher roving-tabindex arrow-key navigation', () => {
         expect(body).toMatch(/pillStructure\.setAttribute\(\s*['"]tabindex['"]\s*,\s*safe === 'structure' \? '0' : '-1'\s*\)/);
         expect(body).toMatch(/pillUnderstanding\.setAttribute\(\s*['"]tabindex['"]\s*,\s*safe === 'understanding' \? '0' : '-1'\s*\)/);
         expect(body).toMatch(/pillPipeline\.setAttribute\(\s*['"]tabindex['"]\s*,\s*safe === 'pipeline' \? '0' : '-1'\s*\)/);
+        expect(body).toMatch(/pillResults\.setAttribute\(\s*['"]tabindex['"]\s*,\s*safe === 'results' \? '0' : '-1'\s*\)/);
         expect(body).not.toMatch(/pillAgent\.setAttribute/);
     });
 });
 
-// Behavioural check of the arrow walk across four pills: the middle pills are
+// Behavioural check of the arrow walk across five pills: the middle pills are
 // reachable in both directions, and at either end the key is handed on untouched.
-describe('view-switcher arrow walk across four pills', () => {
+describe('view-switcher arrow walk across five pills', () => {
     let pills;
     let handedOn;
 
@@ -122,7 +124,7 @@ describe('view-switcher arrow walk across four pills', () => {
         document.body.innerHTML = '';
         const bar = document.createElement('div');
         document.body.appendChild(bar);
-        pills = ['viewPillPipeline', 'viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'].map((id, i) => {
+        pills = ['viewPillPipeline', 'viewPillResults', 'viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'].map((id, i) => {
             const b = document.createElement('button');
             b.id = id;
             b.setAttribute('tabindex', i === 0 ? '0' : '-1');
@@ -142,29 +144,31 @@ describe('view-switcher arrow walk across four pills', () => {
     }
     const tabStops = () => pills.map((p) => p.getAttribute('tabindex'));
 
-    it('ArrowRight walks PIPELINE → STREAM → UNDERSTANDING → STRUCTURE, then hands the key on', () => {
+    it('ArrowRight walks PIPELINE → RESULTS → STREAM → UNDERSTANDING → STRUCTURE, then hands the key on', () => {
         pills[0].focus();
+        expect(press('ArrowRight')).toBe('viewPillResults');
         expect(press('ArrowRight')).toBe('viewPillProjects');
         expect(press('ArrowRight')).toBe('viewPillUnderstanding');
         expect(press('ArrowRight')).toBe('viewPillStructure');
-        expect(tabStops()).toEqual(['-1', '-1', '-1', '0']);
+        expect(tabStops()).toEqual(['-1', '-1', '-1', '-1', '0']);
         expect(handedOn).toEqual([]);
 
         expect(press('ArrowRight')).toBe('viewPillStructure');
         expect(handedOn).toEqual([['viewPillStructure', 'ArrowRight', false]]);
-        expect(tabStops()).toEqual(['-1', '-1', '-1', '0']);
+        expect(tabStops()).toEqual(['-1', '-1', '-1', '-1', '0']);
     });
 
-    it('ArrowLeft walks STRUCTURE → UNDERSTANDING → STREAM → PIPELINE, then hands the key on', () => {
-        pills[3].focus();
+    it('ArrowLeft walks STRUCTURE → UNDERSTANDING → STREAM → RESULTS → PIPELINE, then hands the key on', () => {
+        pills[4].focus();
         expect(press('ArrowLeft')).toBe('viewPillUnderstanding');
         expect(press('ArrowLeft')).toBe('viewPillProjects');
+        expect(press('ArrowLeft')).toBe('viewPillResults');
         expect(press('ArrowLeft')).toBe('viewPillPipeline');
-        expect(tabStops()).toEqual(['0', '-1', '-1', '-1']);
+        expect(tabStops()).toEqual(['0', '-1', '-1', '-1', '-1']);
         expect(handedOn).toEqual([]);
 
         expect(press('ArrowLeft')).toBe('viewPillPipeline');
         expect(handedOn).toEqual([['viewPillPipeline', 'ArrowLeft', false]]);
-        expect(tabStops()).toEqual(['0', '-1', '-1', '-1']);
+        expect(tabStops()).toEqual(['0', '-1', '-1', '-1', '-1']);
     });
 });

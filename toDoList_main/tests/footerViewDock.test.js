@@ -9,7 +9,7 @@ let main;
 let listLogic;
 const realInnerWidth = window.innerWidth;
 const realClientRects = Element.prototype.getClientRects;
-const PILLS = ['viewPillPipeline', 'viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'];
+const PILLS = ['viewPillPipeline', 'viewPillResults', 'viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'];
 
 const $ = (id) => document.getElementById(id);
 const focused = () => document.activeElement.id;
@@ -82,7 +82,7 @@ describe('arrow keys along the footer line', () => {
         expect(focused()).toBe('footVersion');
         expect(press('ArrowRight')).toBe(false);
         expect(focused()).toBe('viewPillUnderstanding');
-        expect(PILLS.map((id) => $(id).getAttribute('tabindex'))).toEqual(['-1', '-1', '0', '-1']);
+        expect(PILLS.map((id) => $(id).getAttribute('tabindex'))).toEqual(['-1', '-1', '-1', '0', '-1']);
     });
 
     it('ArrowRight on the last pill does nothing, and never reaches the pane handlers', () => {

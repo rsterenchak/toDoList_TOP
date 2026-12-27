@@ -6,6 +6,9 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-27',
+        added: [
+            'A Results tab shows how the runs of every linked repo went over the last 7, 30 or 90 days: how many merged on their own, waited for you, were stopped by a merge rule or failed.',
+        ],
         fixed: [
             'The stats grid of a repeating task puts every Sunday in its own week after the clocks go forward, and labels a month that starts on a Sunday over its first week.',
             'A task title you change and leave without pressing Enter is saved on all your devices, instead of going back to the old title at the next sync.',
@@ -15,7 +18,6 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-26',
         fixed: [
-            'A task that repeats monthly or yearly on the 29th, 30th or 31st goes back to that day after a shorter month, instead of staying on the 28th.',
             'The stats of a repeating task stop at its end date and count its last completion, instead of adding a miss for every day, week or month since.',
             'Renaming a repeating task keeps its stats and streak, instead of starting them again from zero.',
         ],
