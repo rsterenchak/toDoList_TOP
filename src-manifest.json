@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T16:40:16.196Z",
-  "sha": "93630d3eb5fd07c5d460f6705eb8b3d0d5adf338",
+  "generatedAt": "2026-12-27T18:42:41.271Z",
+  "sha": "db936cd6a8f888e5cdc31982805a5fa86f06b89c",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -112,6 +112,7 @@
     "todoMdViewer.js",
     "todoStatus.js",
     "tourPlayer.js",
+    "unattendedTag.js",
     "understandingView.js",
     "undoToast.js",
     "viewFocusNav.js",
@@ -3456,11 +3457,11 @@
       "selector": "#injectAddTargetBtn",
       "label": "Inject Add Target Btn",
       "file": "inject.js",
-      "line": 4747,
+      "line": 4804,
       "files": [
         {
           "file": "inject.js",
-          "line": 4747
+          "line": 4804
         },
         {
           "file": "style.css",
@@ -3472,11 +3473,11 @@
       "selector": "#injectConnectionEditBtn",
       "label": "Inject Connection Edit Btn",
       "file": "inject.js",
-      "line": 4410,
+      "line": 4445,
       "files": [
         {
           "file": "inject.js",
-          "line": 4410
+          "line": 4445
         }
       ]
     },
@@ -3484,11 +3485,11 @@
       "selector": "#injectConnectionSection",
       "label": "Inject Connection Section",
       "file": "inject.js",
-      "line": 4396,
+      "line": 4431,
       "files": [
         {
           "file": "inject.js",
-          "line": 4396
+          "line": 4431
         }
       ]
     },
@@ -3496,15 +3497,15 @@
       "selector": "#injectOnboardActions",
       "label": "Inject Onboard Actions",
       "file": "inject.js",
-      "line": 3824,
+      "line": 3859,
       "files": [
         {
           "file": "inject.js",
-          "line": 3824
+          "line": 3859
         },
         {
           "file": "style.css",
-          "line": 29446
+          "line": 29556
         }
       ]
     },
@@ -3512,11 +3513,11 @@
       "selector": "#injectOnboardAppNameError",
       "label": "Inject Onboard App Name Error",
       "file": "inject.js",
-      "line": 3685,
+      "line": 3720,
       "files": [
         {
           "file": "inject.js",
-          "line": 3685
+          "line": 3720
         }
       ]
     },
@@ -3524,11 +3525,11 @@
       "selector": "#injectOnboardAppNameInput",
       "label": "Inject Onboard App Name Input",
       "file": "inject.js",
-      "line": 3677,
+      "line": 3712,
       "files": [
         {
           "file": "inject.js",
-          "line": 3677
+          "line": 3712
         }
       ]
     },
@@ -3536,15 +3537,15 @@
       "selector": "#injectOnboardBackdrop",
       "label": "Inject Onboard Backdrop",
       "file": "inject.js",
-      "line": 3588,
+      "line": 3623,
       "files": [
         {
           "file": "inject.js",
-          "line": 3588
+          "line": 3623
         },
         {
           "file": "style.css",
-          "line": 29272
+          "line": 29382
         }
       ]
     },
@@ -3552,15 +3553,15 @@
       "selector": "#injectOnboardBody",
       "label": "Inject Onboard Body",
       "file": "inject.js",
-      "line": 3610,
+      "line": 3645,
       "files": [
         {
           "file": "inject.js",
-          "line": 3610
+          "line": 3645
         },
         {
           "file": "style.css",
-          "line": 29316
+          "line": 29426
         }
       ]
     },
@@ -3568,11 +3569,11 @@
       "selector": "#injectOnboardCancel",
       "label": "Inject Onboard Cancel",
       "file": "inject.js",
-      "line": 3827,
+      "line": 3862,
       "files": [
         {
           "file": "inject.js",
-          "line": 3827
+          "line": 3862
         }
       ]
     },
@@ -3580,11 +3581,11 @@
       "selector": "#injectOnboardCard",
       "label": "Inject Onboard Card",
       "file": "inject.js",
-      "line": 4763,
+      "line": 4820,
       "files": [
         {
           "file": "inject.js",
-          "line": 4763
+          "line": 4820
         }
       ]
     },
@@ -3592,11 +3593,11 @@
       "selector": "#injectOnboardCheck",
       "label": "Inject Onboard Check",
       "file": "inject.js",
-      "line": 3836,
+      "line": 3871,
       "files": [
         {
           "file": "inject.js",
-          "line": 3836
+          "line": 3871
         }
       ]
     },
@@ -3604,15 +3605,15 @@
       "selector": "#injectOnboardClose",
       "label": "Inject Onboard Close",
       "file": "inject.js",
-      "line": 3602,
+      "line": 3637,
       "files": [
         {
           "file": "inject.js",
-          "line": 3602
+          "line": 3637
         },
         {
           "file": "style.css",
-          "line": 29303
+          "line": 29413
         }
       ]
     },
@@ -3620,15 +3621,15 @@
       "selector": "#injectOnboardHeader",
       "label": "Inject Onboard Header",
       "file": "inject.js",
-      "line": 3597,
+      "line": 3632,
       "files": [
         {
           "file": "inject.js",
-          "line": 3597
+          "line": 3632
         },
         {
           "file": "style.css",
-          "line": 29292
+          "line": 29402
         }
       ]
     },
@@ -3636,15 +3637,15 @@
       "selector": "#injectOnboardModal",
       "label": "Inject Onboard Modal",
       "file": "inject.js",
-      "line": 3591,
+      "line": 3626,
       "files": [
         {
           "file": "inject.js",
-          "line": 3591
+          "line": 3626
         },
         {
           "file": "style.css",
-          "line": 29281
+          "line": 29391
         }
       ]
     },
@@ -3652,15 +3653,15 @@
       "selector": "#injectOnboardModeControl",
       "label": "Inject Onboard Mode Control",
       "file": "inject.js",
-      "line": 3617,
+      "line": 3652,
       "files": [
         {
           "file": "inject.js",
-          "line": 3617
+          "line": 3652
         },
         {
           "file": "style.css",
-          "line": 29340
+          "line": 29450
         }
       ]
     },
@@ -3668,15 +3669,15 @@
       "selector": "#injectOnboardPurposeControl",
       "label": "Inject Onboard Purpose Control",
       "file": "inject.js",
-      "line": 3714,
+      "line": 3749,
       "files": [
         {
           "file": "inject.js",
-          "line": 3714
+          "line": 3749
         },
         {
           "file": "style.css",
-          "line": 29339
+          "line": 29449
         }
       ]
     },
@@ -3684,11 +3685,11 @@
       "selector": "#injectOnboardPurposeLabel",
       "label": "Inject Onboard Purpose Label",
       "file": "inject.js",
-      "line": 3711,
+      "line": 3746,
       "files": [
         {
           "file": "inject.js",
-          "line": 3711
+          "line": 3746
         }
       ]
     },
@@ -3696,15 +3697,15 @@
       "selector": "#injectOnboardRefreshControl",
       "label": "Inject Onboard Refresh Control",
       "file": "inject.js",
-      "line": 3778,
+      "line": 3813,
       "files": [
         {
           "file": "inject.js",
-          "line": 3778
+          "line": 3813
         },
         {
           "file": "style.css",
-          "line": 29378
+          "line": 29488
         }
       ]
     },
@@ -3712,11 +3713,11 @@
       "selector": "#injectOnboardRefreshHint",
       "label": "Inject Onboard Refresh Hint",
       "file": "inject.js",
-      "line": 3797,
+      "line": 3832,
       "files": [
         {
           "file": "inject.js",
-          "line": 3797
+          "line": 3832
         }
       ]
     },
@@ -3724,11 +3725,11 @@
       "selector": "#injectOnboardRefreshLabel",
       "label": "Inject Onboard Refresh Label",
       "file": "inject.js",
-      "line": 3775,
+      "line": 3810,
       "files": [
         {
           "file": "inject.js",
-          "line": 3775
+          "line": 3810
         }
       ]
     },
@@ -3736,11 +3737,11 @@
       "selector": "#injectOnboardRepoError",
       "label": "Inject Onboard Repo Error",
       "file": "inject.js",
-      "line": 3649,
+      "line": 3684,
       "files": [
         {
           "file": "inject.js",
-          "line": 3649
+          "line": 3684
         }
       ]
     },
@@ -3748,11 +3749,11 @@
       "selector": "#injectOnboardRepoInput",
       "label": "Inject Onboard Repo Input",
       "file": "inject.js",
-      "line": 3641,
+      "line": 3676,
       "files": [
         {
           "file": "inject.js",
-          "line": 3641
+          "line": 3676
         }
       ]
     },
@@ -3760,11 +3761,11 @@
       "selector": "#injectOnboardShapeSelect",
       "label": "Inject Onboard Shape Select",
       "file": "inject.js",
-      "line": 3753,
+      "line": 3788,
       "files": [
         {
           "file": "inject.js",
-          "line": 3753
+          "line": 3788
         }
       ]
     },
@@ -3772,15 +3773,15 @@
       "selector": "#injectOnboardSubmit",
       "label": "Inject Onboard Submit",
       "file": "inject.js",
-      "line": 3842,
+      "line": 3877,
       "files": [
         {
           "file": "inject.js",
-          "line": 3842
+          "line": 3877
         },
         {
           "file": "style.css",
-          "line": 29453
+          "line": 29563
         }
       ]
     },
@@ -3788,11 +3789,11 @@
       "selector": "#injectOnboardTemplateSelect",
       "label": "Inject Onboard Template Select",
       "file": "inject.js",
-      "line": 3661,
+      "line": 3696,
       "files": [
         {
           "file": "inject.js",
-          "line": 3661
+          "line": 3696
         }
       ]
     },
@@ -3800,15 +3801,15 @@
       "selector": "#injectOnboardTitle",
       "label": "Inject Onboard Title",
       "file": "inject.js",
-      "line": 3599,
+      "line": 3634,
       "files": [
         {
           "file": "inject.js",
-          "line": 3599
+          "line": 3634
         },
         {
           "file": "style.css",
-          "line": 29299
+          "line": 29409
         }
       ]
     },
@@ -3816,15 +3817,15 @@
       "selector": "#injectOnboardVerdict",
       "label": "Inject Onboard Verdict",
       "file": "inject.js",
-      "line": 3819,
+      "line": 3854,
       "files": [
         {
           "file": "inject.js",
-          "line": 3819
+          "line": 3854
         },
         {
           "file": "style.css",
-          "line": 29465
+          "line": 29575
         }
       ]
     },
@@ -3832,15 +3833,15 @@
       "selector": "#injectProjectRoutingBody",
       "label": "Inject Project Routing Body",
       "file": "inject.js",
-      "line": 5325,
+      "line": 5390,
       "files": [
         {
           "file": "inject.js",
-          "line": 5325
+          "line": 5390
         },
         {
           "file": "style.css",
-          "line": 29673
+          "line": 29783
         }
       ]
     },
@@ -3848,11 +3849,11 @@
       "selector": "#injectProjectRoutingEmpty",
       "label": "Inject Project Routing Empty",
       "file": "inject.js",
-      "line": 5335,
+      "line": 5400,
       "files": [
         {
           "file": "inject.js",
-          "line": 5335
+          "line": 5400
         }
       ]
     },
@@ -3860,11 +3861,11 @@
       "selector": "#injectProjectRoutingSection",
       "label": "Inject Project Routing Section",
       "file": "inject.js",
-      "line": 5313,
+      "line": 5378,
       "files": [
         {
           "file": "inject.js",
-          "line": 5313
+          "line": 5378
         }
       ]
     },
@@ -3872,11 +3873,11 @@
       "selector": "#injectProjectRoutingTable",
       "label": "Inject Project Routing Table",
       "file": "inject.js",
-      "line": 5351,
+      "line": 5416,
       "files": [
         {
           "file": "inject.js",
-          "line": 5351
+          "line": 5416
         }
       ]
     },
@@ -3884,11 +3885,11 @@
       "selector": "#injectProjectRoutingTitle",
       "label": "Inject Project Routing Title",
       "file": "inject.js",
-      "line": 5319,
+      "line": 5384,
       "files": [
         {
           "file": "inject.js",
-          "line": 5319
+          "line": 5384
         }
       ]
     },
@@ -3896,11 +3897,11 @@
       "selector": "#injectSettingsActions",
       "label": "Inject Settings Actions",
       "file": "inject.js",
-      "line": 4500,
+      "line": 4535,
       "files": [
         {
           "file": "inject.js",
-          "line": 4500
+          "line": 4535
         },
         {
           "file": "style.css",
@@ -3912,11 +3913,11 @@
       "selector": "#injectSettingsBackdrop",
       "label": "Inject Settings Backdrop",
       "file": "inject.js",
-      "line": 4366,
+      "line": 4401,
       "files": [
         {
           "file": "inject.js",
-          "line": 4366
+          "line": 4401
         },
         {
           "file": "style.css",
@@ -3928,11 +3929,11 @@
       "selector": "#injectSettingsBody",
       "label": "Inject Settings Body",
       "file": "inject.js",
-      "line": 4449,
+      "line": 4484,
       "files": [
         {
           "file": "inject.js",
-          "line": 4449
+          "line": 4484
         },
         {
           "file": "style.css",
@@ -3944,11 +3945,11 @@
       "selector": "#injectSettingsClear",
       "label": "Inject Settings Clear",
       "file": "inject.js",
-      "line": 4518,
+      "line": 4553,
       "files": [
         {
           "file": "inject.js",
-          "line": 4518
+          "line": 4553
         }
       ]
     },
@@ -3956,11 +3957,11 @@
       "selector": "#injectSettingsClose",
       "label": "Inject Settings Close",
       "file": "inject.js",
-      "line": 4381,
+      "line": 4416,
       "files": [
         {
           "file": "inject.js",
-          "line": 4381
+          "line": 4416
         },
         {
           "file": "style.css",
@@ -3972,11 +3973,11 @@
       "selector": "#injectSettingsHeader",
       "label": "Inject Settings Header",
       "file": "inject.js",
-      "line": 4376,
+      "line": 4411,
       "files": [
         {
           "file": "inject.js",
-          "line": 4376
+          "line": 4411
         },
         {
           "file": "style.css",
@@ -3988,11 +3989,11 @@
       "selector": "#injectSettingsModal",
       "label": "Inject Settings Modal",
       "file": "inject.js",
-      "line": 4369,
+      "line": 4404,
       "files": [
         {
           "file": "inject.js",
-          "line": 4369
+          "line": 4404
         },
         {
           "file": "style.css",
@@ -4004,11 +4005,11 @@
       "selector": "#injectSettingsSave",
       "label": "Inject Settings Save",
       "file": "inject.js",
-      "line": 4503,
+      "line": 4538,
       "files": [
         {
           "file": "inject.js",
-          "line": 4503
+          "line": 4538
         }
       ]
     },
@@ -4016,11 +4017,11 @@
       "selector": "#injectSettingsScroll",
       "label": "Inject Settings Scroll",
       "file": "inject.js",
-      "line": 5422,
+      "line": 5487,
       "files": [
         {
           "file": "inject.js",
-          "line": 5422
+          "line": 5487
         },
         {
           "file": "style.css",
@@ -4032,11 +4033,11 @@
       "selector": "#injectSettingsStatusRow",
       "label": "Inject Settings Status Row",
       "file": "inject.js",
-      "line": 4407,
+      "line": 4442,
       "files": [
         {
           "file": "inject.js",
-          "line": 4407
+          "line": 4442
         },
         {
           "file": "style.css",
@@ -4048,11 +4049,11 @@
       "selector": "#injectSettingsTest",
       "label": "Inject Settings Test",
       "file": "inject.js",
-      "line": 4509,
+      "line": 4544,
       "files": [
         {
           "file": "inject.js",
-          "line": 4509
+          "line": 4544
         }
       ]
     },
@@ -4060,11 +4061,11 @@
       "selector": "#injectSettingsTitle",
       "label": "Inject Settings Title",
       "file": "inject.js",
-      "line": 4378,
+      "line": 4413,
       "files": [
         {
           "file": "inject.js",
-          "line": 4378
+          "line": 4413
         },
         {
           "file": "style.css",
@@ -4076,11 +4077,11 @@
       "selector": "#injectSharedSecretInput",
       "label": "Inject Shared Secret Input",
       "file": "inject.js",
-      "line": 4469,
+      "line": 4504,
       "files": [
         {
           "file": "inject.js",
-          "line": 4469
+          "line": 4504
         },
         {
           "file": "style.css",
@@ -4092,11 +4093,11 @@
       "selector": "#injectTargetShapeError",
       "label": "Inject Target Shape Error",
       "file": "inject.js",
-      "line": 2633,
+      "line": 2668,
       "files": [
         {
           "file": "inject.js",
-          "line": 2633
+          "line": 2668
         }
       ]
     },
@@ -4104,11 +4105,11 @@
       "selector": "#injectTargetShapeHint",
       "label": "Inject Target Shape Hint",
       "file": "inject.js",
-      "line": 2638,
+      "line": 2673,
       "files": [
         {
           "file": "inject.js",
-          "line": 2638
+          "line": 2673
         }
       ]
     },
@@ -4116,11 +4117,11 @@
       "selector": "#injectTargetShapePanel",
       "label": "Inject Target Shape Panel",
       "file": "inject.js",
-      "line": 2653,
+      "line": 2688,
       "files": [
         {
           "file": "inject.js",
-          "line": 2653
+          "line": 2688
         }
       ]
     },
@@ -4128,11 +4129,11 @@
       "selector": "#injectTargetShapePreview",
       "label": "Inject Target Shape Preview",
       "file": "inject.js",
-      "line": 2643,
+      "line": 2678,
       "files": [
         {
           "file": "inject.js",
-          "line": 2643
+          "line": 2678
         }
       ]
     },
@@ -4140,11 +4141,11 @@
       "selector": "#injectTargetShapeSelect",
       "label": "Inject Target Shape Select",
       "file": "inject.js",
-      "line": 2606,
+      "line": 2641,
       "files": [
         {
           "file": "inject.js",
-          "line": 2606
+          "line": 2641
         }
       ]
     },
@@ -4152,11 +4153,87 @@
       "selector": "#injectTargetSubActions",
       "label": "Inject Target Sub Actions",
       "file": "inject.js",
-      "line": 2397,
+      "line": 2432,
       "files": [
         {
           "file": "inject.js",
-          "line": 2397
+          "line": 2432
+        },
+        {
+          "file": "style.css",
+          "line": 29288
+        }
+      ]
+    },
+    {
+      "selector": "#injectTargetSubBackdrop",
+      "label": "Inject Target Sub Backdrop",
+      "file": "inject.js",
+      "line": 2359,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2359
+        },
+        {
+          "file": "style.css",
+          "line": 29158
+        }
+      ]
+    },
+    {
+      "selector": "#injectTargetSubBody",
+      "label": "Inject Target Sub Body",
+      "file": "inject.js",
+      "line": 2381,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2381
+        },
+        {
+          "file": "style.css",
+          "line": 29202
+        }
+      ]
+    },
+    {
+      "selector": "#injectTargetSubCancel",
+      "label": "Inject Target Sub Cancel",
+      "file": "inject.js",
+      "line": 2435,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2435
+        }
+      ]
+    },
+    {
+      "selector": "#injectTargetSubClose",
+      "label": "Inject Target Sub Close",
+      "file": "inject.js",
+      "line": 2373,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2373
+        },
+        {
+          "file": "style.css",
+          "line": 29189
+        }
+      ]
+    },
+    {
+      "selector": "#injectTargetSubHeader",
+      "label": "Inject Target Sub Header",
+      "file": "inject.js",
+      "line": 2368,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 2368
         },
         {
           "file": "style.css",
@@ -4165,94 +4242,18 @@
       ]
     },
     {
-      "selector": "#injectTargetSubBackdrop",
-      "label": "Inject Target Sub Backdrop",
-      "file": "inject.js",
-      "line": 2324,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2324
-        },
-        {
-          "file": "style.css",
-          "line": 29048
-        }
-      ]
-    },
-    {
-      "selector": "#injectTargetSubBody",
-      "label": "Inject Target Sub Body",
-      "file": "inject.js",
-      "line": 2346,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2346
-        },
-        {
-          "file": "style.css",
-          "line": 29092
-        }
-      ]
-    },
-    {
-      "selector": "#injectTargetSubCancel",
-      "label": "Inject Target Sub Cancel",
-      "file": "inject.js",
-      "line": 2400,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2400
-        }
-      ]
-    },
-    {
-      "selector": "#injectTargetSubClose",
-      "label": "Inject Target Sub Close",
-      "file": "inject.js",
-      "line": 2338,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2338
-        },
-        {
-          "file": "style.css",
-          "line": 29079
-        }
-      ]
-    },
-    {
-      "selector": "#injectTargetSubHeader",
-      "label": "Inject Target Sub Header",
-      "file": "inject.js",
-      "line": 2333,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 2333
-        },
-        {
-          "file": "style.css",
-          "line": 29068
-        }
-      ]
-    },
-    {
       "selector": "#injectTargetSubModal",
       "label": "Inject Target Sub Modal",
       "file": "inject.js",
-      "line": 2327,
+      "line": 2362,
       "files": [
         {
           "file": "inject.js",
-          "line": 2327
+          "line": 2362
         },
         {
           "file": "style.css",
-          "line": 29057
+          "line": 29167
         }
       ]
     },
@@ -4260,11 +4261,11 @@
       "selector": "#injectTargetSubSave",
       "label": "Inject Target Sub Save",
       "file": "inject.js",
-      "line": 2406,
+      "line": 2441,
       "files": [
         {
           "file": "inject.js",
-          "line": 2406
+          "line": 2441
         }
       ]
     },
@@ -4272,15 +4273,15 @@
       "selector": "#injectTargetSubTitle",
       "label": "Inject Target Sub Title",
       "file": "inject.js",
-      "line": 2335,
+      "line": 2370,
       "files": [
         {
           "file": "inject.js",
-          "line": 2335
+          "line": 2370
         },
         {
           "file": "style.css",
-          "line": 29075
+          "line": 29185
         }
       ]
     },
@@ -4288,11 +4289,11 @@
       "selector": "#injectTargetsBody",
       "label": "Inject Targets Body",
       "file": "inject.js",
-      "line": 4573,
+      "line": 4608,
       "files": [
         {
           "file": "inject.js",
-          "line": 4573
+          "line": 4608
         },
         {
           "file": "style.css",
@@ -4304,11 +4305,11 @@
       "selector": "#injectTargetsEmpty",
       "label": "Inject Targets Empty",
       "file": "inject.js",
-      "line": 4722,
+      "line": 4779,
       "files": [
         {
           "file": "inject.js",
-          "line": 4722
+          "line": 4779
         }
       ]
     },
@@ -4316,11 +4317,11 @@
       "selector": "#injectTargetsList",
       "label": "Inject Targets List",
       "file": "inject.js",
-      "line": 4728,
+      "line": 4785,
       "files": [
         {
           "file": "inject.js",
-          "line": 4728
+          "line": 4785
         }
       ]
     },
@@ -4328,11 +4329,11 @@
       "selector": "#injectTargetsSection",
       "label": "Inject Targets Section",
       "file": "inject.js",
-      "line": 4562,
+      "line": 4597,
       "files": [
         {
           "file": "inject.js",
-          "line": 4562
+          "line": 4597
         }
       ]
     },
@@ -4340,15 +4341,15 @@
       "selector": "#injectToast",
       "label": "Inject Toast",
       "file": "inject.js",
-      "line": 108,
+      "line": 109,
       "files": [
         {
           "file": "inject.js",
-          "line": 108
+          "line": 109
         },
         {
           "file": "style.css",
-          "line": 29738
+          "line": 29848
         }
       ]
     },
@@ -4356,11 +4357,11 @@
       "selector": "#injectWorkerUrlInput",
       "label": "Inject Worker Url Input",
       "file": "inject.js",
-      "line": 4455,
+      "line": 4490,
       "files": [
         {
           "file": "inject.js",
-          "line": 4455
+          "line": 4490
         },
         {
           "file": "style.css",
@@ -5232,7 +5233,7 @@
         },
         {
           "file": "style.css",
-          "line": 31656
+          "line": 31766
         }
       ]
     },
@@ -5248,7 +5249,7 @@
         },
         {
           "file": "style.css",
-          "line": 31559
+          "line": 31669
         }
       ]
     },
@@ -5264,7 +5265,7 @@
         },
         {
           "file": "style.css",
-          "line": 31610
+          "line": 31720
         }
       ]
     },
@@ -5292,7 +5293,7 @@
         },
         {
           "file": "style.css",
-          "line": 31596
+          "line": 31706
         }
       ]
     },
@@ -5320,7 +5321,7 @@
         },
         {
           "file": "style.css",
-          "line": 31584
+          "line": 31694
         }
       ]
     },
@@ -5336,7 +5337,7 @@
         },
         {
           "file": "style.css",
-          "line": 31518
+          "line": 31628
         }
       ]
     },
@@ -5376,7 +5377,7 @@
         },
         {
           "file": "style.css",
-          "line": 31592
+          "line": 31702
         }
       ]
     },
@@ -5892,7 +5893,7 @@
         },
         {
           "file": "style.css",
-          "line": 31104
+          "line": 31214
         }
       ]
     },
@@ -5908,7 +5909,7 @@
         },
         {
           "file": "style.css",
-          "line": 31148
+          "line": 31258
         }
       ]
     },
@@ -5924,7 +5925,7 @@
         },
         {
           "file": "style.css",
-          "line": 31135
+          "line": 31245
         }
       ]
     },
@@ -5940,7 +5941,7 @@
         },
         {
           "file": "style.css",
-          "line": 31201
+          "line": 31311
         }
       ]
     },
@@ -5956,7 +5957,7 @@
         },
         {
           "file": "style.css",
-          "line": 31155
+          "line": 31265
         }
       ]
     },
@@ -5972,7 +5973,7 @@
         },
         {
           "file": "style.css",
-          "line": 31415
+          "line": 31525
         }
       ]
     },
@@ -6000,7 +6001,7 @@
         },
         {
           "file": "style.css",
-          "line": 31124
+          "line": 31234
         }
       ]
     },
@@ -6016,7 +6017,7 @@
         },
         {
           "file": "style.css",
-          "line": 31213
+          "line": 31323
         }
       ]
     },
@@ -6032,7 +6033,7 @@
         },
         {
           "file": "style.css",
-          "line": 31113
+          "line": 31223
         }
       ]
     },
@@ -6060,7 +6061,7 @@
         },
         {
           "file": "style.css",
-          "line": 31195
+          "line": 31305
         }
       ]
     },
@@ -6076,7 +6077,7 @@
         },
         {
           "file": "style.css",
-          "line": 31131
+          "line": 31241
         }
       ]
     },
@@ -6172,7 +6173,7 @@
         },
         {
           "file": "style.css",
-          "line": 32159
+          "line": 32269
         }
       ]
     },
@@ -6188,7 +6189,7 @@
         },
         {
           "file": "style.css",
-          "line": 32147
+          "line": 32257
         }
       ]
     },
@@ -9540,7 +9541,7 @@
         },
         {
           "file": "style.css",
-          "line": 31714
+          "line": 31824
         }
       ]
     },
@@ -9556,7 +9557,7 @@
         },
         {
           "file": "style.css",
-          "line": 31741
+          "line": 31851
         }
       ]
     },
@@ -9572,7 +9573,7 @@
         },
         {
           "file": "style.css",
-          "line": 31736
+          "line": 31846
         }
       ]
     },
@@ -9588,7 +9589,7 @@
         },
         {
           "file": "style.css",
-          "line": 31728
+          "line": 31838
         }
       ]
     },
@@ -9604,7 +9605,7 @@
         },
         {
           "file": "style.css",
-          "line": 31732
+          "line": 31842
         }
       ]
     },
@@ -10596,11 +10597,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 74,
+      "line": 68,
       "files": [
         {
           "file": "changelog.js",
-          "line": 74
+          "line": 68
         },
         {
           "file": "style.css",
@@ -10612,11 +10613,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 43,
+      "line": 37,
       "files": [
         {
           "file": "changelog.js",
-          "line": 43
+          "line": 37
         },
         {
           "file": "style.css",
@@ -10628,11 +10629,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 53,
+      "line": 47,
       "files": [
         {
           "file": "changelog.js",
-          "line": 53
+          "line": 47
         },
         {
           "file": "style.css",
@@ -10644,11 +10645,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 46,
+      "line": 40,
       "files": [
         {
           "file": "changelog.js",
-          "line": 46
+          "line": 40
         },
         {
           "file": "style.css",
@@ -10660,11 +10661,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 49,
+      "line": 43,
       "files": [
         {
           "file": "changelog.js",
-          "line": 49
+          "line": 43
         },
         {
           "file": "style.css",
@@ -10676,11 +10677,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 70,
+      "line": 64,
       "files": [
         {
           "file": "changelog.js",
-          "line": 70
+          "line": 64
         },
         {
           "file": "style.css",
@@ -11896,7 +11897,7 @@
         },
         {
           "file": "style.css",
-          "line": 31925
+          "line": 32035
         }
       ]
     },
@@ -11912,7 +11913,7 @@
         },
         {
           "file": "style.css",
-          "line": 31985
+          "line": 32095
         }
       ]
     },
@@ -11928,7 +11929,7 @@
         },
         {
           "file": "style.css",
-          "line": 31973
+          "line": 32083
         }
       ]
     },
@@ -11944,7 +11945,7 @@
         },
         {
           "file": "style.css",
-          "line": 31980
+          "line": 32090
         }
       ]
     },
@@ -12168,7 +12169,7 @@
         },
         {
           "file": "style.css",
-          "line": 32040
+          "line": 32150
         }
       ]
     },
@@ -12184,7 +12185,7 @@
         },
         {
           "file": "style.css",
-          "line": 32014
+          "line": 32124
         }
       ]
     },
@@ -12216,7 +12217,7 @@
         },
         {
           "file": "style.css",
-          "line": 32072
+          "line": 32182
         }
       ]
     },
@@ -12232,7 +12233,7 @@
         },
         {
           "file": "style.css",
-          "line": 32119
+          "line": 32229
         }
       ]
     },
@@ -12248,7 +12249,7 @@
         },
         {
           "file": "style.css",
-          "line": 32099
+          "line": 32209
         }
       ]
     },
@@ -12264,7 +12265,7 @@
         },
         {
           "file": "style.css",
-          "line": 32098
+          "line": 32208
         }
       ]
     },
@@ -12280,7 +12281,7 @@
         },
         {
           "file": "style.css",
-          "line": 32079
+          "line": 32189
         }
       ]
     },
@@ -12296,7 +12297,7 @@
         },
         {
           "file": "style.css",
-          "line": 32078
+          "line": 32188
         }
       ]
     },
@@ -12312,7 +12313,7 @@
         },
         {
           "file": "style.css",
-          "line": 32101
+          "line": 32211
         }
       ]
     },
@@ -12328,7 +12329,7 @@
         },
         {
           "file": "style.css",
-          "line": 32100
+          "line": 32210
         }
       ]
     },
@@ -12344,7 +12345,7 @@
         },
         {
           "file": "style.css",
-          "line": 32091
+          "line": 32201
         }
       ]
     },
@@ -18056,7 +18057,7 @@
         },
         {
           "file": "style.css",
-          "line": 30095
+          "line": 30205
         }
       ]
     },
@@ -18072,7 +18073,7 @@
         },
         {
           "file": "style.css",
-          "line": 30118
+          "line": 30228
         }
       ]
     },
@@ -18088,7 +18089,7 @@
         },
         {
           "file": "style.css",
-          "line": 30109
+          "line": 30219
         }
       ]
     },
@@ -18104,7 +18105,7 @@
         },
         {
           "file": "style.css",
-          "line": 30147
+          "line": 30257
         }
       ]
     },
@@ -18120,7 +18121,7 @@
         },
         {
           "file": "style.css",
-          "line": 30229
+          "line": 30339
         }
       ]
     },
@@ -18136,7 +18137,7 @@
         },
         {
           "file": "style.css",
-          "line": 30258
+          "line": 30368
         }
       ]
     },
@@ -18152,7 +18153,7 @@
         },
         {
           "file": "style.css",
-          "line": 30799
+          "line": 30909
         }
       ]
     },
@@ -18168,7 +18169,7 @@
         },
         {
           "file": "style.css",
-          "line": 30780
+          "line": 30890
         }
       ]
     },
@@ -18184,7 +18185,7 @@
         },
         {
           "file": "style.css",
-          "line": 29928
+          "line": 30038
         }
       ]
     },
@@ -18200,7 +18201,7 @@
         },
         {
           "file": "style.css",
-          "line": 29941
+          "line": 30051
         }
       ]
     },
@@ -18228,7 +18229,7 @@
         },
         {
           "file": "style.css",
-          "line": 29771
+          "line": 29881
         }
       ]
     },
@@ -18244,7 +18245,7 @@
         },
         {
           "file": "style.css",
-          "line": 30371
+          "line": 30481
         }
       ]
     },
@@ -18260,7 +18261,7 @@
         },
         {
           "file": "style.css",
-          "line": 30388
+          "line": 30498
         }
       ]
     },
@@ -18276,7 +18277,7 @@
         },
         {
           "file": "style.css",
-          "line": 30389
+          "line": 30499
         }
       ]
     },
@@ -18292,7 +18293,7 @@
         },
         {
           "file": "style.css",
-          "line": 29852
+          "line": 29962
         }
       ]
     },
@@ -18308,7 +18309,7 @@
         },
         {
           "file": "style.css",
-          "line": 30238
+          "line": 30348
         }
       ]
     },
@@ -18324,7 +18325,7 @@
         },
         {
           "file": "style.css",
-          "line": 30738
+          "line": 30848
         }
       ]
     },
@@ -18340,7 +18341,7 @@
         },
         {
           "file": "style.css",
-          "line": 30777
+          "line": 30887
         }
       ]
     },
@@ -18356,7 +18357,7 @@
         },
         {
           "file": "style.css",
-          "line": 30776
+          "line": 30886
         }
       ]
     },
@@ -18372,7 +18373,7 @@
         },
         {
           "file": "style.css",
-          "line": 30452
+          "line": 30562
         }
       ]
     },
@@ -18388,7 +18389,7 @@
         },
         {
           "file": "style.css",
-          "line": 30566
+          "line": 30676
         }
       ]
     },
@@ -18404,7 +18405,7 @@
         },
         {
           "file": "style.css",
-          "line": 30561
+          "line": 30671
         }
       ]
     },
@@ -18420,7 +18421,7 @@
         },
         {
           "file": "style.css",
-          "line": 30556
+          "line": 30666
         }
       ]
     },
@@ -18436,7 +18437,7 @@
         },
         {
           "file": "style.css",
-          "line": 30543
+          "line": 30653
         }
       ]
     },
@@ -18452,7 +18453,7 @@
         },
         {
           "file": "style.css",
-          "line": 30551
+          "line": 30661
         }
       ]
     },
@@ -18468,7 +18469,7 @@
         },
         {
           "file": "style.css",
-          "line": 30512
+          "line": 30622
         }
       ]
     },
@@ -18484,7 +18485,7 @@
         },
         {
           "file": "style.css",
-          "line": 30519
+          "line": 30629
         }
       ]
     },
@@ -18500,7 +18501,7 @@
         },
         {
           "file": "style.css",
-          "line": 30497
+          "line": 30607
         }
       ]
     },
@@ -18516,7 +18517,7 @@
         },
         {
           "file": "style.css",
-          "line": 30434
+          "line": 30544
         }
       ]
     },
@@ -18532,7 +18533,7 @@
         },
         {
           "file": "style.css",
-          "line": 29974
+          "line": 30084
         }
       ]
     },
@@ -18548,7 +18549,7 @@
         },
         {
           "file": "style.css",
-          "line": 30883
+          "line": 30993
         }
       ]
     },
@@ -18576,7 +18577,7 @@
         },
         {
           "file": "style.css",
-          "line": 30898
+          "line": 31008
         }
       ]
     },
@@ -18592,7 +18593,7 @@
         },
         {
           "file": "style.css",
-          "line": 30827
+          "line": 30937
         }
       ]
     },
@@ -18608,7 +18609,7 @@
         },
         {
           "file": "style.css",
-          "line": 30864
+          "line": 30974
         }
       ]
     },
@@ -18624,7 +18625,7 @@
         },
         {
           "file": "style.css",
-          "line": 30845
+          "line": 30955
         }
       ]
     },
@@ -18640,7 +18641,7 @@
         },
         {
           "file": "style.css",
-          "line": 30852
+          "line": 30962
         }
       ]
     },
@@ -18656,7 +18657,7 @@
         },
         {
           "file": "style.css",
-          "line": 30859
+          "line": 30969
         }
       ]
     },
@@ -18672,7 +18673,7 @@
         },
         {
           "file": "style.css",
-          "line": 30816
+          "line": 30926
         }
       ]
     },
@@ -18688,7 +18689,7 @@
         },
         {
           "file": "style.css",
-          "line": 30009
+          "line": 30119
         }
       ]
     },
@@ -18704,7 +18705,7 @@
         },
         {
           "file": "style.css",
-          "line": 30036
+          "line": 30146
         }
       ]
     },
@@ -18720,7 +18721,7 @@
         },
         {
           "file": "style.css",
-          "line": 30061
+          "line": 30171
         }
       ]
     },
@@ -18736,7 +18737,7 @@
         },
         {
           "file": "style.css",
-          "line": 30019
+          "line": 30129
         }
       ]
     },
@@ -18752,7 +18753,7 @@
         },
         {
           "file": "style.css",
-          "line": 30046
+          "line": 30156
         }
       ]
     },
@@ -18768,7 +18769,7 @@
         },
         {
           "file": "style.css",
-          "line": 29988
+          "line": 30098
         }
       ]
     },
@@ -18784,7 +18785,7 @@
         },
         {
           "file": "style.css",
-          "line": 29993
+          "line": 30103
         }
       ]
     },
@@ -18800,7 +18801,7 @@
         },
         {
           "file": "style.css",
-          "line": 29812
+          "line": 29922
         }
       ]
     },
@@ -18816,7 +18817,7 @@
         },
         {
           "file": "style.css",
-          "line": 30398
+          "line": 30508
         }
       ]
     },
@@ -18832,7 +18833,7 @@
         },
         {
           "file": "style.css",
-          "line": 30426
+          "line": 30536
         }
       ]
     },
@@ -18848,7 +18849,7 @@
         },
         {
           "file": "style.css",
-          "line": 30427
+          "line": 30537
         }
       ]
     },
@@ -18864,7 +18865,7 @@
         },
         {
           "file": "style.css",
-          "line": 29897
+          "line": 30007
         }
       ]
     },
@@ -18880,7 +18881,7 @@
         },
         {
           "file": "style.css",
-          "line": 29824
+          "line": 29934
         }
       ]
     },
@@ -18896,7 +18897,7 @@
         },
         {
           "file": "style.css",
-          "line": 30251
+          "line": 30361
         }
       ]
     },
@@ -18912,7 +18913,7 @@
         },
         {
           "file": "style.css",
-          "line": 30621
+          "line": 30731
         }
       ]
     },
@@ -18928,7 +18929,7 @@
         },
         {
           "file": "style.css",
-          "line": 30658
+          "line": 30768
         }
       ]
     },
@@ -18944,7 +18945,7 @@
         },
         {
           "file": "style.css",
-          "line": 30726
+          "line": 30836
         }
       ]
     },
@@ -18960,7 +18961,7 @@
         },
         {
           "file": "style.css",
-          "line": 30645
+          "line": 30755
         }
       ]
     },
@@ -18976,7 +18977,7 @@
         },
         {
           "file": "style.css",
-          "line": 30678
+          "line": 30788
         }
       ]
     },
@@ -18992,7 +18993,7 @@
         },
         {
           "file": "style.css",
-          "line": 30616
+          "line": 30726
         }
       ]
     },
@@ -19008,7 +19009,7 @@
         },
         {
           "file": "style.css",
-          "line": 29879
+          "line": 29989
         }
       ]
     },
@@ -19024,7 +19025,7 @@
         },
         {
           "file": "style.css",
-          "line": 30580
+          "line": 30690
         }
       ]
     },
@@ -19040,7 +19041,7 @@
         },
         {
           "file": "style.css",
-          "line": 29913
+          "line": 30023
         }
       ]
     },
@@ -19056,7 +19057,7 @@
         },
         {
           "file": "style.css",
-          "line": 30353
+          "line": 30463
         }
       ]
     },
@@ -19072,7 +19073,7 @@
         },
         {
           "file": "style.css",
-          "line": 30328
+          "line": 30438
         }
       ]
     },
@@ -19088,7 +19089,7 @@
         },
         {
           "file": "style.css",
-          "line": 30300
+          "line": 30410
         }
       ]
     },
@@ -19104,7 +19105,7 @@
         },
         {
           "file": "style.css",
-          "line": 30345
+          "line": 30455
         }
       ]
     },
@@ -19120,7 +19121,7 @@
         },
         {
           "file": "style.css",
-          "line": 30361
+          "line": 30471
         }
       ]
     },
@@ -19136,7 +19137,7 @@
         },
         {
           "file": "style.css",
-          "line": 30334
+          "line": 30444
         }
       ]
     },
@@ -19152,7 +19153,7 @@
         },
         {
           "file": "style.css",
-          "line": 30288
+          "line": 30398
         }
       ]
     },
@@ -19364,11 +19365,11 @@
       "selector": ".injectBtn",
       "label": "Inject Btn",
       "file": "inject.js",
-      "line": 1852,
+      "line": 1887,
       "files": [
         {
           "file": "inject.js",
-          "line": 1852
+          "line": 1887
         },
         {
           "file": "style.css",
@@ -19380,11 +19381,11 @@
       "selector": ".injectBtnIcon",
       "label": "Inject Btn Icon",
       "file": "inject.js",
-      "line": 1914,
+      "line": 1949,
       "files": [
         {
           "file": "inject.js",
-          "line": 1914
+          "line": 1949
         },
         {
           "file": "style.css",
@@ -19396,11 +19397,11 @@
       "selector": ".injectBtnLabel",
       "label": "Inject Btn Label",
       "file": "inject.js",
-      "line": 1915,
+      "line": 1950,
       "files": [
         {
           "file": "inject.js",
-          "line": 1915
+          "line": 1950
         },
         {
           "file": "style.css",
@@ -19412,11 +19413,11 @@
       "selector": ".injectEyeBtn",
       "label": "Inject Eye Btn",
       "file": "inject.js",
-      "line": 4477,
+      "line": 4512,
       "files": [
         {
           "file": "inject.js",
-          "line": 4477
+          "line": 4512
         },
         {
           "file": "style.css",
@@ -19428,11 +19429,11 @@
       "selector": ".injectFieldLabel",
       "label": "Inject Field Label",
       "file": "inject.js",
-      "line": 2350,
+      "line": 2385,
       "files": [
         {
           "file": "inject.js",
-          "line": 2350
+          "line": 2385
         },
         {
           "file": "projectRow.js",
@@ -19448,11 +19449,11 @@
       "selector": ".injectOffboardConfirm",
       "label": "Inject Offboard Confirm",
       "file": "inject.js",
-      "line": 4302,
+      "line": 4337,
       "files": [
         {
           "file": "inject.js",
-          "line": 4302
+          "line": 4337
         },
         {
           "file": "projectRow.js",
@@ -19460,7 +19461,7 @@
         },
         {
           "file": "style.css",
-          "line": 29417
+          "line": 29527
         }
       ]
     },
@@ -19468,15 +19469,15 @@
       "selector": ".injectOffboardSubs",
       "label": "Inject Offboard Subs",
       "file": "inject.js",
-      "line": 4320,
+      "line": 4355,
       "files": [
         {
           "file": "inject.js",
-          "line": 4320
+          "line": 4355
         },
         {
           "file": "style.css",
-          "line": 29423
+          "line": 29533
         }
       ]
     },
@@ -19484,15 +19485,15 @@
       "selector": ".injectOnboardCard",
       "label": "Inject Onboard Card",
       "file": "inject.js",
-      "line": 4765,
+      "line": 4822,
       "files": [
         {
           "file": "inject.js",
-          "line": 4765
+          "line": 4822
         },
         {
           "file": "style.css",
-          "line": 29193
+          "line": 29303
         }
       ]
     },
@@ -19500,15 +19501,15 @@
       "selector": ".injectOnboardCardIcon",
       "label": "Inject Onboard Card Icon",
       "file": "inject.js",
-      "line": 4767,
+      "line": 4824,
       "files": [
         {
           "file": "inject.js",
-          "line": 4767
+          "line": 4824
         },
         {
           "file": "style.css",
-          "line": 29211
+          "line": 29321
         }
       ]
     },
@@ -19516,15 +19517,15 @@
       "selector": ".injectOnboardCardSub",
       "label": "Inject Onboard Card Sub",
       "file": "inject.js",
-      "line": 4776,
+      "line": 4833,
       "files": [
         {
           "file": "inject.js",
-          "line": 4776
+          "line": 4833
         },
         {
           "file": "style.css",
-          "line": 29228
+          "line": 29338
         }
       ]
     },
@@ -19532,15 +19533,15 @@
       "selector": ".injectOnboardCardText",
       "label": "Inject Onboard Card Text",
       "file": "inject.js",
-      "line": 4771,
+      "line": 4828,
       "files": [
         {
           "file": "inject.js",
-          "line": 4771
+          "line": 4828
         },
         {
           "file": "style.css",
-          "line": 29218
+          "line": 29328
         }
       ]
     },
@@ -19548,15 +19549,15 @@
       "selector": ".injectOnboardCardTitle",
       "label": "Inject Onboard Card Title",
       "file": "inject.js",
-      "line": 4773,
+      "line": 4830,
       "files": [
         {
           "file": "inject.js",
-          "line": 4773
+          "line": 4830
         },
         {
           "file": "style.css",
-          "line": 29223
+          "line": 29333
         }
       ]
     },
@@ -19564,15 +19565,15 @@
       "selector": ".injectOnboardFailGlyph",
       "label": "Inject Onboard Fail Glyph",
       "file": "inject.js",
-      "line": 4656,
+      "line": 4712,
       "files": [
         {
           "file": "inject.js",
-          "line": 4656
+          "line": 4712
         },
         {
           "file": "style.css",
-          "line": 29257
+          "line": 29367
         }
       ]
     },
@@ -19580,15 +19581,15 @@
       "selector": ".injectOnboardPurposeSeg",
       "label": "Inject Onboard Purpose Seg",
       "file": "inject.js",
-      "line": 3626,
+      "line": 3661,
       "files": [
         {
           "file": "inject.js",
-          "line": 3626
+          "line": 3661
         },
         {
           "file": "style.css",
-          "line": 29345
+          "line": 29455
         }
       ]
     },
@@ -19596,15 +19597,15 @@
       "selector": ".injectOnboardRefreshHint",
       "label": "Inject Onboard Refresh Hint",
       "file": "inject.js",
-      "line": 3798,
+      "line": 3833,
       "files": [
         {
           "file": "inject.js",
-          "line": 3798
+          "line": 3833
         },
         {
           "file": "style.css",
-          "line": 29409
+          "line": 29519
         }
       ]
     },
@@ -19612,15 +19613,15 @@
       "selector": ".injectOnboardRefreshSeg",
       "label": "Inject Onboard Refresh Seg",
       "file": "inject.js",
-      "line": 3789,
+      "line": 3824,
       "files": [
         {
           "file": "inject.js",
-          "line": 3789
+          "line": 3824
         },
         {
           "file": "style.css",
-          "line": 29382
+          "line": 29492
         }
       ]
     },
@@ -19628,15 +19629,15 @@
       "selector": ".injectOnboardShapeSelect",
       "label": "Inject Onboard Shape Select",
       "file": "inject.js",
-      "line": 2607,
+      "line": 2642,
       "files": [
         {
           "file": "inject.js",
-          "line": 2607
+          "line": 2642
         },
         {
           "file": "style.css",
-          "line": 29322
+          "line": 29432
         }
       ]
     },
@@ -19644,21 +19645,149 @@
       "selector": ".injectOnboardSpinner",
       "label": "Inject Onboard Spinner",
       "file": "inject.js",
-      "line": 2647,
+      "line": 2682,
       "files": [
         {
           "file": "inject.js",
-          "line": 2647
+          "line": 2682
         },
         {
           "file": "style.css",
-          "line": 29143
+          "line": 29253
         }
       ]
     },
     {
       "selector": ".injectOnboardVerdictBack",
       "label": "Inject Onboard Verdict Back",
+      "file": "inject.js",
+      "line": 3529,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3529
+        },
+        {
+          "file": "style.css",
+          "line": 29753
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictChip",
+      "label": "Inject Onboard Verdict Chip",
+      "file": "inject.js",
+      "line": 3580,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3580
+        },
+        {
+          "file": "style.css",
+          "line": 29731
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictChips",
+      "label": "Inject Onboard Verdict Chips",
+      "file": "inject.js",
+      "line": 3577,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3577
+        },
+        {
+          "file": "style.css",
+          "line": 29726
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictClean",
+      "label": "Inject Onboard Verdict Clean",
+      "file": "inject.js",
+      "line": 3588,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3588
+        },
+        {
+          "file": "style.css",
+          "line": 29741
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictCount",
+      "label": "Inject Onboard Verdict Count",
+      "file": "inject.js",
+      "line": 3500,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3500
+        },
+        {
+          "file": "style.css",
+          "line": 29657
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictExpanded",
+      "label": "Inject Onboard Verdict Expanded",
+      "file": "inject.js",
+      "line": 3520,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3520
+        },
+        {
+          "file": "style.css",
+          "line": 29672
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictGlyph",
+      "label": "Inject Onboard Verdict Glyph",
+      "file": "inject.js",
+      "line": 3303,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3303
+        },
+        {
+          "file": "style.css",
+          "line": 29611
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictNote",
+      "label": "Inject Onboard Verdict Note",
+      "file": "inject.js",
+      "line": 3537,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3537
+        },
+        {
+          "file": "style.css",
+          "line": 29748
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictPurpose",
+      "label": "Inject Onboard Verdict Purpose",
       "file": "inject.js",
       "line": 3494,
       "files": [
@@ -19668,45 +19797,61 @@
         },
         {
           "file": "style.css",
+          "line": 29652
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictRepo",
+      "label": "Inject Onboard Verdict Repo",
+      "file": "inject.js",
+      "line": 3332,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3332
+        },
+        {
+          "file": "style.css",
+          "line": 29618
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictRetry",
+      "label": "Inject Onboard Verdict Retry",
+      "file": "inject.js",
+      "line": 3351,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3351
+        },
+        {
+          "file": "style.css",
+          "line": 29624
+        }
+      ]
+    },
+    {
+      "selector": ".injectOnboardVerdictShape",
+      "label": "Inject Onboard Verdict Shape",
+      "file": "inject.js",
+      "line": 3489,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 3489
+        },
+        {
+          "file": "style.css",
           "line": 29643
         }
       ]
     },
     {
-      "selector": ".injectOnboardVerdictChip",
-      "label": "Inject Onboard Verdict Chip",
-      "file": "inject.js",
-      "line": 3545,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3545
-        },
-        {
-          "file": "style.css",
-          "line": 29621
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictChips",
-      "label": "Inject Onboard Verdict Chips",
-      "file": "inject.js",
-      "line": 3542,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3542
-        },
-        {
-          "file": "style.css",
-          "line": 29616
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictClean",
-      "label": "Inject Onboard Verdict Clean",
+      "selector": ".injectOnboardVerdictStale",
+      "label": "Inject Onboard Verdict Stale",
       "file": "inject.js",
       "line": 3553,
       "files": [
@@ -19716,151 +19861,7 @@
         },
         {
           "file": "style.css",
-          "line": 29631
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictCount",
-      "label": "Inject Onboard Verdict Count",
-      "file": "inject.js",
-      "line": 3465,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3465
-        },
-        {
-          "file": "style.css",
-          "line": 29547
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictExpanded",
-      "label": "Inject Onboard Verdict Expanded",
-      "file": "inject.js",
-      "line": 3485,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3485
-        },
-        {
-          "file": "style.css",
-          "line": 29562
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictGlyph",
-      "label": "Inject Onboard Verdict Glyph",
-      "file": "inject.js",
-      "line": 3268,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3268
-        },
-        {
-          "file": "style.css",
-          "line": 29501
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictNote",
-      "label": "Inject Onboard Verdict Note",
-      "file": "inject.js",
-      "line": 3502,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3502
-        },
-        {
-          "file": "style.css",
-          "line": 29638
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictPurpose",
-      "label": "Inject Onboard Verdict Purpose",
-      "file": "inject.js",
-      "line": 3459,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3459
-        },
-        {
-          "file": "style.css",
-          "line": 29542
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictRepo",
-      "label": "Inject Onboard Verdict Repo",
-      "file": "inject.js",
-      "line": 3297,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3297
-        },
-        {
-          "file": "style.css",
-          "line": 29508
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictRetry",
-      "label": "Inject Onboard Verdict Retry",
-      "file": "inject.js",
-      "line": 3316,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3316
-        },
-        {
-          "file": "style.css",
-          "line": 29514
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictShape",
-      "label": "Inject Onboard Verdict Shape",
-      "file": "inject.js",
-      "line": 3454,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3454
-        },
-        {
-          "file": "style.css",
-          "line": 29533
-        }
-      ]
-    },
-    {
-      "selector": ".injectOnboardVerdictStale",
-      "label": "Inject Onboard Verdict Stale",
-      "file": "inject.js",
-      "line": 3518,
-      "files": [
-        {
-          "file": "inject.js",
-          "line": 3518
-        },
-        {
-          "file": "style.css",
-          "line": 29580
+          "line": 29690
         }
       ]
     },
@@ -19868,15 +19869,15 @@
       "selector": ".injectOnboardVerdictStaleDirs",
       "label": "Inject Onboard Verdict Stale Dirs",
       "file": "inject.js",
-      "line": 3525,
+      "line": 3560,
       "files": [
         {
           "file": "inject.js",
-          "line": 3525
+          "line": 3560
         },
         {
           "file": "style.css",
-          "line": 29595
+          "line": 29705
         }
       ]
     },
@@ -19884,15 +19885,15 @@
       "selector": ".injectOnboardVerdictStaleEdits",
       "label": "Inject Onboard Verdict Stale Edits",
       "file": "inject.js",
-      "line": 3534,
+      "line": 3569,
       "files": [
         {
           "file": "inject.js",
-          "line": 3534
+          "line": 3569
         },
         {
           "file": "style.css",
-          "line": 29607
+          "line": 29717
         }
       ]
     },
@@ -19900,15 +19901,15 @@
       "selector": ".injectOnboardVerdictStrip",
       "label": "Inject Onboard Verdict Strip",
       "file": "inject.js",
-      "line": 3294,
+      "line": 3329,
       "files": [
         {
           "file": "inject.js",
-          "line": 3294
+          "line": 3329
         },
         {
           "file": "style.css",
-          "line": 29477
+          "line": 29587
         }
       ]
     },
@@ -19916,15 +19917,15 @@
       "selector": ".injectOnboardVerdictWarning",
       "label": "Inject Onboard Verdict Warning",
       "file": "inject.js",
-      "line": 2710,
+      "line": 2745,
       "files": [
         {
           "file": "inject.js",
-          "line": 2710
+          "line": 2745
         },
         {
           "file": "style.css",
-          "line": 29568
+          "line": 29678
         }
       ]
     },
@@ -19932,15 +19933,15 @@
       "selector": ".injectProjectRoutingEmpty",
       "label": "Inject Project Routing Empty",
       "file": "inject.js",
-      "line": 5336,
+      "line": 5401,
       "files": [
         {
           "file": "inject.js",
-          "line": 5336
+          "line": 5401
         },
         {
           "file": "style.css",
-          "line": 29677
+          "line": 29787
         }
       ]
     },
@@ -19948,15 +19949,15 @@
       "selector": ".injectProjectRoutingName",
       "label": "Inject Project Routing Name",
       "file": "inject.js",
-      "line": 5365,
+      "line": 5430,
       "files": [
         {
           "file": "inject.js",
-          "line": 5365
+          "line": 5430
         },
         {
           "file": "style.css",
-          "line": 29698
+          "line": 29808
         }
       ]
     },
@@ -19964,15 +19965,15 @@
       "selector": ".injectProjectRoutingRow",
       "label": "Inject Project Routing Row",
       "file": "inject.js",
-      "line": 5361,
+      "line": 5426,
       "files": [
         {
           "file": "inject.js",
-          "line": 5361
+          "line": 5426
         },
         {
           "file": "style.css",
-          "line": 29688
+          "line": 29798
         }
       ]
     },
@@ -19980,15 +19981,15 @@
       "selector": ".injectProjectRoutingSaved",
       "label": "Inject Project Routing Saved",
       "file": "inject.js",
-      "line": 5387,
+      "line": 5452,
       "files": [
         {
           "file": "inject.js",
-          "line": 5387
+          "line": 5452
         },
         {
           "file": "style.css",
-          "line": 29721
+          "line": 29831
         }
       ]
     },
@@ -19996,15 +19997,15 @@
       "selector": ".injectProjectRoutingSelect",
       "label": "Inject Project Routing Select",
       "file": "inject.js",
-      "line": 5370,
+      "line": 5435,
       "files": [
         {
           "file": "inject.js",
-          "line": 5370
+          "line": 5435
         },
         {
           "file": "style.css",
-          "line": 29706
+          "line": 29816
         }
       ]
     },
@@ -20012,15 +20013,15 @@
       "selector": ".injectProjectRoutingTable",
       "label": "Inject Project Routing Table",
       "file": "inject.js",
-      "line": 5352,
+      "line": 5417,
       "files": [
         {
           "file": "inject.js",
-          "line": 5352
+          "line": 5417
         },
         {
           "file": "style.css",
-          "line": 29683
+          "line": 29793
         }
       ]
     },
@@ -20028,11 +20029,11 @@
       "selector": ".injectRefreshAllConfirm",
       "label": "Inject Refresh All Confirm",
       "file": "inject.js",
-      "line": 3374,
+      "line": 3409,
       "files": [
         {
           "file": "inject.js",
-          "line": 3374
+          "line": 3409
         },
         {
           "file": "style.css",
@@ -20044,11 +20045,11 @@
       "selector": ".injectRefreshAllConfirmList",
       "label": "Inject Refresh All Confirm List",
       "file": "inject.js",
-      "line": 3381,
+      "line": 3416,
       "files": [
         {
           "file": "inject.js",
-          "line": 3381
+          "line": 3416
         },
         {
           "file": "style.css",
@@ -20060,11 +20061,11 @@
       "selector": ".injectRefreshAllConfirmPath",
       "label": "Inject Refresh All Confirm Path",
       "file": "inject.js",
-      "line": 3385,
+      "line": 3420,
       "files": [
         {
           "file": "inject.js",
-          "line": 3385
+          "line": 3420
         },
         {
           "file": "style.css",
@@ -20076,11 +20077,11 @@
       "selector": ".injectRefreshAllConfirmRest",
       "label": "Inject Refresh All Confirm Rest",
       "file": "inject.js",
-      "line": 3402,
+      "line": 3437,
       "files": [
         {
           "file": "inject.js",
-          "line": 3402
+          "line": 3437
         }
       ]
     },
@@ -20088,11 +20089,11 @@
       "selector": ".injectSecretWrap",
       "label": "Inject Secret Wrap",
       "file": "inject.js",
-      "line": 4467,
+      "line": 4502,
       "files": [
         {
           "file": "inject.js",
-          "line": 4467
+          "line": 4502
         },
         {
           "file": "style.css",
@@ -20104,11 +20105,11 @@
       "selector": ".injectSectionEditBtn",
       "label": "Inject Section Edit Btn",
       "file": "inject.js",
-      "line": 4412,
+      "line": 4447,
       "files": [
         {
           "file": "inject.js",
-          "line": 4412
+          "line": 4447
         },
         {
           "file": "style.css",
@@ -20120,11 +20121,11 @@
       "selector": ".injectSettingsActionsSpacer",
       "label": "Inject Settings Actions Spacer",
       "file": "inject.js",
-      "line": 4515,
+      "line": 4550,
       "files": [
         {
           "file": "inject.js",
-          "line": 4515
+          "line": 4550
         },
         {
           "file": "style.css",
@@ -20136,11 +20137,15 @@
       "selector": ".injectSettingsBtn",
       "label": "Inject Settings Btn",
       "file": "inject.js",
-      "line": 2402,
+      "line": 2437,
       "files": [
         {
           "file": "inject.js",
-          "line": 2402
+          "line": 2437
+        },
+        {
+          "file": "unattendedTag.js",
+          "line": 153
         },
         {
           "file": "style.css",
@@ -20152,11 +20157,11 @@
       "selector": ".injectSettingsSection",
       "label": "Inject Settings Section",
       "file": "inject.js",
-      "line": 4397,
+      "line": 4432,
       "files": [
         {
           "file": "inject.js",
-          "line": 4397
+          "line": 4432
         },
         {
           "file": "style.css",
@@ -20168,11 +20173,11 @@
       "selector": ".injectSettingsSectionBody",
       "label": "Inject Settings Section Body",
       "file": "inject.js",
-      "line": 4530,
+      "line": 4565,
       "files": [
         {
           "file": "inject.js",
-          "line": 4530
+          "line": 4565
         },
         {
           "file": "style.css",
@@ -20184,11 +20189,11 @@
       "selector": ".injectSettingsSectionHeader",
       "label": "Inject Settings Section Header",
       "file": "inject.js",
-      "line": 4400,
+      "line": 4435,
       "files": [
         {
           "file": "inject.js",
-          "line": 4400
+          "line": 4435
         },
         {
           "file": "style.css",
@@ -20200,11 +20205,11 @@
       "selector": ".injectSettingsSectionTitle",
       "label": "Inject Settings Section Title",
       "file": "inject.js",
-      "line": 4403,
+      "line": 4438,
       "files": [
         {
           "file": "inject.js",
-          "line": 4403
+          "line": 4438
         },
         {
           "file": "style.css",
@@ -20216,15 +20221,15 @@
       "selector": ".injectShapeField",
       "label": "Inject Shape Field",
       "file": "inject.js",
-      "line": 2600,
+      "line": 2635,
       "files": [
         {
           "file": "inject.js",
-          "line": 2600
+          "line": 2635
         },
         {
           "file": "style.css",
-          "line": 29125
+          "line": 29235
         }
       ]
     },
@@ -20232,15 +20237,15 @@
       "selector": ".injectShapeHint",
       "label": "Inject Shape Hint",
       "file": "inject.js",
-      "line": 2639,
+      "line": 2674,
       "files": [
         {
           "file": "inject.js",
-          "line": 2639
+          "line": 2674
         },
         {
           "file": "style.css",
-          "line": 29131
+          "line": 29241
         }
       ]
     },
@@ -20248,15 +20253,15 @@
       "selector": ".injectShapePanel",
       "label": "Inject Shape Panel",
       "file": "inject.js",
-      "line": 2654,
+      "line": 2689,
       "files": [
         {
           "file": "inject.js",
-          "line": 2654
+          "line": 2689
         },
         {
           "file": "style.css",
-          "line": 29144
+          "line": 29254
         }
       ]
     },
@@ -20264,15 +20269,15 @@
       "selector": ".injectShapePaths",
       "label": "Inject Shape Paths",
       "file": "inject.js",
-      "line": 2691,
+      "line": 2726,
       "files": [
         {
           "file": "inject.js",
-          "line": 2691
+          "line": 2726
         },
         {
           "file": "style.css",
-          "line": 29153
+          "line": 29263
         }
       ]
     },
@@ -20280,11 +20285,11 @@
       "selector": ".injectStatusPill",
       "label": "Inject Status Pill",
       "file": "inject.js",
-      "line": 4424,
+      "line": 4459,
       "files": [
         {
           "file": "inject.js",
-          "line": 4424
+          "line": 4459
         },
         {
           "file": "style.css",
@@ -20296,11 +20301,11 @@
       "selector": ".injectTargetDetail",
       "label": "Inject Target Detail",
       "file": "inject.js",
-      "line": 4670,
+      "line": 4726,
       "files": [
         {
           "file": "inject.js",
-          "line": 4670
+          "line": 4726
         },
         {
           "file": "style.css",
@@ -20312,11 +20317,11 @@
       "selector": ".injectTargetIconBtn",
       "label": "Inject Target Icon Btn",
       "file": "inject.js",
-      "line": 4699,
+      "line": 4755,
       "files": [
         {
           "file": "inject.js",
-          "line": 4699
+          "line": 4755
         },
         {
           "file": "style.css",
@@ -20328,11 +20333,11 @@
       "selector": ".injectTargetInfo",
       "label": "Inject Target Info",
       "file": "inject.js",
-      "line": 4666,
+      "line": 4722,
       "files": [
         {
           "file": "inject.js",
-          "line": 4666
+          "line": 4722
         },
         {
           "file": "style.css",
@@ -20344,11 +20349,11 @@
       "selector": ".injectTargetNickname",
       "label": "Inject Target Nickname",
       "file": "inject.js",
-      "line": 4668,
+      "line": 4724,
       "files": [
         {
           "file": "inject.js",
-          "line": 4668
+          "line": 4724
         },
         {
           "file": "style.css",
@@ -20360,11 +20365,11 @@
       "selector": ".injectTargetRefreshActions",
       "label": "Inject Target Refresh Actions",
       "file": "inject.js",
-      "line": 5056,
+      "line": 5117,
       "files": [
         {
           "file": "inject.js",
-          "line": 5056
+          "line": 5117
         },
         {
           "file": "style.css",
@@ -20376,11 +20381,11 @@
       "selector": ".injectTargetRow",
       "label": "Inject Target Row",
       "file": "inject.js",
-      "line": 4650,
+      "line": 4706,
       "files": [
         {
           "file": "inject.js",
-          "line": 4650
+          "line": 4706
         },
         {
           "file": "style.css",
@@ -20392,11 +20397,11 @@
       "selector": ".injectTargetRunDismiss",
       "label": "Inject Target Run Dismiss",
       "file": "inject.js",
-      "line": 4883,
+      "line": 4944,
       "files": [
         {
           "file": "inject.js",
-          "line": 4883
+          "line": 4944
         },
         {
           "file": "style.css",
@@ -20408,11 +20413,11 @@
       "selector": ".injectTargetRunLink",
       "label": "Inject Target Run Link",
       "file": "inject.js",
-      "line": 2905,
+      "line": 2940,
       "files": [
         {
           "file": "inject.js",
-          "line": 2905
+          "line": 2940
         },
         {
           "file": "style.css",
@@ -20424,11 +20429,11 @@
       "selector": ".injectTargetRunStatus",
       "label": "Inject Target Run Status",
       "file": "inject.js",
-      "line": 4854,
+      "line": 4915,
       "files": [
         {
           "file": "inject.js",
-          "line": 4854
+          "line": 4915
         },
         {
           "file": "style.css",
@@ -20440,11 +20445,11 @@
       "selector": ".injectTargetRunText",
       "label": "Inject Target Run Text",
       "file": "inject.js",
-      "line": 4872,
+      "line": 4933,
       "files": [
         {
           "file": "inject.js",
-          "line": 4872
+          "line": 4933
         },
         {
           "file": "style.css",
@@ -20456,11 +20461,11 @@
       "selector": ".injectTargetShape",
       "label": "Inject Target Shape",
       "file": "inject.js",
-      "line": 4844,
+      "line": 4905,
       "files": [
         {
           "file": "inject.js",
-          "line": 4844
+          "line": 4905
         },
         {
           "file": "style.css",
@@ -20472,15 +20477,15 @@
       "selector": ".injectTargetSubError",
       "label": "Inject Target Sub Error",
       "file": "inject.js",
-      "line": 2361,
+      "line": 2396,
       "files": [
         {
           "file": "inject.js",
-          "line": 2361
+          "line": 2396
         },
         {
           "file": "style.css",
-          "line": 29116
+          "line": 29226
         }
       ]
     },
@@ -20488,15 +20493,15 @@
       "selector": ".injectTargetSubInput",
       "label": "Inject Target Sub Input",
       "file": "inject.js",
-      "line": 2354,
+      "line": 2389,
       "files": [
         {
           "file": "inject.js",
-          "line": 2354
+          "line": 2389
         },
         {
           "file": "style.css",
-          "line": 29101
+          "line": 29211
         }
       ]
     },
@@ -20504,11 +20509,11 @@
       "selector": ".injectTargetToggle",
       "label": "Inject Target Toggle",
       "file": "inject.js",
-      "line": 4799,
+      "line": 4857,
       "files": [
         {
           "file": "inject.js",
-          "line": 4799
+          "line": 4857
         },
         {
           "file": "style.css",
@@ -20520,11 +20525,11 @@
       "selector": ".injectTargetToggleKnob",
       "label": "Inject Target Toggle Knob",
       "file": "inject.js",
-      "line": 4802,
+      "line": 4860,
       "files": [
         {
           "file": "inject.js",
-          "line": 4802
+          "line": 4860
         },
         {
           "file": "style.css",
@@ -20536,11 +20541,11 @@
       "selector": ".injectTargetVerdict",
       "label": "Inject Target Verdict",
       "file": "inject.js",
-      "line": 4899,
+      "line": 4960,
       "files": [
         {
           "file": "inject.js",
-          "line": 4899
+          "line": 4960
         },
         {
           "file": "style.css",
@@ -20552,11 +20557,11 @@
       "selector": ".injectTargetVerdictDismiss",
       "label": "Inject Target Verdict Dismiss",
       "file": "inject.js",
-      "line": 4932,
+      "line": 4993,
       "files": [
         {
           "file": "inject.js",
-          "line": 4932
+          "line": 4993
         },
         {
           "file": "style.css",
@@ -20568,11 +20573,11 @@
       "selector": ".injectTargetsEmpty",
       "label": "Inject Targets Empty",
       "file": "inject.js",
-      "line": 4723,
+      "line": 4780,
       "files": [
         {
           "file": "inject.js",
-          "line": 4723
+          "line": 4780
         },
         {
           "file": "style.css",
@@ -20584,11 +20589,11 @@
       "selector": ".injectTargetsList",
       "label": "Inject Targets List",
       "file": "inject.js",
-      "line": 4729,
+      "line": 4786,
       "files": [
         {
           "file": "inject.js",
-          "line": 4729
+          "line": 4786
         },
         {
           "file": "style.css",
@@ -22280,7 +22285,7 @@
         },
         {
           "file": "style.css",
-          "line": 31536
+          "line": 31646
         }
       ]
     },
@@ -22296,7 +22301,7 @@
         },
         {
           "file": "style.css",
-          "line": 31531
+          "line": 31641
         }
       ]
     },
@@ -22312,7 +22317,7 @@
         },
         {
           "file": "style.css",
-          "line": 31664
+          "line": 31774
         }
       ]
     },
@@ -22328,7 +22333,7 @@
         },
         {
           "file": "style.css",
-          "line": 31619
+          "line": 31729
         }
       ]
     },
@@ -22344,7 +22349,7 @@
         },
         {
           "file": "style.css",
-          "line": 31665
+          "line": 31775
         }
       ]
     },
@@ -22360,7 +22365,7 @@
         },
         {
           "file": "style.css",
-          "line": 31649
+          "line": 31759
         }
       ]
     },
@@ -22376,7 +22381,7 @@
         },
         {
           "file": "style.css",
-          "line": 31625
+          "line": 31735
         }
       ]
     },
@@ -22392,7 +22397,7 @@
         },
         {
           "file": "style.css",
-          "line": 31634
+          "line": 31744
         }
       ]
     },
@@ -23772,7 +23777,7 @@
         },
         {
           "file": "style.css",
-          "line": 31331
+          "line": 31441
         }
       ]
     },
@@ -23788,7 +23793,7 @@
         },
         {
           "file": "style.css",
-          "line": 31326
+          "line": 31436
         }
       ]
     },
@@ -23804,7 +23809,7 @@
         },
         {
           "file": "style.css",
-          "line": 31375
+          "line": 31485
         }
       ]
     },
@@ -23820,7 +23825,7 @@
         },
         {
           "file": "style.css",
-          "line": 31296
+          "line": 31406
         }
       ]
     },
@@ -23836,7 +23841,7 @@
         },
         {
           "file": "style.css",
-          "line": 31319
+          "line": 31429
         }
       ]
     },
@@ -23852,7 +23857,7 @@
         },
         {
           "file": "style.css",
-          "line": 31301
+          "line": 31411
         }
       ]
     },
@@ -23868,7 +23873,7 @@
         },
         {
           "file": "style.css",
-          "line": 31421
+          "line": 31531
         }
       ]
     },
@@ -23884,7 +23889,7 @@
         },
         {
           "file": "style.css",
-          "line": 31429
+          "line": 31539
         }
       ]
     },
@@ -23900,7 +23905,7 @@
         },
         {
           "file": "style.css",
-          "line": 31443
+          "line": 31553
         }
       ]
     },
@@ -23916,7 +23921,7 @@
         },
         {
           "file": "style.css",
-          "line": 31439
+          "line": 31549
         }
       ]
     },
@@ -23932,7 +23937,7 @@
         },
         {
           "file": "style.css",
-          "line": 31450
+          "line": 31560
         }
       ]
     },
@@ -23948,7 +23953,7 @@
         },
         {
           "file": "style.css",
-          "line": 31463
+          "line": 31573
         }
       ]
     },
@@ -23964,7 +23969,7 @@
         },
         {
           "file": "style.css",
-          "line": 31207
+          "line": 31317
         }
       ]
     },
@@ -23980,7 +23985,7 @@
         },
         {
           "file": "style.css",
-          "line": 31171
+          "line": 31281
         }
       ]
     },
@@ -23996,7 +24001,7 @@
         },
         {
           "file": "style.css",
-          "line": 31400
+          "line": 31510
         }
       ]
     },
@@ -24012,7 +24017,7 @@
         },
         {
           "file": "style.css",
-          "line": 31395
+          "line": 31505
         }
       ]
     },
@@ -24028,7 +24033,7 @@
         },
         {
           "file": "style.css",
-          "line": 31291
+          "line": 31401
         }
       ]
     },
@@ -24044,7 +24049,7 @@
         },
         {
           "file": "style.css",
-          "line": 31219
+          "line": 31329
         }
       ]
     },
@@ -24060,7 +24065,7 @@
         },
         {
           "file": "style.css",
-          "line": 31284
+          "line": 31394
         }
       ]
     },
@@ -24076,7 +24081,7 @@
         },
         {
           "file": "style.css",
-          "line": 31228
+          "line": 31338
         }
       ]
     },
@@ -24092,7 +24097,7 @@
         },
         {
           "file": "style.css",
-          "line": 31256
+          "line": 31366
         }
       ]
     },
@@ -24108,7 +24113,7 @@
         },
         {
           "file": "style.css",
-          "line": 31249
+          "line": 31359
         }
       ]
     },
@@ -24124,7 +24129,7 @@
         },
         {
           "file": "style.css",
-          "line": 31276
+          "line": 31386
         }
       ]
     },
@@ -24140,7 +24145,7 @@
         },
         {
           "file": "style.css",
-          "line": 31163
+          "line": 31273
         }
       ]
     },
@@ -24156,7 +24161,7 @@
         },
         {
           "file": "style.css",
-          "line": 31388
+          "line": 31498
         }
       ]
     },
@@ -24172,7 +24177,7 @@
         },
         {
           "file": "style.css",
-          "line": 31362
+          "line": 31472
         }
       ]
     },
@@ -24188,7 +24193,7 @@
         },
         {
           "file": "style.css",
-          "line": 31356
+          "line": 31466
         }
       ]
     },
@@ -24204,7 +24209,7 @@
         },
         {
           "file": "style.css",
-          "line": 29341
+          "line": 29451
         }
       ]
     },
@@ -24220,7 +24225,7 @@
         },
         {
           "file": "style.css",
-          "line": 31368
+          "line": 31478
         }
       ]
     },
@@ -24236,7 +24241,7 @@
         },
         {
           "file": "style.css",
-          "line": 31380
+          "line": 31490
         }
       ]
     },
@@ -24252,7 +24257,7 @@
         },
         {
           "file": "style.css",
-          "line": 29346
+          "line": 29456
         }
       ]
     },
@@ -24268,7 +24273,7 @@
         },
         {
           "file": "style.css",
-          "line": 31345
+          "line": 31455
         }
       ]
     },
@@ -24300,7 +24305,7 @@
         },
         {
           "file": "style.css",
-          "line": 31848
+          "line": 31958
         }
       ]
     },
@@ -28720,7 +28725,7 @@
         },
         {
           "file": "style.css",
-          "line": 32476
+          "line": 32586
         }
       ]
     },
@@ -28736,7 +28741,7 @@
         },
         {
           "file": "style.css",
-          "line": 32475
+          "line": 32585
         }
       ]
     },
@@ -30533,6 +30538,86 @@
         {
           "file": "style.css",
           "line": 6879
+        }
+      ]
+    },
+    {
+      "selector": ".unattendedHint",
+      "label": "Unattended Hint",
+      "file": "inject.js",
+      "line": 4612,
+      "files": [
+        {
+          "file": "inject.js",
+          "line": 4612
+        },
+        {
+          "file": "style.css",
+          "line": 29047
+        }
+      ]
+    },
+    {
+      "selector": ".unattendedNote",
+      "label": "Unattended Note",
+      "file": "unattendedTag.js",
+      "line": 214,
+      "files": [
+        {
+          "file": "unattendedTag.js",
+          "line": 214
+        },
+        {
+          "file": "style.css",
+          "line": 29097
+        }
+      ]
+    },
+    {
+      "selector": ".unattendedNoteText",
+      "label": "Unattended Note Text",
+      "file": "unattendedTag.js",
+      "line": 181,
+      "files": [
+        {
+          "file": "unattendedTag.js",
+          "line": 181
+        },
+        {
+          "file": "style.css",
+          "line": 29116
+        }
+      ]
+    },
+    {
+      "selector": ".unattendedTag",
+      "label": "Unattended Tag",
+      "file": "unattendedTag.js",
+      "line": 128,
+      "files": [
+        {
+          "file": "unattendedTag.js",
+          "line": 128
+        },
+        {
+          "file": "style.css",
+          "line": 29059
+        }
+      ]
+    },
+    {
+      "selector": ".unattendedTagLine",
+      "label": "Unattended Tag Line",
+      "file": "unattendedTag.js",
+      "line": 206,
+      "files": [
+        {
+          "file": "unattendedTag.js",
+          "line": 206
+        },
+        {
+          "file": "style.css",
+          "line": 29054
         }
       ]
     },
@@ -33413,7 +33498,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 88,
+      "lines": 82,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -33712,7 +33797,7 @@
     },
     {
       "path": "inject.js",
-      "lines": 5559,
+      "lines": 5625,
       "imports": [
         "agentQueueStore.js",
         "entryScreenshot.js",
@@ -33720,6 +33805,7 @@
         "modals.js",
         "publishedBase.js",
         "supabaseClient.js",
+        "unattendedTag.js",
         "viewport.js"
       ],
       "purpose": "Inject to TODO.md — sends a todo's description to a user-configured Cloudflare Worker that appends it as a new entry to TODO.md in this…"
@@ -34447,6 +34533,12 @@
       "purpose": "Plays one guided code tour, a step at a time: the step's place in the code, a title, a one-line why and the embedded snippet, with Back /…"
     },
     {
+      "path": "unattendedTag.js",
+      "lines": 274,
+      "imports": [],
+      "purpose": "The \"Auto on\" / \"Auto off\" tag on each Inject settings target: shows whether the repo's hourly timer may start runs, and switches it."
+    },
+    {
       "path": "understandingView.js",
       "lines": 3017,
       "imports": [
@@ -34555,6 +34647,7 @@
         "pipelineBar.js",
         "pipelineView.js",
         "resultsView.js",
+        "unattendedTag.js",
         "mockupFlow.js",
         "assignmentCoverage.js",
         "seedTasksModal.js",
