@@ -1542,7 +1542,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 34798e8e-3db5-49c3-90f4-5ae1399f0734 -->
 
-- [ ] **[MEDIUM]** Show which ready entries start by themselves, and when, on the Pipeline view
+- [x] **[MEDIUM]** Show which ready entries start by themselves, and when, on the Pipeline view
   - Type: feature
   - Description: An entry marked `Unattended: yes` is started by the repo's hourly timer, but its row in Ready looks like any other, so it can't be told apart from one that waits for a tap on Run, and nothing says when it goes. Mark those rows with an "Auto" chip and give the one that is next a line that says when.
     - What the timer does (`.github/scripts/unattended.cjs`, not to be changed): at 17 past each hour it starts the first marked open entry, in TODO.md order, that has never been started. GitHub often runs it a few minutes late. It starts nothing while a run is going or while a run's pull request is open.
