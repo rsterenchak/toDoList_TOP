@@ -1357,7 +1357,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 32ba0e14-3397-42a5-a9d1-534359e81726 -->
 
-- [ ] **[MEDIUM]** Put Sunday squares in the right week of the stats grid after the clocks go forward
+- [x] **[MEDIUM]** Put Sunday squares in the right week of the stats grid after the clocks go forward — Completed: 2026-12-27
   - Type: bug
   - Description: In a repeating task's stats grid, every Sunday after the clocks go forward is drawn one week too early, on top of the Sunday before it, so its own square is empty. When today is such a Sunday the last column is missing too, and today's square covers last week's. In Los Angeles this starts on March 21, 2027 and lasts until the view no longer reaches back past the change: mid April in the 30 day view, mid June in the 90 day view. In "All", those Sundays stay wrong for good. The cause is in `buildContributionsGrid` in `toDoRow.js`: it divides the time between two midnights by 24 hours and rounds down, but across that change the time is one hour short, so a whole day is lost.
   - Behavior:
