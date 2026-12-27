@@ -6156,14 +6156,14 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 
 /* ── RESULTS VIEW ──
-   How the runs of every linked repo went (resultsView.js): four totals, then a row per
-   repo. It shows, scrolls and hides the Stream chrome by the Pipeline view's rules above. */
+   How the runs of every linked repo went (resultsView.js): four totals, the merge gate's
+   own counts, a row per repo, and the reasons runs did not merge by themselves. It shows, scrolls and hides the Stream chrome by the Pipeline view's rules above. */
 .resultsColumn {
-  max-width: 960px;
+  max-width: 1440px;
   margin: 0 auto;
 }
 #resultsView [hidden] { display: none; }
-/* The colour of each way a run can end, for its tile, its part of the bar and its word. */
+/* The colour of each way a run can end, for its tile, its part of the bar, its word and its reasons. */
 .resultsOutcome--merged { --outcome: var(--type-feature); }
 .resultsOutcome--waited { --outcome: var(--accent); }
 .resultsOutcome--rule { --outcome: var(--run-amber); }
@@ -6217,7 +6217,6 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-bottom: 32px;
 }
 @media (min-width: 600px) {
   .resultsTiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -6232,7 +6231,8 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   border-radius: var(--radius-md);
   box-shadow: inset 3px 0 0 var(--outcome);
 }
-.resultsTileNumber {
+.resultsTileNumber,
+.resultsReasonCount {
   font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 32px;
   font-weight: 700;
@@ -6244,7 +6244,34 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   line-height: 1.3;
   color: var(--text-secondary);
 }
-.resultsReposHead {
+.resultsGateBox { margin-top: 8px; }
+.resultsGate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+}
+.resultsGate > strong {
+  margin-right: 4px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+/* By repo, then the reasons. The desktop rules after #assistantToggle set them side by
+   side as panels. */
+.resultsPanels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 24px;
+}
+.resultsPanels > section { margin-top: 32px; }
+.resultsSectionHead {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -6252,7 +6279,7 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   min-height: 20px; /* so the rows stay put when the progress beside it goes */
   margin-bottom: 12px;
 }
-.resultsReposTitle {
+.resultsSectionTitle {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
@@ -6341,6 +6368,108 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   height: 8px;
   border-radius: 2px;
   background: var(--outcome);
+}
+.resultsReason {
+  background: var(--bg-row);
+  border-radius: var(--radius-md);
+  box-shadow: inset 3px 0 0 var(--outcome);
+}
+.resultsReasonBtn {
+  width: 100%;
+  margin: 0;
+  padding: 12px 12px 12px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.resultsReasonBtn:hover .resultsReasonLabel { text-decoration: underline; }
+.resultsReasonBtn:focus-visible,
+.resultsRunLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.resultsReasonCount {
+  flex: 0 0 auto;
+  min-width: 2ch; /* so the labels of one and two digit counts line up */
+}
+.resultsReasonWords {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.resultsReasonLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.resultsReasonWhere {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+/* The arrow: right when closed, down when open. */
+.resultsReasonBtn::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px;
+  border: solid var(--text-secondary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.resultsReasonBtn[aria-expanded="true"]::after { transform: rotate(45deg); }
+.resultsReasonBody { padding: 0 12px 12px 15px; }
+.resultsRuns {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.resultsRun {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-mid);
+}
+.resultsRunWords {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.resultsRunTitle,
+.resultsRunRule {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.resultsRunRule { font-size: 12px; }
+.resultsRunLinks {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.resultsRunLink {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--accent-text);
 }
 
 .understandingHeader {
@@ -20866,6 +20995,11 @@ body.row-dragging * { cursor: grabbing !important; }
   }
   .pipelineBtn { min-height: 44px; }
   .resultsRangeBtn { min-height: 44px; }
+  .resultsRun { align-items: center; }
+  .resultsRunLink {
+    min-width: 44px;
+    min-height: 44px;
+  }
   .descEditorModalHeldLink { min-height: 44px; }
   /* No routed repo: a tap says why instead of opening the assistant. */
   body.claudeUnavailable #pipelineAssistantBtn {
@@ -24885,6 +25019,14 @@ body.claudeUnavailable #assistantToggle:hover {
   .pipelineSectionBody > .pipelineEmpty:last-child { margin-bottom: 0; }
   /* The top bar's Menu opens the assistant. */
   #pipelineAssistantBtn { display: none; }
+  /* Results: By repo and the reasons, half and half. */
+  .resultsPanels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resultsPanels > section {
+    margin-top: 24px;
+    padding: 16px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-md);
+  }
 }
 
 @media (min-width: 1280px) {

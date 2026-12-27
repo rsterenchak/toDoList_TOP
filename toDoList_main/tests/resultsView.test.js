@@ -263,11 +263,226 @@ describe('the Results view against stub deps', () => {
         });
     });
 
+    describe('the gate and the reasons', () => {
+        const line = () => $('.resultsGate');
+        const reasonBtn = (label) => all('.resultsReasonBtn').find((b) => b.querySelector('.resultsReasonLabel').textContent === label);
+        const reasons = () => all('.resultsReasonBtn').map((b) => ['Count', 'Label', 'Where'].map((part) => b.querySelector('.resultsReason' + part).textContent));
+        const opened = (label) => Array.from(reasonBtn(label).closest('.resultsReason').querySelectorAll('.resultsRun'));
+
+        let nextNumber;
+        beforeEach(() => { nextNumber = 1; });
+        const pull = (over) => {
+            const number = nextNumber++;
+            return Object.assign({
+                number, url: 'https://github.com/me/x/pull/' + number, title: '[Claude] fix: thing ' + number,
+                merged_at: null, asked_hold: false, gated: false, gate: null,
+            }, over);
+        };
+        const gated = (verdict, over) => pull({ gated: true, gate: Object.assign({ verdict, why: '', reasons: [] }, over) });
+        const run = (pulls, over) => Object.assign({
+            url: 'https://github.com/me/x/actions/runs/1', status: 'completed', conclusion: 'success', ended_at: ENDED, pulls,
+        }, over);
+        const times = (n, make) => Array.from({ length: n }, (_, i) => make(i));
+        const inTime = { merged_at: '2026-12-26T12:05:00Z' };
+        const asked = () => run([pull({ asked_hold: true })]);
+        const reporting = () => run([gated('would-merge', { why: 'report' })]);
+        const NEVER = '`CLAUDE.md` is on the never list.';
+
+        async function show(byRepo, over) {
+            targets = Object.keys(byRepo).map((name) => ({ id: name, repo: 'me/' + name }));
+            view.render();
+            for (const name of Object.keys(byRepo)) {
+                await settle('me/' + name, answer('me/' + name, {}, Object.assign({ runs: byRepo[name] }, over)));
+            }
+        }
+
+        // The numbers of the entry: 12 pull requests through the gate, 10 waits, 1 rule, 4 failures.
+        const everything = () => ({
+            Alpha: [
+                ...times(5, () => run([Object.assign(gated('merged'), inTime)])),
+                ...times(4, reporting),
+                run([gated('held', { reasons: [NEVER] })]),
+                run([]),
+                run([], { conclusion: 'failure' }),
+            ],
+            Beta: [...times(2, reporting), ...times(4, asked), run([]), run([], { conclusion: 'cancelled' })],
+        });
+
+        it('adds the gate up in one line between the totals and the repos', async () => {
+            await show(everything());
+            expect(line().hidden).toBe(false);
+            expect(line().textContent).toBe('Merge gate 12 checked · 11 passed · 5 merged by it · 1 stopped');
+            expect(line().querySelector('strong').textContent).toBe('Merge gate');
+            const order = all('.resultsTiles, .resultsGate, .resultsRepos, .resultsReasons').map((n) => n.classList[0]);
+            expect(order).toEqual(['resultsTiles', 'resultsGate', 'resultsRepos', 'resultsReasons']);
+        });
+
+        it('has no gate line without a gated run', async () => {
+            await show({ Alpha: [asked(), run([])] });
+            expect(line().hidden).toBe(true);
+            expect(notes()).toEqual([]);
+        });
+
+        it('counts the verdicts it couldn\'t read, and names the repos whose reasons it couldn\'t', async () => {
+            targets = [ALPHA, BETA, GAMMA];
+            view.render();
+            await settle('me/Alpha', answer('me/Alpha', {}, { verdicts_read: false, runs: times(2, () => run([pull({ gated: true })])) }));
+            await settle('me/Beta', answer('me/Beta', {}, { runs: [reporting()] }));
+            await settle('me/Gamma', answer('me/Gamma', {}, { verdicts_read: false, runs: [asked()] }));
+            expect(line().textContent).toBe('Merge gate 3 checked · 1 passed · 0 merged by it · 0 stopped · 2 unread');
+            expect(notes()).toEqual(["Couldn't read the gate's reasons for Alpha, Gamma."]);
+            expect($('.resultsGateBox').hidden).toBe(false);
+        });
+
+        it('lists rules, then waits, then failures, with the count and the repos of each', async () => {
+            await show(everything());
+            expect($('.resultsReasons h3').textContent).toBe("Why runs didn't merge on their own");
+            expect(reasons()).toEqual([
+                ['1', 'A file on the never list', 'Alpha 1'],
+                ['6', 'The gate was only reporting', 'Alpha 4 · Beta 2'],
+                ['4', 'The entry asked to be held', 'Beta 4'],
+                ['2', 'Merged nothing', 'Alpha 1 · Beta 1'],
+                ['1', 'Ended in an error', 'Alpha 1'],
+                ['1', 'Was cancelled', 'Beta 1'],
+            ]);
+            const kinds = all('.resultsReason').map((n) => n.className.split('--')[1]);
+            expect(kinds).toEqual(['rule', 'waited', 'waited', 'failed', 'failed', 'failed']);
+        });
+
+        it('names the repo with the most runs first', async () => {
+            await show({ Alpha: [asked()], Beta: [asked(), asked()] });
+            expect(reasons()).toEqual([['3', 'The entry asked to be held', 'Beta 2 · Alpha 1']]);
+        });
+
+        it('says every run merged only once there are runs and all are in', async () => {
+            const empty = () => $('.resultsReasons > p');
+            targets = [ALPHA, BETA];
+            view.render();
+            await settle('me/Alpha', answer('me/Alpha', { merged: 3 }));
+            expect(empty().textContent).toBe('Reading runs…');
+            await settle('me/Beta', answer('me/Beta', { merged: 1 }));
+            expect(empty().textContent).toBe('Every run merged on its own.');
+            await show({ Alpha: [] });
+            expect(empty().textContent).toBe('No runs to show.');
+            await show({ Alpha: [asked()] });
+            expect(empty().hidden).toBe(true);
+        });
+
+        it('opens a reason on the run behind it, with the gate\'s own sentence', async () => {
+            await show({ Alpha: [run([gated('held', { reasons: [NEVER] })])] });
+            const btn = reasonBtn('A file on the never list');
+            expect(btn.getAttribute('aria-expanded')).toBe('false');
+            expect(opened('A file on the never list')).toEqual([]);
+            btn.click();
+            expect(btn.getAttribute('aria-expanded')).toBe('true');
+            const [only] = opened('A file on the never list');
+            expect(Array.from(only.querySelectorAll('p'), (n) => n.textContent)).toEqual(['thing 1', 'Alpha · Dec 26', NEVER]);
+            const link = only.querySelector('a');
+            expect([link.textContent, link.href, link.target, link.rel])
+                .toEqual(['PR 1 ↗', 'https://github.com/me/x/pull/1', '_blank', 'noopener']);
+            btn.click();
+            expect(btn.getAttribute('aria-expanded')).toBe('false');
+            expect(only.closest('[hidden]')).not.toBe(null);
+        });
+
+        it('links to the run when it opened no pull request', async () => {
+            await show({ Alpha: [run([])] });
+            reasonBtn('Merged nothing').click();
+            const [only] = opened('Merged nothing');
+            expect(only.querySelector('p').textContent).toBe('No pull request');
+            expect(only.querySelector('a').textContent).toBe('Run ↗');
+            expect(only.querySelector('a').href).toBe('https://github.com/me/x/actions/runs/1');
+        });
+
+        it('lists a run that broke two rules under both, and counts it once', async () => {
+            const moved = '`src/a.js` is deleted.';
+            await show({ Alpha: [run([gated('held', { reasons: [NEVER, moved] })])] });
+            expect(tiles()).toEqual(['0', '0', '1', '0']);
+            [['A file on the never list', NEVER], ['Deletes or moves a file', moved]].forEach(([label, sentence]) => {
+                reasonBtn(label).click();
+                expect(opened(label)).toHaveLength(1);
+                expect(opened(label)[0].querySelector('.resultsRunRule').textContent).toBe(sentence);
+            });
+        });
+
+        it('shows the ten newest first, then all of them', async () => {
+            const at = (i) => ({ ended_at: '2026-12-' + String(i + 1).padStart(2, '0') + 'T12:00:00Z' });
+            await show({
+                Alpha: times(12, (i) => run([pull({ asked_hold: true, title: 'a' + i })], at(i * 2))),
+                Beta: times(11, (i) => run([pull({ asked_hold: true, title: 'b' + i })], at(i * 2 + 1))),
+            });
+            const label = 'The entry asked to be held';
+            reasonBtn(label).click();
+            const titles = () => opened(label).map((n) => n.querySelector('p').textContent);
+            expect(titles()).toEqual(['a11', 'b10', 'a10', 'b9', 'a9', 'b8', 'a8', 'b7', 'a7', 'b6']);
+            const more = $('.resultsReasonBody > button');
+            expect(more.textContent).toBe('Show all 23');
+            more.focus();
+            more.click();
+            expect(titles()).toHaveLength(23);
+            expect(titles()[22]).toBe('a0');
+            expect(more.hidden).toBe(true);
+            expect(document.activeElement).toBe(opened(label)[10].querySelector('a'));
+        });
+
+        it('has no "Show all" for ten runs', async () => {
+            await show({ Alpha: times(10, asked) });
+            reasonBtn('The entry asked to be held').click();
+            expect(opened('The entry asked to be held')).toHaveLength(10);
+            expect($('.resultsReasonBody > button').hidden).toBe(true);
+        });
+
+        it('draws no link to another host', async () => {
+            const url = ['https://github.com.evil.example/me/x/pull/1', 'javascript:alert(1)', 'http://github.com/me/x/pull/1'];
+            await show({ Alpha: [...url.map((u) => run([pull({ asked_hold: true, url: u })])), run([], { url: url[0] })] });
+            reasonBtn('The entry asked to be held').click();
+            reasonBtn('Merged nothing').click();
+            expect(all('.resultsRun')).toHaveLength(4);
+            expect(all('.resultsReasons a')).toEqual([]);
+        });
+
+        it('shows text that looks like HTML as it is', async () => {
+            const title = '<img src=x onerror=alert(1)> & <b>bold</b>';
+            const sentence = '`<script>x</script>` is on the never list.';
+            await show({ Alpha: [run([Object.assign(gated('held', { reasons: [sentence] }), { title: '[Claude] feature: ' + title })])] });
+            reasonBtn('A file on the never list').click();
+            const [only] = opened('A file on the never list');
+            expect(only.querySelector('.resultsRunTitle').textContent).toBe(title);
+            expect(only.querySelector('.resultsRunRule').textContent).toBe(sentence);
+            expect(only.querySelector('img, b, script')).toBe(null);
+        });
+
+        it('keeps an open row, and the focus in it, when an answer arrives, and closes it on a new range', async () => {
+            const label = 'The entry asked to be held';
+            targets = [ALPHA, BETA];
+            view.render();
+            await settle('me/Alpha', answer('me/Alpha', {}, { runs: [asked()] }));
+            reasonBtn(label).click();
+            const link = opened(label)[0].querySelector('a');
+            link.focus();
+            // Another reason comes in above it, and a newer run above the one in it.
+            await settle('me/Beta', answer('me/Beta', {}, {
+                runs: [reporting(), reporting(), reporting(), run([pull({ asked_hold: true })], { ended_at: '2026-12-27T12:00:00Z' })],
+            }));
+            expect(reasons().map((r) => r[0])).toEqual(['3', '2']);
+            expect(reasonBtn(label).getAttribute('aria-expanded')).toBe('true');
+            expect(opened(label)).toHaveLength(2);
+            expect(opened(label)[1].contains(link)).toBe(true);
+            expect(document.activeElement).toBe(link);
+
+            rangeBtn('30 days').click();
+            await settle('me/Alpha', answer('me/Alpha', {}, { runs: [asked()] }));
+            expect(reasonBtn(label).getAttribute('aria-expanded')).toBe('false');
+        });
+    });
+
     describe('the targets', () => {
         it('offers to link a repo when there is none', () => {
             targets = [];
             view.render();
             expect($('.resultsEmpty').hidden).toBe(false);
+            expect($('.resultsReasons').hidden).toBe(true);
+            expect($('.resultsGateBox').hidden).toBe(true);
             expect($('.resultsEmpty p').textContent).toBe('No repo is linked yet.');
             ['.resultsRange', '.resultsTiles', '.resultsRepos'].forEach((sel) => expect($(sel).hidden).toBe(true));
             const link = $('.resultsEmpty button');

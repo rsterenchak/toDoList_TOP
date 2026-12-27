@@ -1432,7 +1432,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1024x768, 469x669, 390x844, 375x812 → /
   <!-- id: 81a54eb8-a28a-4ef0-a6d5-b628225a328e -->
 
-- [ ] **[MEDIUM]** Show on Results why runs waited, and which merge rule stopped them
+- [x] **[MEDIUM]** Show on Results why runs waited, and which merge rule stopped them — Completed: 2026-12-27
   - Type: feature
   - Description: The Results view counts how many runs waited, were stopped by a rule or failed, but not why. Add the merge gate's own line and a list of reasons, so the rule that stops the most runs is the first thing on it. Everything comes from `summarizeHistory` in `runHistory.js`, with no new request. Run it after "Add a Results tab that counts each repo's runs" has merged.
     - Behavior:
