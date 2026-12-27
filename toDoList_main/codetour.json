@@ -1697,8 +1697,8 @@
           "body": "Title and description keystrokes change memory and batch a localStorage save."
         },
         {
-          "title": "Two exits reach the server",
-          "body": "Enter on a title, or leaving the description, calls editToDoItem."
+          "title": "Leaving reaches the server",
+          "body": "Leaving a changed title, or the description, calls editToDoItem."
         },
         {
           "title": "Updates send the whole row",
@@ -1736,12 +1736,12 @@
           "file": "toDoRow.js",
           "symbol": "buildToDoRow",
           "match": [
-            "const isFirstCommit = !hasBlankPlaceholder;",
+            "function saveTitle(cancelled) {",
             "listLogic.saveToStorage();",
-            "listLogic.editToDoItem(toDoName, item);"
+            "listLogic.editToDoItem(live.project, live.item);"
           ],
-          "title": "Enter sends the new title to the server.",
-          "why": "On a row that already exists, Enter saves locally at once, then calls editToDoItem."
+          "title": "Leaving a title sends it to the server.",
+          "why": "Enter, a click away or a page being hidden all end here, and each new title is sent once."
         },
         {
           "file": "toDoRow.js",

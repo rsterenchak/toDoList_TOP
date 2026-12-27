@@ -4202,6 +4202,43 @@ function wireDescToggle(descToggle, toDoChild, descSibling, descInput, injectBtn
 }
 
 
+// The title field being edited, as `{ input, save }`, or null. `save` keeps what
+// is typed so far without ending the edit.
+let openTitle = null;
+
+// End the open edit as a blur does. Called before the list is drawn again,
+// because a browser may remove or move a focused field without firing `blur`.
+function leaveOpenTitle() {
+    if (openTitle) openTitle.input.dispatchEvent(new Event('blur'));
+}
+
+// A page that is hidden may never come back, so a title still being typed is
+// saved then. `pagehide` covers closing; phones may fire only the other one.
+function saveOpenTitle() {
+    if (openTitle) openTitle.save();
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    window.addEventListener('pagehide', saveOpenTitle);
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') saveOpenTitle();
+    });
+}
+
+// Where a drawn row's task is now, as `{ item, project }`. A sync replaces the
+// item objects and another device can rename the project, both while the row is
+// still on screen. `project` is '' for a task that is gone.
+function findLiveTask(item, projectName) {
+    const names = [projectName].concat(listLogic.listProjectsArray());
+    for (let i = 0; i < names.length; i++) {
+        const live = (listLogic.listItems(names[i]) || []).find(function(it) {
+            return it === item || (!!it && !!item.id && it.id === item.id);
+        });
+        if (live) return { item: live, project: names[i] };
+    }
+    return { item: item, project: '' };
+}
+
+
 // Factory function — builds and fully wires a single todo row for the given
 // item and project name. Does NOT append to mainList — that's the caller's job.
 export function buildToDoRow(item, toDoName) {
@@ -4734,12 +4771,19 @@ export function buildToDoRow(item, toDoName) {
         const siblingItems = (listLogic.listItems(toDoName) || []).filter(function(i) { return i !== item; });
         const hasBlankPlaceholder = siblingItems.some(function(i) { return !i.tit; });
         const isFirstCommit = !hasBlankPlaceholder;
+        // Anything else is an edit of a committed title, which saveTitle sends.
+        const isNewTitle = isFirstCommit || toDoChild.dataset.originalBlank === "true";
+        const dueBefore = item.due;
 
         toDoInput.value = val;
         toDoInput.title = val;
         toDoTitleDisplay.textContent = val;
         toDoTitleDisplay.style.display = "";
-        item.tit = val;
+        if (isNewTitle) {
+            item.tit = val;
+            writtenTitle = val;
+            knownTitle = val;
+        }
         item.pri = 2;
         // Row is no longer a blank placeholder — clear the marker so the
         // keyup persistence block resumes saving keystroke edits to this
@@ -4773,7 +4817,7 @@ export function buildToDoRow(item, toDoName) {
             item.status = 'in_progress';
         }
 
-        listLogic.rememberPastTitle(toDoName, item, titleBeforeEdit);
+        if (isNewTitle) listLogic.rememberPastTitle(toDoName, item, titleBeforeEdit);
         // saveToStorage returns false (never throws) when localStorage is
         // full — the commit below proceeds regardless: the row still commits
         // visually and commitBlankPlaceholder still sends the Supabase insert,
@@ -4781,7 +4825,7 @@ export function buildToDoRow(item, toDoName) {
         listLogic.saveToStorage();
         if (isFirstCommit) {
             listLogic.commitBlankPlaceholder(toDoName, item);
-        } else {
+        } else if (isNewTitle || (!saveTitle() && item.due !== dueBefore)) {
             listLogic.editToDoItem(toDoName, item);
         }
         applyDueUrgency(toDoChild, item);
@@ -4888,8 +4932,11 @@ export function buildToDoRow(item, toDoName) {
     toDoInput.addEventListener("keyup", function() {
         if (toDoChild.dataset.originalBlank === "true") return;
         const val = toDoInput.value.trim();
-        if (val.length > 0) {
+        // A key that changed nothing (an arrow, Tab) must not put this field's
+        // text over a title another device has just sent.
+        if (val.length > 0 && val !== (writtenTitle || startText)) {
             item.tit = val;
+            writtenTitle = val;
             toDoInput.title = val;
             toDoTitleDisplay.textContent = val;
             listLogic.saveToStorageSoon();
@@ -4905,17 +4952,50 @@ export function buildToDoRow(item, toDoName) {
     // What a rename replaces. Unlike savedTitle it stays empty on a blank
     // placeholder, whose typed text is no title until Enter.
     let titleBeforeEdit = item.tit || "";
+    // The field's text when the edit started. It can be older than item.tit: a
+    // rename from another device does not redraw the row.
+    let startText = toDoInput.value.trim();
+    // The title the server has been given, so each one is sent once.
+    let knownTitle = savedTitle;
+    // What this edit last put in item.tit, or null. Any other title found there
+    // came from another device.
+    let writtenTitle = null;
+
+    // Save and send the title in the field if this edit changed it. An empty
+    // field, or `cancelled`, puts the old title back instead, and sends it only
+    // when a half typed one has gone out. Returns true when something was sent.
+    function saveTitle(cancelled) {
+        if (toDoChild.dataset.originalBlank === "true") return false;
+        const typed = cancelled ? "" : toDoInput.value.trim();
+        const unchanged = !typed || typed === startText;
+        const title = unchanged ? savedTitle : typed;
+        const live = findLiveTask(item, toDoName);
+        if ((unchanged || title === knownTitle) && live.item.tit !== writtenTitle) return false;
+        live.item.tit = title;
+        writtenTitle = title;
+        listLogic.saveToStorage();
+        if (title === knownTitle) return false;
+        knownTitle = title;
+        listLogic.rememberPastTitle(live.project, live.item, titleBeforeEdit);
+        titleBeforeEdit = title;
+        listLogic.editToDoItem(live.project, live.item);
+        return true;
+    }
+
     toDoInput.addEventListener("focus", function() {
+        leaveOpenTitle();
+        openTitle = { input: toDoInput, save: saveTitle };
         savedTitle = item.tit || toDoInput.value.trim();
         titleBeforeEdit = item.tit || "";
+        startText = toDoInput.value.trim();
+        knownTitle = savedTitle;
+        writtenTitle = null;
     });
     toDoInput.addEventListener("blur", function() {
-        if (toDoInput.value.trim().length === 0 && savedTitle.length > 0) {
-            toDoInput.value = savedTitle;
-            item.tit = savedTitle;
-            listLogic.saveToStorage();
-        }
-        listLogic.rememberPastTitle(toDoName, item, titleBeforeEdit);
+        if (openTitle && openTitle.input === toDoInput) openTitle = null;
+        saveTitle();
+        const shown = toDoInput.value.trim();
+        if (item.tit ? shown !== item.tit : !shown) toDoInput.value = item.tit || savedTitle;
         toDoInput.title = item.tit || "";
         toDoTitleDisplay.textContent = item.tit || "";
         syncDetailPaneHeader();
@@ -4931,9 +5011,8 @@ export function buildToDoRow(item, toDoName) {
     // Mirrors the standard inline-edit cancel pattern used by other apps.
     toDoInput.addEventListener("keydown", function(event) {
         if (event.key !== "Escape") return;
+        saveTitle(true);
         toDoInput.value = savedTitle;
-        item.tit = savedTitle;
-        listLogic.saveToStorage();
         toDoInput.title = savedTitle;
         toDoTitleDisplay.textContent = savedTitle;
         syncDetailPaneHeader();
@@ -5236,6 +5315,7 @@ function appendProjectRows(mainListDiv, items, name) {
 // add path (project switch from a fresh project, post-delete re-render).
 // `items` is the array returned by listLogic.listItems(name).
 export function addAllToDo_DOM(items, name) {
+    leaveOpenTitle();
     if (!items) return;
     const mainListDiv = document.getElementById('mainList');
     if (!mainListDiv) return;
@@ -5268,6 +5348,7 @@ export function addAllToDo_DOM(items, name) {
 // post-rename re-render, app boot) keep their existing behaviour by
 // omitting opts.
 export function addToDos_restore(toDoArray, toDoName, opts) {
+    leaveOpenTitle();
     if (!toDoArray || toDoArray.length === 0) return;
     listLogic.sortCompletedToBottom(toDoName, opts);
     const items = listLogic.listItems(toDoName);
@@ -5290,6 +5371,7 @@ export function addToDos_restore(toDoArray, toDoName, opts) {
 // that a newly committed title colliding with an existing completed item
 // still maps 1:1 to its own DOM row.
 export function reorderToDoDOM(projectName) {
+    leaveOpenTitle();
     const mainDiv = document.getElementById('mainList');
     if (!mainDiv) return;
     const items = listLogic.listItems(projectName);
