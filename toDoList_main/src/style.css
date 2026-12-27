@@ -5746,7 +5746,7 @@ body.agentWorking #viewPillProjects .agentWorkingMarker {
 
 /* ── PIPELINE VIEW ──
    Every run in flight, then the selected project's entries ready to run and its
-   finished runs, then the linked repos (pipelineView.js). It hides the same Stream chrome as Structure,
+   finished runs, and the linked repos (pipelineView.js). It hides the same Stream chrome as Structure,
    except the phone's project header, which stays on top. With no project at all, the list's own "create a project" state
    shows in its place, since the phone hides every other way out there. */
 #resultsView,
@@ -5928,8 +5928,8 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   gap: 8px;
   margin-top: 8px;
 }
-/* Ready, then Finished, then Repos. The desktop rules after #assistantToggle set them
-   side by side as panels. */
+/* Repos, then Ready, then Finished. The desktop rules after #assistantToggle set the last
+   two side by side as panels, where Repos comes last. */
 .pipelineColumns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -6189,7 +6189,8 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 
 /* The linked repos, one chip each, below both lists. The selected project's has
-   an accent stripe and tint. From 1280px they are rows in a third panel. */
+   an accent stripe and tint. From 1280px they are rows in a third panel, and below
+   1024px one line above Ready that scrolls sideways. */
 .pipelineRepoRow {
   display: flex;
   flex-wrap: wrap;
@@ -6215,9 +6216,21 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   text-overflow: ellipsis;
 }
 .pipelineRepoChip .agentWorkingMarker { flex: 0 0 auto; }
-/* How many entries the repo has ready. Only the rows from 1280px have room for it, and
-   only a count above zero shows. */
+/* How many entries the repo has ready. Only a count above zero shows. */
 .pipelineRepoCount { display: none; }
+.pipelineRepoCount--ready:not([hidden]) {
+  display: block;
+  flex: 0 0 auto;
+  margin-left: 8px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--run-amber-ink);
+  background: var(--run-amber);
+  border: 0.5px solid var(--run-amber);
+  border-radius: 4px;
+}
 /* No outline, or it would read as one more marked chip. */
 .pipelineManageBtn {
   color: var(--text-secondary);
@@ -21063,6 +21076,28 @@ body.row-dragging * { cursor: grabbing !important; }
     padding: 16px 16px calc(96px + var(--run-banner-h, 0px));
   }
   .pipelineBtn { min-height: 44px; }
+  /* One line of repos above Ready that runs off the screen's edges. Its padding leaves
+     room for a focus ring, and REPO_LINE_PADDING in pipelineView.js names the sides. */
+  .pipelineRepoRow {
+    flex-wrap: nowrap;
+    margin: -4px -16px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pipelineRepoRow::-webkit-scrollbar { display: none; }
+  .pipelineRepoRow > .pipelineRepoChip { max-width: 240px; }
+  /* The heading is read by screen readers, never seen. */
+  .pipelineRepos { position: relative; }
+  .pipelineRepos .pipelineSectionHead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .resultsRangeBtn { min-height: 44px; }
   .resultsRun { align-items: center; }
   .resultsRunLink {
@@ -25133,19 +25168,7 @@ body.claudeUnavailable #assistantToggle:hover {
   }
   .pipelineRepoName { margin-right: 6px; }
   .pipelineRepoChip .agentWorkingMarker { margin: 0 6px 0 0; }
-  .pipelineRepoCount--ready:not([hidden]) {
-    display: block;
-    flex: 0 0 auto;
-    margin-left: auto;
-    padding: 2px 6px;
-    font-size: 11px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--run-amber-ink);
-    background: var(--run-amber);
-    border: 0.5px solid var(--run-amber);
-    border-radius: 4px;
-  }
+  .pipelineRepoCount--ready:not([hidden]) { margin-left: auto; }
   /* Inside the row, or the scrolling list would cut it off. */
   .pipelineRepoChip:focus-visible { outline-offset: -2px; }
 }

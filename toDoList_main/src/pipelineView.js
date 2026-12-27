@@ -25,10 +25,11 @@
 // builder, and repaints on the same signal as that tab. On a phone its heading also
 // holds the button that opens the assistant sheet. On desktop Ready and Finished are
 // panels that fill the window and scroll inside, so Finished lists every run there;
-// below that it stops at five rows behind "Show all". The Repos section at the end has
-// a button for each linked repo that selects its project: a row in a third panel on a
-// wide desktop, a chip below that. A row also shows how many entries its repo has
-// ready. Whatever the view needs from the app arrives as deps (main.js wires them), so
+// below that it stops at five rows behind "Show all". The Repos section has a button for
+// each linked repo that selects its project and shows how many entries the repo has
+// ready: a row in a third panel on a wide desktop, a chip under the two panels on a
+// narrower one, and below that a chip on one line above Ready that scrolls sideways.
+// Whatever the view needs from the app arrives as deps (main.js wires them), so
 // this module imports none of main.js, toDoRow.js, listLogic.js, claudeSheet.js and
 // phase.js.
 import { countEnabledRepos, enabledTargets } from './pipelineBar.js';
@@ -56,10 +57,13 @@ const AUTO_AFTER_RUN_TEXT = 'Starts by itself after the current run.';
 const HOUR_MS = 60 * 60 * 1000;
 const TIMER_OFFSET_MS = 17 * 60 * 1000;
 const TIMER_GRACE_MS = 15 * 60 * 1000;
-// Where style.css turns Ready and Finished into panels that scroll inside.
+// Where style.css turns Ready and Finished into panels that scroll inside. Below it the
+// repos are one line, above Ready.
 const PANELS_QUERY = '(min-width: 1024px)';
-// Where style.css makes Repos a third panel, with a row and a ready count for each repo.
+// Where style.css makes Repos a third panel, with a row for each repo.
 const REPOS_PANEL_QUERY = '(min-width: 1280px)';
+// The side padding style.css gives the line of repos.
+const REPO_LINE_PADDING = 16;
 
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -961,11 +965,52 @@ export function createPipelineView(deps) {
         const home = reposPanelMq && reposPanelMq.matches ? reposHead : reposRow;
         if (manageBtn.parentElement !== home) home.append(manageBtn);
     }
-    if (reposPanelMq) {
-        reposPanelMq.addEventListener('change', function() {
-            placeManageBtn();
-            renderRepos();
-        });
+    if (reposPanelMq) reposPanelMq.addEventListener('change', placeManageBtn);
+
+    function isRepoLine() {
+        return !!panelsMq && !panelsMq.matches;
+    }
+
+    // In the page where it is on screen, so reading and tabbing follow what is seen.
+    function placeRepos() {
+        const next = isRepoLine() ? ready : null;
+        if (repos.parentElement && repos.nextElementSibling === next) return;
+        const focused = repos.contains(document.activeElement) ? document.activeElement : null;
+        columns.insertBefore(repos, next);
+        // The move drops the focus and the sideways scroll.
+        if (focused) focused.focus({ preventScroll: true });
+        revealedChip = null;
+    }
+
+    // The chip last brought into view, the project selected then, and where that left
+    // the line.
+    let revealedChip = null;
+    let revealedProject = null;
+    let revealedScroll = 0;
+
+    // Scrolls the line itself, since scrollIntoView could move the page. Once the user has
+    // scrolled the line it stays put until the chip or the project changes. Until then it
+    // follows the chip, which the counts of the others push aside as they come in.
+    function revealSelectedChip(project) {
+        if (!deps.isActive() || !isRepoLine()) {
+            revealedChip = null;
+            return;
+        }
+        const selected = repoChips.find(function(entry) { return entry.chip.hasAttribute('aria-current'); });
+        const chip = selected ? selected.chip : null;
+        const isNew = chip !== revealedChip || project !== revealedProject;
+        if (!isNew && reposRow.scrollLeft !== revealedScroll) return;
+        revealedChip = chip;
+        revealedProject = project;
+        if (chip) {
+            const line = reposRow.getBoundingClientRect();
+            const box = chip.getBoundingClientRect();
+            const before = box.left - line.left - REPO_LINE_PADDING;
+            const after = box.right - line.right + REPO_LINE_PADDING;
+            if (before < 0) reposRow.scrollLeft += before;
+            else if (after > 0) reposRow.scrollLeft += after;
+        }
+        revealedScroll = reposRow.scrollLeft;
     }
 
     // The chips on screen as { id, repo, name, chip, count }, and the targets they
@@ -992,10 +1037,6 @@ export function createPipelineView(deps) {
         return { id: target.id, repo: target.repo, name: name, chip: chip, count: count };
     }
 
-    function countsShown() {
-        return deps.isActive() && !!reposPanelMq && reposPanelMq.matches;
-    }
-
     // The targets whose markers were asked for since the view was entered. Each is asked
     // for once, also when it or its project only lands during the visit. The counts need
     // them, and so does noticing a merge made elsewhere, in the merged list and Needs you.
@@ -1015,7 +1056,7 @@ export function createPipelineView(deps) {
     }
 
     function renderAskingAgain() {
-        if (countsShown()) askedFor.clear();
+        if (deps.isActive()) askedFor.clear();
         renderRepos();
     }
 
@@ -1025,7 +1066,7 @@ export function createPipelineView(deps) {
     let recheck = null;
     function followRemoteChange() {
         renderAskingAgain();
-        if (recheck || !countsShown()) return;
+        if (recheck || !deps.isActive()) return;
         recheck = setTimeout(function() {
             recheck = null;
             renderAskingAgain();
@@ -1034,7 +1075,7 @@ export function createPipelineView(deps) {
 
     // null while there is nothing to say, which is not the same as none ready.
     function readyCount(entry, projects) {
-        if (!countsShown() || !projects.length || !deps.hasMarkersForRepo(entry.repo)) return null;
+        if (!deps.isActive() || !projects.length || !deps.hasMarkersForRepo(entry.repo)) return null;
         return projects.reduce(function(sum, name) { return sum + deps.countReady(name); }, 0);
     }
 
@@ -1065,10 +1106,12 @@ export function createPipelineView(deps) {
             if (projects.includes(selected)) entry.chip.setAttribute('aria-current', 'true');
             else entry.chip.removeAttribute('aria-current');
         });
+        revealSelectedChip(selected);
     }
 
     const columns = el('div', 'pipelineColumns');
-    columns.append(ready, finished, repos);
+    columns.append(ready, finished);
+    placeRepos();
     const column = el('div', 'pipelineViewColumn');
     column.append(running, waiting, review, columns);
     root.append(column);
@@ -1112,7 +1155,13 @@ export function createPipelineView(deps) {
 
     deps.onReadyCount(renderRuns);
     deps.onRunsChange(renderFinished);
-    if (panelsMq) panelsMq.addEventListener('change', renderFinished);
+    if (panelsMq) {
+        panelsMq.addEventListener('change', function() {
+            placeRepos();
+            renderRepos();
+            renderFinished();
+        });
+    }
     deps.onQueueChange(renderRuns);
     document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, renderRuns);
     document.addEventListener('visibilitychange', onVisibilityChange);

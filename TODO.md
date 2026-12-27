@@ -1572,7 +1572,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: d7536158-d788-41af-ba55-7a18f05b4bbb -->
 
-- [ ] **[MEDIUM]** Put the repos, with their ready counts, at the top of the Pipeline view on phones
+- [x] **[MEDIUM]** Put the repos, with their ready counts, at the top of the Pipeline view on phones — Completed: 2026-12-27
   - Type: feature
   - Description: Below 1024px the Pipeline view lists its repos last, under Ready and Finished, so changing repo takes a scroll to the bottom, and how many entries each has ready shows only from 1280px. On those narrow layouts, put the repos on one line above Ready, and show the ready count on every repo at every width.
     - Behavior:

@@ -7,9 +7,11 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-27',
         added: [
-            'The Pipeline view has a "Needs you" section with the pull requests held for review and the stuck entries of your other repos, with Open PR and Retry on each.',
             'The Pipeline view counts the merged tasks you have not reviewed yet in all your repos, and opens into a list where you accept them one by one or all at once.',
             'Entries on the Pipeline view that start by themselves have an "Auto" chip, and the next one says when it starts or what it is waiting for.',
+        ],
+        changed: [
+            'On phones the Pipeline view lists your repos on one line above Ready, and each repo shows how many entries it has ready at every screen width.',
         ],
         fixed: [
             'The stats grid of a repeating task puts every Sunday in its own week after the clocks go forward, and labels a month that starts on a Sunday over its first week.',
