@@ -7,9 +7,9 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-27',
         added: [
-            'Results shows how many pull requests the merge gate checked and passed, and why runs waited, were stopped or failed, with the runs behind each reason one tap away.',
             'Each target in Inject settings has an "Auto on" or "Auto off" tag that shows whether its repo starts marked entries by itself every hour, and one tap switches it.',
             'The Pipeline view has a "Needs you" section with the pull requests held for review and the stuck entries of your other repos, with Open PR and Retry on each.',
+            'The Pipeline view counts the merged tasks you have not reviewed yet in all your repos, and opens into a list where you accept them one by one or all at once.',
         ],
         fixed: [
             'The stats grid of a repeating task puts every Sunday in its own week after the clocks go forward, and labels a month that starts on a Sunday over its first week.',

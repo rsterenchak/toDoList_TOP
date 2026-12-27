@@ -349,6 +349,96 @@ describe('the Pipeline view in the app', () => {
         });
     });
 
+    describe('merged work in any repo', () => {
+        let store;
+        let from;
+        const line = () => document.querySelector('.pipelineReviewLine');
+        const rows = () => Array.from(document.querySelectorAll('.pipelineReview .pipelineRow'), (r) => [
+            r.querySelector('.pipelineProjectChip').textContent,
+            r.querySelector('.pipelineRowTitle').textContent,
+            r.querySelector('a') && r.querySelector('a').textContent,
+        ]);
+        const itemOf = (project, title) => listLogic.listItems(project).find((i) => i.tit === title);
+
+        // The app settles a run and stamps its todo, one at a time.
+        function ship(project, title, minute) {
+            itemOf(project, title).shippedAt = '2026-12-27T10:0' + minute + ':00Z';
+        }
+
+        beforeEach(async () => {
+            store = await import('../src/agentQueueStore.js');
+            const { supabase } = await import('../src/supabaseClient.js');
+            const targets = [
+                { id: 't1', repo: 'me/Alpha', file_path: 'TODO.md' },
+                { id: 't2', repo: 'me/Beta', file_path: 'TODO.md' },
+                { id: 't3', repo: 'me/Gamma', file_path: 'TODO.md' },
+                { id: 't4', repo: 'me/Off', file_path: 'TODO.md', enabled: false },
+            ];
+            from = vi.spyOn(supabase, 'from').mockReturnValue({ select: () => ({ order: async () => ({ data: targets, error: null }) }) });
+            await inject.loadInjectTargets();
+            [['Gamma', 'g1', 't3'], ['Off', 'o1', 't4'], ['Loose', 'l1', '']].forEach(([project, title, target]) => {
+                listLogic.addProject(project);
+                listLogic.addToDo(project, title);
+                injectEntry(project, title);
+                if (target) listLogic.setProjectTargetId(project, target);
+            });
+            listLogic.setProjectTargetId('Alpha', 't1');
+            listLogic.setProjectTargetId('Beta', 't2');
+            ship('Alpha', 'a1', 1);
+            ship('Beta', 'b1', 3);
+            ship('Gamma', 'g1', 2);
+            ship('Off', 'o1', 4);
+            ship('Loose', 'l1', 5);
+            from.mockReturnValue({ select: async () => ({ error: null, data: [{
+                id: 'q-b1', todo_id: itemOf('Beta', 'b1').id, entry_id: 'e-b1', state: 'shipped',
+                pr_url: 'https://github.com/me/Beta/pull/9', pr_number: 9, created_at: '2026-12-27T10:00:00Z',
+            }] }) });
+            await store.loadAllQueueRows();
+            store.notifyQueueChange();
+        });
+
+        afterEach(async () => {
+            if ($('undoToast')) document.querySelector('.undoToastButton').click();
+            from.mockReturnValue({ select: async () => ({ data: [], error: null }) });
+            await store.loadAllQueueRows();
+            from.mockRestore();
+        });
+
+        it('is counted over every enabled, routed project, and the same whichever is selected', async () => {
+            expect(line().textContent).toBe('3 merged, not reviewed');
+            line().click();
+            const all = [['Beta', 'b1', 'PR 9 ↗'], ['Gamma', 'g1', null], ['Alpha', 'a1', null]];
+            expect(rows()).toEqual(all);
+            document.querySelector('.pipelineReview .pipelineRowText').click();
+            await settle();
+            expect(view()).toBe('pipeline');
+            expect(document.querySelector('.selectedProject #projInput').value).toBe('Beta');
+            expect(rows()).toEqual(all);
+            expect(document.querySelector('.taskAcceptAllCount').textContent).toBe('1');
+            expect(['Alpha', 'Beta', 'Gamma'].some((p) => listLogic.listItems(p).some((i) => i.entryReviewedAt))).toBe(false);
+        });
+
+        it('accepts one in its own project and then the rest, and UNDO brings back exactly those', () => {
+            const reviewed = () => [['Alpha', 'a1'], ['Beta', 'b1'], ['Gamma', 'g1'], ['Off', 'o1']]
+                .map(([project, title]) => !!itemOf(project, title).entryReviewedAt);
+            line().click();
+            document.querySelector('.pipelineReview .pipelineBtn').click();
+            expect(reviewed()).toEqual([false, true, false, false]);
+            expect(document.querySelector('#undoToast .undoToastLabel').textContent).toBe('Accepted 1 task');
+            expect(line().textContent).toBe('2 merged, not reviewed');
+
+            document.querySelector('.pipelineReviewActions > :last-child').click();
+            expect(reviewed()).toEqual([true, true, true, false]);
+            expect(document.querySelector('#undoToast .undoToastLabel').textContent).toBe('Accepted 2 tasks');
+            expect(document.querySelector('.pipelineReview').hidden).toBe(true);
+            expect(document.activeElement).toBe($('pipelineReadyTitle'));
+
+            document.querySelector('.undoToastButton').click();
+            expect(reviewed()).toEqual([false, true, false, false]);
+            expect(rows().map((r) => r[1])).toEqual(['g1', 'a1']);
+        });
+    });
+
     it('says it is checking until TODO.md is read, and reads again by itself after a failure', async () => {
         const { supabase } = await import('../src/supabaseClient.js');
         const from = vi.spyOn(supabase, 'from').mockReturnValue({
@@ -586,6 +676,18 @@ describe('phone rules', () => {
         expect(rule('.pipelineProjectChip')).toMatch(/max-width: 100%;[^}]*text-overflow: ellipsis;\s*white-space: nowrap;/);
         // No display of its own, which would beat the hidden attribute.
         expect(rule('.pipelineWaiting')).not.toMatch(/display/);
+    });
+
+    it('keeps the merged line above the panels, full width, tall enough to tap and with an arrow', () => {
+        // No display of its own, which would beat the hidden attribute.
+        expect(rule('.pipelineReview')).toMatch(/^\s*margin-bottom: 24px;\s*$/);
+        expect(css).toMatch(/\n  \.pipelineReview,\n  \.pipelineRunning,\n/);
+        expect(rule('.pipelineReviewLine')).toMatch(/width: 100%;\s*min-height: 46px;/);
+        expect(rule('.pipelineReviewLine::after')).toMatch(/transform: rotate\(-45deg\);/);
+        expect(rule('.pipelineReviewLine[aria-expanded="true"]::after')).toMatch(/transform: rotate\(45deg\);/);
+        expect(rule('#pipelineReviewBody')).not.toMatch(/display/);
+        expect(rule('.pipelineRow--merged')).toMatch(/--row-signal: var\(--type-feature\);/);
+        expect(rule('.pipelineRunLink')).toMatch(/min-height: 44px;/);
     });
 
     it('marks a finished row the same way, in the Pipeline view only', () => {

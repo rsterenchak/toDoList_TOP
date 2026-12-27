@@ -1,10 +1,12 @@
-// The Pipeline view: every run in flight on top, then what waits on you in other repos, then the selected project's entries that are ready to run beside its finished runs.
+// The Pipeline view: every run in flight on top, then what waits on you in other repos, then every repo's merged work to accept, then the selected project's entries that are ready to run beside its finished runs.
 //
 // createPipelineView() builds #pipelineView. The Running strip follows the queue
 // store and shows the same runs as the phone's running banner. The Needs you section
 // lists the held and stuck entries of the other linked projects, held first, and is gone
 // when there are none. Each has the link or the Retry button it would have in Ready, and
-// a tap on its text selects its project. The Ready section
+// a tap on its text selects its project. The merged section is one line that counts the
+// shipped entries nobody has accepted yet, in every linked project, and opens into a list
+// of them with Accept on each. The Ready section
 // repaints on every pass of the task filter, which is the one place that knows the
 // unrun entries. Each has a Run button that starts its run after the run deck's own
 // five-second countdown, and a tap on its text opens the deck on it. Entries whose
@@ -44,6 +46,7 @@ const READ_FAILED_TEXT = 'Couldn\'t read TODO.md.';
 const RETRY_DELAYS_MS = [2000, 5000, 15000];
 const FINISHED_LIMIT = 5;
 const WAITING_LIMIT = 5;
+const REVIEW_LIMIT = 5;
 // Where style.css turns Ready and Finished into panels that scroll inside.
 const PANELS_QUERY = '(min-width: 1024px)';
 // Where style.css makes Repos a third panel, with a row and a ready count for each repo.
@@ -76,6 +79,17 @@ function isFinished(record) {
     return !!record.unconfirmed || !['QUEUED', 'RUNNING'].includes(record.status || 'QUEUED');
 }
 
+// Put `nodes` in `list`, in order. Those that stay are never taken out of the page, which
+// would drop their focus.
+function placeRows(list, nodes) {
+    Array.from(list.children).forEach(function(node) {
+        if (!nodes.includes(node)) node.remove();
+    });
+    nodes.forEach(function(node, i) {
+        if (list.children[i] !== node) list.insertBefore(node, list.children[i] || null);
+    });
+}
+
 // Everything a finished row shows or acts on. The summary is left out: an open row
 // fetches its own, and saving it must not rebuild that row closed.
 function rowKey(record) {
@@ -93,6 +107,10 @@ function rowKey(record) {
 //                          enabled target, in sidebar order, as { item, project, phase,
 //                          prUrl, prNumber, reason }, `phase` being 'held' or 'stuck'.
 //                          None when this dep is left out
+//   getReviewItems()     — the shipped entries not accepted yet, of every project routed to an
+//                          enabled target, as { item, project, prUrl, prNumber }, the last
+//                          two only when known. None when this dep is left out
+//   acceptItems(items)   — accept them, with the undo toast of Stream's Accept all
 //   onReadyCount(fn)     — register for every pass of the filter that counts them
 //   openRunDeck(item)    — open the run deck, with `item` on top when one is given
 //   runEntry(item, hooks, project) — start its run behind the countdown toast; ends in one
@@ -255,6 +273,7 @@ export function createPipelineView(deps) {
     const readyHead = el('div', 'pipelineSectionHead');
     const readyTitle = el('h2', 'pipelineSectionTitle');
     readyTitle.id = 'pipelineReadyTitle';
+    readyTitle.tabIndex = -1; // takes the focus once the last merged entry is accepted
     const deckBtn = buildButton('pipelineBtn pipelineRunDeckBtn', 'Run deck', function() {
         deps.openRunDeck();
     });
@@ -551,8 +570,6 @@ export function createPipelineView(deps) {
     let waitingCount = null;
     let waitingExpanded = false;
     let waitingProject = null;
-    // The repos whose TODO.md was asked for since the view was entered.
-    const waitingAskedFor = new Set();
 
     function buildWaitingRow(key, entry, card) {
         const row = { key: key, project: entry.project, title: card.title, item: entry.item };
@@ -575,35 +592,9 @@ export function createPipelineView(deps) {
         return row;
     }
 
-    // Rows that stay are never taken out of the page, which would drop their focus.
-    function placeWaitingRows() {
-        const next = waitingRows.map(function(row) { return row.el; });
-        Array.from(waitingList.children).forEach(function(node) {
-            if (!next.includes(node)) node.remove();
-        });
-        next.forEach(function(node, i) {
-            if (waitingList.children[i] !== node) waitingList.insertBefore(node, waitingList.children[i] || null);
-        });
-    }
-
-    // A pull request merged since the last read leaves the list once its repo's TODO.md
-    // is read again. Asked once a visit for each repo, also when its row lands later.
-    function refreshHeldMarkers(heldEntries) {
-        enabledTargets(deps).forEach(function(target) {
-            if (waitingAskedFor.has(target.repo)) return;
-            const projects = deps.projectsForTarget(target.id);
-            if (!heldEntries.some(function(entry) { return projects.includes(entry.project); })) return;
-            waitingAskedFor.add(target.repo);
-            deps.refreshTargetMarkers(target);
-        });
-    }
-
     // Hidden, it waits: main.js renders the view on the way in.
     function renderWaiting() {
-        if (!deps.isActive()) {
-            waitingAskedFor.clear();
-            return;
-        }
+        if (!deps.isActive()) return;
         const selected = deps.getSelectedProjectName();
         if (selected !== waitingProject) {
             waitingProject = selected;
@@ -626,7 +617,7 @@ export function createPipelineView(deps) {
             row.item = entry.item;
             return row;
         });
-        placeWaitingRows();
+        placeRows(waitingList, waitingRows.map(function(row) { return row.el; }));
 
         waiting.hidden = entries.length === 0;
         if (entries.length !== waitingCount) {
@@ -647,12 +638,119 @@ export function createPipelineView(deps) {
             paintStartButton(row.retryBtn, row.item, 'Retry', row.title, isLocked);
         });
         syncTicker();
-        refreshHeldMarkers(heldEntries);
+    }
+
+    // ── merged, not reviewed ──
+
+    const review = el('section', 'pipelineReview');
+    review.setAttribute('aria-label', 'Merged, not reviewed');
+    review.hidden = true;
+    const reviewLine = buildButton('pipelineReviewLine', null, function() {
+        reviewOpen = !reviewOpen;
+        renderReview();
+    });
+    reviewLine.setAttribute('aria-controls', 'pipelineReviewBody');
+    const reviewBody = el('div');
+    reviewBody.id = 'pipelineReviewBody';
+    const reviewList = el('ul', 'pipelineRows');
+    const reviewActions = el('div', 'pipelineReviewActions');
+    const reviewMoreBtn = buildButton('pipelineBtn', null, function() {
+        reviewExpanded = !reviewExpanded;
+        renderReview();
+    });
+    const acceptAllBtn = buildButton('pipelineBtn', null, function() {
+        accept(reviewEntries.map(function(entry) { return entry.item; }), 0);
+    });
+    reviewActions.append(reviewMoreBtn, acceptAllBtn);
+    reviewBody.append(reviewList, reviewActions);
+
+    // Every counted entry, newest first, and the rows on screen as { key, el, item,
+    // project, acceptBtn }. `item` is the latest object of the entry, which a sync can
+    // replace.
+    let reviewEntries = [];
+    let reviewRows = [];
+    let reviewOpen = false;
+    let reviewExpanded = false;
+
+    // The accepted rows are gone once this returns, and with them the focus. It goes to the
+    // row now at the place `at`, or to what comes closest.
+    function accept(items, at) {
+        deps.acceptItems(items);
+        const row = reviewRows[at] || reviewRows[at - 1];
+        if (row) row.acceptBtn.focus();
+        else if (reviewEntries.length) reviewLine.focus();
+        else readyTitle.focus();
+    }
+
+    function buildReviewRow(key, entry) {
+        const title = parseDeckCard(entry.item).title || 'Untitled entry';
+        const row = { key: key, item: entry.item, project: entry.project };
+        const text = buildButton('pipelineRowText', null, function() {
+            // Selecting the selected project again would open its name for editing.
+            if (row.project !== deps.getSelectedProjectName()) deps.switchProject(row.project);
+        });
+        text.append(
+            el('span', 'runDeckChip pipelineProjectChip', entry.project),
+            el('span', 'pipelineRowTitle', title)
+        );
+        row.acceptBtn = buildButton('pipelineBtn', 'Accept', function() {
+            accept([row.item], reviewRows.indexOf(row));
+        });
+        row.acceptBtn.setAttribute('aria-label', 'Accept ' + title);
+        row.el = el('li', 'pipelineRow pipelineRow--merged');
+        row.el.append(text);
+        if (entry.prUrl) {
+            const pr = entry.prNumber != null ? 'PR ' + entry.prNumber : 'PR';
+            const link = el('a', 'pipelineRunLink', pr + ' ↗');
+            link.href = entry.prUrl;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.setAttribute('aria-label', pr + ' for ' + title);
+            row.el.append(link);
+        }
+        row.el.append(row.acceptBtn);
+        return row;
+    }
+
+    // Leaving the view folds it, so the next visit starts with the line alone.
+    function renderReview() {
+        if (!deps.isActive()) {
+            reviewOpen = false;
+            reviewExpanded = false;
+            return;
+        }
+        const shippedAt = function(entry) { return Date.parse(entry.item.shippedAt) || 0; };
+        reviewEntries = (deps.getReviewItems ? deps.getReviewItems() : [])
+            .sort(function(a, b) { return shippedAt(b) - shippedAt(a); });
+        const count = reviewEntries.length;
+
+        const before = reviewRows;
+        const limit = !reviewOpen ? 0 : reviewExpanded ? count : REVIEW_LIMIT;
+        reviewRows = reviewEntries.slice(0, limit).map(function(entry) {
+            const key = JSON.stringify([entry.project, entry.item.id, entry.item.entryId, entry.item.tit, entry.prUrl, entry.prNumber]);
+            const row = before.find(function(old) { return old.key === key; }) || buildReviewRow(key, entry);
+            row.item = entry.item;
+            return row;
+        });
+        placeRows(reviewList, reviewRows.map(function(row) { return row.el; }));
+
+        review.hidden = count === 0;
+        // Out of the page with nothing to show, so the arrow keys never aim at it hidden.
+        if (!count) review.replaceChildren();
+        else if (!reviewLine.parentElement) review.append(reviewLine, reviewBody);
+        reviewLine.textContent = count + ' merged, not reviewed';
+        reviewLine.setAttribute('aria-expanded', String(reviewOpen));
+        reviewBody.hidden = !reviewOpen;
+        reviewMoreBtn.hidden = count <= REVIEW_LIMIT;
+        reviewMoreBtn.textContent = reviewExpanded ? 'Show fewer' : 'Show all ' + count;
+        reviewMoreBtn.setAttribute('aria-expanded', String(reviewExpanded));
+        acceptAllBtn.textContent = 'Accept all ' + count;
     }
 
     function renderEntries() {
         renderReady();
         renderWaiting();
+        renderReview();
     }
 
     // ── finished ──
@@ -787,12 +885,13 @@ export function createPipelineView(deps) {
         return deps.isActive() && !!reposPanelMq && reposPanelMq.matches;
     }
 
-    // The targets whose markers were asked for since the counts came on screen. Each
-    // is asked for once, also when it or its project only lands during the visit.
+    // The targets whose markers were asked for since the view was entered. Each is asked
+    // for once, also when it or its project only lands during the visit. The counts need
+    // them, and so does noticing a merge made elsewhere, in the merged list and Needs you.
     const askedFor = new Set();
 
     function refreshRepoMarkers(targets) {
-        if (!countsShown()) {
+        if (!deps.isActive()) {
             askedFor.clear();
             return;
         }
@@ -805,7 +904,7 @@ export function createPipelineView(deps) {
     }
 
     function renderAskingAgain() {
-        askedFor.clear();
+        if (countsShown()) askedFor.clear();
         renderRepos();
     }
 
@@ -860,7 +959,7 @@ export function createPipelineView(deps) {
     const columns = el('div', 'pipelineColumns');
     columns.append(ready, finished, repos);
     const column = el('div', 'pipelineViewColumn');
-    column.append(running, waiting, columns);
+    column.append(running, waiting, review, columns);
     root.append(column);
 
     function renderRuns() {
@@ -878,11 +977,12 @@ export function createPipelineView(deps) {
 
     // Coming back to the app asks for TODO.md again, as a new visit does.
     function onVisibilityChange() {
+        const isBack = deps.isActive() && document.visibilityState === 'visible';
+        if (isBack) askedFor.clear();
         renderRunning();
-        if (deps.isActive() && document.visibilityState === 'visible') {
+        if (isBack) {
             retriesUsed = 0;
             markersProject = '';
-            waitingAskedFor.clear();
             syncShippedMarkers();
             // A failed read counts as fresh for a minute, so that ask can be a no-op.
             if (readState() === 'failed') deps.retryMarkers(deps.getSelectedProjectName());
@@ -893,7 +993,6 @@ export function createPipelineView(deps) {
     function renderForTargets() {
         markersProject = '';
         askedFor.clear();
-        waitingAskedFor.clear();
         render();
     }
 
@@ -919,6 +1018,7 @@ export function createPipelineView(deps) {
         deps.reloadTargets().then(function() {
             renderRepos();
             renderWaiting();
+            renderReview();
         });
     });
     // On a cold start the shipped entries can only be read once the targets are in.

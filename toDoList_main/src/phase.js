@@ -183,6 +183,17 @@ export function listWaitingItems(items) {
 }
 
 
+// A project's injected items that shipped and wait on the user's Accept. The same rule
+// as the task filter's Accept all, and like the two above it also answers for a project
+// that is not open.
+export function listReviewItems(items) {
+    return (items || []).filter(function(item) {
+        return !!item.tit && !!item.entryId && !item.completed
+            && derivePhase(item, getQueueRowForTodoAnywhere) === PHASE.ACCEPT;
+    });
+}
+
+
 // ── PHASE RAIL VOCABULARY ────────────────────────────────────────────────
 // The read-only phase rail (currently rendered in the mobile description-editor
 // modal) shows the pipeline as four ordered nodes and highlights the one a task

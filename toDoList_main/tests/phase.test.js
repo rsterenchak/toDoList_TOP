@@ -6,7 +6,7 @@ import {
     refreshShippedMarkers,
     initInjectConfig,
 } from '../src/inject.js';
-import { countReadyItems, derivePhase, listWaitingItems, PHASE, PHASE_RAIL_ORDER, PHASE_RAIL_LABELS, isBlockedPhase } from '../src/phase.js';
+import { countReadyItems, derivePhase, listReviewItems, listWaitingItems, PHASE, PHASE_RAIL_ORDER, PHASE_RAIL_LABELS, isBlockedPhase } from '../src/phase.js';
 import { loadAllQueueRows, setQueueRows } from '../src/agentQueueStore.js';
 import { supabase } from '../src/supabaseClient.js';
 
@@ -533,5 +533,48 @@ describe('listWaitingItems — a project\'s entries whose last run waits on the 
 
     it('is empty for a project that does not exist', () => {
         expect(listWaitingItems(undefined)).toEqual([]);
+    });
+});
+
+describe('listReviewItems — a project\'s shipped entries nobody has accepted', () => {
+    const shipped = (id, over) => Object.assign({
+        id, tit: 'Task', entryId: 'e-' + id, shippedAt: '2026-12-27T10:00:00Z',
+    }, over);
+    const ids = (items) => listReviewItems(items).map((item) => item.id);
+
+    it('keeps titled, unchecked entries in ACCEPT, in list order, and no other phase', () => {
+        markEntryPresentLocally('owner/review', 'e-draft');
+        setQueueRows([
+            { id: 'q1', todo_id: 'shipped-row', state: 'shipped', pr_url: 'https://github.com/o/r/pull/7' },
+            { id: 'q2', todo_id: 'stuck', state: 'failed' },
+        ]);
+        expect(ids([
+            shipped('b'),
+            shipped('shipped-row'),
+            shipped('stuck'),
+            shipped('reviewed', { entryReviewedAt: '2026-12-27T11:00:00Z' }),
+            shipped('done', { completed: true }),
+            shipped('untitled', { tit: '' }),
+            shipped('no-entry', { entryId: '' }),
+            shipped('draft', { shippedAt: null }),
+            shipped('plain', { shippedAt: null }),
+            shipped('a'),
+        ])).toEqual(['b', 'shipped-row', 'a']);
+    });
+
+    it('leaves out an entry that is running again in a project that is not open', async () => {
+        const from = vi.spyOn(supabase, 'from').mockReturnValue({
+            select: async () => ({ data: [{ id: 'q1', todo_id: 'far', state: 'running' }], error: null }),
+        });
+        await loadAllQueueRows();
+        expect(ids([shipped('far')])).toEqual([]);
+        from.mockReturnValue({ select: async () => ({ data: [], error: null }) });
+        await loadAllQueueRows();
+        from.mockRestore();
+        expect(ids([shipped('far')])).toEqual(['far']);
+    });
+
+    it('is empty for a project that does not exist', () => {
+        expect(listReviewItems(undefined)).toEqual([]);
     });
 });

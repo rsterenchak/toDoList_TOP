@@ -5883,6 +5883,51 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* What merged in any repo and is not accepted yet: one line that opens into a list. */
+.pipelineReview { margin-bottom: 24px; }
+.pipelineReviewLine {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  background: var(--bg-row);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.pipelineReviewLine:hover { background: var(--bg-hover); }
+.pipelineReviewLine:focus-visible,
+#pipelineReadyTitle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+/* The arrow: right when closed, down when open. */
+.pipelineReviewLine::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px;
+  border: solid var(--text-secondary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.pipelineReviewLine[aria-expanded="true"]::after { transform: rotate(45deg); }
+#pipelineReviewBody { padding-top: 8px; }
+.pipelineReviewActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
 /* Ready, then Finished, then Repos. The desktop rules after #assistantToggle set them
    side by side as panels. */
 .pipelineColumns {
@@ -5966,6 +6011,10 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 .pipelineRow--stuck { --row-signal: var(--text-danger); }
 .pipelineRow--held { --row-signal: var(--text-warning); }
+.pipelineRow--merged {
+  --row-signal: var(--type-feature);
+  gap: 8px; /* the link brings its own space */
+}
 /* A button that opens the deck on this entry. As tall as the row, so it is easy to tap. */
 .pipelineRowText {
   flex: 1 1 auto;
@@ -24998,6 +25047,7 @@ body.claudeUnavailable #assistantToggle:hover {
     display: flex;
     flex-direction: column;
   }
+  .pipelineReview,
   .pipelineRunning,
   .pipelineWaiting { flex: 0 0 auto; }
   .pipelineColumns {

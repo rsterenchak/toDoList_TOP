@@ -186,7 +186,7 @@
         "index.js:warmTargetsForBoot": "4bdda93796cba42c.da39a3ee5e6b4b0d",
         "listLogic.js:listLogic.hydrateFromSupabase": "3c41d51a08c0f959.e216ae59e1cc673c",
         "main.js": "a1aacda74687c942.6eae4807b0f1ccfc",
-        "main.js:component": "3faa1089f07b9b88.a77b15c0d64cf611",
+        "main.js:component": "19265d646dd69c93.a77b15c0d64cf611",
         "main.js:restoreFromStorage": "ffe2c2445f9f4c54.a77b15c0d64cf611",
         "migration.js": "1c1c61e53a447d0e.b316fbac44ec067b",
         "migration.js:maybeMigrateLocalToSupabase": "6f1e10efa2d06321.a77b15c0d64cf611",

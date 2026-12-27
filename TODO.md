@@ -1516,7 +1516,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 76a9b4bc-3f4d-4895-a28e-6fa02add432d -->
 
-- [ ] **[MEDIUM]** List merged work from every repo on the Pipeline view, with Accept
+- [x] **[MEDIUM]** List merged work from every repo on the Pipeline view, with Accept — Completed: 2026-12-27
   - Type: feature
   - Description: A run that merges leaves its task in Review until it is accepted, and Accept is reachable only in Stream, one project at a time. Now that marked entries merge by themselves in several repos, that work piles up out of sight. Add one line to the Pipeline view that counts it over every repo and opens into a list with Accept.
     - Behavior:

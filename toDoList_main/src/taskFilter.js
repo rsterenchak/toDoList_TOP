@@ -117,12 +117,15 @@ function openItemsInPhase(phase) {
 
 // Accept every Review item in the list through the registered handler — the
 // same path the filter-bar button takes, so callers outside the bar (the
-// TODO.md rail strip's accept control) share its undo toast. A no-op when no
-// handler is registered or nothing is in Review.
+// TODO.md rail strip's accept control) share its undo toast.
 export function triggerAcceptAll() {
-    if (!acceptAllHandler) return;
-    const items = openItemsInPhase('accept');
-    if (!items.length) return;
+    acceptItems(openItemsInPhase('accept'));
+}
+
+// Accept the given Review items, of any project, with the same undo toast. A no-op
+// when no handler is registered or there are none.
+export function acceptItems(items) {
+    if (!acceptAllHandler || !items.length) return;
     acceptAllHandler(items);
 }
 

@@ -102,7 +102,7 @@ import { createPipelineView } from './pipelineView.js';
 import { enabledTargets } from './pipelineBar.js';
 import { createResultsView } from './resultsView.js';
 import { readRunHistory } from './runHistory.js';
-import { countReadyItems, derivePhase, listWaitingItems } from './phase.js';
+import { countReadyItems, derivePhase, listReviewItems, listWaitingItems } from './phase.js';
 import { activeProjectNameForViewer, readActiveRun } from './runState.js';
 import { isEntryRunBlocked, isProjectRunLocked } from './runLock.js';
 import {
@@ -122,7 +122,7 @@ import {
 import { resetMobileCreateSession } from './mobileTaskCreate.js';
 import { createMobileUpdatePill } from './mobileUpdatePill.js';
 import { wireStatusLabelDelegation, setReviewBadgeTapHandler, setAgentRouteBadgeTapHandler } from './todoStatus.js';
-import { buildTaskFilterBar, applyTaskFilter, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler, addDraftCountListener, getDraftItems, getStuckItems, getHeldItems, triggerRunDeck } from './taskFilter.js';
+import { buildTaskFilterBar, applyTaskFilter, acceptItems, firstFocusableInTaskFilterBar, taskFilterArrowTarget, setRunDeckHandler, addDraftCountListener, getDraftItems, getStuckItems, getHeldItems, triggerRunDeck } from './taskFilter.js';
 import { openRunDeck, runEntryAfterCountdown } from './runDeck.js';
 import { dropFocusIntoMainView, firstFocusableInTopBar } from './viewFocusNav.js';
 import { updateAllProjectBadges, navigateToProjectByIndex, navigateToProjectByName } from './projectBadges.js';
@@ -1249,6 +1249,16 @@ function component() {
         const describeLastRun = function(row) {
             return { prUrl: row.pr_url, prNumber: row.pr_number, reason: stuckReasonText(row) };
         };
+        // What `list` picks from every project routed to an enabled inject target, in
+        // sidebar order.
+        const listInLinkedProjects = function(list) {
+            const targetIds = enabledTargets({ getTargets: getCachedTargets }).map(function(t) { return t.id; });
+            return listLogic.listProjectsArray().filter(function(name) {
+                return targetIds.includes(listLogic.getProjectTargetId(name));
+            }).flatMap(function(name) {
+                return list(listLogic.listItems(name)).map(function(item) { return { item: item, project: name }; });
+            });
+        };
         const pipelineView = createPipelineView({
             getReadyItems: getDraftItems,
             getStuckItems,
@@ -1257,19 +1267,22 @@ function component() {
             heldInfo: function(item) { return describeLastRun(getQueueRowForTodo(item.id)); },
             getWaitingItems: function() {
                 const selected = activeProjectNameForViewer();
-                const targetIds = enabledTargets({ getTargets: getCachedTargets }).map(function(t) { return t.id; });
-                return listLogic.listProjectsArray().filter(function(name) {
-                    return name !== selected && targetIds.includes(listLogic.getProjectTargetId(name));
-                }).flatMap(function(name) {
-                    return listWaitingItems(listLogic.listItems(name)).map(function(item) {
-                        return Object.assign({
-                            item: item,
-                            project: name,
-                            phase: derivePhase(item, getQueueRowForTodoAnywhere),
-                        }, describeLastRun(getQueueRowForTodoAnywhere(item.id)));
-                    });
+                return listInLinkedProjects(listWaitingItems).filter(function(entry) {
+                    return entry.project !== selected;
+                }).map(function(entry) {
+                    return Object.assign(entry, {
+                        phase: derivePhase(entry.item, getQueueRowForTodoAnywhere),
+                    }, describeLastRun(getQueueRowForTodoAnywhere(entry.item.id)));
                 });
             },
+            getReviewItems: function() {
+                return listInLinkedProjects(listReviewItems).map(function(entry) {
+                    // An entry run with the whole backlog has no queue row.
+                    const row = getQueueRowForTodoAnywhere(entry.item.id) || {};
+                    return Object.assign(entry, { prUrl: row.pr_url, prNumber: row.pr_number });
+                });
+            },
+            acceptItems,
             onReadyCount: addDraftCountListener,
             openRunDeck: triggerRunDeck,
             runEntry: runEntryAfterCountdown,
