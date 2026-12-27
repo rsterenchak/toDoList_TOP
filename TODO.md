@@ -1515,3 +1515,29 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /
   - Unattended: yes
   <!-- id: 76a9b4bc-3f4d-4895-a28e-6fa02add432d -->
+
+- [ ] **[MEDIUM]** List merged work from every repo on the Pipeline view, with Accept
+  - Type: feature
+  - Description: A run that merges leaves its task in Review until it is accepted, and Accept is reachable only in Stream, one project at a time. Now that marked entries merge by themselves in several repos, that work piles up out of sight. Add one line to the Pipeline view that counts it over every repo and opens into a list with Accept.
+    - Behavior:
+      1. `phase.js` gains `listReviewItems(items)` beside `countReadyItems`: items with a title and an `entryId`, not completed, whose phase, read through `getQueueRowForTodoAnywhere`, is `accept`. `main.js` gives the view a new dep built on it, over every project routed to an enabled inject target, the selected one included, with each item's project, pull request link and number from its queue row when it has one.
+      2. The section `.pipelineReview` sits directly above Ready. It is one full width button, "N merged, not reviewed", with `aria-expanded` and a chevron. It starts closed on every visit to the view. At zero the whole section is `hidden` and leaves no gap.
+      3. Open, it lists the entries newest first by `item.shippedAt`, those without one last. Each row has the project's name, the title, "PR N ↗" when the link is known, and an "Accept" button. The first five show, with "Show all N" and "Show fewer" as in Finished.
+      4. "Accept" accepts that one entry and "Accept all N", under the list, accepts every counted entry, also those not on screen. Both go through the handler Stream's Accept all already uses (`setAcceptAllHandler` in `toDoRow.js`), exposed from `taskFilter.js` as `acceptItems(items)`, so the "Accepted N tasks" toast with UNDO is the same.
+      5. After an Accept, focus goes to the next row's button, else the previous one's, else the section's line, and when nothing is left to the "Ready" heading, which takes `tabindex="-1"` for it.
+      6. A tap on a row's text selects that project and stays on Pipeline.
+      7. On entering the view and on coming back to the app, the view asks `refreshTargetMarkers` once for each enabled repo with a routed project, so a merge from another device or the timer is noticed. That read is already limited to one a minute per repo.
+      8. The section repaints on the events that already repaint Ready, and an unchanged row stays the same element.
+    - Acceptance criteria:
+      - Merged, unreviewed entries in three repos are counted together whichever project is selected, and the count matches what Stream shows for each of them.
+      - Accept moves the task to Done in its own project, on this device and by sync on the others, and UNDO brings back exactly the accepted ones.
+      - Nothing is accepted by opening the list, switching project or following a pull request link.
+      - At 390x844 and 469x669 the line, "Accept" and "PR N ↗" are each at least 44px tall to tap, long titles are cut with an ellipsis, and nothing scrolls sideways. At 1300x900 the panels below keep their layout and their own scrolling.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `phase.test.js` for `listReviewItems`; `taskFilterAcceptAll.test.js` for `acceptItems`; `pipelineView.test.js` for steps 2 to 8; `pipelineViewWiring.test.js` for the new dep and the styles.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Pipeline with three merged entries in three repos, once closed and once open.
+    - Out of scope: accepting by itself after a time, Stream's own Accept all, the Finished list, the stored review stamp's format, the Worker, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/phase.js`, `toDoList_main/src/taskFilter.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/phase.test.js`, `toDoList_main/tests/taskFilterAcceptAll.test.js`
+  - Verify: 1300x900, 469x669, 390x844 → /
+  - Unattended: yes
+  <!-- id: 34798e8e-3db5-49c3-90f4-5ae1399f0734 -->
