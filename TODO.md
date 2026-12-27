@@ -1490,7 +1490,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 01951a76-624f-4c3c-933e-b8e0cf3903c6 -->
 
-- [ ] **[MEDIUM]** Show what waits on you in other repos at the top of the Pipeline view
+- [x] **[MEDIUM]** Show what waits on you in other repos at the top of the Pipeline view — Completed: 2026-12-27
   - Type: feature
   - Description: The Pipeline view's Ready list reads only the selected project (`openItemsInPhase` in `taskFilter.js` walks the rows on screen), so a pull request held for review or a stuck run in another repo shows nowhere until that project is opened. The hourly timer starts nothing more in that repo while such a pull request is open. List those entries in a section of their own between Running and Ready. The selected project's own held and stuck entries stay in Ready, exactly as today.
     - Behavior:

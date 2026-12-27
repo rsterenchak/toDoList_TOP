@@ -99,9 +99,10 @@ import { createSettingsMenu } from './settingsMenu.js';
 import { createMobileUtilitySheet } from './mobileUtilitySheet.js';
 import { createRunBanner } from './runBanner.js';
 import { createPipelineView } from './pipelineView.js';
+import { enabledTargets } from './pipelineBar.js';
 import { createResultsView } from './resultsView.js';
 import { readRunHistory } from './runHistory.js';
-import { countReadyItems } from './phase.js';
+import { countReadyItems, derivePhase, listWaitingItems } from './phase.js';
 import { activeProjectNameForViewer, readActiveRun } from './runState.js';
 import { isEntryRunBlocked, isProjectRunLocked } from './runLock.js';
 import {
@@ -133,6 +134,7 @@ import {
     loadAllQueueRows,
     getInFlightRuns,
     getQueueRowForTodo,
+    getQueueRowForTodoAnywhere,
     getWaitingQuestionCounts,
     onQueueChange,
     syncAgentAvailabilityForProject,
@@ -1244,14 +1246,29 @@ function component() {
     if (hasAccount()) {
         addDraftCountListener(pipelinePillStatus.setReady);
         addDraftCountListener(setPipelineReady);
+        const describeLastRun = function(row) {
+            return { prUrl: row.pr_url, prNumber: row.pr_number, reason: stuckReasonText(row) };
+        };
         const pipelineView = createPipelineView({
             getReadyItems: getDraftItems,
             getStuckItems,
             stuckReason: function(item) { return stuckReasonText(getQueueRowForTodo(item.id)); },
             getHeldItems,
-            heldInfo: function(item) {
-                const row = getQueueRowForTodo(item.id);
-                return { prUrl: row.pr_url, prNumber: row.pr_number, reason: stuckReasonText(row) };
+            heldInfo: function(item) { return describeLastRun(getQueueRowForTodo(item.id)); },
+            getWaitingItems: function() {
+                const selected = activeProjectNameForViewer();
+                const targetIds = enabledTargets({ getTargets: getCachedTargets }).map(function(t) { return t.id; });
+                return listLogic.listProjectsArray().filter(function(name) {
+                    return name !== selected && targetIds.includes(listLogic.getProjectTargetId(name));
+                }).flatMap(function(name) {
+                    return listWaitingItems(listLogic.listItems(name)).map(function(item) {
+                        return Object.assign({
+                            item: item,
+                            project: name,
+                            phase: derivePhase(item, getQueueRowForTodoAnywhere),
+                        }, describeLastRun(getQueueRowForTodoAnywhere(item.id)));
+                    });
+                });
             },
             onReadyCount: addDraftCountListener,
             openRunDeck: triggerRunDeck,

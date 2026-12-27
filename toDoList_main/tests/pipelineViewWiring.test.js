@@ -258,6 +258,97 @@ describe('the Pipeline view in the app', () => {
         });
     });
 
+    describe('entries that wait in other repos', () => {
+        let store;
+        let supabase;
+        let from;
+        let data;
+        const waitingRows = () => Array.from(document.querySelectorAll('.pipelineWaiting .pipelineRow'), (r) => [
+            r.querySelector('.pipelineProjectChip').textContent,
+            r.querySelector('.pipelineRowTitle').textContent,
+            r.querySelector('.pipelineRowReason').textContent,
+        ]);
+        const readyTitles = () => Array.from(
+            document.querySelectorAll('.pipelineColumns .pipelineRowTitle'), (n) => n.textContent);
+        const itemOf = (project, title) => listLogic.listItems(project).find((i) => i.tit === title);
+
+        async function load(rows) {
+            from.mockReturnValue({ select: async () => ({ data: rows, error: null }) });
+            await store.loadAllQueueRows();
+            store.setQueueRows(rows, 'Alpha'); // the selected project's own cache
+            from.mockReturnValue({ select: () => ({ order: async () => ({ data, error: null }) }) });
+            store.notifyQueueChange();
+        }
+
+        beforeEach(async () => {
+            store = await import('../src/agentQueueStore.js');
+            ({ supabase } = await import('../src/supabaseClient.js'));
+            data = [
+                { id: 't1', repo: 'me/Alpha', file_path: 'TODO.md' },
+                { id: 't2', repo: 'me/Beta', file_path: 'TODO.md' },
+                { id: 't3', repo: 'me/Off', file_path: 'TODO.md', enabled: false },
+            ];
+            from = vi.spyOn(supabase, 'from').mockReturnValue({ select: () => ({ order: async () => ({ data, error: null }) }) });
+            await inject.loadInjectTargets();
+            listLogic.addToDo('Beta', 'b2');
+            injectEntry('Beta', 'b2');
+            listLogic.addToDo('Beta', 'b3');
+            injectEntry('Beta', 'b3');
+            itemOf('Beta', 'b3').completed = true;
+            [['Off', 'o1'], ['Loose', 'l1']].forEach(([project, title]) => {
+                listLogic.addProject(project);
+                listLogic.addToDo(project, title);
+                injectEntry(project, title);
+            });
+            listLogic.setProjectTargetId('Alpha', 't1');
+            listLogic.setProjectTargetId('Beta', 't2');
+            listLogic.setProjectTargetId('Off', 't3');
+            const failed = (project, title) => ({
+                id: 'q-' + title, todo_id: itemOf(project, title).id, entry_id: 'e-' + title,
+                state: 'failed', failure_reason: title + ' broke.', created_at: '2026-12-24T12:00:00Z',
+            });
+            await load([
+                failed('Alpha', 'a1'), failed('Beta', 'b1'), failed('Beta', 'b3'), failed('Off', 'o1'), failed('Loose', 'l1'),
+                Object.assign(failed('Beta', 'b2'), {
+                    state: 'no_change', pr_url: 'https://github.com/me/Beta/pull/9', pr_number: 9,
+                }),
+            ]);
+        });
+
+        afterEach(async () => {
+            if ($('undoToast')) document.querySelector('.undoToastButton').click();
+            await load([]);
+            from.mockRestore();
+        });
+
+        it('are listed for enabled, routed projects, and move to Ready with their project', async () => {
+            expect(waitingRows()).toEqual([
+                ['Beta', 'b2', 'Pull request 9 is open. It ships when you merge it.'],
+                ['Beta', 'b1', 'b1 broke.'],
+            ]);
+            expect(document.querySelector('.pipelineWaiting a').getAttribute('href')).toBe('https://github.com/me/Beta/pull/9');
+            expect(readyTitles()).toContain('a1');
+            expect($('pipelineReadyTitle').textContent).toBe('Ready 1 · 1 stuck');
+
+            document.querySelector('.pipelineWaiting .pipelineRowText').click();
+            await settle();
+            expect(view()).toBe('pipeline');
+            expect(waitingRows()).toEqual([['Alpha', 'a1', 'a1 broke.']]);
+            expect(readyTitles()).toEqual(['b1', 'b2']);
+        });
+
+        it('retry behind the countdown while the other project stays selected', () => {
+            const retry = document.querySelector('.pipelineWaiting .pipelineBtn--retry');
+            retry.click();
+            expect(document.querySelector('#undoToast .undoToastLabel').textContent).toBe('Run starts in 5s: b1');
+            expect(retry.textContent).toBe('Starting…');
+            expect(document.querySelector('.selectedProject #projInput').value).toBe('Alpha');
+            document.querySelector('.undoToastButton').click();
+            expect(retry.textContent).toBe('Retry');
+            expect(document.activeElement).toBe(retry);
+        });
+    });
+
     it('says it is checking until TODO.md is read, and reads again by itself after a failure', async () => {
         const { supabase } = await import('../src/supabaseClient.js');
         const from = vi.spyOn(supabase, 'from').mockReturnValue({
@@ -485,6 +576,16 @@ describe('phone rules', () => {
         expect(row).toMatch(/box-shadow: inset 3px 0 0 var\(--row-signal\);/);
         expect(rule('.pipelineRow--stuck')).toMatch(/--row-signal: var\(--text-danger\);/);
         expect(rule('.pipelineRow--held')).toMatch(/--row-signal: var\(--text-warning\);/);
+    });
+
+    it('keeps Needs you above the panels, with its reasons and project names cut short', () => {
+        expect(rule('.pipelineWaiting')).toMatch(/margin-bottom: 24px;/);
+        expect(css).toMatch(/\n  \.pipelineRunning,\n  \.pipelineWaiting \{ flex: 0 0 auto; \}/);
+        expect(css).toMatch(/\n\.pipelineWaiting \.pipelineRowReason,\n[^{]*\{[^}]*-webkit-line-clamp: 2;\s*overflow: hidden;/);
+        expect(rule('.pipelineWaiting .runDeckChips')).toMatch(/max-width: 100%;/);
+        expect(rule('.pipelineProjectChip')).toMatch(/max-width: 100%;[^}]*text-overflow: ellipsis;\s*white-space: nowrap;/);
+        // No display of its own, which would beat the hidden attribute.
+        expect(rule('.pipelineWaiting')).not.toMatch(/display/);
     });
 
     it('marks a finished row the same way, in the Pipeline view only', () => {

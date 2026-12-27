@@ -8,7 +8,7 @@ import {
 } from '../src/runState.js';
 import { TODO_RUN_STATUS_EVENT } from '../src/inject.js';
 
-// The Pipeline view against stub deps: its Running strip, the rows it builds from the unrun entries,
+// The Pipeline view against stub deps: its Running strip, what waits in other repos, the rows it builds from the unrun entries,
 // its Finished section, its Repos row, what each button asks for, and when it repaints. pipelineViewWiring.test.js
 // covers the same view inside the real app.
 
@@ -24,6 +24,7 @@ let ready;
 let stuck;
 let reasons;
 let held;
+let waiting;
 let linked;
 let deps;
 let countListener;
@@ -76,6 +77,7 @@ beforeEach(() => {
     stuck = [];
     reasons = {};
     held = [];
+    waiting = [];
     linked = true;
     deps = {
         getReadyItems: () => ready.slice(),
@@ -83,6 +85,7 @@ beforeEach(() => {
         stuckReason: (item) => reasons[item.tit],
         getHeldItems: () => held.slice(),
         heldInfo: (item) => ({ prUrl: 'https://github.com/me/r/pull/76', prNumber: 76, reason: reasons[item.tit] }),
+        getWaitingItems: () => waiting.filter((e) => e.project !== selected),
         onReadyCount: (fn) => { countListener = fn; },
         openRunDeck: vi.fn(),
         runEntry: vi.fn(),
@@ -800,6 +803,231 @@ describe('held entries in Ready', () => {
         deps.heldInfo = () => ({ prUrl: 'https://github.com/me/r/pull/80', prNumber: 80, reason: '' });
         queueListener();
         expect(link().getAttribute('href')).toBe('https://github.com/me/r/pull/80');
+    });
+});
+
+describe('the Needs you section', () => {
+    const section = () => $('.pipelineWaiting');
+    const rows = () => Array.from(section().querySelectorAll('.pipelineRow'));
+    const listed = () => rows().map((r) => r.querySelector('.pipelineRowTitle').textContent);
+    const chipsOf = (row) => Array.from(row.querySelectorAll('.runDeckChip'), (c) => c.textContent);
+    const reasonsOf = (row) => Array.from(row.querySelectorAll('.pipelineRowReason'), (n) => n.textContent);
+    const texts = () => rows().map((r) => r.querySelector('.pipelineRowText'));
+    const retries = () => Array.from(section().querySelectorAll('.pipelineBtn--retry'));
+    const more = () => section().querySelector(':scope > .pipelineBtn');
+    const hooks = () => deps.runEntry.mock.lastCall[1];
+    const asked = () => deps.refreshTargetMarkers.mock.calls.map(([t]) => t.repo);
+
+    const PR = { prUrl: 'https://github.com/me/two/pull/12', prNumber: 12, reason: 'Left the PR open.' };
+    const heldIn = (project, title, over) =>
+        Object.assign({ item: entry(title, 'LOW', 'feature'), project, phase: 'held' }, PR, over);
+    const stuckIn = (project, title, over) =>
+        Object.assign({ item: entry(title, 'HIGH', 'bug'), project, phase: 'stuck', prUrl: null, prNumber: null, reason: 'Tests failed.' }, over);
+
+    function show(list) {
+        waiting = list;
+        queueListener();
+    }
+
+    beforeEach(() => {
+        targets = [{ id: 't1', repo: 'me/one' }, { id: 't2', repo: 'me/two' }, { id: 't3', repo: 'me/three' }];
+        storedTargets = targets;
+        routes = { Alpha: 't1', Beta: 't2', Gamma: 't3' };
+    });
+
+    it('sits between Running and Ready, and is hidden with nothing to show', () => {
+        expect(section().previousElementSibling).toBe($('.pipelineRunning'));
+        expect(section().nextElementSibling).toBe($('.pipelineColumns'));
+        expect(section().hidden).toBe(true);
+        expect(section().querySelector('button')).toBeNull(); // nothing for the arrow keys to land on
+        show([stuckIn('Beta', 'b1')]);
+        expect(section().hidden).toBe(false);
+        show([]);
+        expect(section().hidden).toBe(true);
+        expect(rows()).toEqual([]);
+    });
+
+    it('lists held rows first, then stuck ones, each group in the order given, apart from Ready', () => {
+        show([stuckIn('Beta', 'b1'), heldIn('Beta', 'b2'), stuckIn('Gamma', 'g1'), heldIn('Gamma', 'g2')]);
+        expect(listed()).toEqual(['b2', 'g2', 'b1', 'g1']);
+        expect(rows().map((r) => r.className)).toEqual([
+            'pipelineRow pipelineRow--held', 'pipelineRow pipelineRow--held',
+            'pipelineRow pipelineRow--stuck', 'pipelineRow pipelineRow--stuck',
+        ]);
+        expect($('#pipelineWaitingTitle').textContent).toBe('Needs you 4 in other repos');
+        expect($('#pipelineWaitingTitle .pipelineTitleCount').textContent).toBe('4');
+        expect($('#pipelineReadyTitle').textContent).toBe('Ready 2');
+    });
+
+    it('gives a held row its chips, its line and the link, and a stuck row its reason and Retry', () => {
+        show([heldIn('Beta', 'b1'), stuckIn('Gamma', 'g1')]);
+        const [heldRow, stuckRow] = rows();
+        expect(chipsOf(heldRow)).toEqual(['Beta', 'LOW', 'feature', 'Held for review']);
+        expect(reasonsOf(heldRow)).toEqual(['Pull request 12 is open. It ships when you merge it.']);
+        const link = heldRow.querySelector('a');
+        expect([link.textContent, link.getAttribute('href'), link.target]).toEqual(['Open PR ↗', PR.prUrl, '_blank']);
+        expect(heldRow.querySelector('.pipelineBtn--retry')).toBeNull();
+
+        expect(chipsOf(stuckRow)).toEqual(['Gamma', 'HIGH', 'bug', 'Stuck']);
+        expect(reasonsOf(stuckRow)).toEqual(['Tests failed.']);
+        expect(retries()[0].textContent).toBe('Retry');
+        expect(retries()[0].getAttribute('aria-label')).toBe('Retry g1');
+        expect(stuckRow.querySelector('a')).toBeNull();
+    });
+
+    it('shows five rows until Show all, and folds back, also on another project', () => {
+        const seven = Array.from({ length: 7 }, (_, i) => stuckIn('Beta', 'b' + i));
+        show(seven.slice(0, 5));
+        expect(more()).toBeNull();
+        show(seven);
+        expect(rows()).toHaveLength(5);
+        expect($('#pipelineWaitingTitle .pipelineTitleCount').textContent).toBe('7');
+        expect(more().textContent).toBe('Show all 7');
+        expect(more().getAttribute('aria-expanded')).toBe('false');
+        const button = more();
+        button.focus();
+        button.click();
+        expect(listed()).toHaveLength(7);
+        expect(more().textContent).toBe('Show fewer');
+        expect(more().getAttribute('aria-expanded')).toBe('true');
+        expect(document.activeElement).toBe(button);
+        button.click();
+        expect(rows()).toHaveLength(5);
+
+        button.click();
+        selected = 'Gamma';
+        view.render();
+        expect(rows()).toHaveLength(5);
+    });
+
+    it('selects its project from a row\'s text, which moves the entry to Ready', () => {
+        const mine = stuckIn('Beta', 'b1');
+        show([mine, stuckIn('Gamma', 'g1')]);
+        deps.switchProject.mockImplementation((name) => {
+            selected = name;
+            ready = [];
+            stuck = [mine.item];
+            reasons = { b1: 'Tests failed.' };
+            view.render();
+        });
+        expect(texts()[0].title).toBe('Switch to Beta');
+        texts()[0].click();
+        expect(deps.switchProject.mock.calls).toEqual([['Beta']]);
+        expect(deps.openRunDeck).not.toHaveBeenCalled();
+        expect(listed()).toEqual(['g1']);
+        expect(titles()).toEqual(['g1', 'b1']);
+    });
+
+    it('retries in the row\'s own project, disabling both lists until UNDO', () => {
+        show([stuckIn('Beta', 'b1'), stuckIn('Gamma', 'g1')]);
+        const button = retries()[1];
+        button.click();
+        expect(deps.runEntry.mock.calls.map((c) => [c[0], c[2]])).toEqual([[waiting[1].item, 'Gamma']]);
+        expect(selected).toBe('Alpha');
+        expect(retries().map((b) => b.textContent)).toEqual(['Retry', 'Starting…']);
+        expect(button.getAttribute('aria-label')).toBe('Starting g1');
+        expect(retries().concat(runButtons()).map((b) => b.disabled)).toEqual([true, true, true, true]);
+        hooks().onUndo();
+        expect(retries().map((b) => b.textContent)).toEqual(['Retry', 'Retry']);
+        expect(retries().concat(runButtons()).map((b) => b.disabled)).toEqual([false, false, false, false]);
+        expect(document.activeElement).toBe(button);
+    });
+
+    it('is disabled by a start in Ready, which keeps to the selected project', () => {
+        show([stuckIn('Beta', 'b1')]);
+        runButtons()[0].click();
+        expect(deps.runEntry.mock.lastCall[2]).toBeUndefined();
+        expect(retries()[0].disabled).toBe(true);
+        expect(retries()[0].textContent).toBe('Retry');
+        hooks().onFailed();
+        expect(retries()[0].disabled).toBe(false);
+    });
+
+    it('hands focus to the entry in Ready when its project was selected during the countdown', () => {
+        const mine = stuckIn('Beta', 'b1');
+        show([mine]);
+        retries()[0].click();
+        selected = 'Beta';
+        stuck = [mine.item];
+        view.render();
+        const moved = $('.pipelineColumns .pipelineBtn--retry');
+        expect(moved.textContent).toBe('Starting…');
+        hooks().onUndo();
+        expect(document.activeElement).toBe(moved);
+    });
+
+    it('is locked by a redeploy in its own project only, and unlocks when that expires', () => {
+        vi.useFakeTimers();
+        show([stuckIn('Beta', 'b1'), stuckIn('Gamma', 'g1')]);
+        writeActiveRun('Beta', { correlationId: 'c1', dispatchedAt: Date.now() });
+        expect(retries().map((b) => b.disabled)).toEqual([false, false]);
+        writeActiveRedeploy('Beta', { startedAt: Date.now() });
+        expect(retries().map((b) => b.disabled)).toEqual([true, false]);
+        expect(runButtons().map((b) => b.disabled)).toEqual([false, false]);
+        vi.advanceTimersByTime(REDEPLOY_GIVE_UP_MS + 30 * 1000);
+        expect(retries().map((b) => b.disabled)).toEqual([false, false]);
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('keeps unchanged rows, and focus on them, while the rows around them come and go', () => {
+        show([stuckIn('Beta', 'b1'), stuckIn('Gamma', 'g1')]);
+        const [, kept] = rows();
+        const button = retries()[1];
+        button.focus();
+        const again = stuckIn('Gamma', 'g1'); // a sync swaps the item objects
+        show([heldIn('Beta', 'b2'), again]);
+        expect(listed()).toEqual(['b2', 'g1']);
+        expect(rows()[1]).toBe(kept);
+        expect(document.activeElement).toBe(button);
+        show([again]);
+        expect(document.activeElement).toBe(button);
+        button.click();
+        expect(deps.runEntry.mock.lastCall[0]).toBe(again.item);
+        show([stuckIn('Gamma', 'g1', { reason: 'It timed out.' })]);
+        expect(reasonsOf(rows()[0])).toEqual(['It timed out.']);
+    });
+
+    it.each([
+        ['a filter pass', () => countListener()],
+        ['a queue change', () => queueListener()],
+        ['a run starting on this device', () => writeActiveRun('Beta', { correlationId: 'c1', dispatchedAt: Date.now() })],
+        ['a marker read landing', () => document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT))],
+        ['coming back to the app', () => document.dispatchEvent(new Event('visibilitychange'))],
+        ['injectTargetsLoaded', () => document.dispatchEvent(new CustomEvent('injectTargetsLoaded'))],
+    ])('repaints on %s', (_, signal) => {
+        waiting = [stuckIn('Beta', 'b1')];
+        signal();
+        expect(listed()).toEqual(['b1']);
+    });
+
+    it('drops the rows of a repo switched off in settings once the targets are read again', async () => {
+        show([stuckIn('Beta', 'b1')]);
+        deps.reloadTargets = async () => { waiting = []; };
+        document.dispatchEvent(new CustomEvent('injectTargetsChanged'));
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(section().hidden).toBe(true);
+    });
+
+    it('re-reads each repo with a held row once a visit and on coming back, and no other', () => {
+        routes.Delta = 't2';
+        show([heldIn('Beta', 'b1'), heldIn('Beta', 'b2'), heldIn('Delta', 'd1'), stuckIn('Gamma', 'g1')]);
+        queueListener();
+        view.render();
+        expect(asked()).toEqual(['me/two']);
+
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(asked()).toEqual(['me/two', 'me/two']);
+
+        active = false;
+        view.render();
+        queueListener();
+        expect(asked()).toHaveLength(2);
+        active = true;
+        view.render();
+        expect(asked()).toHaveLength(3);
+        show([heldIn('Beta', 'b1'), heldIn('Gamma', 'g2')]); // one that turns held during the visit
+        expect(asked()).toEqual(['me/two', 'me/two', 'me/two', 'me/three']);
     });
 });
 

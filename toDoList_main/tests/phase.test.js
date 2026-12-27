@@ -6,7 +6,7 @@ import {
     refreshShippedMarkers,
     initInjectConfig,
 } from '../src/inject.js';
-import { countReadyItems, derivePhase, PHASE, PHASE_RAIL_ORDER, PHASE_RAIL_LABELS, isBlockedPhase } from '../src/phase.js';
+import { countReadyItems, derivePhase, listWaitingItems, PHASE, PHASE_RAIL_ORDER, PHASE_RAIL_LABELS, isBlockedPhase } from '../src/phase.js';
 import { loadAllQueueRows, setQueueRows } from '../src/agentQueueStore.js';
 import { supabase } from '../src/supabaseClient.js';
 
@@ -499,5 +499,39 @@ describe('countReadyItems — how many of a project\'s items are ready to run', 
 
     it('is 0 for a project that does not exist', () => {
         expect(countReadyItems(undefined)).toBe(0);
+    });
+});
+
+describe('listWaitingItems — a project\'s entries whose last run waits on the user', () => {
+    const waitingItem = (id, over) => Object.assign({ id, tit: 'Task', entryId: 'e-' + id }, over);
+
+    it('keeps titled, unchecked entries in HELD or STUCK, in list order, and no other phase', () => {
+        const states = ['needs_words', 'drafted', 'failed', 'no_change', 'needs_mockup', 'dispatched', 'running', 'shipped'];
+        setQueueRows(states.map((state) => ({ id: 'q-' + state, todo_id: 't-' + state, state }))
+            .concat({ id: 'q-held', todo_id: 't-held', state: 'no_change', pr_url: 'https://github.com/o/r/pull/7' }));
+        const all = states.map((state) => waitingItem('t-' + state)).concat(
+            waitingItem('t-held'),
+            waitingItem('t-none'),
+            waitingItem('t-failed', { tit: '' }),
+            waitingItem('t-failed', { entryId: '' }),
+            waitingItem('t-held', { completed: true })
+        );
+        expect(listWaitingItems(all).map((item) => item.id)).toEqual(['t-failed', 't-no_change', 't-held']);
+    });
+
+    it('finds the queue row of a project that is not open', async () => {
+        const from = vi.spyOn(supabase, 'from').mockReturnValue({
+            select: async () => ({ data: [{ id: 'q1', todo_id: 't-far', state: 'failed' }], error: null }),
+        });
+        await loadAllQueueRows();
+        expect(listWaitingItems([waitingItem('t-far')])).toHaveLength(1);
+        from.mockReturnValue({ select: async () => ({ data: [], error: null }) });
+        await loadAllQueueRows();
+        from.mockRestore();
+        expect(listWaitingItems([waitingItem('t-far')])).toEqual([]);
+    });
+
+    it('is empty for a project that does not exist', () => {
+        expect(listWaitingItems(undefined)).toEqual([]);
     });
 });
