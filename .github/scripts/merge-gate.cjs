@@ -89,6 +89,8 @@ function normalizeRules(raw) {
         holdFirst: typeof r.hold_first === 'number' ? count(r.hold_first) : 5,
         requestReviewFrom: typeof r.request_review_from === 'string' ? r.request_review_from : '',
         holdVerify: visual.hold_entries_with_verify_line !== false,
+        holdVisualFiles: visual.hold_files !== false,
+        visualSkipsLimits: visual.skip_limits === true,
         visualFiles: list(visual.files),
         allowedRoots: list(r.allowed_roots),
         tests: list(r.tests),
@@ -125,6 +127,15 @@ function entryFiles(block) {
 
 function hasVerifyLine(block) {
     return /^\s*-\s*Verify:\s*\S/im.test(String(block || ''));
+}
+
+// Whether the entry is about something you look at: it has a Verify line, or its
+// File line names a file on the visual list. Read from the entry a person
+// approved and never from what the run changed, so a run cannot make itself one.
+function isVisualEntry(block, rules) {
+    return hasVerifyLine(block) || entryFiles(block).some(function (p) {
+        return matchesAny(p, rules.visualFiles);
+    });
 }
 
 // The entry's first line, as it stands in the backlog file.
@@ -215,7 +226,7 @@ function judgeChange(entryBlock, files, rawRules) {
             if (problem) reasons.push(problem);
             return;
         }
-        if (matchesAny(path, rules.visualFiles)) {
+        if (rules.holdVisualFiles && matchesAny(path, rules.visualFiles)) {
             reasons.push(tick + ' is a file you look at');
             return;
         }
@@ -228,15 +239,20 @@ function judgeChange(entryBlock, files, rawRules) {
     });
 
     if (list.length && !backlogSeen) reasons.push('the entry is not ticked in this pull request');
-    if (sourceFiles > rules.maxSourceFiles) {
+    const overFiles = sourceFiles > rules.maxSourceFiles;
+    const overLines = changedLines > rules.maxChangedLines;
+    const limitsLifted = (overFiles || overLines) && rules.visualSkipsLimits && isVisualEntry(entryBlock, rules);
+    if (overFiles && !limitsLifted) {
         reasons.push(sourceFiles + ' source files change, and the limit is ' + rules.maxSourceFiles);
     }
-    if (changedLines > rules.maxChangedLines) {
+    if (overLines && !limitsLifted) {
         reasons.push(changedLines + ' lines change outside tests, and the limit is ' + rules.maxChangedLines);
     }
     return {
         reasons: reasons,
-        facts: { sourceFiles: sourceFiles, changedLines: changedLines, files: list.length },
+        facts: {
+            sourceFiles: sourceFiles, changedLines: changedLines, files: list.length, limitsLifted: limitsLifted,
+        },
     };
 }
 
@@ -313,6 +329,10 @@ function buildComment(v) {
     lines.push('');
     lines.push('Counted: ' + plural(facts.sourceFiles, 'source file') + ' and ' + plural(facts.changedLines, 'changed line')
         + ' outside tests, of ' + plural(facts.files, 'file') + ' in all. Checks: ' + (v.checks || 'not read') + '.');
+    if (facts.limitsLifted) {
+        lines.push('');
+        lines.push('It is over the size limit, which does not hold an entry about something you look at.');
+    }
     if (v.started && v.started.length) {
         lines.push('');
         lines.push('Started after the merge: ' + v.started.join(', ') + '.');
@@ -611,6 +631,7 @@ module.exports = {
     normalizeRules,
     entryFiles,
     hasVerifyLine,
+    isVisualEntry,
     backlogChangeProblem,
     fileKind,
     judgeChange,

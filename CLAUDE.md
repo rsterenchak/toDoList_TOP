@@ -210,13 +210,14 @@ After the dispatch the script writes the run's `agent_queue` row as `recordEntry
 
 A run normally merges its own pull request inside the routine. A run started with `gate: report` or `gate: merge` (an input of `claude-run.yml`, passed through by the run trigger) leaves its pull request open instead, and the workflow's `gate` job runs `.github/scripts/merge-gate.cjs` on it. The job has its own token, so the routine's token never gains the right to start workflows, and it checks out the commit the run was started on, so the rules, the entry and the script are the default branch's, never the run's branch.
 
-The rules are data, in `.github/merge-gate.json`: the folders a run may change alone (`allowed_roots`), the files that count as tests or bookkeeping and are not held to the limits, the `never` list, the `visual` files, the two `limits` (source files and changed lines), the `checks` that must be green, and the workflows to start after a merge (`after_merge_workflows`, because a merge made with a workflow's token starts none). The gate holds a pull request when any of these is true:
+The rules are data, in `.github/merge-gate.json`: the folders a run may change alone (`allowed_roots`), the files that count as tests or bookkeeping and are not held to the limits, the `never` list, the `visual` files and what they mean, the two `limits` (source files and changed lines), the `checks` that must be green, and the workflows to start after a merge (`after_merge_workflows`, because a merge made with a workflow's token starts none). The gate holds a pull request when any of these is true:
 
-- the entry carries a `Verify:` line, or the change touches a file on the `visual` list;
 - a changed file is on the `never` list, is deleted or moved, is outside `allowed_roots`, or is a source file the entry's `File:` line does not name;
-- more source files or more changed lines than the limits, tests and bookkeeping not counted;
+- more source files or more changed lines than the limits, tests and bookkeeping not counted, unless the entry is a visual one;
 - the backlog file changes by anything other than this entry's own tick;
 - a check failed, a required check never finished, or GitHub cannot merge it cleanly.
+
+A visual change is not held for being visual, whatever its size. An entry is visual when it carries a `Verify:` line or its `File:` line names a file on the `visual` list, so a visual entry's logic is not held to the limits either. A rules file that leaves out `hold_entries_with_verify_line: false`, `hold_files: false` or `skip_limits: true` gets the stricter rule back. `template.html` (the start-up recovery script) and `manifest.webmanifest` (how the app installs) are on the `never` list because they do more than look.
 
 It writes its verdict on the pull request every time and labels it (`label`). `report` never merges. `merge` merges only when every rule passes, the run was not started held, and the gate has already judged `hold_first` earlier pull requests (counted by the label), so the first ones all wait for a person and show what the rules would have done. A pull request left open gets a review request for `request_review_from` (`owner` is the repo's owner). The gate never fails a run: a pull request it could not judge stays open.
 

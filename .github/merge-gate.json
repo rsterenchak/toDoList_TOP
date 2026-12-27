@@ -5,7 +5,9 @@
   "hold_first": 5,
   "request_review_from": "owner",
   "visual": {
-    "hold_entries_with_verify_line": true,
+    "hold_entries_with_verify_line": false,
+    "hold_files": false,
+    "skip_limits": true,
     "files": [
       "**/*.css",
       "**/*.html",
@@ -47,7 +49,9 @@
     "toDoList_main/src/migration.js",
     "toDoList_main/src/exportImport.js",
     "toDoList_main/src/jsonImportExport.js",
-    "toDoList_main/src/sw.js"
+    "toDoList_main/src/sw.js",
+    "toDoList_main/src/template.html",
+    "toDoList_main/src/manifest.webmanifest"
   ],
   "limits": {
     "source_files": 6,

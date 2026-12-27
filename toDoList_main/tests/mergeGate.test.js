@@ -36,6 +36,9 @@ const ENTRY = [
     '  - File: `toDoList_main/src/drawerRows.js`, `toDoList_main/src/footerCounts.js`',
     '  <!-- id: ' + ID + ' -->',
 ].join('\n');
+const STYLE = 'toDoList_main/src/style.css';
+const VERIFY_ENTRY = ENTRY + '\n  - Verify: 390x844 → /';
+const STYLE_ENTRY = ENTRY.replace('`toDoList_main/src/footerCounts.js`', '`' + STYLE + '`');
 const BACKLOG = ['# TODO LIST', '', ENTRY, ''].join('\n');
 
 const TICK_PATCH = [
@@ -113,7 +116,7 @@ describe('judgeChange with this repo\'s rules', () => {
     it('passes a small change to a named file with its test and the tick', () => {
         const out = judgeChange(ENTRY, [SRC, TEST, TICK], RULES);
         expect(out.reasons).toEqual([]);
-        expect(out.facts).toEqual({ sourceFiles: 1, changedLines: 12, files: 3 });
+        expect(out.facts).toEqual({ sourceFiles: 1, changedLines: 12, files: 3, limitsLifted: false });
     });
     it('does not count tests, the changelog or the code map', () => {
         const out = judgeChange(ENTRY, [
@@ -172,15 +175,50 @@ describe('judgeChange with this repo\'s rules', () => {
             '`README.md` is outside the folders a run may change alone',
         ]);
     });
-    it('holds anything visual: a Verify line, a stylesheet, an icon', () => {
-        const verify = judgeChange(ENTRY + '\n  - Verify: 390x844 → /', [SRC, TICK], RULES);
-        expect(verify.reasons[0]).toContain('Verify line');
-        const entry = ENTRY.replace('`toDoList_main/src/footerCounts.js`', '`toDoList_main/src/style.css`');
-        expect(judgeChange(entry, [file('toDoList_main/src/style.css'), TICK], RULES).reasons).toEqual([
+    it('lets a visual change through: a Verify line, a stylesheet the entry named', () => {
+        expect(judgeChange(VERIFY_ENTRY, [SRC, TICK], RULES).reasons).toEqual([]);
+        expect(judgeChange(STYLE_ENTRY, [file(STYLE), TICK], RULES).reasons).toEqual([]);
+    });
+    it('still holds a visual file the entry did not name', () => {
+        expect(judgeChange(ENTRY, [SRC, file(STYLE), TICK], RULES).reasons).toEqual([
+            '`toDoList_main/src/style.css` is not a file the entry named',
+        ]);
+    });
+    it('still holds the two page files that do more than look: the start-up page and the install settings', () => {
+        ['toDoList_main/src/template.html', 'toDoList_main/src/manifest.webmanifest'].forEach((p) => {
+            const entry = VERIFY_ENTRY.replace('`toDoList_main/src/footerCounts.js`', '`' + p + '`');
+            expect(judgeChange(entry, [file(p), TICK], RULES).reasons).toEqual(['`' + p + '` is on the never list']);
+        });
+    });
+    it('holds anything visual where a rules file does not say to let it through', () => {
+        const raw = JSON.parse(RULES_TEXT);
+        raw.visual = { files: raw.visual.files };
+        const verify = judgeChange(VERIFY_ENTRY, [SRC, TICK], raw);
+        expect(verify.reasons).toEqual(['the entry has a Verify line, so it changes something you look at']);
+        expect(judgeChange(STYLE_ENTRY, [file(STYLE), TICK], raw).reasons).toEqual([
             '`toDoList_main/src/style.css` is a file you look at',
         ]);
-        expect(judgeChange(ENTRY, [SRC, file('toDoList_main/src/new.svg', { status: 'added' }), TICK], RULES).reasons).toEqual([
-            '`toDoList_main/src/new.svg` is a file you look at',
+        const big = file('toDoList_main/src/drawerRows.js', { additions: 301, deletions: 0 });
+        expect(judgeChange(VERIFY_ENTRY, [big, TICK], raw).reasons).toContain('301 lines change outside tests, and the limit is 300');
+    });
+    it('puts no size limit on a visual entry, and keeps it on any other', () => {
+        const names = [1, 2, 3, 4, 5, 6, 7].map((n) => 'toDoList_main/src/f' + n + '.js');
+        const files = names.map((n) => file(n, { additions: 100, deletions: 0 })).concat([TICK]);
+        const plain = ENTRY.replace(/- File: .*/, '- File: ' + names.map((n) => '`' + n + '`').join(', '));
+        expect(judgeChange(plain, files, RULES).reasons).toEqual([
+            '7 source files change, and the limit is 6',
+            '700 lines change outside tests, and the limit is 300',
+        ]);
+        const visual = judgeChange(plain + '\n  - Verify: 390x844 → /', files, RULES);
+        expect(visual.reasons).toEqual([]);
+        expect(visual.facts.limitsLifted).toBe(true);
+        expect(judgeChange(VERIFY_ENTRY, [SRC, TICK], RULES).facts.limitsLifted).toBe(false);
+    });
+    it('does not let a run lift the limit by changing a stylesheet its entry did not name', () => {
+        const big = file('toDoList_main/src/drawerRows.js', { additions: 301, deletions: 0 });
+        expect(judgeChange(ENTRY, [big, file(STYLE), TICK], RULES).reasons).toEqual([
+            '`toDoList_main/src/style.css` is not a file the entry named',
+            '301 lines change outside tests, and the limit is 300',
         ]);
     });
     it('holds more than 6 source files', () => {
