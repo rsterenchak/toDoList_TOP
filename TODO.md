@@ -1541,3 +1541,33 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /
   - Unattended: yes
   <!-- id: 34798e8e-3db5-49c3-90f4-5ae1399f0734 -->
+
+- [ ] **[MEDIUM]** Show which ready entries start by themselves, and when, on the Pipeline view
+  - Type: feature
+  - Description: An entry marked `Unattended: yes` is started by the repo's hourly timer, but its row in Ready looks like any other, so it can't be told apart from one that waits for a tap on Run, and nothing says when it goes. Mark those rows with an "Auto" chip and give the one that is next a line that says when.
+    - What the timer does (`.github/scripts/unattended.cjs`, not to be changed): at 17 past each hour it starts the first marked open entry, in TODO.md order, that has never been started. GitHub often runs it a few minutes late. It starts nothing while a run is going or while a run's pull request is open.
+    - Behavior:
+      1. `parseDeckCard` in `runDeck.js` returns `unattended`, true when a line of the entry matches `/^\s*-\s*Unattended:\s*yes\s*$/i`, the timer's own test. The deck itself shows nothing new.
+      2. A row in Ready shows the chip "Auto" after its priority and type when its entry is marked and has no queue row, meaning it was never started. Stuck and held rows never show it, since the timer starts an entry once.
+      3. One row at most also gets a line under its title: the first such entry in TODO.md order over every project routed to that repo, and only when it belongs to the selected project. The order comes from the cached marker set, through a new `getPresentMarkersForRepo(repo)` in `inject.js` beside `getShippedMarkersForRepo`. Before TODO.md has been read there is no line.
+      4. The line is the first of these that applies:
+         - the timer is off or missing: "Auto runs are off for this repo."
+         - a held row in Ready has an open pull request: "Starts by itself once pull request N is merged or closed."
+         - the project has a run going: "Starts by itself after the current run."
+         - otherwise: "Starts by itself at 1:17 PM or later.", with the next time the clock reads 17 past the hour in UTC, written in the device's own time and clock style. For the first 15 minutes after 17 past, it still names the time just gone, since GitHub can be late.
+      5. The timer's state comes from `fetchUnattended(target)`, asked once per repo for each visit to the view, only when a chip shows, and again on coming back to the app. `on` gives the lines above and `off` or `missing` the first one. While it is unread, `blocked` or failed, only the chip shows, with no error text.
+      6. The view's 30 second ticker also runs while the line is on screen, and changes only the line's text, so focus and a tap in progress survive.
+    - Acceptance criteria:
+      - With two marked entries, both have the chip and only the one higher in TODO.md has the line, also when Ready lists them the other way round.
+      - At 1:05 PM the line says 1:17 PM, at 1:25 PM it still does, and at 1:33 PM it says 2:17 PM, with no tap.
+      - An unmarked entry's row looks exactly as it does today, and a repo with no marked entry is never asked for its timer.
+      - Run still starts a marked entry by hand, and the chip and line leave once it has started.
+      - At 390x844 and 469x669 the chip stays on the chips' line, the text wraps under the title beside the Run button, and nothing scrolls sideways.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `runDeck.test.js` for `unattended`, with the existing exact `toEqual` updated; `pipelineView.test.js` for steps 2 to 6 with a fixed clock; `pipelineViewWiring.test.js` for the new deps and the styles; `markerReadState.test.js` for `getPresentMarkersForRepo` keeping file order.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Pipeline with two marked entries and one unmarked, once with the timer on and once with it off.
+    - Out of scope: marking or unmarking an entry from the app, the daily limit on runs (the app can't read it, which is why the line says "or later"), Stream, the run deck's cards, the Worker, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/runDeck.js`, `toDoList_main/src/inject.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/runDeck.test.js`, `toDoList_main/tests/markerReadState.test.js`
+  - Verify: 1300x900, 469x669, 390x844 → /
+  - Unattended: yes
+  <!-- id: d7536158-d788-41af-ba55-7a18f05b4bbb -->
