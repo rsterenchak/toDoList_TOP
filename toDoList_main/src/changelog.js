@@ -5,9 +5,15 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-12-27',
+        fixed: [
+            'The stats grid of a repeating task puts every Sunday in its own week after the clocks go forward, and labels a month that starts on a Sunday over its first week.',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-12-26',
         fixed: [
-            'A repeating task with an end date now comes up on the end date itself, instead of ending a day early in time zones west of UTC.',
             'A task you add, edit, tick or delete while offline is kept and sent at the next sync, instead of going back to the old version.',
             'A task that repeats monthly or yearly on the 29th, 30th or 31st goes back to that day after a shorter month, instead of staying on the 28th.',
             'The stats of a repeating task stop at its end date and count its last completion, instead of adding a miss for every day, week or month since.',

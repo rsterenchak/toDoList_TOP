@@ -3685,7 +3685,7 @@ function formatCadenceEndDate(endDateStr) {
 // weekday-as-rows (Sun..Sat). Cells are 14×14 with 4px gaps. Only
 // expected-occurrence dates are filled — non-expected days in the window
 // remain blank so the grid surfaces the cadence visually.
-function buildContributionsGrid(stats) {
+export function buildContributionsGrid(stats) {
     const wrapper = document.createElement('div');
     wrapper.className = 'statsGridWrapper';
 
@@ -3720,8 +3720,10 @@ function buildContributionsGrid(stats) {
     const todayKey = isoKey(today);
 
     // Total columns = weeks from alignedStart through today inclusive.
+    // Rounded, because two midnights are an hour short of whole days once
+    // the clocks have gone forward between them.
     const msPerDay = 24 * 60 * 60 * 1000;
-    const daysSpan = Math.floor((today.getTime() - alignedStart.getTime()) / msPerDay) + 1;
+    const daysSpan = Math.round((today.getTime() - alignedStart.getTime()) / msPerDay) + 1;
     const totalCols = Math.max(1, Math.ceil(daysSpan / 7));
 
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -3756,7 +3758,11 @@ function buildContributionsGrid(stats) {
     // column's, so consecutive same-month columns don't repeat.
     let lastLabeledMonth = -1;
     for (let col = 0; col < totalCols; col++) {
-        const colStart = new Date(alignedStart.getTime() + col * 7 * msPerDay);
+        const colStart = new Date(
+            alignedStart.getFullYear(),
+            alignedStart.getMonth(),
+            alignedStart.getDate() + col * 7
+        );
         const monthIdx = colStart.getMonth();
         if (col === 0 || monthIdx !== lastLabeledMonth) {
             const label = document.createElementNS(svgNS, 'text');
@@ -3770,7 +3776,7 @@ function buildContributionsGrid(stats) {
     }
 
     expected.forEach(function(d) {
-        const dayIdx = Math.floor((d.getTime() - alignedStart.getTime()) / msPerDay);
+        const dayIdx = Math.round((d.getTime() - alignedStart.getTime()) / msPerDay);
         const col = Math.floor(dayIdx / 7);
         const row = d.getDay();
         const x = labelGutterX + col * (cellSize + gap);
