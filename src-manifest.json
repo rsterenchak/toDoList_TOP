@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T08:37:01.802Z",
-  "sha": "da14c16a2e2176415804854b5fd597a9def7f463",
+  "generatedAt": "2026-12-27T14:41:55.365Z",
+  "sha": "55d64e9a1759cb3603549d55df7fe23a586e5058",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -126,11 +126,11 @@
       "selector": "#addGlyph",
       "label": "Add Glyph",
       "file": "toDoRow.js",
-      "line": 4301,
+      "line": 4338,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4301
+          "line": 4338
         },
         {
           "file": "style.css",
@@ -186,11 +186,11 @@
       "selector": "#addTaskMic",
       "label": "Add Task Mic",
       "file": "toDoRow.js",
-      "line": 4352,
+      "line": 4389,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4352
+          "line": 4389
         }
       ]
     },
@@ -1714,11 +1714,11 @@
       "selector": "#closeButtonToDo",
       "label": "Close Button To Do",
       "file": "toDoRow.js",
-      "line": 4374,
+      "line": 4411,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4374
+          "line": 4411
         },
         {
           "file": "style.css",
@@ -1934,11 +1934,11 @@
       "selector": "#copyTitleBtn",
       "label": "Copy Title Btn",
       "file": "toDoRow.js",
-      "line": 4399,
+      "line": 4436,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4399
+          "line": 4436
         }
       ]
     },
@@ -2798,11 +2798,11 @@
       "selector": "#descIndicator",
       "label": "Desc Indicator",
       "file": "toDoRow.js",
-      "line": 4555,
+      "line": 4592,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4555
+          "line": 4592
         },
         {
           "file": "style.css",
@@ -2814,11 +2814,11 @@
       "selector": "#descInput",
       "label": "Desc Input",
       "file": "toDoRow.js",
-      "line": 4434,
+      "line": 4471,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4434
+          "line": 4471
         },
         {
           "file": "style.css",
@@ -2830,11 +2830,11 @@
       "selector": "#descSibling",
       "label": "Desc Sibling",
       "file": "toDoRow.js",
-      "line": 4433,
+      "line": 4470,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4433
+          "line": 4470
         },
         {
           "file": "style.css",
@@ -3022,7 +3022,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 4245
+          "line": 4282
         },
         {
           "file": "style.css",
@@ -6682,11 +6682,11 @@
       "selector": "#spacer",
       "label": "Spacer",
       "file": "toDoRow.js",
-      "line": 4250,
+      "line": 4287,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4250
+          "line": 4287
         },
         {
           "file": "style.css",
@@ -6854,11 +6854,11 @@
       "selector": "#statsToggle",
       "label": "Stats Toggle",
       "file": "toDoRow.js",
-      "line": 4424,
+      "line": 4461,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4424
+          "line": 4461
         },
         {
           "file": "style.css",
@@ -7094,11 +7094,11 @@
       "selector": "#toDoChild",
       "label": "To Do Child",
       "file": "toDoRow.js",
-      "line": 4229,
+      "line": 4266,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4229
+          "line": 4266
         },
         {
           "file": "style.css",
@@ -7110,11 +7110,11 @@
       "selector": "#toDoInput",
       "label": "To Do Input",
       "file": "toDoRow.js",
-      "line": 4265,
+      "line": 4302,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4265
+          "line": 4302
         },
         {
           "file": "style.css",
@@ -7126,11 +7126,11 @@
       "selector": "#toDoTitleDisplay",
       "label": "To Do Title Display",
       "file": "toDoRow.js",
-      "line": 4258,
+      "line": 4295,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4258
+          "line": 4295
         }
       ]
     },
@@ -14890,11 +14890,11 @@
       "selector": ".copyTitleBtn",
       "label": "Copy Title Btn",
       "file": "toDoRow.js",
-      "line": 4401,
+      "line": 4438,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4401
+          "line": 4438
         },
         {
           "file": "style.css",
@@ -17034,11 +17034,11 @@
       "selector": ".discussBtn",
       "label": "Discuss Btn",
       "file": "toDoRow.js",
-      "line": 4492,
+      "line": 4529,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4492
+          "line": 4529
         },
         {
           "file": "style.css",
@@ -17050,11 +17050,11 @@
       "selector": ".discussBtnGlyph",
       "label": "Discuss Btn Glyph",
       "file": "toDoRow.js",
-      "line": 4495,
+      "line": 4532,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4495
+          "line": 4532
         }
       ]
     },
@@ -17062,11 +17062,11 @@
       "selector": ".discussBtnLabel",
       "label": "Discuss Btn Label",
       "file": "toDoRow.js",
-      "line": 4495,
+      "line": 4532,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4495
+          "line": 4532
         }
       ]
     },
@@ -25946,11 +25946,11 @@
       "selector": ".statsToggle",
       "label": "Stats Toggle",
       "file": "toDoRow.js",
-      "line": 4425,
+      "line": 4462,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4425
+          "line": 4462
         }
       ]
     },
@@ -28530,11 +28530,11 @@
       "selector": ".swipeActionGlyph",
       "label": "Swipe Action Glyph",
       "file": "toDoRow.js",
-      "line": 4567,
+      "line": 4604,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4567
+          "line": 4604
         },
         {
           "file": "style.css",
@@ -28546,11 +28546,11 @@
       "selector": ".swipeActionPane",
       "label": "Swipe Action Pane",
       "file": "toDoRow.js",
-      "line": 4564,
+      "line": 4601,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4564
+          "line": 4601
         },
         {
           "file": "style.css",
@@ -29282,11 +29282,11 @@
       "selector": ".toDoTitleDisplay",
       "label": "To Do Title Display",
       "file": "toDoRow.js",
-      "line": 4259,
+      "line": 4296,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4259
+          "line": 4296
         },
         {
           "file": "style.css",
@@ -34284,7 +34284,7 @@
     },
     {
       "path": "toDoRow.js",
-      "lines": 5533,
+      "lines": 5615,
       "imports": [
         "accessMode.js",
         "agentQueueStore.js",
