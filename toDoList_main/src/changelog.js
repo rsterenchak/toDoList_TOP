@@ -8,6 +8,7 @@ export const changelog = [
         date: '2026-12-27',
         added: [
             'A Results tab shows how the runs of every linked repo went over the last 7, 30 or 90 days: how many merged on their own, waited for you, were stopped by a merge rule or failed.',
+            'Results shows how many pull requests the merge gate checked and passed, and why runs waited, were stopped or failed, with the runs behind each reason one tap away.',
         ],
         fixed: [
             'The stats grid of a repeating task puts every Sunday in its own week after the clocks go forward, and labels a month that starts on a Sunday over its first week.',
@@ -18,7 +19,6 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-26',
         fixed: [
-            'The stats of a repeating task stop at its end date and count its last completion, instead of adding a miss for every day, week or month since.',
             'Renaming a repeating task keeps its stats and streak, instead of starting them again from zero.',
         ],
     },

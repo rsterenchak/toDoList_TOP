@@ -1,14 +1,15 @@
-// The Results view: how the Claude runs of every linked repo went over the last 7, 30 or 90 days, as four totals and one row per repo.
+// The Results view: how the Claude runs of every linked repo went over the last 7, 30 or 90 days, as four totals, the merge gate's own counts, one row per repo and the reasons runs did not merge on their own.
 //
 // createResultsView() builds #resultsView. It asks for every enabled repo's run
 // history on the way in and on each new range, and counts whatever has arrived so far
 // with summarizeHistory. It belongs to no project, so selecting another one leaves it
-// alone. Whatever it needs from the app arrives as deps (main.js wires them), and
+// alone. A reason opens on the runs behind it. Whatever it needs from the app arrives as deps (main.js wires them), and
 // runHistory.js does the caching and the sorting.
 import { enabledTargets } from './pipelineBar.js';
 import { summarizeHistory } from './runHistory.js';
 
 const RANGES = [7, 30, 90];
+const RUNS_SHOWN = 10; // under an open reason, before its "Show all"
 
 // The four ways a run can end, in the order the tiles, the bar and the words use.
 // style.css gives each its colour by the kind.
@@ -39,6 +40,127 @@ function repoKey(target) {
 
 function shortName(target) {
     return String(target.repo || '').split('/').pop();
+}
+
+// Makes `nodes` the children of `parent`, in that order. The ones already in it are
+// moved only when they have to be, and keep the focus when they are.
+function place(parent, nodes) {
+    const focused = document.activeElement;
+    Array.from(parent.children).forEach(function(child) {
+        if (!nodes.includes(child)) child.remove();
+    });
+    nodes.forEach(function(node, i) {
+        if (parent.children[i] !== node) parent.insertBefore(node, parent.children[i] || null);
+    });
+    if (document.activeElement !== focused && parent.contains(focused)) focused.focus({ preventScroll: true });
+}
+
+// A link out to GitHub, or null for an address anywhere else.
+function buildGithubLink(url, text) {
+    if (typeof url !== 'string' || !url.startsWith('https://github.com/')) return null;
+    const link = el('a', 'resultsRunLink', text);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    return link;
+}
+
+function pullTitle(pull) {
+    return String(pull.title || '').replace(/^\[Claude\] \w+: /, '');
+}
+
+function shortDate(iso) {
+    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+// One run under an open reason. `item` is one of the reason's `runs`, as
+// summarizeHistory gives them.
+function buildRun(item) {
+    const words = el('div', 'resultsRunWords');
+    const links = el('div', 'resultsRunLinks');
+    item.pulls.forEach(function(pull) {
+        words.append(el('p', 'resultsRunTitle', pullTitle(pull)));
+        links.append(buildGithubLink(pull.url, 'PR ' + pull.number + ' ↗') || '');
+    });
+    if (!item.pulls.length) {
+        words.append(el('p', 'resultsRunTitle', 'No pull request'));
+        links.append(buildGithubLink(item.run.url, 'Run ↗') || '');
+    }
+    words.append(el('p', 'resultsRowLine', shortName(item) + ' · ' + shortDate(item.run.ended_at)));
+    if (item.text) words.append(el('p', 'resultsRunRule', item.text));
+    const node = el('li', 'resultsRun');
+    node.append(words, links);
+    return node;
+}
+
+// "Alpha 4 · Beta 1": how many of `runs` each repo had, the most first.
+function describeWhere(runs) {
+    const counts = new Map();
+    runs.forEach(function(item) {
+        const name = shortName(item);
+        counts.set(name, (counts.get(name) || 0) + 1);
+    });
+    return Array.from(counts)
+        .sort(function(a, b) { return b[1] - a[1]; })
+        .map(function(entry) { return entry.join(' '); })
+        .join(' · ');
+}
+
+// The row of one reason: a button over the runs behind it, closed at first. `update`
+// takes each new version of the reason, and leaves an open row open.
+function createReasonRow(kind) {
+    let runs = [];
+    let isOpen = false;
+    let showsAll = false;
+    const built = new Map(); // run → its element, so a new answer adds to the open list
+
+    const count = el('span', 'resultsReasonCount');
+    const label = el('span', 'resultsReasonLabel');
+    const where = el('span', 'resultsReasonWhere');
+    const words = el('span', 'resultsReasonWords');
+    words.append(label, ' ', where);
+    const button = buildButton('resultsReasonBtn', '', function() {
+        isOpen = !isOpen;
+        paintRuns();
+    });
+    button.append(count, ' ', words);
+
+    const list = el('ul', 'resultsRuns');
+    const allBtn = buildButton('pipelineBtn', '', function() {
+        showsAll = true;
+        paintRuns();
+        // The button is gone, so the focus goes to the first run it added.
+        const link = list.children[RUNS_SHOWN].querySelector('a');
+        if (link) link.focus();
+    });
+    const body = el('div', 'resultsReasonBody');
+    body.append(list, allBtn);
+    const node = el('li', 'resultsReason resultsOutcome--' + kind);
+    node.append(button, body);
+
+    function paintRuns() {
+        button.setAttribute('aria-expanded', String(isOpen));
+        body.hidden = !isOpen;
+        if (!isOpen) return;
+        place(list, runs.slice(0, showsAll ? runs.length : RUNS_SHOWN).map(function(item) {
+            if (!built.has(item.run)) built.set(item.run, buildRun(item));
+            return built.get(item.run);
+        }));
+        allBtn.hidden = showsAll || runs.length <= RUNS_SHOWN;
+        allBtn.textContent = 'Show all ' + runs.length;
+    }
+
+    function update(reason) {
+        runs = reason.runs.slice().sort(function(a, b) {
+            return Date.parse(b.run.ended_at) - Date.parse(a.run.ended_at);
+        });
+        count.textContent = String(reason.count);
+        label.textContent = reason.label;
+        where.textContent = describeWhere(runs);
+        paintRuns();
+    }
+
+    return { node: node, update: update };
 }
 
 // deps:
@@ -82,12 +204,19 @@ export function createResultsView(deps) {
         totals.append(tile);
     });
 
+    // ── merge gate ──
+
+    const gateLine = el('p', 'resultsGate');
+    const gateUnread = el('p', 'resultsNote');
+    const gateBox = el('div', 'resultsGateBox');
+    gateBox.append(gateLine, gateUnread);
+
     // ── by repo ──
 
     const byRepo = el('section', 'resultsRepos');
     byRepo.setAttribute('aria-labelledby', 'resultsReposTitle');
-    const reposHead = el('div', 'resultsReposHead');
-    const reposTitle = el('h3', 'resultsReposTitle', 'By repo');
+    const reposHead = el('div', 'resultsSectionHead');
+    const reposTitle = el('h3', 'resultsSectionTitle', 'By repo');
     reposTitle.id = 'resultsReposTitle';
     const progress = el('span', 'resultsProgress');
     progress.setAttribute('role', 'status');
@@ -96,6 +225,21 @@ export function createResultsView(deps) {
     const truncatedLine = el('p', 'resultsNote', 'Only the newest 500 runs of each repo are counted.');
     const quietLine = el('p', 'resultsNote');
     byRepo.append(reposHead, list, truncatedLine, quietLine);
+
+    // ── reasons ──
+
+    const reasons = el('section', 'resultsReasons');
+    reasons.setAttribute('aria-labelledby', 'resultsReasonsTitle');
+    const reasonsHead = el('div', 'resultsSectionHead');
+    const reasonsTitle = el('h3', 'resultsSectionTitle', "Why runs didn't merge on their own");
+    reasonsTitle.id = 'resultsReasonsTitle';
+    reasonsHead.append(reasonsTitle);
+    const reasonList = el('ul', 'resultsRows');
+    const noReasons = el('p', 'resultsRowLine');
+    reasons.append(reasonsHead, reasonList, noReasons);
+
+    const panels = el('div', 'resultsPanels');
+    panels.append(byRepo, reasons);
 
     // ── no repo linked ──
 
@@ -106,7 +250,7 @@ export function createResultsView(deps) {
     );
 
     const column = el('div', 'resultsColumn');
-    column.append(head, totals, byRepo, empty);
+    column.append(head, totals, gateBox, panels, empty);
     root.append(column);
 
     // ── reading ──
@@ -228,12 +372,51 @@ export function createResultsView(deps) {
         list.hidden = nodes.length === 0;
     }
 
+    function paintGate(gate, answers) {
+        const parts = [gate.checked + ' checked', gate.passed + ' passed', gate.merged + ' merged by it', gate.stopped + ' stopped'];
+        if (gate.unread) parts.push(gate.unread + ' unread');
+        gateLine.replaceChildren(el('strong', '', 'Merge gate'));
+        // Each part keeps the dot after it, so a wrapped line never starts with one.
+        parts.forEach(function(part, i) {
+            gateLine.append(' ', el('span', '', part + (i < parts.length - 1 ? ' ·' : '')));
+        });
+        gateLine.hidden = gate.checked === 0;
+
+        const unread = answers.filter(function(answer) { return answer.verdicts_read === false; }).map(shortName);
+        gateUnread.textContent = "Couldn't read the gate's reasons for " + unread.join(', ') + '.';
+        gateUnread.hidden = unread.length === 0;
+        gateBox.hidden = gateLine.hidden && gateUnread.hidden;
+    }
+
+    // The reasons on screen by kind and key. A new range starts them over, all closed.
+    let reasonRows = new Map();
+
+    function paintReasons(summary, isReading) {
+        const next = new Map();
+        summary.reasons.forEach(function(reason) {
+            const id = reason.kind + '|' + reason.key;
+            const row = reasonRows.get(id) || createReasonRow(reason.kind);
+            row.update(reason);
+            next.set(id, row);
+        });
+        reasonRows = next;
+        place(reasonList, Array.from(reasonRows.values(), function(row) { return row.node; }));
+        reasonList.hidden = reasonRows.size === 0;
+
+        // Nothing here means every run merged only once there are runs, and all are in.
+        let text = 'No runs to show.';
+        if (isReading) text = 'Reading runs…';
+        else if (summary.totals.total) text = 'Every run merged on its own.';
+        noReasons.textContent = text;
+        noReasons.hidden = reasonRows.size > 0;
+    }
+
     function paint() {
         rangeButtons.forEach(function(btn, i) { btn.setAttribute('aria-pressed', String(RANGES[i] === days)); });
         const repos = listRepos();
         const waiting = repos.length === 0 && !deps.targetsLoaded();
         const unlinked = repos.length === 0 && !waiting;
-        [range, totals, byRepo].forEach(function(part) { part.hidden = unlinked; });
+        [range, totals, byRepo, reasons].forEach(function(part) { part.hidden = unlinked; });
         empty.hidden = !unlinked;
 
         const entries = repos.map(function(target) {
@@ -247,6 +430,8 @@ export function createResultsView(deps) {
             tileNumbers[outcome.kind].textContent = String(summary.totals[outcome.kind]);
         });
 
+        paintGate(summary.gate, read.map(function(entry) { return entry.answer; }));
+
         const isQuiet = function(entry) { return entry.state === 'read' && entry.counts.total === 0; };
         paintRows(entries.filter(function(entry) { return !isQuiet(entry); }));
         const quiet = entries.filter(isQuiet).map(function(entry) { return shortName(entry.target); });
@@ -255,6 +440,7 @@ export function createResultsView(deps) {
         truncatedLine.hidden = !read.some(function(entry) { return entry.answer.truncated; });
 
         const settled = entries.filter(function(entry) { return entry.state !== 'reading'; }).length;
+        paintReasons(summary, waiting || settled < repos.length);
         // Before the targets are in, how many repos there are is not known either.
         let progressText = waiting ? 'Reading runs…' : '';
         if (settled < repos.length) progressText = 'Reading ' + settled + ' of ' + repos.length + ' repos';
@@ -266,6 +452,7 @@ export function createResultsView(deps) {
     // which drops the answers still on their way.
     function render() {
         reads = new Map();
+        reasonRows = new Map();
         follow();
     }
 
