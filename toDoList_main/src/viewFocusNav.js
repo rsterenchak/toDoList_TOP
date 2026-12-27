@@ -9,7 +9,7 @@ import { firstFocusableInActiveMainView } from './main.js';
 // ArrowUp drop-in from the view pills into the visible main pane, which sits
 // above them. The destination depends on the currently active view so the
 // keystroke lands on rendered items rather than a hidden node:
-//   • PIPELINE — the view's first control.
+//   • PIPELINE and RESULTS — the view's first control.
 //   • STREAM — the status/sort filter bar at the top of the pane; a second key
 //     (handled on the bar's controls) moves on from there. The bar is
 //     display:none in the other views, so firstFocusableInTaskFilterBar returns

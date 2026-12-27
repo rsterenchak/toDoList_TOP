@@ -23,6 +23,10 @@ export const LOCAL_HIDDEN_SELECTORS = [
     '#viewPillPipeline',
     '#mobileTabPipeline',
     '#pipelineView',
+    // RESULTS — the same three.
+    '#viewPillResults',
+    '#mobileTabResults',
+    '#resultsView',
     // UNDERSTANDING / STRUCTURE — desktop pills and mobile tab-bar items.
     '#viewPillUnderstanding',
     '#viewPillStructure',

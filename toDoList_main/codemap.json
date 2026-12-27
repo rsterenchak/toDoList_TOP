@@ -27,6 +27,7 @@
         "runHistory.js",
         "pipelineBar.js",
         "pipelineView.js",
+        "resultsView.js",
         "mockupFlow.js",
         "assignmentCoverage.js",
         "seedTasksModal.js",

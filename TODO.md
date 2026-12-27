@@ -1404,7 +1404,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 032fc769-5bcb-4ea9-aede-d4ec273dc06f -->
 
-- [ ] **[MEDIUM]** Add a Results tab that counts each repo's runs
+- [x] **[MEDIUM]** Add a Results tab that counts each repo's runs — Completed: 2026-12-27
   - Type: feature
   - Description: Add a fifth view, Results, that shows at a glance how runs have gone in every linked repo: how many merged on their own, waited for a person, were stopped by a merge rule or failed. It is read from `runHistory.js`, which the entry "Read each repo's run history and sort the runs into merged, waited, stopped by a rule and failed" adds; run this after that one has merged. The other four views and the assistant stay as they are.
     - Behavior:

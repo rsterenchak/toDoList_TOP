@@ -99,6 +99,8 @@ import { createSettingsMenu } from './settingsMenu.js';
 import { createMobileUtilitySheet } from './mobileUtilitySheet.js';
 import { createRunBanner } from './runBanner.js';
 import { createPipelineView } from './pipelineView.js';
+import { createResultsView } from './resultsView.js';
+import { readRunHistory } from './runHistory.js';
 import { countReadyItems } from './phase.js';
 import { activeProjectNameForViewer, readActiveRun } from './runState.js';
 import { isEntryRunBlocked, isProjectRunLocked } from './runLock.js';
@@ -1069,7 +1071,7 @@ function component() {
 
     // ── top-level view switcher ──
     // Pill bar centered in the footer line, between the version label
-    // and the open/done counts, toggles between the Pipeline, Stream,
+    // and the open/done counts, toggles between the Pipeline, Results, Stream,
     // Understanding and Structure views. The active view is persisted in
     // localStorage under `todoapp_active_view` and restored on load;
     // the pill click handlers below route through applyActiveView so
@@ -1095,6 +1097,15 @@ function component() {
     viewPillPipeline.textContent = 'PIPELINE';
     const pipelinePillStatus = createPipelineTabStatus(viewPillPipeline, 'viewPill--running');
 
+    // RESULTS — how the runs of every linked repo went.
+    const viewPillResults = document.createElement('button');
+    viewPillResults.id = 'viewPillResults';
+    viewPillResults.type = 'button';
+    viewPillResults.className = 'viewPill';
+    viewPillResults.setAttribute('role', 'tab');
+    viewPillResults.setAttribute('aria-pressed', 'false');
+    viewPillResults.textContent = 'RESULTS';
+
     const viewPillProjects = document.createElement('button');
     viewPillProjects.id = 'viewPillProjects';
     viewPillProjects.type = 'button';
@@ -1117,7 +1128,7 @@ function component() {
     // STUCK / MOCKUP / REVIEW) now surface on the task row's phase badge and its
     // controls mount in the row's description panel (desktop) or the description-
     // editor modal (touch), so there is no AGENT tab to navigate to. The bar
-    // is PIPELINE + STREAM + UNDERSTANDING + STRUCTURE. The Agent view is no longer reachable —
+    // is PIPELINE + RESULTS + STREAM + UNDERSTANDING + STRUCTURE. The Agent view is no longer reachable —
     // main.js mounts no container for it and the view switch no longer accepts
     // 'agent'.
 
@@ -1151,19 +1162,24 @@ function component() {
     viewPillUnderstanding.appendChild(viewPillUnderstandingMarker);
 
     viewSwitcher.appendChild(viewPillPipeline);
+    viewSwitcher.appendChild(viewPillResults);
     viewSwitcher.appendChild(viewPillProjects);
     viewSwitcher.appendChild(viewPillUnderstanding);
     viewSwitcher.appendChild(viewPillStructure);
-    // PIPELINE, UNDERSTANDING and STRUCTURE need a routed repo and the Worker, so
+    // PIPELINE, RESULTS, UNDERSTANDING and STRUCTURE need a routed repo and the Worker, so
     // an offline (no-account) shell keeps STREAM alone.
     if (!hasAccount()) {
         viewSwitcher.removeChild(viewPillPipeline);
+        viewSwitcher.removeChild(viewPillResults);
         viewSwitcher.removeChild(viewPillUnderstanding);
         viewSwitcher.removeChild(viewPillStructure);
     }
 
     viewPillPipeline.addEventListener('click', function() {
         applyActiveView('pipeline');
+    });
+    viewPillResults.addEventListener('click', function() {
+        applyActiveView('results');
     });
     viewPillProjects.addEventListener('click', function() {
         applyActiveView('projects');
@@ -1178,9 +1194,10 @@ function component() {
     // ArrowUp drop-in from the view pills into the visible main pane above them
     // lives in viewFocusNav.js (dropFocusIntoMainView).
     viewPillPipeline.addEventListener('keydown', dropFocusIntoMainView);
+    viewPillResults.addEventListener('keydown', dropFocusIntoMainView);
     viewPillProjects.addEventListener('keydown', dropFocusIntoMainView);
 
-    // Roving-tabindex ArrowLeft/ArrowRight navigation across the four view
+    // Roving-tabindex ArrowLeft/ArrowRight navigation across the five view
     // pills. The switcher is an ARIA tablist, so exactly one pill is in the Tab
     // order at a time (tabindex 0) while the others are tabindex -1; ArrowLeft /
     // ArrowRight move focus among them and hand the roving 0 to the newly-focused
@@ -1190,15 +1207,17 @@ function component() {
     // pre-restore state (PROJECTS is the default view). Enter/Space activation is
     // left to native <button> behaviour, so the click handlers above keep
     // switching views on those keys.
-    const viewSwitcherPills = [viewPillPipeline, viewPillProjects, viewPillUnderstanding, viewPillStructure]
+    const viewSwitcherPills = [viewPillPipeline, viewPillResults, viewPillProjects, viewPillUnderstanding, viewPillStructure]
         .filter(function(pill) { return pill.parentNode === viewSwitcher; });
     viewPillPipeline.setAttribute('tabindex', '-1');
+    viewPillResults.setAttribute('tabindex', '-1');
     viewPillProjects.setAttribute('tabindex', '0');
     viewPillUnderstanding.setAttribute('tabindex', '-1');
     viewPillStructure.setAttribute('tabindex', '-1');
     const { viewSwitcherArrowNav, footBarArrowNav } = createViewSwitcher({ viewSwitcherPills, footVersion });
     foot.addEventListener('keydown', footBarArrowNav);
     viewPillPipeline.addEventListener('keydown', viewSwitcherArrowNav);
+    viewPillResults.addEventListener('keydown', viewSwitcherArrowNav);
     viewPillProjects.addEventListener('keydown', viewSwitcherArrowNav);
     viewPillUnderstanding.addEventListener('keydown', viewSwitcherArrowNav);
     viewPillStructure.addEventListener('keydown', viewSwitcherArrowNav);
@@ -1287,6 +1306,17 @@ function component() {
         });
         renderPipelineView = pipelineView.render;
         main2.appendChild(pipelineView.el);
+
+        const resultsView = createResultsView({
+            getTargets: getCachedTargets,
+            targetsLoaded,
+            reloadTargets: loadInjectTargets,
+            readHistory: readRunHistory,
+            isActive: function() { return getActiveView() === 'results'; },
+            openInjectSettings: showInjectSettingsModal,
+        });
+        renderResultsView = resultsView.render;
+        main2.appendChild(resultsView.el);
     }
     main2.appendChild(structureView);
     main2.appendChild(understandingView);
@@ -2595,7 +2625,9 @@ function component() {
                     const stayOnUnderstanding = getActiveView() === 'understanding';
                     // PIPELINE lists the selected project's entries, so it stays too.
                     const stayOnPipeline = getActiveView() === 'pipeline';
-                    if (!stayOnStructure && !stayOnUnderstanding && !stayOnPipeline) {
+                    // RESULTS is about every repo, so another project changes nothing there.
+                    const stayOnResults = getActiveView() === 'results';
+                    if (!stayOnStructure && !stayOnUnderstanding && !stayOnPipeline && !stayOnResults) {
                         applyActiveView('projects');
                     }
 
@@ -3864,9 +3896,11 @@ function restoreFromStorage(opts) {
 
             // Clicking a project switches the top-level view back to PROJECTS.
             // PIPELINE is the exception: it lists the selected project's own
-            // entries, so it stays and is painted again for the new project.
+            // entries, so it stays and is painted again for the new project. RESULTS
+            // stays too, and has nothing to repaint: it is about every repo.
             const stayOnPipeline = getActiveView() === 'pipeline';
-            if (!stayOnPipeline) applyActiveView('projects');
+            const stayOnResults = getActiveView() === 'results';
+            if (!stayOnPipeline && !stayOnResults) applyActiveView('projects');
 
             const alreadySelected = projChild.classList.contains('selectedProject');
 
@@ -4038,6 +4072,9 @@ export function firstFocusableInActiveMainView() {
     if (getActiveView() === 'pipeline') {
         // The assistant's button is the phone's; the arrow keys come from a desktop pill.
         return document.querySelector('#pipelineView button:not(:disabled, #pipelineAssistantBtn), #pipelineView .claudeRunRow[tabindex]');
+    }
+    if (getActiveView() === 'results') {
+        return document.querySelector('#resultsView :not([hidden]) > button');
     }
     // PROJECTS view (default) — prefer the empty-state input when the
     // project has no todos, then the blank-placeholder row's #toDoInput,
@@ -4307,9 +4344,10 @@ function setupQueueResizeHandle(handle) {
 let lastAppliedView = null;
 let lastAppliedProject = null;
 
-// The Pipeline view's render, set once component() has built the view. Offline
-// mode builds none.
+// The Pipeline and Results views' renders, set once component() has built the views.
+// Offline mode builds neither.
 let renderPipelineView = function() {};
+let renderResultsView = function() {};
 
 // The selected project's name from the sidebar, '' when none is selected.
 function selectedProjectForView() {
@@ -4327,7 +4365,7 @@ function switchProjectInPlace(name) {
     return switched;
 }
 
-// Apply the top-level Pipeline / Projects / Understanding / Structure view. Module-scope so both the
+// Apply the top-level Pipeline / Results / Projects / Understanding / Structure view. Module-scope so both the
 // in-component pill click handlers and the restoreFromStorage auto-init
 // path can route through one entry point. Writes the chosen view to
 // localStorage, flips #mainBar's data-view attribute (the CSS show/hide
@@ -4345,6 +4383,7 @@ function applyActiveView(view) {
     if (view === 'structure') safe = 'structure';
     if (view === 'understanding') safe = 'understanding';
     if (view === 'pipeline') safe = 'pipeline';
+    if (view === 'results') safe = 'results';
     setActiveView(safe);
 
     const mainBar = document.getElementById('mainBar');
@@ -4379,6 +4418,12 @@ function applyActiveView(view) {
         pillPipeline.setAttribute('aria-pressed', safe === 'pipeline' ? 'true' : 'false');
         pillPipeline.setAttribute('tabindex', safe === 'pipeline' ? '0' : '-1');
     }
+    const pillResults = document.getElementById('viewPillResults');
+    if (pillResults) {
+        pillResults.classList.toggle('active', safe === 'results');
+        pillResults.setAttribute('aria-pressed', safe === 'results' ? 'true' : 'false');
+        pillResults.setAttribute('tabindex', safe === 'results' ? '0' : '-1');
+    }
 
     // Mirror the active state on the mobile bottom tab bar so the same
     // applyActiveView call keeps both navigators in sync — desktop pills
@@ -4390,6 +4435,11 @@ function applyActiveView(view) {
     if (tabPipeline) {
         tabPipeline.classList.toggle('active', safe === 'pipeline');
         tabPipeline.setAttribute('aria-pressed', safe === 'pipeline' ? 'true' : 'false');
+    }
+    const tabResults = document.getElementById('mobileTabResults');
+    if (tabResults) {
+        tabResults.classList.toggle('active', safe === 'results');
+        tabResults.setAttribute('aria-pressed', safe === 'results' ? 'true' : 'false');
     }
     if (tabProjects) {
         tabProjects.classList.toggle('active', safe === 'projects');
@@ -4411,14 +4461,16 @@ function applyActiveView(view) {
     // beats the pane's own display:flex); #descSibling stays mounted inside so
     // returning to Stream restores the open task without re-opening it.
     const detailPane = document.getElementById('descDetailPane');
-    // Understanding and Pipeline fill the full pane the same way.
-    if (detailPane) detailPane.hidden = (safe === 'structure') || (safe === 'understanding') || (safe === 'pipeline');
+    // Understanding, Pipeline and Results fill the full pane the same way.
+    if (detailPane) detailPane.hidden = (safe === 'structure') || (safe === 'understanding') || (safe === 'pipeline') || (safe === 'results');
 
     // The writes above are idempotent and run every call; the renders below skip
     // a re-apply.
     const project = selectedProjectForView();
     const reapplied = safe === lastAppliedView && project === lastAppliedProject;
     const leavingPipeline = lastAppliedView === 'pipeline' && safe !== 'pipeline';
+    // Another project changes nothing in Results, so only the view counts there.
+    const crossingResults = safe !== lastAppliedView && (safe === 'results' || lastAppliedView === 'results');
     lastAppliedView = safe;
     lastAppliedProject = project;
 
@@ -4446,6 +4498,8 @@ function applyActiveView(view) {
 
     // On leaving it too, which stops the clock of its Running strip.
     if (!reapplied && (safe === 'pipeline' || leavingPipeline)) renderPipelineView();
+    // On leaving it too, which drops the answers still on their way.
+    if (crossingResults) renderResultsView();
 
 }
 
