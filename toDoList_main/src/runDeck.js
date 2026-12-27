@@ -281,11 +281,10 @@ function refusalHint(projectName) {
     return countdown ? HINT_COUNTDOWN : '';
 }
 
-// Run one entry of the selected project without the deck: the countdown toast,
-// then the dispatch. The project is the one selected at the tap, whatever is on
+// Run one entry without the deck: the countdown toast, then the dispatch. The
+// project is `projectName`, or else the one selected at the tap, whatever is on
 // screen five seconds later. `hooks` are { onUndo, onStarted, onFailed }.
-export function runEntryAfterCountdown(item, hooks) {
-    const projectName = activeProjectNameForViewer();
+export function runEntryAfterCountdown(item, hooks, projectName = activeProjectNameForViewer()) {
     const refusal = refusalHint(projectName);
     if (refusal) {
         showInjectToast(refusal);

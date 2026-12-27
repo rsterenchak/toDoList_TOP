@@ -5867,6 +5867,22 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+/* What waits on the user in the repos that are not selected, in Ready's own rows. */
+.pipelineWaiting { margin-bottom: 24px; }
+.pipelineWaitingNote {
+  font-size: 12px;
+  font-weight: 400;
+}
+.pipelineWaitingMore { margin-top: 8px; }
+/* A long project name is cut to the row's width instead of widening it. */
+.pipelineWaiting .runDeckChips { max-width: 100%; }
+.pipelineProjectChip {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* Ready, then Finished, then Repos. The desktop rules after #assistantToggle set them
    side by side as panels. */
 .pipelineColumns {
@@ -5985,13 +6001,14 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   overflow: hidden;
 }
 /* What became of the entry's last run. A stuck row's reason is cut to two lines until a
-   tap on the row's text. */
+   tap on the row's text, and always in Needs you, where that tap selects the project. */
 .pipelineRowReason {
   font-size: 12px;
   line-height: 1.4;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
+.pipelineWaiting .pipelineRowReason,
 .pipelineRow--stuck .pipelineRowText[aria-expanded="false"] .pipelineRowReason {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -24981,7 +24998,8 @@ body.claudeUnavailable #assistantToggle:hover {
     display: flex;
     flex-direction: column;
   }
-  .pipelineRunning { flex: 0 0 auto; }
+  .pipelineRunning,
+  .pipelineWaiting { flex: 0 0 auto; }
   .pipelineColumns {
     flex: 1 0 auto;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

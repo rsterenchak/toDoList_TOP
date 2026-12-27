@@ -398,6 +398,24 @@ describe('running an entry without the deck', () => {
         expect(calls()).toEqual([0, 1, 0]);
     });
 
+    it('runs for the project it is given while another one is selected', async () => {
+        document.getElementById('projInput').value = 'Other';
+        writeActiveRedeploy('Other', { startedAt: Date.now() }); // locks only its own project
+        runEntryAfterCountdown(items('a')[0], hooks, 'P');
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(h.dispatch.mock.calls.map((c) => [c[0].projectName, c[0].target.id])).toEqual([['P', 't1']]);
+        expect(calls()).toEqual([0, 1, 0]);
+    });
+
+    it('is refused while the project it is given is redeploying', async () => {
+        document.getElementById('projInput').value = 'Other';
+        writeActiveRedeploy('P', { startedAt: Date.now() });
+        runEntryAfterCountdown(items('a')[0], hooks, 'P');
+        expect(h.toast).toHaveBeenLastCalledWith(LOCKED);
+        expect(calls()).toEqual([0, 0, 1]);
+        expect(isCountdownPending()).toBe(false);
+    });
+
     it.each([
         ['refused', async () => ({ ok: false })],
         ['thrown', async () => { throw new Error('offline'); }],

@@ -1,7 +1,10 @@
-// The Pipeline view: every run in flight on top, then the selected project's entries that are ready to run beside its finished runs.
+// The Pipeline view: every run in flight on top, then what waits on you in other repos, then the selected project's entries that are ready to run beside its finished runs.
 //
 // createPipelineView() builds #pipelineView. The Running strip follows the queue
-// store and shows the same runs as the phone's running banner. The Ready section
+// store and shows the same runs as the phone's running banner. The Needs you section
+// lists the held and stuck entries of the other linked projects, held first, and is gone
+// when there are none. Each has the link or the Retry button it would have in Ready, and
+// a tap on its text selects its project. The Ready section
 // repaints on every pass of the task filter, which is the one place that knows the
 // unrun entries. Each has a Run button that starts its run after the run deck's own
 // five-second countdown, and a tap on its text opens the deck on it. Entries whose
@@ -40,6 +43,7 @@ const READ_FAILED_TEXT = 'Couldn\'t read TODO.md.';
 // How long after each failed read of TODO.md the view asks for the next one.
 const RETRY_DELAYS_MS = [2000, 5000, 15000];
 const FINISHED_LIMIT = 5;
+const WAITING_LIMIT = 5;
 // Where style.css turns Ready and Finished into panels that scroll inside.
 const PANELS_QUERY = '(min-width: 1024px)';
 // Where style.css makes Repos a third panel, with a row and a ready count for each repo.
@@ -85,10 +89,15 @@ function rowKey(record) {
 //   getHeldItems()       — its entries whose last run left its pull request open, in list order
 //   heldInfo(item)       — that pull request and the run's closing summary, as
 //                          { prUrl, prNumber, reason }
+//   getWaitingItems()    — the held and stuck entries of every other project routed to an
+//                          enabled target, in sidebar order, as { item, project, phase,
+//                          prUrl, prNumber, reason }, `phase` being 'held' or 'stuck'.
+//                          None when this dep is left out
 //   onReadyCount(fn)     — register for every pass of the filter that counts them
 //   openRunDeck(item)    — open the run deck, with `item` on top when one is given
-//   runEntry(item, hooks) — start its run behind the countdown toast; ends in one of
-//                          hooks.onUndo, onStarted and onFailed
+//   runEntry(item, hooks, project) — start its run behind the countdown toast; ends in one
+//                          of hooks.onUndo, onStarted and onFailed. The selected project's
+//                          entry when no project is given
 //   isRunLocked(project) — true while none of its entries can be started, during a redeploy
 //   isRunGoing(project)  — true while it has a run, from any device, or a redeploy in flight
 //   hasLinkedRepo()      — true when the selected project has a routed inject target
@@ -137,6 +146,8 @@ export function createPipelineView(deps) {
     // left behind by a closed tab expires on its own, and only a read notices.
     let locked = false;
     let runGoing = false;
+    // The same for a redeploy in the project of a stuck row in Needs you.
+    let waitingLocked = false;
     // The projects those rows belong to, which the Repos chips mark.
     let runningProjects = [];
     // Runs that have had a queue row. This device's own record of a run can outlive
@@ -205,7 +216,7 @@ export function createPipelineView(deps) {
     }
 
     function syncTicker() {
-        const wanted = (runTimes.length > 0 || locked || runGoing) && deps.isActive() && document.visibilityState === 'visible';
+        const wanted = (runTimes.length > 0 || locked || runGoing || waitingLocked) && deps.isActive() && document.visibilityState === 'visible';
         if (wanted && !ticker) {
             ticker = setInterval(renderRuns, REPAINT_MS);
         } else if (!wanted && ticker) {
@@ -260,17 +271,18 @@ export function createPipelineView(deps) {
     let items = [];
     let runButtons = [];
     let painted = null;
-    // The entry id a tap on Run or Retry is starting, until it is undone, started or refused.
+    // The entry id a tap on Run or Retry is starting, here or in Needs you, until it is
+    // undone, started or refused.
     let startingId = null;
 
     function settleStart() {
         startingId = null;
-        renderReady();
+        renderEntries();
     }
 
-    function startEntry(item) {
+    function startEntry(item, project) {
         startingId = item.entryId;
-        renderReady();
+        renderEntries();
         deps.runEntry(item, {
             onUndo: function() {
                 settleStart();
@@ -283,12 +295,15 @@ export function createPipelineView(deps) {
                 // Disabling the button dropped its focus. Whatever took it since keeps it.
                 if (document.activeElement === document.body) focusRunButton(item);
             },
-        });
+        }, project);
     }
 
+    // Wherever the entry is listed by now: selecting its project moves it to Ready.
     function focusRunButton(item) {
         const at = items.findIndex(function(other) { return other.entryId === item.entryId; });
-        if (at !== -1 && runButtons[at]) runButtons[at].focus();
+        const waitingRow = waitingRows.find(function(row) { return row.item.entryId === item.entryId; });
+        const button = runButtons[at] || (waitingRow && waitingRow.retryBtn);
+        if (button) button.focus();
     }
 
     // A row finds its item by position, since a sync can replace the item objects
@@ -320,28 +335,39 @@ export function createPipelineView(deps) {
     }
 
     // A tap unfolds what style.css hides or cuts short until then.
-    function buildFoldingText(card, chipClass, chipText) {
+    function buildFoldingText(card) {
         const text = buildButton('pipelineRowText', null, function() {
             text.setAttribute('aria-expanded', String(text.getAttribute('aria-expanded') !== 'true'));
         });
         text.setAttribute('aria-expanded', 'false');
-        const chips = buildEntryChips(card) || el('div', 'runDeckChips');
-        chips.append(el('span', 'runDeckChip ' + chipClass, chipText));
-        text.append(chips, el('span', 'pipelineRowTitle', card.title || 'Untitled entry'));
+        text.append(buildStateChips(card), el('span', 'pipelineRowTitle', card.title || 'Untitled entry'));
         return text;
     }
 
+    // The chips of a held or stuck entry, which end in its state.
+    function buildStateChips(card) {
+        const chips = buildEntryChips(card) || el('div', 'runDeckChips');
+        chips.append(card.held
+            ? el('span', 'runDeckChip pipelineHeldChip', 'Held for review')
+            : el('span', 'runDeckChip pipelineStuckChip', 'Stuck'));
+        return chips;
+    }
+
+    function openPrLine(card) {
+        const pr = card.prNumber != null ? 'Pull request ' + card.prNumber : 'Its pull request';
+        return pr + ' is open. It ships when you merge it.';
+    }
+
     function buildStuckText(card) {
-        const text = buildFoldingText(card, 'pipelineStuckChip', 'Stuck');
+        const text = buildFoldingText(card);
         text.append(el('span', 'pipelineRowReason', card.reason));
         return text;
     }
 
     function buildHeldText(card) {
-        const text = buildFoldingText(card, 'pipelineHeldChip', 'Held for review');
-        const pr = card.prNumber != null ? 'Pull request ' + card.prNumber : 'Its pull request';
+        const text = buildFoldingText(card);
         text.append(
-            el('span', 'pipelineRowReason', pr + ' is open. It ships when you merge it.'),
+            el('span', 'pipelineRowReason', openPrLine(card)),
             el('span', 'pipelineRowReason pipelineRowSummary', card.reason)
         );
         return text;
@@ -433,14 +459,17 @@ export function createPipelineView(deps) {
         lockLine.textContent = locked ? HINT_LOCKED : WAITS_TEXT;
         runButtons.forEach(function(btn, i) {
             if (!btn) return; // a held row's link starts nothing
-            const starting = startingId !== null && items[i].entryId === startingId;
-            const idle = cards[i].stuck ? 'Retry' : 'Run';
-            const word = starting ? 'Starting…' : idle;
-            btn.disabled = locked || startingId !== null;
-            if (btn.textContent === word) return;
-            btn.textContent = word;
-            btn.setAttribute('aria-label', (starting ? 'Starting' : idle) + ' ' + (cards[i].title || 'Untitled entry'));
+            paintStartButton(btn, items[i], cards[i].stuck ? 'Retry' : 'Run', cards[i].title, locked);
         });
+    }
+
+    function paintStartButton(btn, item, idle, title, isLocked) {
+        const starting = startingId !== null && item.entryId === startingId;
+        const word = starting ? 'Starting…' : idle;
+        btn.disabled = isLocked || startingId !== null;
+        if (btn.textContent === word) return;
+        btn.textContent = word;
+        btn.setAttribute('aria-label', (starting ? 'Starting' : idle) + ' ' + (title || 'Untitled entry'));
     }
 
     // One segment for each state that has entries, as wide as its share of them.
@@ -497,6 +526,133 @@ export function createPipelineView(deps) {
             readyBody.replaceChildren(...(unread ? buildUnreadBody(unread) : buildBody(cards, linked)));
         }
         paintRunButtons(cards);
+    }
+
+    // ── needs you ──
+
+    const waiting = el('section', 'pipelineWaiting');
+    waiting.setAttribute('aria-labelledby', 'pipelineWaitingTitle');
+    waiting.hidden = true;
+    const waitingHead = el('div', 'pipelineSectionHead');
+    const waitingTitle = el('h2', 'pipelineSectionTitle');
+    waitingTitle.id = 'pipelineWaitingTitle';
+    waitingHead.append(waitingTitle);
+    const waitingList = el('ul', 'pipelineRows');
+    // In the page only when there is more to show, so the arrow keys never aim at it hidden.
+    const waitingMoreBtn = buildButton('pipelineBtn pipelineWaitingMore', null, function() {
+        waitingExpanded = !waitingExpanded;
+        renderWaiting();
+    });
+    waiting.append(waitingHead, waitingList);
+
+    // The rows on screen as { key, el, item, project, title, retryBtn }, no retryBtn on
+    // a held one. `item` is the latest object of the entry, which a sync can replace.
+    let waitingRows = [];
+    let waitingCount = null;
+    let waitingExpanded = false;
+    let waitingProject = null;
+    // The repos whose TODO.md was asked for since the view was entered.
+    const waitingAskedFor = new Set();
+
+    function buildWaitingRow(key, entry, card) {
+        const row = { key: key, project: entry.project, title: card.title, item: entry.item };
+        const text = buildButton('pipelineRowText', null, function() { deps.switchProject(entry.project); });
+        text.title = 'Switch to ' + entry.project;
+        const chips = buildStateChips(card);
+        chips.prepend(el('span', 'runDeckChip pipelineProjectChip', entry.project));
+        text.append(
+            chips,
+            el('span', 'pipelineRowTitle', card.title || 'Untitled entry'),
+            el('span', 'pipelineRowReason', card.held ? openPrLine(card) : card.reason)
+        );
+        if (!card.held) {
+            row.retryBtn = buildButton('pipelineBtn pipelineBtn--retry', null, function() {
+                startEntry(row.item, row.project);
+            });
+        }
+        row.el = el('li', 'pipelineRow ' + (card.held ? 'pipelineRow--held' : 'pipelineRow--stuck'));
+        row.el.append(text, row.retryBtn || buildPrLink(card));
+        return row;
+    }
+
+    // Rows that stay are never taken out of the page, which would drop their focus.
+    function placeWaitingRows() {
+        const next = waitingRows.map(function(row) { return row.el; });
+        Array.from(waitingList.children).forEach(function(node) {
+            if (!next.includes(node)) node.remove();
+        });
+        next.forEach(function(node, i) {
+            if (waitingList.children[i] !== node) waitingList.insertBefore(node, waitingList.children[i] || null);
+        });
+    }
+
+    // A pull request merged since the last read leaves the list once its repo's TODO.md
+    // is read again. Asked once a visit for each repo, also when its row lands later.
+    function refreshHeldMarkers(heldEntries) {
+        enabledTargets(deps).forEach(function(target) {
+            if (waitingAskedFor.has(target.repo)) return;
+            const projects = deps.projectsForTarget(target.id);
+            if (!heldEntries.some(function(entry) { return projects.includes(entry.project); })) return;
+            waitingAskedFor.add(target.repo);
+            deps.refreshTargetMarkers(target);
+        });
+    }
+
+    // Hidden, it waits: main.js renders the view on the way in.
+    function renderWaiting() {
+        if (!deps.isActive()) {
+            waitingAskedFor.clear();
+            return;
+        }
+        const selected = deps.getSelectedProjectName();
+        if (selected !== waitingProject) {
+            waitingProject = selected;
+            waitingExpanded = false;
+        }
+        const found = deps.getWaitingItems ? deps.getWaitingItems() : [];
+        const heldEntries = found.filter(function(entry) { return entry.phase === 'held'; });
+        const entries = heldEntries.concat(found.filter(function(entry) { return entry.phase !== 'held'; }));
+
+        const before = waitingRows;
+        waitingRows = entries.slice(0, waitingExpanded ? entries.length : WAITING_LIMIT).map(function(entry) {
+            const card = Object.assign(parseDeckCard(entry.item), {
+                held: entry.phase === 'held',
+                prUrl: entry.prUrl,
+                prNumber: entry.prNumber,
+                reason: entry.reason,
+            });
+            const key = JSON.stringify([entry.project, entry.item.entryId, card]);
+            const row = before.find(function(old) { return old.key === key; }) || buildWaitingRow(key, entry, card);
+            row.item = entry.item;
+            return row;
+        });
+        placeWaitingRows();
+
+        waiting.hidden = entries.length === 0;
+        if (entries.length !== waitingCount) {
+            waitingCount = entries.length;
+            setHeading(waitingTitle, 'Needs you', waitingCount);
+            waitingTitle.append(' ', el('span', 'pipelineWaitingNote', 'in other repos'));
+        }
+        waitingMoreBtn.textContent = waitingExpanded ? 'Show fewer' : 'Show all ' + entries.length;
+        waitingMoreBtn.setAttribute('aria-expanded', String(waitingExpanded));
+        if (entries.length <= WAITING_LIMIT) waitingMoreBtn.remove();
+        else if (!waitingMoreBtn.parentElement) waiting.append(waitingMoreBtn);
+
+        waitingLocked = false;
+        waitingRows.forEach(function(row) {
+            if (!row.retryBtn) return;
+            const isLocked = deps.isRunLocked(row.project);
+            waitingLocked = waitingLocked || isLocked;
+            paintStartButton(row.retryBtn, row.item, 'Retry', row.title, isLocked);
+        });
+        syncTicker();
+        refreshHeldMarkers(heldEntries);
+    }
+
+    function renderEntries() {
+        renderReady();
+        renderWaiting();
     }
 
     // ── finished ──
@@ -704,12 +860,12 @@ export function createPipelineView(deps) {
     const columns = el('div', 'pipelineColumns');
     columns.append(ready, finished, repos);
     const column = el('div', 'pipelineViewColumn');
-    column.append(running, columns);
+    column.append(running, waiting, columns);
     root.append(column);
 
     function renderRuns() {
         renderRunning();
-        renderReady();
+        renderEntries();
     }
 
     // main.js also calls this on leaving the view, which stops the ticker. Repos
@@ -726,16 +882,18 @@ export function createPipelineView(deps) {
         if (deps.isActive() && document.visibilityState === 'visible') {
             retriesUsed = 0;
             markersProject = '';
+            waitingAskedFor.clear();
             syncShippedMarkers();
             // A failed read counts as fresh for a minute, so that ask can be a no-op.
             if (readState() === 'failed') deps.retryMarkers(deps.getSelectedProjectName());
         }
-        renderReady();
+        renderEntries();
     }
 
     function renderForTargets() {
         markersProject = '';
         askedFor.clear();
+        waitingAskedFor.clear();
         render();
     }
 
@@ -749,15 +907,19 @@ export function createPipelineView(deps) {
     document.addEventListener('listLogicHydrated', renderRunning);
     // Fires when a read of a repo's markers ends, well or badly.
     document.addEventListener(TODO_RUN_STATUS_EVENT, function() {
-        renderReady();
+        renderEntries();
         renderRepos();
     });
     document.addEventListener('listLogicRemoteChange', followRemoteChange);
     // Linking or unlinking a repo leaves the task list, and so the filter, alone.
-    // That event comes before the target cache is read again, so the chips wait for it.
+    // That event comes before the target cache is read again, so the chips and the other
+    // repos' entries wait for it.
     document.addEventListener('injectTargetsChanged', function() {
         renderForTargets();
-        deps.reloadTargets().then(renderRepos);
+        deps.reloadTargets().then(function() {
+            renderRepos();
+            renderWaiting();
+        });
     });
     // On a cold start the shipped entries can only be read once the targets are in.
     document.addEventListener('injectTargetsLoaded', renderForTargets);

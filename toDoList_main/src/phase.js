@@ -171,6 +171,18 @@ export function countReadyItems(items) {
 }
 
 
+// A project's injected items whose last run waits on the user: its pull request is
+// open, or it failed or merged nothing. The same rule as the task filter's held and
+// stuck lists, and like the count above it also answers for a project that is not open.
+export function listWaitingItems(items) {
+    return (items || []).filter(function(item) {
+        if (!item.tit || !item.entryId || item.completed) return false;
+        const phase = derivePhase(item, getQueueRowForTodoAnywhere);
+        return phase === PHASE.HELD || phase === PHASE.STUCK;
+    });
+}
+
+
 // ── PHASE RAIL VOCABULARY ────────────────────────────────────────────────
 // The read-only phase rail (currently rendered in the mobile description-editor
 // modal) shows the pipeline as four ordered nodes and highlights the one a task
