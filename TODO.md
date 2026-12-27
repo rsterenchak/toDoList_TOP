@@ -1356,3 +1356,16 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/listLogic.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/listLogic.test.js`
   - Unattended: yes
   <!-- id: 32ba0e14-3397-42a5-a9d1-534359e81726 -->
+
+- [ ] **[MEDIUM]** Put Sunday squares in the right week of the stats grid after the clocks go forward
+  - Type: bug
+  - Description: In a repeating task's stats grid, every Sunday after the clocks go forward is drawn one week too early, on top of the Sunday before it, so its own square is empty. When today is such a Sunday the last column is missing too, and today's square covers last week's. In Los Angeles this starts on March 21, 2027 and lasts until the view no longer reaches back past the change: mid April in the 30 day view, mid June in the 90 day view. In "All", those Sundays stay wrong for good. The cause is in `buildContributionsGrid` in `toDoRow.js`: it divides the time between two midnights by 24 hours and rounds down, but across that change the time is one hour short, so a whole day is lost.
+  - Behavior:
+    1. Use `Math.round` instead of `Math.floor` for the number of days up to today (`daysSpan`) and for each square's day (`dayIdx`), as `daysUntilDue` in `dueDate.js` does.
+    2. Work out each column's first day for the month labels from the calendar date, with the day of the month plus 7 for each column, instead of adding 7 times 24 hours. After the clocks go back that sum lands on the Saturday before, so a month that starts on a Sunday gets its label a week late.
+    3. Nothing else about the grid changes: sizes, gaps, colors, labels and tooltips stay as they are, and a grid that does not cross a clock change is drawn exactly as today.
+  - Tests: in a new `statsGridClockChange.test.js`, run the real `buildContributionsGrid` instead of only matching its source, with the clock set to a fixed day and `process.env.TZ` set to `America/Los_Angeles` and put back afterwards. For a daily series, check that every square is in the column of its own week, that no two squares share a place and that the last column holds today, for the 30 days up to March 21, March 24 and April 4, 2027. Check the month labels for a series from September 1, 2025 read on March 4, 2026, where March must stand over the week of March 1. Check a 30 day grid that crosses no change, and the same dates in `UTC`. The March 21 one must fail before the fix. The existing tests must pass unchanged.
+  - Out of scope: the strip for monthly and yearly repeats, which counts no days, and the stats numbers, which are right.
+  - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/statsGridClockChange.test.js`
+  - Unattended: yes
+  <!-- id: e92a960c-7d50-401a-bd9f-185e9d9d212a -->
