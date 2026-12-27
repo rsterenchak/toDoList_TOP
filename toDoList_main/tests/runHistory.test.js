@@ -147,7 +147,10 @@ describe('runOutcome: the reasons', () => {
 
 describe('the gate\'s own sentences', () => {
     const ROOT = path.resolve(__dirname, '../../.github');
-    const RULES = gate.normalizeRules(JSON.parse(fs.readFileSync(path.join(ROOT, 'merge-gate.json'), 'utf8')));
+    // The shipped rules with the visual hold switched back on: this repo no longer uses
+    // it, but older verdicts carry its sentences and the tab still names them.
+    const SHIPPED = JSON.parse(fs.readFileSync(path.join(ROOT, 'merge-gate.json'), 'utf8'));
+    const RULES = gate.normalizeRules(Object.assign({}, SHIPPED, { visual: { files: SHIPPED.visual.files } }));
     const GATE_SOURCE = fs.readFileSync(path.join(ROOT, 'scripts/merge-gate.cjs'), 'utf8');
     const TITLE = '- [ ] **[MEDIUM]** Fix the drawer count';
     const ENTRY = [TITLE, '  - Type: bug', '  - File: `toDoList_main/src/drawerRows.js`'].join('\n');
