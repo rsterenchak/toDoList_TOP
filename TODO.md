@@ -1454,7 +1454,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1400x1250, 1024x768, 469x669, 390x844 → /
   <!-- id: 91a72334-1533-451e-a1a0-2de660b8ade1 -->
 
-- [ ] **[MEDIUM]** Add a tag to each Inject settings target that switches its unattended runs
+- [x] **[MEDIUM]** Add a tag to each Inject settings target that switches its unattended runs — Completed: 2026-12-27
   - Type: feature
   - Description: Turning a repo's unattended runs off means changing a variable in GitHub's settings, repo by repo. Put a small tag, "Auto on" or "Auto off", on each target row in Inject settings, and let a tap on it switch the repo's hourly timer (`claude-unattended.yml`). It goes through two Worker routes, `unattended_get` and `unattended_set`, which are already live; the app itself never talks to GitHub. The repository variable `UNATTENDED_RUNS` stays `on` for good and is not touched.
     - Behavior:
