@@ -1571,3 +1571,27 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 469x669, 390x844 → /
   - Unattended: yes
   <!-- id: d7536158-d788-41af-ba55-7a18f05b4bbb -->
+
+- [ ] **[MEDIUM]** Put the repos, with their ready counts, at the top of the Pipeline view on phones
+  - Type: feature
+  - Description: Below 1024px the Pipeline view lists its repos last, under Ready and Finished, so changing repo takes a scroll to the bottom, and how many entries each has ready shows only from 1280px. On those narrow layouts, put the repos on one line above Ready, and show the ready count on every repo at every width.
+    - Behavior:
+      1. Below 1024px the Repos section is moved in the DOM to come before Ready, so the reading and tab order match the screen. From 1024px it is last, as today. It moves on the 1024px media query's change event (`panelsMq` in `pipelineView.js`), the way `placeManageBtn` moves Manage. Without `matchMedia` it stays last.
+      2. Below 1024px the chips and Manage sit on one line that scrolls sideways, with no visible scrollbar and no wrapping. The heading "Repos N" is hidden visually and kept for screen readers. A chip's focus ring is not cut off by the scrolling line.
+      3. On entering the view, on a project change and when the chips are rebuilt, the selected repo's chip is brought into view by setting the line's own `scrollLeft`, never by `scrollIntoView`, which could move the page. A user's own sideways scroll is otherwise left alone.
+      4. The ready count shows as the same solid amber badge used from 1280px, inside the chip after the name, at every width. Zero stays hidden.
+      5. `countsShown()` no longer looks at the width. Each repo with a routed project is asked for its TODO.md once per visit, still at most once a minute, through `refreshTargetMarkers`.
+      6. From 1024px to 1279px only the badges are new. From 1280px nothing changes.
+    - Acceptance criteria:
+      - At 390x844 and 469x669 with four repos, the line sits between Running and Ready, is one row tall, scrolls sideways on its own while the page does not, and shows the selected repo in full on entry.
+      - A tap on a chip selects that repo's project, stays on Pipeline and leaves focus on the chip, as today.
+      - Making the window wider than 1024px and narrower again moves the section both ways and keeps focus on a focused chip.
+      - Chips are at least 44px tall on phones, and a long repo name is cut with an ellipsis so that its badge stays visible.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `pipelineView.test.js` for the move in both directions, the scroll position, and the counts below 1280px; "reads nothing and shows nothing below 1280px, and catches up when widened" changes to expect them. In `pipelineViewWiring.test.js`, "shows a repo row's ready count from 1280px only" changes to expect the badge at every width. "comes last" still holds without `matchMedia`.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Pipeline with four repos, two of them with ready entries, and the last one selected.
+    - Out of scope: held and stuck marks on the chips, the order of the repos, Stream's project header, Results, the Worker, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`
+  - Verify: 1300x900, 1100x800, 469x669, 390x844 → /
+  - Unattended: yes
+  <!-- id: c4e69e46-e266-4ff4-aecc-31162a1ae4ab -->
