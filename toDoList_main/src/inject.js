@@ -341,6 +341,14 @@ export function getShippedMarkersForRepo(repo) {
     return Array.from(entry.shipped);
 }
 
+// Every marker id cached for `repo`, checked or not, in the order its entries stand in
+// TODO.md. Empty when the repo has no cache entry yet. An entry injected since the last
+// read is last, which is where the Worker appends it.
+export function getPresentMarkersForRepo(repo) {
+    const entry = shippedMarkerCache.get(repo);
+    return entry && entry.present ? Array.from(entry.present) : [];
+}
+
 // True once `repo`'s TODO.md has been read successfully, so its cached sets can be
 // counted. False before that, and after a first read that failed.
 export function hasMarkersForRepo(repo) {

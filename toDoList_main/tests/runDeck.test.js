@@ -116,7 +116,19 @@ describe('parseDeckCard', () => {
             body: 'First line of it.\nSecond line of it.',
             files: 'src/a.js, src/b.js',
             verify: '390x844 → /',
+            unattended: false,
         });
+    });
+
+    it('says whether the entry is marked for the hourly timer, by the timer\'s own test', () => {
+        const marked = (line) => parseDeckCard({ tit: 'A', desc: '- [ ] A\n  - Type: bug\n' + line + '\n  <!-- id: x -->' }).unattended;
+        expect(marked('  - Unattended: yes')).toBe(true);
+        expect(marked('  -  unattended:YES  \r')).toBe(true);
+        expect(marked('  - Unattended: no')).toBe(false);
+        expect(marked('  - Unattended: yes, once it is quiet')).toBe(false);
+        expect(marked('  - Description: add the line `- Unattended: yes`')).toBe(false);
+        expect(marked('  Unattended: yes')).toBe(false);
+        expect(parseDeckCard(null).unattended).toBe(false);
     });
 
     it('uses plain text without its headline as the body', () => {

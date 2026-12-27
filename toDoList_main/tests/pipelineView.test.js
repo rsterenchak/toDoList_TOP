@@ -124,6 +124,10 @@ beforeEach(() => {
         countReady: () => 0,
         hasMarkersForRepo: () => true,
         refreshTargetMarkers: vi.fn(),
+        getPresentMarkersForRepo: () => [],
+        getOpenEntries: () => [],
+        wasNeverStarted: () => true,
+        fetchUnattended: vi.fn(async () => ({ ok: true, state: 'on' })),
     };
     view = createPipelineView(deps);
     document.body.replaceChildren(view.el);
@@ -807,6 +811,258 @@ describe('held entries in Ready', () => {
         deps.heldInfo = () => ({ prUrl: 'https://github.com/me/r/pull/80', prNumber: 80, reason: '' });
         queueListener();
         expect(link().getAttribute('href')).toBe('https://github.com/me/r/pull/80');
+    });
+});
+
+describe('entries that start by themselves', () => {
+    const AT = (clock) => Date.parse('2026-12-24T' + clock + 'Z');
+    let answer;
+    let order;
+    let started;
+    let known;
+    let others;
+
+    const auto = (title) => {
+        const item = entry(title, 'HIGH', 'feature');
+        item.desc += '\n  - Unattended: yes';
+        return item;
+    };
+    const chips = () => Array.from(view.el.querySelectorAll('.pipelineRow'), (row) =>
+        Array.from(row.querySelectorAll('.runDeckChip'), (c) => c.textContent).join(' '));
+    const lineEl = () => view.el.querySelector('#pipelineAutoLine');
+    // The line with its row's title, or null when no row has it.
+    const line = () => lineEl() && [
+        lineEl().closest('.pipelineRow').querySelector('.pipelineRowTitle').textContent, lineEl().textContent,
+    ];
+    const text = () => lineEl() && lineEl().textContent;
+    const clock = (time) => new Date(AT(time)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const flush = () => vi.advanceTimersByTimeAsync(0);
+    const asked = () => deps.fetchUnattended.mock.calls.map(([t]) => t.repo);
+
+    async function show() {
+        view.render();
+        await flush();
+    }
+
+    function setVisibility(state) {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: state });
+        document.dispatchEvent(new Event('visibilitychange'));
+    }
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(AT('13:05:00'));
+        targets = [{ id: 't1', repo: 'me/one' }, { id: 't2', repo: 'me/two' }];
+        routes = { Alpha: 't1', Beta: 't2' };
+        ready = [auto('Low'), entry('Plain', 'LOW', 'bug'), auto('Top')];
+        order = ['e-Plain', 'e-Top', 'e-Low'];
+        started = [];
+        known = true;
+        others = {};
+        answer = { ok: true, state: 'on' };
+        deps.hasMarkersForRepo = () => known;
+        deps.getPresentMarkersForRepo = (repo) => (repo === 'me/one' ? order : []);
+        deps.getOpenEntries = (name) => (name === 'Alpha' ? ready : others[name] || []);
+        deps.wasNeverStarted = (item) => !started.includes(item.entryId);
+        deps.fetchUnattended.mockImplementation(async () => answer);
+    });
+
+    it('have the chip last, and only the one higher in TODO.md has the line', async () => {
+        await show();
+        expect(chips()).toEqual(['HIGH feature Auto', 'LOW bug', 'HIGH feature Auto']);
+        expect(line()).toEqual(['Top', 'Starts by itself at ' + clock('13:17:00') + ' or later.']);
+        const row = lineEl().parentElement;
+        expect(lineEl().previousElementSibling.className).toBe('pipelineRowTitle');
+        expect(row.getAttribute('aria-describedby')).toBe('pipelineAutoLine');
+
+        order = ['e-Low', 'e-Top'];
+        await show();
+        expect(line()[0]).toBe('Low');
+        expect(row.hasAttribute('aria-describedby')).toBe(false);
+        expect(view.el.querySelectorAll('[aria-describedby]')).toHaveLength(1);
+    });
+
+    it('get the chip with no priority or type too', async () => {
+        ready = [{ tit: 'Bare', entryId: 'e-Top', desc: '- Unattended: yes' }];
+        await show();
+        expect(chips()).toEqual(['Auto']);
+    });
+
+    it('follow the clock with no tap, leaving the row and the focus alone', async () => {
+        await show();
+        const button = lineEl().parentElement;
+        const element = lineEl();
+        button.focus();
+        const at = async (time) => {
+            vi.setSystemTime(AT(time));
+            await vi.advanceTimersByTimeAsync(30 * 1000);
+            return text().match(/at (.*) or later/)[1];
+        };
+        expect(await at('13:16:29')).toBe(clock('13:17:00'));
+        expect(await at('13:24:30')).toBe(clock('13:17:00'));
+        expect(await at('13:31:20')).toBe(clock('13:17:00'));
+        expect(await at('13:31:30')).toBe(clock('14:17:00'));
+        expect(await at('13:32:30')).toBe(clock('14:17:00'));
+        expect(lineEl()).toBe(element);
+        expect(element.parentElement).toBe(button);
+        expect(document.activeElement).toBe(button);
+    });
+
+    it('tick only while the line is on screen', async () => {
+        expect(vi.getTimerCount()).toBe(0);
+        await show();
+        expect(vi.getTimerCount()).toBe(1);
+        answer = { ok: true, state: 'blocked' };
+        setVisibility('hidden');
+        expect(vi.getTimerCount()).toBe(0);
+        setVisibility('visible');
+        await flush();
+        expect(lineEl()).toBeNull();
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it.each(['off', 'missing'])('say so when the timer is %s, ahead of any other reason', async (state) => {
+        answer = { ok: true, state };
+        held = [entry('Parked', 'LOW', 'bug')];
+        writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
+        await show();
+        expect(line()).toEqual(['Top', 'Auto runs are off for this repo.']);
+    });
+
+    it('wait for a held pull request, then for the current run, then for the clock', async () => {
+        held = [entry('Parked', 'LOW', 'bug')];
+        writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
+        await show();
+        expect(line()).toEqual(['Top', 'Starts by itself once pull request 76 is merged or closed.']);
+        held = [];
+        countListener(3);
+        expect(text()).toBe('Starts by itself after the current run.');
+        clearActiveRun('Alpha');
+        expect(text()).toBe('Starts by itself at ' + clock('13:17:00') + ' or later.');
+    });
+
+    it('name no number when the held run left none', async () => {
+        held = [entry('Parked', 'LOW', 'bug')];
+        deps.heldInfo = () => ({ prUrl: 'https://github.com/me/r/pull/76', reason: '' });
+        await show();
+        expect(text()).toBe('Starts by itself once its open pull request is merged or closed.');
+    });
+
+    it.each([
+        ['is blocked', { ok: true, state: 'blocked' }],
+        ['is in a state the app does not know', { ok: true, state: 'new' }],
+        ['could not be read', { ok: false, reason: 'HTTP 500' }],
+    ])('show the chip alone when the timer %s', async (_, reply) => {
+        answer = reply;
+        await show();
+        expect(chips()[2]).toBe('HIGH feature Auto');
+        expect(lineEl()).toBeNull();
+        expect(view.el.textContent).not.toContain('HTTP 500');
+    });
+
+    it('show the chip alone until the timer and TODO.md have been read', async () => {
+        known = false;
+        view.render();
+        expect(lineEl()).toBeNull();
+        await flush();
+        expect(chips()[0]).toBe('HIGH feature Auto');
+        expect(lineEl()).toBeNull();
+        known = true;
+        document.dispatchEvent(new Event(TODO_RUN_STATUS_EVENT));
+        expect(line()[0]).toBe('Top');
+    });
+
+    it('leave the line out when another project of the repo has the next one', async () => {
+        routes = { Alpha: 't1', Beta: 't1' };
+        others = { Beta: [auto('Theirs')] };
+        order = ['e-Theirs', 'e-Top', 'e-Low'];
+        await show();
+        expect(chips()[0]).toBe('HIGH feature Auto');
+        expect(lineEl()).toBeNull();
+        started = ['e-Theirs'];
+        await show();
+        expect(line()[0]).toBe('Top');
+    });
+
+    it('pass over an entry that was started before, which has no chip', async () => {
+        started = ['e-Top'];
+        await show();
+        expect(chips()).toEqual(['HIGH feature Auto', 'LOW bug', 'HIGH feature']);
+        expect(line()[0]).toBe('Low');
+    });
+
+    it('never have the chip while stuck or held', async () => {
+        stuck = [auto('Broken')];
+        held = [auto('Parked')];
+        ready = [];
+        await show();
+        expect(chips()).toEqual(['HIGH feature Stuck', 'HIGH feature Held for review']);
+        expect(asked()).toEqual([]);
+    });
+
+    it('still run by hand, and lose the chip and the line once they have', async () => {
+        await show();
+        runButtons()[2].click();
+        expect(deps.runEntry.mock.calls[0][0]).toBe(ready[2]);
+        started = ['e-Top'];
+        ready = ready.slice(0, 2);
+        deps.runEntry.mock.calls[0][1].onStarted();
+        expect(chips()).toEqual(['HIGH feature Auto', 'LOW bug']);
+        expect(line()[0]).toBe('Low');
+    });
+
+    it('ask for the timer once a visit for each repo with a chip, and again on coming back', async () => {
+        await show();
+        await show();
+        expect(asked()).toEqual(['me/one']);
+        selected = 'Beta';
+        const mine = ready;
+        ready = [entry('Plain', 'LOW', 'bug')];
+        await show();
+        expect(asked()).toEqual(['me/one']);
+        expect(lineEl()).toBeNull();
+        selected = 'Alpha';
+        ready = mine;
+        await show();
+        expect(asked()).toEqual(['me/one']);
+
+        active = false;
+        await show();
+        expect(lineEl()).toBeNull();
+        expect(asked()).toHaveLength(1);
+        active = true;
+        await show();
+        expect(asked()).toHaveLength(2);
+
+        setVisibility('hidden');
+        answer = { ok: true, state: 'off' };
+        setVisibility('visible');
+        // The last answer stays up until the new one is in.
+        expect(text()).toContain('Starts by itself at');
+        await flush();
+        expect(asked()).toHaveLength(3);
+        expect(text()).toBe('Auto runs are off for this repo.');
+    });
+
+    it('drop an answer that a newer question has overtaken', async () => {
+        const replies = [];
+        deps.fetchUnattended.mockImplementation(() => new Promise((done) => replies.push(done)));
+        view.render();
+        setVisibility('visible');
+        expect(replies).toHaveLength(2);
+        replies[1]({ ok: true, state: 'off' });
+        await flush();
+        replies[0]({ ok: true, state: 'on' });
+        await flush();
+        expect(text()).toBe('Auto runs are off for this repo.');
+    });
+
+    it('ask nothing for a repo that is switched off as a target', async () => {
+        targets[0].enabled = false;
+        await show();
+        expect(chips()[0]).toBe('HIGH feature Auto');
+        expect(lineEl()).toBeNull();
+        expect(asked()).toEqual([]);
     });
 });
 

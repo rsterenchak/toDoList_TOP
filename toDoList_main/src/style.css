@@ -6068,6 +6068,9 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 .pipelineStuckCount { color: var(--text-danger); }
 .pipelineRow--held .pipelineHeldChip,
 .pipelineHeldCount { color: var(--text-warning); }
+/* An entry the repo's hourly timer starts by itself. The plain accent is too faint on its
+   own fill in Void and Onyx. */
+.pipelineRow .pipelineAutoChip { color: color-mix(in srgb, var(--accent-text) 60%, var(--text-primary)); }
 /* A held run's closing summary shows only once the row is unfolded. */
 .pipelineRowText[aria-expanded="false"] .pipelineRowSummary { display: none; }
 /* Why every Run and Retry button is disabled, under the Ready heading. */

@@ -135,6 +135,7 @@ import {
     getInFlightRuns,
     getQueueRowForTodo,
     getQueueRowForTodoAnywhere,
+    getQueueRowForEntry,
     getWaitingQuestionCounts,
     onQueueChange,
     syncAgentAvailabilityForProject,
@@ -160,6 +161,9 @@ import {
     refreshShippedMarkers,
     refreshShippedMarkersForProject,
     hasMarkersForRepo,
+    getPresentMarkersForRepo,
+    resolveEntryRunState,
+    fetchUnattended,
     markerReadState,
     findTargetById,
     targetsLoaded,
@@ -1330,6 +1334,14 @@ function component() {
             },
             countReady: function(name) { return countReadyItems(listLogic.listItems(name)); },
             hasMarkersForRepo,
+            getPresentMarkersForRepo,
+            getOpenEntries: function(name) {
+                return listLogic.listItems(name).filter(function(item) {
+                    return resolveEntryRunState(item.entryId) === 'pending';
+                });
+            },
+            wasNeverStarted: function(item) { return !getQueueRowForEntry(item.entryId); },
+            fetchUnattended,
             refreshTargetMarkers: function(target) {
                 if (isInjectConfigured()) refreshShippedMarkers(target);
             },
