@@ -7,11 +7,11 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-26',
         fixed: [
-            'Repos in the Pipeline view no longer lists or counts a stray row named "*".',
             'A repeating task with an end date now comes up on the end date itself, instead of ending a day early in time zones west of UTC.',
             'A task you add, edit, tick or delete while offline is kept and sent at the next sync, instead of going back to the old version.',
             'A task that repeats monthly or yearly on the 29th, 30th or 31st goes back to that day after a shorter month, instead of staying on the 28th.',
             'The stats of a repeating task stop at its end date and count its last completion, instead of adding a miss for every day, week or month since.',
+            'Renaming a repeating task keeps its stats and streak, instead of starting them again from zero.',
         ],
     },
 ];

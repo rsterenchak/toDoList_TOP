@@ -1,5 +1,6 @@
 import { listLogic, nextDueDate, sanitizeRecurrence, sortItemsByDueForRender, sortItemsByStatusForRender } from '../src/listLogic.js';
 import { setItemDue } from '../src/dueDate.js';
+import { buildToDoRow, openDescEditorForTodoId } from '../src/toDoRow.js';
 import { supabase } from '../src/supabaseClient.js';
 
 // ── PROJECTS ─────────────────────────────────────────────────────────
@@ -2243,6 +2244,379 @@ describe('listLogic — getRecurringTaskStats', () => {
                     best: 2,
                 });
             });
+        });
+    });
+});
+
+
+// The completed copies of a repeating task keep the title they were finished
+// under, so a rename used to empty the task's stats. The old titles are now
+// remembered in the recurrence as `pastTitles`, each up to a date.
+describe('listLogic — renaming a repeating task', () => {
+    // A daily series from January 1, 2027 with `done` days completed.
+    function startSeries(title, done) {
+        listLogic.addToDo('R', title);
+        const item = openItem(title);
+        item.due = '1-1-2027';
+        listLogic.setRecurrence('R', item, { pattern: 'daily' });
+        complete(item, done);
+        return item;
+    }
+
+    function openItem(title) {
+        return listLogic.listItems('R').find(i => i.tit === title && !i.completed);
+    }
+
+    function complete(item, times) {
+        for (let i = 0; i < times; i++) {
+            expect(listLogic.advanceRecurringTodo('R', item)).toBe(true);
+        }
+    }
+
+    function rename(item, title) {
+        const oldTitle = item.tit;
+        item.tit = title;
+        listLogic.rememberPastTitle('R', item, oldTitle);
+    }
+
+    function addCopy(title, due) {
+        listLogic.listItems('R').push({
+            tit: title, desc: '', due, pri: 1, pos: 0, completed: true, recurrence: null,
+        });
+    }
+
+    // Read on a day of January 2027.
+    function statsOn(item, day, logic = listLogic) {
+        const stats = logic.getRecurringTaskStats('R', item, 'all', new Date(2027, 0, day, 12));
+        return {
+            done: stats.completedCount,
+            misses: stats.misses.length,
+            streak: stats.currentStreak,
+        };
+    }
+
+    // What closing the due-date popover with nothing changed sends.
+    const popoverDaily = {
+        pattern: 'daily', interval: 1, intervalUnit: 'day', basis: 'dueDate', endDate: null,
+    };
+
+    beforeEach(() => {
+        listLogic._reset();
+        listLogic.addProject('R');
+    });
+
+    describe('in the model', () => {
+        it('keeps the days done under the old title', () => {
+            const item = startSeries('Run', 9);
+            rename(item, 'Run 5k');
+
+            expect(item.recurrence.pastTitles).toEqual([{ tit: 'Run', until: '1-9-2027' }]);
+            expect(statsOn(item, 10)).toEqual({ done: 9, misses: 0, streak: 9 });
+        });
+
+        it('leaves the completed copies as they were', () => {
+            const item = startSeries('Run', 3);
+            const copies = () => JSON.stringify(listLogic.listItems('R').filter(i => i.completed));
+            const before = copies();
+            rename(item, 'Run 5k');
+            expect(copies()).toBe(before);
+        });
+
+        it('counts on under the new title, and through a second rename', () => {
+            const item = startSeries('Run', 9);
+            rename(item, 'Run 5k');
+            complete(item, 2);
+            expect(statsOn(item, 12)).toEqual({ done: 11, misses: 0, streak: 11 });
+
+            rename(item, 'Run 10k');
+            expect(item.recurrence.pastTitles).toEqual([
+                { tit: 'Run', until: '1-9-2027' },
+                { tit: 'Run 5k', until: '1-11-2027' },
+            ]);
+            expect(statsOn(item, 12)).toEqual({ done: 11, misses: 0, streak: 11 });
+        });
+
+        it('the old name given back keeps everything, and moves its date on the next rename', () => {
+            const item = startSeries('Run', 9);
+            rename(item, 'Run 5k');
+            complete(item, 2);
+            rename(item, 'Run');
+            complete(item, 1);
+            expect(statsOn(item, 13)).toEqual({ done: 12, misses: 0, streak: 12 });
+
+            rename(item, 'Run 5k');
+            expect(item.recurrence.pastTitles).toEqual([
+                { tit: 'Run', until: '1-12-2027' },
+                { tit: 'Run 5k', until: '1-11-2027' },
+            ]);
+            expect(statsOn(item, 13)).toEqual({ done: 12, misses: 0, streak: 12 });
+        });
+
+        it('a task renamed before the fix gets its history back by renaming it back and forth', () => {
+            const item = startSeries('Run', 9);
+            item.tit = 'Run 5k';
+            complete(item, 2);
+            expect(statsOn(item, 12).done).toBe(2);
+
+            rename(item, 'Run');
+            expect(statsOn(item, 12).done).toBe(11);
+            rename(item, 'Run 5k');
+            expect(statsOn(item, 12)).toEqual({ done: 11, misses: 0, streak: 11 });
+        });
+
+        it('takes the latest due date among the copies, not the last one listed', () => {
+            const item = startSeries('Run', 0);
+            ['12-31-2026', '1-10-2027', '1-9-2027', '--'].forEach(due => addCopy('Run', due));
+            rename(item, 'Run 5k');
+            expect(item.recurrence.pastTitles).toEqual([{ tit: 'Run', until: '1-10-2027' }]);
+        });
+
+        it('a new completion under the old title after the rename does not count', () => {
+            const item = startSeries('Run', 9);
+            rename(item, 'Run 5k');
+            addCopy('Run', '1-10-2027');
+            expect(statsOn(item, 11)).toEqual({ done: 9, misses: 1, streak: 0 });
+        });
+
+        it('leaves the recurrence alone when there is nothing to remember', () => {
+            const item = startSeries('Run', 0);
+            const untouched = item.recurrence;
+            const before = JSON.stringify(untouched);
+
+            rename(item, 'Run 5k');              // no completions
+            addCopy('Run 5k', '1-1-2027');
+            rename(item, 'Run 5k');              // not a new title
+            listLogic.rememberPastTitle('R', item, '');
+            listLogic.rememberPastTitle('R', item, undefined);
+            listLogic.rememberPastTitle('Nowhere', item, 'Run 5k');
+
+            expect(item.recurrence).toBe(untouched);
+            expect(JSON.stringify(item.recurrence)).toBe(before);
+        });
+
+        it('does nothing for a task that does not repeat', () => {
+            listLogic.addToDo('R', 'Run');
+            const item = openItem('Run');
+            addCopy('Run', '1-1-2027');
+            rename(item, 'Run 5k');
+            expect(item.recurrence).toBeNull();
+        });
+
+        it('the list survives closing the popover, whatever was changed there', () => {
+            const item = startSeries('Run', 9);
+            rename(item, 'Run 5k');
+            const list = [{ tit: 'Run', until: '1-9-2027' }];
+
+            listLogic.setRecurrence('R', item, popoverDaily);
+            expect(item.recurrence).toEqual({ ...popoverDaily, pastTitles: list });
+            expect(statsOn(item, 10).done).toBe(9);
+
+            listLogic.setRecurrence('R', item, { ...popoverDaily, pattern: 'weekly', endDate: '2027-12-31' });
+            expect(item.recurrence.pattern).toBe('weekly');
+            expect(item.recurrence.pastTitles).toEqual(list);
+        });
+
+        it('turning the repeat off drops the list', () => {
+            const item = startSeries('Run', 9);
+            rename(item, 'Run 5k');
+            listLogic.setRecurrence('R', item, null);
+            listLogic.setRecurrence('R', item, popoverDaily);
+            expect(item.recurrence).toEqual(popoverDaily);
+        });
+
+        it('an advance keeps the list next to shortMonth', () => {
+            const item = startSeries('Rent', 0);
+            item.due = '12-31-2026';
+            listLogic.setRecurrence('R', item, { pattern: 'monthly' });
+            complete(item, 1);
+            rename(item, 'Pay rent');
+            complete(item, 1);
+            expect(item.recurrence).toMatchObject({
+                shortMonth: { day: 31, due: '2-28-2027' },
+                pastTitles: [{ tit: 'Rent', until: '12-31-2026' }],
+            });
+        });
+
+        it('the list survives a reload', async () => {
+            rename(startSeries('Run', 9), 'Run 5k');
+
+            vi.resetModules();
+            const reloaded = (await import('../src/listLogic.js')).listLogic;
+            const restored = reloaded.listItems('R').find(i => i.tit === 'Run 5k');
+            expect(statsOn(restored, 10, reloaded)).toEqual({ done: 9, misses: 0, streak: 9 });
+        });
+
+        it('the list survives an export and import', () => {
+            rename(startSeries('Run', 9), 'Run 5k');
+
+            const file = JSON.parse(JSON.stringify(listLogic.snapshotProjects()));
+            listLogic._reset();
+            listLogic.replaceAllProjects(file);
+            expect(statsOn(openItem('Run 5k'), 10)).toEqual({ done: 9, misses: 0, streak: 9 });
+        });
+
+        it('sanitizeRecurrence keeps valid lines and drops the rest', () => {
+            const good = { tit: 'Run', until: '1-9-2027' };
+            const bad = [
+                null, 'Run', 7, {},
+                { tit: '', until: '1-9-2027' },
+                { tit: '  ', until: '1-9-2027' },
+                { tit: 5, until: '1-9-2027' },
+                { tit: 'Run' },
+                { tit: 'Run', until: '' },
+                { tit: 'Run', until: 'soon' },
+                { tit: 'Run', until: 20270109 },
+            ];
+            const clean = pastTitles => sanitizeRecurrence({ pattern: 'daily', pastTitles });
+
+            expect(clean([...bad, { ...good, extra: 1 }]).pastTitles).toEqual([good]);
+            [bad, [], null, 'Run', { 0: good }].forEach(list => {
+                expect('pastTitles' in clean(list)).toBe(false);
+            });
+        });
+    });
+
+    // The three places that report a rename, driven through a real row.
+    describe('from the row and the description window', () => {
+        let editSpy;
+        let updates;
+
+        beforeEach(() => {
+            document.body.innerHTML = '<div id="mainList"></div>';
+            updates = [];
+            const realEdit = listLogic.editToDoItem;
+            editSpy = vi.spyOn(listLogic, 'editToDoItem').mockImplementation((project, item) => {
+                updates.push(JSON.parse(JSON.stringify(item.recurrence)));
+                return realEdit(project, item);
+            });
+        });
+
+        afterEach(() => {
+            editSpy.mockRestore();
+            document.body.innerHTML = '';
+        });
+
+        function mountRow(item) {
+            const row = buildToDoRow(item, 'R');
+            document.getElementById('mainList').appendChild(row);
+            return row.querySelector('#toDoInput');
+        }
+
+        function press(input, key) {
+            input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        }
+
+        // One keyup per letter, each of which saves the half typed title.
+        function type(input, text) {
+            for (let end = 1; end <= text.length; end++) {
+                input.value = text.slice(0, end);
+                input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+            }
+        }
+
+        const remembered = [{ tit: 'Run', until: '1-9-2027' }];
+
+        function savedRecurrence(title) {
+            const saved = JSON.parse(localStorage.getItem('allProjects'));
+            return saved.R.items.find(i => i.tit === title && !i.completed).recurrence;
+        }
+
+        it('Enter in the title field remembers the old title in the update it sends', () => {
+            const item = startSeries('Run', 9);
+            addCopy('R', '1-5-2027');            // a half typed title that has a copy
+            const input = mountRow(item);
+            input.focus();
+            type(input, 'Run 5k');
+            press(input, 'Enter');
+
+            expect(item.recurrence.pastTitles).toEqual(remembered);
+            expect(updates[0].pastTitles).toEqual(remembered);
+            expect(statsOn(item, 10).done).toBe(9);
+        });
+
+        it('clicking away from the title field remembers it too, and saves it', () => {
+            const item = startSeries('Run', 9);
+            const input = mountRow(item);
+            input.focus();
+            type(input, 'Run 5k');
+            input.blur();
+
+            expect(item.recurrence.pastTitles).toEqual(remembered);
+            expect(savedRecurrence('Run 5k').pastTitles).toEqual(remembered);
+        });
+
+        it('each edit of the same row starts from the title it had then', () => {
+            const item = startSeries('Run', 9);
+            const input = mountRow(item);
+            input.focus();
+            type(input, 'Run 5k');
+            press(input, 'Enter');
+            complete(item, 2);
+            input.focus();
+            type(input, 'Run 10k');
+            press(input, 'Enter');
+
+            expect(item.recurrence.pastTitles).toEqual([
+                ...remembered, { tit: 'Run 5k', until: '1-11-2027' },
+            ]);
+        });
+
+        it('Escape, an emptied field and an edit that changes nothing add nothing', () => {
+            const item = startSeries('Run', 9);
+            const before = JSON.stringify(item.recurrence);
+            const input = mountRow(item);
+
+            input.focus();
+            type(input, 'Run 5k');
+            press(input, 'Escape');
+            expect(item.tit).toBe('Run');
+
+            input.focus();
+            type(input, 'Walk');
+            input.value = '';
+            input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+            input.blur();
+            expect(item.tit).toBe('Run');
+
+            input.focus();
+            press(input, 'Enter');
+
+            expect(JSON.stringify(item.recurrence)).toBe(before);
+        });
+
+        it("a new task's first title adds nothing, even after leaving the field half way", () => {
+            startSeries('Run', 9);
+            const blank = listLogic.listItems('R').find(i => !i.tit);
+            listLogic.setRecurrence('R', blank, popoverDaily);
+            const input = mountRow(blank);
+            input.focus();
+            type(input, 'Run');
+            input.blur();
+            input.focus();
+            type(input, 'Run 5k');
+            press(input, 'Enter');
+
+            expect(blank.tit).toBe('Run 5k');
+            expect(blank.recurrence).toEqual(popoverDaily);
+        });
+
+        it('a rename in the description window remembers each title it replaces', () => {
+            const item = startSeries('Run', 9);
+            mountRow(item);
+            openDescEditorForTodoId(item.id);
+            const input = document.getElementById('descEditorModalTitleInput');
+
+            input.value = 'Run 5k';
+            press(input, 'Enter');
+            expect(updates[0].pastTitles).toEqual(remembered);
+            expect(savedRecurrence('Run 5k').pastTitles).toEqual(remembered);
+
+            addCopy('Run 5k', '1-10-2027');
+            input.value = 'Run 10k';
+            press(input, 'Enter');
+            expect(updates[1].pastTitles).toEqual([
+                ...remembered, { tit: 'Run 5k', until: '1-10-2027' },
+            ]);
         });
     });
 });

@@ -3350,6 +3350,8 @@ function openDescEditorForRow(toDoChild) {
     const item = toDoChild.__item;
     if (!item) return;
     const projectName = toDoChild.dataset.value || '';
+    // The modal only passes the new title, so keep the one it replaces.
+    let titleBeforeEdit = item.tit;
     showDescEditorModal(item, {
         projectName: projectName,
         onSave: function() {
@@ -3370,6 +3372,8 @@ function openDescEditorForRow(toDoChild) {
                 toDoInput.title = newTitle;
             }
             if (toDoTitleDisplay) toDoTitleDisplay.textContent = newTitle;
+            listLogic.rememberPastTitle(projectName, item, titleBeforeEdit);
+            titleBeforeEdit = newTitle;
             if (projectName) listLogic.editToDoItem(projectName, item);
         }
     });
@@ -4763,6 +4767,7 @@ export function buildToDoRow(item, toDoName) {
             item.status = 'in_progress';
         }
 
+        listLogic.rememberPastTitle(toDoName, item, titleBeforeEdit);
         // saveToStorage returns false (never throws) when localStorage is
         // full — the commit below proceeds regardless: the row still commits
         // visually and commitBlankPlaceholder still sends the Supabase insert,
@@ -4891,8 +4896,12 @@ export function buildToDoRow(item, toDoName) {
 
     // snap-back: restore last title if field is cleared and blurred
     let savedTitle = item.tit || "";
+    // What a rename replaces. Unlike savedTitle it stays empty on a blank
+    // placeholder, whose typed text is no title until Enter.
+    let titleBeforeEdit = item.tit || "";
     toDoInput.addEventListener("focus", function() {
         savedTitle = item.tit || toDoInput.value.trim();
+        titleBeforeEdit = item.tit || "";
     });
     toDoInput.addEventListener("blur", function() {
         if (toDoInput.value.trim().length === 0 && savedTitle.length > 0) {
@@ -4900,6 +4909,7 @@ export function buildToDoRow(item, toDoName) {
             item.tit = savedTitle;
             listLogic.saveToStorage();
         }
+        listLogic.rememberPastTitle(toDoName, item, titleBeforeEdit);
         toDoInput.title = item.tit || "";
         toDoTitleDisplay.textContent = item.tit || "";
         syncDetailPaneHeader();

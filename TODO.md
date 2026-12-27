@@ -1341,7 +1341,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 52f4af8d-c33c-4d84-9d4c-e6eb3ea848c5 -->
 
-- [ ] **[MEDIUM]** Keep a repeating task's stats when it is renamed
+- [x] **[MEDIUM]** Keep a repeating task's stats when it is renamed — Completed: 2026-12-26
   - Type: bug
   - Description: Renaming a repeating task empties its stats. `getRecurringTaskStats` in `listLogic.js` finds past completions by comparing titles, and the completed copies keep the title they were finished under, so after a rename none of them match: a daily task with 9 days done shows 0 done and a streak of 0. Remember the old title inside the task's own `recurrence` object, which is saved, synced and exported whole, so there is no new column and no new `localStorage` key. The completed copies themselves are never changed, renamed or deleted.
   - Behavior:

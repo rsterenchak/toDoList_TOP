@@ -3044,7 +3044,9 @@ export const listLogic = (function () {
     //
     // The caller's settings know nothing of `shortMonth` (see
     // advanceRecurringTodo), so whether the item's own one is kept is decided
-    // here: only while the due date and the repeat itself are unchanged.
+    // here: only while the due date and the repeat itself are unchanged. They
+    // know nothing of `pastTitles` (see rememberPastTitle) either, which is
+    // kept for as long as the task repeats.
     // @category: user-mutation-only
     function setRecurrence(project, item, recurrence) {
         if (!allProjects[project]) return;
@@ -3057,7 +3059,10 @@ export const listLogic = (function () {
             const next = sanitizeRecurrence(recurrence);
             const keepsMeantDay = rememberedDay(item.due, previous) !== null
                 && isSameRepeat(previous, next);
-            item.recurrence = withShortMonth(next, keepsMeantDay ? previous.shortMonth : null);
+            item.recurrence = withPastTitles(
+                withShortMonth(next, keepsMeantDay ? previous.shortMonth : null),
+                previous ? previous.pastTitles : null
+            );
             saveToStorage();
         }
         if (item.id && item.tit !== '') {
@@ -3152,6 +3157,41 @@ export const listLogic = (function () {
     }
 
 
+    // Remember the title a repeating task had before a rename. Its completed
+    // copies keep the title they were finished under, so this is how
+    // getRecurringTaskStats still knows them as the task's own. The title goes
+    // on `recurrence.pastTitles` as `{ tit, until }`, `until` being the latest
+    // due date among those copies: a later completion under the old title
+    // belongs to some other task. Does nothing when there is no such copy.
+    //
+    // Call it once `item.tit` holds the new title and before editToDoItem,
+    // which sends the list along with the rename.
+    // @category: user-mutation-only
+    function rememberPastTitle(project, item, oldTitle) {
+        if (!allProjects[project] || !item) return;
+        if (typeof oldTitle !== 'string' || !oldTitle.trim() || oldTitle === item.tit) return;
+        const recurrence = sanitizeRecurrence(item.recurrence);
+        if (!recurrence) return;
+
+        let latest = null;
+        allProjects[project].items.forEach(function(it) {
+            if (!it || it === item || !it.completed || it.tit !== oldTitle) return;
+            const due = parseDueParts(it.due);
+            if (due && (!latest || due > latest)) latest = due;
+        });
+        if (!latest) return;
+
+        const until = formatDueParts(latest);
+        const pastTitles = recurrence.pastTitles || [];
+        const known = pastTitles.find(function(past) { return past.tit === oldTitle; });
+        if (known && known.until === until) return;
+        if (known) known.until = until;
+        else pastTitles.push({ tit: oldTitle, until: until });
+        item.recurrence = withPastTitles(item.recurrence, pastTitles);
+        saveToStorage();
+    }
+
+
     // ── RECURRING TASK STATS ─────────────────────────────────────────
     // Compute hit/miss/streak stats for a recurring task within a rolling
     // window. Walks the project's completed clones (pushed by
@@ -3200,18 +3240,18 @@ export const listLogic = (function () {
         const lastDay = endDate && endDate < today ? endDate : today;
 
         // Build the hit-key set from every completed sibling sharing the
-        // original's title — these are the frozen clones spawned by
-        // advanceRecurringTodo. Track the earliest one so we can anchor
-        // the expected-occurrence walk.
+        // original's title, or one it had before a rename — these are the
+        // frozen clones spawned by advanceRecurringTodo. Track the earliest
+        // one so we can anchor the expected-occurrence walk.
         const cloneHitKeys = new Set();
         let earliestClone = null;
         let latestClone = null;
         entry.items.forEach(function(it) {
             if (it === item) return;
             if (!it || !it.completed) return;
-            if (it.tit !== item.tit) return;
             const d = parseDueParts(it.due);
             if (!d) return;
+            if (it.tit !== item.tit && !isPastTitle(recurrence, it.tit, d)) return;
             cloneHitKeys.add(formatCalendarKey(d));
             if (!earliestClone || d < earliestClone) earliestClone = d;
             if (!latestClone || d > latestClone) latestClone = d;
@@ -5318,6 +5358,7 @@ export const listLogic = (function () {
         snapshotProjects,
         setRecurrence,
         advanceRecurringTodo,
+        rememberPastTitle,
         getRecurringTaskStats,
         summarizeRecurringMissPattern,
         getTodayAggregation,
@@ -5532,13 +5573,14 @@ export function sanitizeRecurrence(recurrence) {
         endDate = recurrence.endDate;
     }
 
-    return withShortMonth({
+    const clean = withShortMonth({
         pattern: pattern,
         interval: interval,
         intervalUnit: intervalUnit,
         basis: basis,
         endDate: endDate,
     }, sanitizeShortMonth(recurrence.shortMonth));
+    return withPastTitles(clean, sanitizePastTitles(recurrence.pastTitles));
 }
 
 // `shortMonth` is `{ day, due }`: the day of the month a repeat is meant for,
@@ -5559,6 +5601,36 @@ function withShortMonth(recurrence, shortMonth) {
     delete out.shortMonth;
     if (shortMonth) out.shortMonth = shortMonth;
     return out;
+}
+
+// `pastTitles` is a list of `{ tit, until }`: a title the task had before a
+// rename, and the latest due date completed under it. Returns the valid lines.
+function sanitizePastTitles(pastTitles) {
+    if (!Array.isArray(pastTitles)) return [];
+    return pastTitles.filter(function(past) {
+        return !!past
+            && typeof past.tit === 'string' && past.tit.trim() !== ''
+            && typeof past.until === 'string' && parseDueParts(past.until) !== null;
+    }).map(function(past) {
+        return { tit: past.tit, until: past.until };
+    });
+}
+
+// A copy of the recurrence carrying this `pastTitles` list, or none at all when
+// it is empty, so a task that was never renamed has no trace of the key.
+function withPastTitles(recurrence, pastTitles) {
+    const out = Object.assign({}, recurrence);
+    delete out.pastTitles;
+    if (pastTitles && pastTitles.length) out.pastTitles = pastTitles;
+    return out;
+}
+
+// Whether a copy with this title and due date was completed before the task was
+// renamed from that title. Expects a sanitized recurrence.
+function isPastTitle(recurrence, tit, due) {
+    return (recurrence.pastTitles || []).some(function(past) {
+        return past.tit === tit && due <= parseDueParts(past.until);
+    });
 }
 
 // The day of the month remembered for this due date, or null when there is
