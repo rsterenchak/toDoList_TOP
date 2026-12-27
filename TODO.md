@@ -1431,3 +1431,25 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/resultsView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/mobileUtilitySheet.js`, `toDoList_main/src/prefs.js`, `toDoList_main/src/viewSwitcher.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/resultsView.test.js`, `toDoList_main/tests/mobileUtilitySheet.test.js`, `toDoList_main/tests/mobileTabBarSync.test.js`, `toDoList_main/tests/viewSwitcherRovingArrowNav.test.js`, `toDoList_main/tests/activeViewDefault.test.js`, `CLAUDE.md`
   - Verify: 1400x1250, 1024x768, 469x669, 390x844, 375x812 → /
   <!-- id: 81a54eb8-a28a-4ef0-a6d5-b628225a328e -->
+
+- [ ] **[MEDIUM]** Show on Results why runs waited, and which merge rule stopped them
+  - Type: feature
+  - Description: The Results view counts how many runs waited, were stopped by a rule or failed, but not why. Add the merge gate's own line and a list of reasons, so the rule that stops the most runs is the first thing on it. Everything comes from `summarizeHistory` in `runHistory.js`, with no new request. Run it after "Add a Results tab that counts each repo's runs" has merged.
+    - Behavior:
+      1. The gate line. Between the totals and "By repo", one bordered line: "Merge gate" in bold, then "12 checked", "11 passed", "5 merged by it" and "1 stopped", and "2 unread" only when some verdicts couldn't be read. It wraps on the phone. With no gated run in the range the line is not shown. When any answer has `verdicts_read: false`, a quiet line under it says "Couldn't read the gate's reasons for Anchor_Habits.", naming those repos.
+      2. The reasons. A section headed "Why runs didn't merge on their own", with one row for each entry of `reasons`, in the order it gives: rules, then waited, then failed. A row has the count in the large mono figure the tiles use, the label, and under it where they were, "toDoList_TOP 4 · Anchor_Habits 1". Its left stripe is the kind's color from the totals. With none the section says "Every run merged on its own."
+      3. Unfolding. A row is a button with `aria-expanded` that opens the runs behind it, newest first, ten at most and then a "Show all 23" button: the pull request's title without its "[Claude] fix:" start, the repo and the date, and a "PR 1306 ↗" link to it (`target="_blank"`, `rel="noopener"`), or "Run ↗" to the run on GitHub when it opened none. Under a rule's row each run also shows the gate's own sentence. Links start with `https://github.com/` or are not drawn. Links and buttons are 44px tall on the phone. An open row stays open when an answer arrives, and closes on a new range.
+      4. The layout. From 1024px "By repo" and the reasons are two panels side by side, half and half, in a column that is now at most 1440px wide, with the borders and padding of the Pipeline view's panels. Below that the reasons come after "By repo".
+    - Acceptance criteria:
+      - With the numbers of the entry before, the gate line reads "12 checked · 11 passed · 5 merged by it · 1 stopped", and the reasons read 1 "A file on the never list", 6 "The gate was only reporting", 4 "The entry asked to be held", 2 "Merged nothing", 1 "Ended in an error" and 1 "Was cancelled".
+      - Opening "A file on the never list" shows one run with "`CLAUDE.md` is on the never list." and a link to pull request 1306.
+      - A run that broke two rules is listed under both, and the "Stopped by a rule" tile counts it once.
+      - Titles and sentences are shown as plain text, whatever characters they hold.
+      - At 469x669 and 390x844 nothing scrolls sideways, and a long title wraps.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: in `resultsView.test.js`, cases for the gate line with and without gated runs and with unread verdicts, the order and words of the reasons, unfolding, "Show all", a link on another host, and text that looks like HTML. Every existing case must still pass.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with the numbers above, once at rest and once with the never list and the "asked to be held" rows open.
+    - Out of scope: changing a merge rule from the app, `.github/merge-gate.json`, the Worker, and the assistant.
+  - File: `toDoList_main/src/resultsView.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/resultsView.test.js`
+  - Verify: 1400x1250, 1024x768, 469x669, 390x844 → /
+  <!-- id: 91a72334-1533-451e-a1a0-2de660b8ade1 -->
