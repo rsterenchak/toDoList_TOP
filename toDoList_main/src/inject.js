@@ -1522,6 +1522,31 @@ export async function fetchActiveRuns(target, workflow) {
 }
 
 
+// Read a repo's finished and running `claude-run.yml` runs for the last `days` days
+// (7, 30 or 90) through the same Worker every other call here uses. POSTs
+// `{ run_history: true, days, repo, filePath }`. The answer is
+// `{ repo, days, since, verdicts_read, truncated, runs }`, each run with the pull
+// requests it opened and the merge gate's verdict on them; runHistory.js caches and
+// counts it. The Worker reads many GitHub pages for this, hence the 30 second limit.
+// Mirrors dispatchBook's shape: the answer is spread onto `{ ok: true }`, and a
+// failure returns `{ ok: false, reason }` via describeError.
+const RUN_HISTORY_TIMEOUT_MS = 30 * 1000;
+
+export async function fetchRunHistory(target, days) {
+    try {
+        const res = await postToWorker({
+            run_history: true,
+            days: days,
+            repo: target ? target.repo : undefined,
+            filePath: target ? target.file_path : undefined,
+        }, { timeoutMs: RUN_HISTORY_TIMEOUT_MS });
+        return Object.assign({ ok: true }, res || {});
+    } catch (e) {
+        return { ok: false, reason: describeError(e) };
+    }
+}
+
+
 // Ambient, fire-and-forget probe of the target repo's latest GitHub Pages
 // deployment, through the same Worker the dispatch and status flows already use
 // (same URL, same Bearer secret). POSTs `{ pages_status: true, repo, filePath }`

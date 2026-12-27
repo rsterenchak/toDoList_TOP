@@ -1387,7 +1387,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: bb1f4c21-7197-47c3-ba64-9b06f6d2ad10 -->
 
-- [ ] **[MEDIUM]** Read each repo's run history and sort the runs into merged, waited, stopped by a rule and failed
+- [x] **[MEDIUM]** Read each repo's run history and sort the runs into merged, waited, stopped by a rule and failed — Completed: 2026-12-27
   - Type: feature
   - Description: The app can say what a run is doing now, but not how a repo's runs have gone. Add the reading and the counting behind a coming Results view, with nothing on screen yet. The Worker's `run_history` route returns a repo's `claude-run.yml` runs for the last 7, 30 or 90 days, each with the pull requests it opened and the merge gate's verdict on them. A new `runHistory.js` asks for it, keeps the answer for a few minutes, and turns it into counts and reasons.
   - Behavior:

@@ -24,6 +24,7 @@
         "todoMdViewer.js",
         "runDeck.js",
         "runBanner.js",
+        "runHistory.js",
         "pipelineBar.js",
         "pipelineView.js",
         "mockupFlow.js",
