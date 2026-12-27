@@ -1453,3 +1453,39 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/resultsView.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/resultsView.test.js`
   - Verify: 1400x1250, 1024x768, 469x669, 390x844 → /
   <!-- id: 91a72334-1533-451e-a1a0-2de660b8ade1 -->
+
+- [ ] **[MEDIUM]** Add a tag to each Inject settings target that switches its unattended runs
+  - Type: feature
+  - Description: Turning a repo's unattended runs off means changing a variable in GitHub's settings, repo by repo. Put a small tag, "Auto on" or "Auto off", on each target row in Inject settings, and let a tap on it switch the repo's hourly timer (`claude-unattended.yml`). It goes through two Worker routes, `unattended_get` and `unattended_set`, which are already live; the app itself never talks to GitHub. The repository variable `UNATTENDED_RUNS` stays `on` for good and is not touched.
+    - Behavior:
+      1. The tag. A pill in each row of "Inject targets", between the name and the row's icons. The whole tag is the control, there is no separate knob. It is drawn about 22px tall in 11px text and never wraps or shrinks. On screens up to 1023px wide it can be tapped over 44px of height, reached outside the drawn tag so the row grows no taller for it.
+      2. The words. A tag that says "Auto on" or "Auto off" switches on a tap. Every other word means the tag can't just switch: a tap opens a note under the row that gives the reason and the one thing to do. From the Worker's answer `{ ok, repo, state, off_by, last_tick_at }`:
+         - `on`: "Auto on", with an accent border and text.
+         - `off` with `off_by: "person"`: "Auto off", with a muted border and text.
+         - `off` with `off_by: "github"`: "Auto paused", in `--run-amber`. Note: "GitHub paused this timer after 60 quiet days." with a "Turn on" button.
+         - `blocked`: "Auto blocked", in `--run-amber`. Note: "Nothing can start: UNATTENDED_RUNS isn't on in GitHub. Once it is, this reads right after the next hourly check." with an "Open GitHub" link to `https://github.com/‹repo›/settings/variables/actions` (`target="_blank"`, `rel="noopener"`).
+         - Before the answer: "Auto …", muted, and it can't be tapped.
+         - It can't be read, or the state is any other word: "Auto ?", with a dashed `--run-amber` border. Note: "Couldn't read this repo's timer." and the Worker's reason after it, with a "Try again" button. A tag never says "Auto off" unless the Worker did.
+         - `missing`: no tag.
+      3. The line that explains it. Under the "Inject targets" heading, shown when at least one tag is: "Auto starts the next entry marked for it, once an hour. A repo without a timer has no tag."
+      4. Switching. A tap flips the word at once, holds the tag until the answer and sends `unattended_set` with `on` true or false. The tag then shows what the answer says, which can differ from what was asked. If it fails, the old word comes back and the toast reads "Couldn't switch unattended runs for ‹nickname›", with the Worker's reason after it. There is no confirm, because one more tap undoes it. The toasts are "Unattended runs are off for ‹nickname›. A run already going will finish." and "Unattended runs are on for ‹nickname›."
+      5. The note. It is a full-width strip inside the row, under the controls and above the refresh line and the Check result, which it leaves alone. One note is open at a time. A second tap on the tag closes it, and so does a new state.
+      6. One state for each repo. Two enabled targets of one repo each have the tag, share one request and always say the same. The `*` row has no tag. Neither has a target that is switched off, since the Worker answers only for enabled ones, and switching a target off leaves its timer as it is. So when the last enabled target of a repo whose tag says "Auto on" is switched off, the toast says "‹nickname› is off as a target. Its unattended runs are still on." Switching a target on reads its repo again. The Worker can take a minute to know a target that was just switched on, so "Auto ?" is right until then.
+      7. Reading. Each repo is asked once each time the modal opens, all at the same time. A repaint of the list draws the tags from what is known and asks again only for a repo that is new in it. A tag changes in place, never through `renderTargets`, which would throw away an open Check result. An answer that comes after the modal closed, or after a newer tap for the same repo, is dropped. Nothing is kept in `localStorage`. With no Worker connected there are no tags.
+      8. Room. Wider than 430px, the row is the enable switch, the name, the tag and the three icons on one line. At 430px and narrower the tag has its own line under the name, lined up with it, through a full-width wrapper like the Check result's.
+      9. Screen readers. "Auto on" and "Auto off" are a `role="switch"` button with `aria-checked`, labelled "Unattended runs for ‹nickname›". The others are plain buttons with `aria-expanded`, labelled "Unattended runs for ‹nickname›" plus "paused by GitHub", "blocked" or "not read". The note is announced when it opens, and focus stays on the tag through every change.
+      10. The code. The tags, their states and the note live in a new `unattendedTag.js`, which gets the Worker calls and the toast as deps from `inject.js`. `inject.js` gets `fetchUnattended(target)`, which posts `{ unattended_get: true, repo, filePath }`, and `setUnattended(target, on)`, which posts `{ unattended_set: true, on, repo, filePath }`, both through `postToWorker` with a 20 second timeout and the answer shape `fetchRunHistory` has.
+    - Acceptance criteria:
+      - With one repo in each state of step 2, each row shows its own tag, the one without a timer shows none, and only "Auto on" and "Auto off" send anything when tapped.
+      - Switching a repo off sends one request, for that repo, and an open Check result on that row and on others stays.
+      - The enable switch at the start of a row still only enables or disables the target, and sends `unattended_set` for nothing.
+      - At 469x669 the names "toDoList_TOP", "Anchor_Habits" and "DustBot_2000" are whole beside the tag and icons. At 390x844 the tag is on its own line, and a tap on it never lands on the enable switch or an icon.
+      - At 390x844 every note wraps and nothing scrolls sideways.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: a new `unattendedTag.test.js` for each word and note in step 2, "Turn on" and "Try again", the toasts, a refused switch, an answer that differs from the tap, a late answer, two targets of one repo, a target switched off and on, and a repaint that asks nothing again. The existing tests that open Inject settings must still pass; where one counts Worker requests or answers only the first, let it ignore `unattended_get`.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, with Inject settings open and scrolled to "Inject targets", on one repo in each state, once with every note closed and once with the "Auto blocked" note open.
+    - Out of scope: the daily cap and the merge setting (`UNATTENDED_DAILY_CAP`, `UNATTENDED_GATE`), one switch for every repo at once, `.github/`, the Worker, and `CLAUDE.md`.
+  - File: `toDoList_main/src/unattendedTag.js`, `toDoList_main/src/inject.js`, `toDoList_main/src/style.css`, `toDoList_main/codemap.json`, `toDoList_main/tests/unattendedTag.test.js`
+  - Verify: 1300x900, 469x669, 390x844 → /
+  - Unattended: yes
+  <!-- id: 01951a76-624f-4c3c-933e-b8e0cf3903c6 -->
