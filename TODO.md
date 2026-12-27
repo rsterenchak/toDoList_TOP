@@ -1370,7 +1370,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: e92a960c-7d50-401a-bd9f-185e9d9d212a -->
 
-- [ ] **[HIGH]** Save a changed title on every device when it is left without Enter
+- [x] **[HIGH]** Save a changed title on every device when it is left without Enter — Completed: 2026-12-27
   - Type: bug
   - Description: A task's title that is changed in its row and then left by clicking away is saved only on that device. In `toDoRow.js` the title field's `keyup` handler saves it to `localStorage`, but only Enter calls `listLogic.editToDoItem`, so the server never gets the new title and nothing marks it as unsent. The next `hydrateFromSupabase` (coming back to the window, every 5 minutes, or a restart) rebuilds the task from the server's row and the old title is back. Send a changed title however the field is left. No visible element changes.
   - Behavior:
