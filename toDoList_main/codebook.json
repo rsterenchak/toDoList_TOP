@@ -102,7 +102,7 @@
         "inject.js:mintEntryId": "05d62a790bad5969.8ea237c0943aec1a",
         "inject.js:showInjectToast": "dc3d7457dc9cd688.77559dfe3d78f824",
         "listLogic.js": "3da570150344d322.e216ae59e1cc673c",
-        "listLogic.js:listLogic": "aa5b8a3a88fcdd47.e216ae59e1cc673c",
+        "listLogic.js:listLogic": "d031e288eb9c33f5.e216ae59e1cc673c",
         "listLogic.js:sortItemsByDueForRender": "f9a073f9ed76ce3f.97cee0727a66f7ef",
         "listLogic.js:sortItemsByStatusForRender": "c9543c65468d1449.97cee0727a66f7ef",
         "modalDismiss.js": "72f8ba6b02de976f.2a06ba95bd728d82",
@@ -314,7 +314,7 @@
         "listLogic.js:listLogic.sortCompletedToBottom": "835722644b0203e8.e216ae59e1cc673c",
         "toDoRow.js": "ed5e5d25a01db63c.b521de31e988487e",
         "toDoRow.js:appendNewToDoRow": "52a79c2b8f4fd3c9.da39a3ee5e6b4b0d",
-        "toDoRow.js:buildToDoRow": "fce3fcb1d6c3dcbf.da39a3ee5e6b4b0d",
+        "toDoRow.js:buildToDoRow": "c200067a2c9c24e3.da39a3ee5e6b4b0d",
         "todoStatus.js:refreshTodoStatusUI": "28c92420dcc01b6d.97cee0727a66f7ef",
         "todoStatus.js:showStatusPopover": "a2068bbf6496955d.da39a3ee5e6b4b0d",
         "undoToast.js:showUndoToast": "781537e5a4773e94.44a9fe6512423c8e"
