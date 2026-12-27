@@ -14,6 +14,7 @@ import { isMobileViewport } from './viewport.js';
 import { setShippedMarkerRefresher, setDispatchReconcilerDeps, setAgentAvailabilityDeps } from './agentQueueStore.js';
 import { setPublishedRelay } from './publishedBase.js';
 import { getEntryScreenshot, hasScreenshotLine, clearStagedScreenshot } from './entryScreenshot.js';
+import { createUnattendedTags } from './unattendedTag.js';
 
 const URL_KEY              = 'todoapp_injectWorkerUrl';
 const SECRET_KEY           = 'todoapp_injectSharedSecret';
@@ -1540,6 +1541,40 @@ export async function fetchRunHistory(target, days) {
             repo: target ? target.repo : undefined,
             filePath: target ? target.file_path : undefined,
         }, { timeoutMs: RUN_HISTORY_TIMEOUT_MS });
+        return Object.assign({ ok: true }, res || {});
+    } catch (e) {
+        return { ok: false, reason: describeError(e) };
+    }
+}
+
+
+// Read and switch a repo's hourly timer (`claude-unattended.yml`), which starts the
+// next entry marked for it. Both answer `{ repo, state, off_by, last_tick_at }` on
+// an `{ ok: true }` envelope, or `{ ok: false, reason }`, as fetchRunHistory does.
+// unattendedTag.js turns the state into the tag on each Inject settings target.
+const UNATTENDED_TIMEOUT_MS = 20 * 1000;
+
+export async function fetchUnattended(target) {
+    try {
+        const res = await postToWorker({
+            unattended_get: true,
+            repo: target ? target.repo : undefined,
+            filePath: target ? target.file_path : undefined,
+        }, { timeoutMs: UNATTENDED_TIMEOUT_MS });
+        return Object.assign({ ok: true }, res || {});
+    } catch (e) {
+        return { ok: false, reason: describeError(e) };
+    }
+}
+
+export async function setUnattended(target, on) {
+    try {
+        const res = await postToWorker({
+            unattended_set: true,
+            on: !!on,
+            repo: target ? target.repo : undefined,
+            filePath: target ? target.file_path : undefined,
+        }, { timeoutMs: UNATTENDED_TIMEOUT_MS });
         return Object.assign({ ok: true }, res || {});
     } catch (e) {
         return { ok: false, reason: describeError(e) };
@@ -4573,8 +4608,29 @@ export function showInjectSettingsModal(options) {
     targetsBody.id = 'injectTargetsBody';
     targetsBody.className = 'injectSettingsSectionBody';
 
+    const unattendedHint = document.createElement('p');
+    unattendedHint.className = 'unattendedHint';
+    unattendedHint.textContent = 'Auto starts the next entry marked for it, once an hour. A repo without a timer has no tag.';
+    unattendedHint.hidden = true;
+
     targetsSection.appendChild(targetsHeader);
+    targetsSection.appendChild(unattendedHint);
     targetsSection.appendChild(targetsBody);
+
+    const unattendedTags = createUnattendedTags({
+        fetchUnattended: fetchUnattended,
+        setUnattended: setUnattended,
+        showToast: showInjectToast,
+        isConnected: isInjectConfigured,
+        hint: unattendedHint,
+    });
+
+    // Saves the connection, and has the tags read again when it is another one.
+    function saveConnection(url, secret) {
+        const changed = url !== cachedUrl || secret !== cachedSecret;
+        saveInjectConfig(url, secret);
+        if (changed) unattendedTags.reconnect();
+    }
 
     // ── PER-ROW DRIFT CHECK ──
     // Every target row is an already-onboarded repo, so its Check asks a
@@ -4716,6 +4772,7 @@ export function showInjectSettingsModal(options) {
         disposeAllRowCheckChannels();
         rowCheckButtons.clear();
         rowHandles.clear();
+        unattendedTags.clearRows();
         targetsBody.innerHTML = '';
         if (!cachedTargets || cachedTargets.length === 0) {
             const empty = document.createElement('div');
@@ -4783,6 +4840,7 @@ export function showInjectSettingsModal(options) {
             showOnboardModal({ onDispatched: renderTargets });
         });
         targetsBody.appendChild(onboardCard);
+        unattendedTags.sync();
     }
 
     function renderTargetRow(target) {
@@ -4809,6 +4867,7 @@ export function showInjectSettingsModal(options) {
                 (enabled ? 'Disable' : 'Enable') + ' target ' + target.nickname);
             toggle.title = enabled ? 'Enabled' : 'Disabled';
             row.classList.toggle('injectTargetRow--disabled', !enabled);
+            unattendedTags.redraw();
         }
         reflectEnabled();
 
@@ -4828,7 +4887,9 @@ export function showInjectSettingsModal(options) {
                 target.enabled = !next;
                 reflectEnabled();
                 showInjectToast('Could not update target', 'error');
+                return;
             }
+            unattendedTags.targetSaved(target);
         });
 
         const info = document.createElement('div');
@@ -5280,11 +5341,15 @@ export function showInjectSettingsModal(options) {
             });
         });
 
+        const unattended = unattendedTags.mountRow(target);
+
         row.appendChild(toggle);
         row.appendChild(info);
+        row.appendChild(unattended.line);
         row.appendChild(checkIcon);
         row.appendChild(editIcon);
         row.appendChild(trashIcon);
+        row.appendChild(unattended.note);
         row.appendChild(runStatus);
         row.appendChild(verdictHost);
         return row;
@@ -5453,6 +5518,7 @@ export function showInjectSettingsModal(options) {
         closed = true;
         onboardRefreshHook = null;
         onboardRunHook = null;
+        unattendedTags.close();
         disposeAllRowCheckChannels();
         document.removeEventListener('keydown', onKeydown, true);
         if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
@@ -5481,7 +5547,7 @@ export function showInjectSettingsModal(options) {
     document.addEventListener('keydown', onKeydown, true);
 
     saveBtn.addEventListener('click', function() {
-        saveInjectConfig(urlInput.value.trim(), secretInput.value);
+        saveConnection(urlInput.value.trim(), secretInput.value);
         renderStatus();
         refreshAllInjectButtons();
         showInjectToast('Inject settings saved');
@@ -5498,7 +5564,7 @@ export function showInjectSettingsModal(options) {
             showInjectToast('Enter URL and secret first', 'error');
             return;
         }
-        saveInjectConfig(formUrl, formSecret);
+        saveConnection(formUrl, formSecret);
         testBtn.disabled = true;
         const orig = testBtn.textContent;
         testBtn.textContent = 'Testing…';
@@ -5523,7 +5589,7 @@ export function showInjectSettingsModal(options) {
             message: 'Clear inject config? Both URL and shared secret will be erased from this device.',
             confirmLabel: 'Clear',
             onConfirm: function() {
-                saveInjectConfig('', '');
+                saveConnection('', '');
                 try {
                     localStorage.removeItem(LAST_TESTED_KEY);
                     localStorage.removeItem(LAST_RESULT_KEY);

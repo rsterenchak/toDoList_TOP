@@ -28,6 +28,7 @@
         "pipelineBar.js",
         "pipelineView.js",
         "resultsView.js",
+        "unattendedTag.js",
         "mockupFlow.js",
         "assignmentCoverage.js",
         "seedTasksModal.js",

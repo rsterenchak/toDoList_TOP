@@ -9,17 +9,11 @@ export const changelog = [
         added: [
             'A Results tab shows how the runs of every linked repo went over the last 7, 30 or 90 days: how many merged on their own, waited for you, were stopped by a merge rule or failed.',
             'Results shows how many pull requests the merge gate checked and passed, and why runs waited, were stopped or failed, with the runs behind each reason one tap away.',
+            'Each target in Inject settings has an "Auto on" or "Auto off" tag that shows whether its repo starts marked entries by itself every hour, and one tap switches it.',
         ],
         fixed: [
             'The stats grid of a repeating task puts every Sunday in its own week after the clocks go forward, and labels a month that starts on a Sunday over its first week.',
             'A task title you change and leave without pressing Enter is saved on all your devices, instead of going back to the old title at the next sync.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-12-26',
-        fixed: [
-            'Renaming a repeating task keeps its stats and streak, instead of starting them again from zero.',
         ],
     },
 ];
