@@ -636,17 +636,25 @@ describe('phone rules', () => {
         expect(wide).toMatch(/\.pipelineRepoChip \{\s*min-height: 44px;\s*padding: 0 12px;\s*background: var\(--bg-row\);/);
     });
 
-    it('shows a repo row\'s ready count from 1280px only, as a solid amber badge above zero', () => {
+    it('shows a repo\'s ready count at every width, as a solid amber badge above zero', () => {
         expect(css).toMatch(/\n\.pipelineRepoCount \{ display: none; \}/);
-        const shown = css.indexOf('  .pipelineRepoCount--ready:not([hidden]) {');
-        const from = css.slice(css.lastIndexOf('@media', shown));
-        const wide = from.slice(0, from.indexOf('\n}'));
-        expect(wide).toMatch(/^@media \(min-width: 1280px\) \{/);
-        const badge = rule('  .pipelineRepoCount--ready:not([hidden])');
-        expect(badge).toMatch(/display: block;[^}]*margin-left: auto;[^}]*font-weight: 700;/);
+        // At the end of the row from 1280px, right after the name below that.
+        expect(rule('  .pipelineRepoCount--ready:not([hidden])').trim()).toBe('margin-left: auto;');
+        const badge = rule('.pipelineRepoCount--ready:not([hidden])');
+        expect(badge).toMatch(/display: block;\s*flex: 0 0 auto;[^}]*margin-left: 8px;[^}]*font-weight: 700;/);
         expect(badge).toMatch(/color: var\(--run-amber-ink\);\s*background: var\(--run-amber\);\s*border: 0\.5px solid var\(--run-amber\);\s*border-radius: 4px;/);
         // A zero has no rule of its own, so it stays hidden.
         expect(css.match(/\.pipelineRepoCount(?!--ready)[^{]*\{/g)).toHaveLength(1);
+    });
+
+    it('puts the repos on one line that scrolls sideways below 1024px, with the heading for screen readers', () => {
+        const at = css.indexOf('  .pipelineRepoRow {\n    flex-wrap: nowrap;');
+        expect(css.slice(css.lastIndexOf('\n@media', at))).toMatch(/^\n@media \(max-width: 1023px\) \{/);
+        const line = css.slice(at, css.indexOf('}', at));
+        // The padding keeps a focus ring whole, and pipelineView.js counts on its sides.
+        expect(line).toMatch(/padding: 4px 16px;\s*overflow-x: auto;\s*scrollbar-width: none;/);
+        expect(css).toMatch(/\n {2}\.pipelineRepoRow::-webkit-scrollbar \{ display: none; \}/);
+        expect(rule('  .pipelineRepos .pipelineSectionHead')).toMatch(/position: absolute;[^}]*clip-path: inset\(50%\);/);
     });
 
     it('marks the selected repo with an accent stripe and tint', () => {

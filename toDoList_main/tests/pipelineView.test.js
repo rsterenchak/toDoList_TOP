@@ -1781,11 +1781,12 @@ describe('the Repos row', () => {
         queueListener();
         expect(dotted()).toEqual([false, true, false]);
         expect(chips()[1].querySelector('.agentWorkingMarker')).not.toBeNull();
-        expect(chips().map((c) => c.getAttribute('aria-label'))).toEqual(['one', 'two, running', 'three']);
+        expect(chips().map((c) => c.getAttribute('aria-label'))).toEqual(
+            ['one, 0 ready', 'two, 0 ready, running', 'three']);
         runs = [];
         queueListener();
         expect(dotted()).toEqual([false, false, false]);
-        expect(chips()[1].getAttribute('aria-label')).toBe('two');
+        expect(chips()[1].getAttribute('aria-label')).toBe('two, 0 ready');
 
         writeActiveRun('Alpha', { correlationId: 'backlog', dispatchedAt: NOW });
         expect(dotted()).toEqual([true, false, false]);
@@ -1861,6 +1862,147 @@ describe('the Repos row', () => {
         expect(css).toMatch(/\.pipelineRepoRow \{[^}]*flex-wrap: wrap;/);
         expect(css).toMatch(/\.pipelineRepoChip\[aria-current="true"\] \{[^}]*box-shadow: inset 3px 0 0 var\(--accent\);/);
         expect(css).toMatch(/\.pipelineRepoChip--running \.agentWorkingMarker,[^{]*\{\s*display: inline-block;/);
+    });
+});
+
+describe('the line of repos below 1024px', () => {
+    const LINE = 390;
+    const PADDING = 16;
+    let queries;
+    let widths;
+    const columns = () => Array.from($('.pipelineColumns').children, (n) => (
+        n.className === 'pipelineRepos' ? 'Repos' : n.querySelector('.pipelineTitleLabel').textContent));
+    const chips = () => Array.from(view.el.querySelectorAll('.pipelineRepoChip'));
+    const row = () => $('.pipelineRepoRow');
+
+    // Lays the chips out side by side, 8px apart, since jsdom measures everything as 0.
+    function layOut() {
+        const boxAt = (left, width) => ({ left, right: left + width });
+        row().getBoundingClientRect = () => boxAt(0, LINE);
+        chips().forEach((chip, i) => {
+            chip.getBoundingClientRect = () => {
+                const before = widths.slice(0, i).reduce((sum, w) => sum + w + 8, 0);
+                return boxAt(PADDING + before - row().scrollLeft, widths[i]);
+            };
+        });
+    }
+
+    function mount(width) {
+        queries = {};
+        vi.stubGlobal('matchMedia', (text) => {
+            const min = Number(text.match(/\d+/)[0]);
+            queries[text] = queries[text] || {
+                matches: width >= min,
+                addEventListener: (_, fn) => { queries[text].change = fn; },
+                resize(to) {
+                    if (this.matches === (to >= min)) return;
+                    this.matches = to >= min;
+                    this.change();
+                },
+            };
+            return queries[text];
+        });
+        // The view the outer beforeEach built must not answer the same events.
+        documentListeners.mock.calls.forEach(([type, fn]) => document.removeEventListener(type, fn));
+        active = false;
+        view = createPipelineView(deps);
+        vi.unstubAllGlobals();
+        document.body.replaceChildren(view.el);
+        layOut();
+        active = true;
+        view.render();
+    }
+    const resize = (width) => Object.values(queries).forEach((query) => query.resize(width));
+
+    beforeEach(() => {
+        targets = ['one', 'two', 'three', 'four'].map((name) => ({ id: name, repo: 'me/' + name }));
+        storedTargets = targets;
+        routes = { Alpha: 'one', Beta: 'two', Gamma: 'three', Delta: 'four' };
+        widths = [100, 100, 100, 100];
+        selected = 'Delta';
+    });
+
+    it('comes before Ready there and last from 1024px, keeping focus on a chip', () => {
+        mount(390);
+        expect(columns()).toEqual(['Repos', 'Ready', 'Finished']);
+        const chip = chips()[1];
+        chip.focus();
+        resize(1100);
+        expect(columns()).toEqual(['Ready', 'Finished', 'Repos']);
+        expect(document.activeElement).toBe(chip);
+        resize(1023);
+        expect(columns()).toEqual(['Repos', 'Ready', 'Finished']);
+        expect(document.activeElement).toBe(chip);
+        expect(chips()[1]).toBe(chip);
+
+        const run = runButtons()[0];
+        run.focus();
+        resize(1300);
+        expect(columns()).toEqual(['Ready', 'Finished', 'Repos']);
+        expect(document.activeElement).toBe(run);
+    });
+
+    it('scrolls the line, and nothing else, until the selected chip shows in full', () => {
+        const intoView = vi.fn();
+        Element.prototype.scrollIntoView = intoView;
+        mount(390);
+        // The fourth chip ends 440px in, and 16px stays free beside it.
+        expect(row().scrollLeft).toBe(PADDING + 424 + PADDING - LINE);
+        selected = 'Alpha';
+        view.render();
+        expect(row().scrollLeft).toBe(0);
+        selected = 'Beta';
+        view.render();
+        expect(row().scrollLeft).toBe(0);
+        expect(intoView).not.toHaveBeenCalled();
+        delete Element.prototype.scrollIntoView;
+    });
+
+    it('leaves the user\'s own scroll alone until the project, the chips or the visit change', () => {
+        mount(390);
+        const shown = row().scrollLeft;
+        const scrollAway = () => { row().scrollLeft = 10; };
+        scrollAway();
+        queueListener();
+        countListener();
+        expect(row().scrollLeft).toBe(10);
+
+        selected = 'Gamma';
+        view.render();
+        expect(row().scrollLeft).toBe(10);
+        selected = 'Delta';
+        view.render();
+        expect(row().scrollLeft).toBe(shown);
+
+        scrollAway();
+        active = false;
+        view.render();
+        active = true;
+        view.render();
+        expect(row().scrollLeft).toBe(shown);
+
+        scrollAway();
+        targets = targets.map((t) => (t.id === 'one' ? { id: 'one', repo: 'me/uno' } : t));
+        const measured = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+            .mockReturnValue({ left: 400, right: 500 });
+        document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
+        measured.mockRestore();
+        expect(row().scrollLeft).toBe(10 + 500 + PADDING - LINE);
+    });
+
+    it('keeps the selected chip in view as the counts beside it come in', () => {
+        mount(390);
+        const shown = row().scrollLeft;
+        widths = [160, 160, 100, 100];
+        document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
+        expect(row().scrollLeft).toBe(shown + 120);
+    });
+
+    it('never scrolls the repos from 1024px', () => {
+        mount(1100);
+        expect(row().scrollLeft).toBe(0);
+        resize(1000);
+        expect(row().scrollLeft).toBe(PADDING + 424 + PADDING - LINE);
     });
 });
 
@@ -1989,18 +2131,17 @@ describe('the ready count on each repo row', () => {
         expect(asked()).toEqual(['me/one']);
     });
 
-    it('shows nothing below 1280px, reads each repo once there, and catches up when widened', () => {
+    it('shows the counts below 1280px too, and reads each repo once for all widths', () => {
         mount(false);
-        queueListener();
-        fire('listLogicRemoteChange');
-        expect(asked()).toEqual(['me/one', 'me/two']);
-        expect(badges()).toEqual([null, null, null]);
-        expect(labels()).toEqual(['one', 'two', 'three']);
-        resize(true);
         expect(asked()).toEqual(['me/one', 'me/two']);
         expect(badges()).toEqual(['2 ready', '0 ready', null]);
+        expect(amber()).toEqual([true, false, false]);
+        expect(labels()).toEqual(['one, 2 ready', 'two, 0 ready', 'three']);
+        resize(true);
         resize(false);
-        expect(labels()).toEqual(['one', 'two', 'three']);
+        queueListener();
+        expect(asked()).toEqual(['me/one', 'me/two']);
+        expect(badges()).toEqual(['2 ready', '0 ready', null]);
     });
 
     it('asks again when another device adds a row, and once more when the markers have aged', () => {
