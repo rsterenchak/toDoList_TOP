@@ -1369,3 +1369,20 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/statsGridClockChange.test.js`
   - Unattended: yes
   <!-- id: e92a960c-7d50-401a-bd9f-185e9d9d212a -->
+
+- [ ] **[HIGH]** Save a changed title on every device when it is left without Enter
+  - Type: bug
+  - Description: A task's title that is changed in its row and then left by clicking away is saved only on that device. In `toDoRow.js` the title field's `keyup` handler saves it to `localStorage`, but only Enter calls `listLogic.editToDoItem`, so the server never gets the new title and nothing marks it as unsent. The next `hydrateFromSupabase` (coming back to the window, every 5 minutes, or a restart) rebuilds the task from the server's row and the old title is back. Send a changed title however the field is left. No visible element changes.
+  - Behavior:
+    1. When the title field loses focus and its text differs from the text it had when the edit started, set `item.tit` to the trimmed text, save, call `rememberPastTitle` with the title from before the edit, then call `editToDoItem`, in that order. Read the text from the field itself, because a title pasted with the mouse, dictated or autocorrected fires no `keyup` and is lost today.
+    2. A field that was only visited sends nothing, even if another device renamed the task meanwhile. That newer title stays.
+    3. Enter sends the change once. The blur that follows it sends nothing more.
+    4. Escape and an emptied field put the old title back, as today, and send nothing, unless point 6 already sent the half typed title. Then the old title is sent.
+    5. A row still marked `data-original-blank` never sends and never gets a title this way. The blank row becomes a task only on Enter, as today.
+    6. When the page is hidden or closed (`visibilitychange` to hidden, `pagehide`) with a changed title still in the field, do what point 1 does and send each text once. Do the same when the list is drawn again while the field is open, because removing a focused field does not fire `blur` in every browser. Use one listener for the page and not one per row.
+    7. Offline needs nothing new: `editToDoItem` already keeps an unsent change in `todoapp_unsentTodos` and sends it at the next sync.
+  - Tests: in a new `titleLeftWithoutEnter.test.js`, drive a real row from `buildToDoRow` against a stand-in server, as `listLogicUnsentTodos.test.js` does. Cover clicking away followed by a sync and by a restart, the same offline, text changed with no `keyup`, and each of the numbered points above, counting the updates sent. Check that a renamed repeating task sends its old title in `recurrence.pastTitles` once. The sync and the restart tests must fail before the fix. The existing tests must pass unchanged.
+  - Out of scope: the title in the description window, which already sends when it is left, project names, descriptions, and how titles look.
+  - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/titleLeftWithoutEnter.test.js`
+  - Unattended: yes
+  <!-- id: bb1f4c21-7197-47c3-ba64-9b06f6d2ad10 -->
