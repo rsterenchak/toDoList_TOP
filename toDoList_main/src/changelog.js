@@ -6,8 +6,8 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-28',
-        changed: [
-            'On the phone, Stream shows the project\'s name and counts and the Tasks and Ideas switch on one line, so the task list starts higher up, and the filter bar lines up with the tasks on wider screens.',
+        added: [
+            'On an opened foldable iPhone held upright, Stream shows the project\'s name and counts beside the clock and has a button of its own for switching projects, so the task list starts higher up.',
         ],
         fixed: [
             'Ticking or dragging a task no longer undoes what you changed in the project\'s other tasks on another device.',

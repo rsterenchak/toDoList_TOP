@@ -51,6 +51,8 @@ async function start() {
 const root = document.documentElement;
 const guarded = () => root.classList.contains('cornerGuard');
 const shown = () => root.classList.contains('cornerGuardShow');
+const banded = () => root.classList.contains('clockBand');
+const bandShown = () => root.classList.contains('clockBandShow');
 
 beforeEach(() => {
     topInset = 0;
@@ -115,6 +117,46 @@ describe('shouldGuard', () => {
     it('the URL flag wins over the preference', () => {
         expect(shouldGuard({ ...base, pref: 'off', urlFlag: 'show' })).toBe(true);
         expect(shouldGuard({ ...base, pref: 'on', urlFlag: 'off' })).toBe(false);
+        expect(shouldGuard({ ...base, pref: 'on', urlFlag: 'clock' })).toBe(false);
+    });
+});
+
+describe('shouldUseClockBand', () => {
+    let shouldUseClockBand;
+    let shouldGuard;
+    beforeEach(async () => {
+        ({ shouldUseClockBand, shouldGuard } = await import('../src/cornerGuard.js'));
+    });
+
+    const base = {
+        pref: 'auto', urlFlag: null, iosStandalone: true, width: 669, height: 951, topInset: 82,
+    };
+
+    it.each([
+        ['an opened foldable held upright', {}, true],
+        ['the smallest inset', { topInset: 70 }, true],
+        ['just under it', { topInset: 69 }, false],
+        ['an unreadable inset', { topInset: null }, false],
+        ['a normal iPhone in portrait', { width: 430, height: 932, topInset: 62 }, false],
+        ['an iPad', { width: 820, height: 1180, topInset: 24 }, false],
+        ['a foldable in Split View', { width: 469, height: 669, topInset: 0 }, false],
+        ['a closed foldable held sideways', { width: 867, height: 594, topInset: 0 }, false],
+        ['the narrowest width', { width: 600 }, true],
+        ['just under it', { width: 599 }, false],
+        ['the widest width', { width: 1023 }, true],
+        ['desktop width', { width: 1024 }, false],
+        ['the shortest height', { height: 600 }, true],
+        ['just under it', { height: 599 }, false],
+        ['not installed', { iosStandalone: false }, false],
+        ['On in the setting', { pref: 'on' }, false],
+        ['Off in the setting', { pref: 'off' }, false],
+        ['the clock flag, anywhere', { urlFlag: 'clock', pref: 'off', iosStandalone: false, width: 1300, topInset: 0 }, true],
+        ['another flag', { urlFlag: 'show' }, false],
+        ['the off flag', { urlFlag: 'off' }, false],
+    ])('%s', (_name, over, expected) => {
+        const state = { ...base, ...over };
+        expect(shouldUseClockBand(state)).toBe(expected);
+        expect(shouldUseClockBand(state) && shouldGuard(state)).toBe(false);
     });
 });
 
@@ -168,6 +210,18 @@ describe('initCornerGuard', () => {
         expect(guarded()).toBe(false);
         expect(shown()).toBe(false);
     });
+
+    it('?cornerGuard=clock forces the clock band on with its stand-in, without saving', async () => {
+        localStorage.setItem('todoapp_cornerGuard', 'on');
+        setWindow({ width: 1300, height: 900, search: '?cornerGuard=clock' });
+        await start();
+        expect([banded(), bandShown(), guarded(), shown()]).toEqual([true, true, false, false]);
+        expect(localStorage.getItem('todoapp_cornerGuard')).toBe('on');
+
+        setWindow({ width: 1300, height: 900 });
+        window.dispatchEvent(new Event('resize'));
+        expect(banded()).toBe(true);
+    });
 });
 
 describe('a top inset that changes after the resize event', () => {
@@ -200,6 +254,25 @@ describe('a top inset that changes after the resize event', () => {
         topInset = 82;
         observer.fire();
         expect(guarded()).toBe(false);
+    });
+
+    it('swaps the clock band for the guard and back', async () => {
+        vi.stubGlobal('ResizeObserver', StubResizeObserver);
+        topInset = 82;
+        setWindow(FULL);
+        await start();
+        expect([banded(), guarded(), bandShown()]).toEqual([true, false, false]);
+
+        resizeTo(SPLIT);
+        expect(banded()).toBe(false);
+        topInset = 0;
+        probeObservers[0].fire();
+        expect([banded(), guarded()]).toEqual([false, true]);
+
+        resizeTo(FULL);
+        topInset = 82;
+        probeObservers[0].fire();
+        expect([banded(), guarded()]).toEqual([true, false]);
     });
 
     it('watches the border box of one probe that stays in the page', async () => {
@@ -275,6 +348,13 @@ describe('the Corner spacing setting', () => {
 });
 
 describe('style.css', () => {
+    it(':root sizes the clock band at zero, and only its classes raise it', () => {
+        expect(css.match(/^:root \{[\s\S]*?^\}/m)[0]).toMatch(/--clock-band-h:\s*0px;/);
+        expect(css).toMatch(/^html\.clockBand \{ --clock-band-h: env\(safe-area-inset-top, 0px\); \}/m);
+        expect(css).toMatch(/^html\.clockBandShow \{ --clock-band-h: 82px; \}/m);
+        expect(css.match(/--clock-band-h:/g)).toHaveLength(3);
+    });
+
     it(':root sizes the guard at zero and only html.cornerGuard raises it', () => {
         const rootRule = css.match(/^:root \{[\s\S]*?^\}/m)[0];
         expect(rootRule).toMatch(/--corner-guard-w:\s*0px;/);

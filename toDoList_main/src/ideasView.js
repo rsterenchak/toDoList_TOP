@@ -154,7 +154,8 @@ export function createIdeasView(deps) {
     const tasksSide = buildSide('tasks', 'Tasks');
     const ideasSide = buildSide('ideas', 'Ideas');
 
-    // Stands beside the switch on the phone, where the project's name is in Tasks.
+    // Stands on the phone where the project's name is in Tasks: beside the switch, or above
+    // it with the clock band.
     const titleEl = el('div');
     titleEl.id = 'ideasTitle';
     titleEl.append(el('span', 'ideasTitleName', 'Ideas'), ' ', el('span', 'ideasTitleScope', 'every project'));

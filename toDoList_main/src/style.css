@@ -95,6 +95,9 @@
      tappable controls. 0 unless html.cornerGuard (cornerGuard.js) raises it. */
   --corner-guard-w: 0px;
   --corner-guard-h: 0px;
+  /* The band at the top of an opened foldable that Stream puts the project's name in.
+     0 unless html.clockBand (cornerGuard.js) raises it. */
+  --clock-band-h: 0px;
 
   /* The ghost's one body. The desktop companion and the Claude sheet's
      possession chip render the same pixel sprite, so the asset is named once
@@ -126,6 +129,25 @@ html.cornerGuardShow::after {
   right: 22px;
   width: 57px;
   height: 186px;
+  background: color-mix(in srgb, var(--text-primary) 35%, transparent);
+  pointer-events: none;
+  z-index: 100000;
+}
+
+/* ── CLOCK BAND ──
+   Opened and held upright, a foldable iPhone reports a tall top inset, and its status
+   items take only the right end of it. cornerGuard.js sets the class while that is so. */
+html.clockBand { --clock-band-h: env(safe-area-inset-top, 0px); }
+/* ?cornerGuard=clock — the band and a stand-in for the status items, so it can be
+   checked in a desktop browser. */
+html.clockBandShow { --clock-band-h: 82px; }
+html.clockBandShow::after {
+  content: '';
+  position: fixed;
+  top: 26px;
+  right: 26px;
+  width: 92px;
+  height: 44px;
   background: color-mix(in srgb, var(--text-primary) 35%, transparent);
   pointer-events: none;
   z-index: 100000;
@@ -32859,6 +32881,7 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
    switch is in a row above the ones the task list already has: its own on the desktop,
    and one it shares with the project's name on the phone. */
 #streamSwitch,
+#streamProjectsBtn,
 #ideasTitle,
 #ideasView { display: none; }
 #mainBar[data-view="projects"] { grid-template-rows: auto auto auto 1fr; }
@@ -33294,6 +33317,87 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
   html.cornerGuard #toDoChild[data-blank-placeholder] {
     margin-right: calc(10px + env(safe-area-inset-right, 0px) + var(--corner-guard-w));
   }
+}
+/* With the clock band, the project's name and counts, or the title of Ideas, stand in the
+   band left of the status items. iOS keeps the taps there for itself, so the switch, a
+   button for the project drawer and the filter bar share one line under it. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  html.clockBand #mainBar[data-view="projects"] { grid-template-columns: auto auto minmax(0, 1fr); }
+  html.clockBand #mainBar[data-view="projects"] > #mobileProjHeader,
+  html.clockBand #mainBar[data-view="projects"] > #ideasTitle {
+    box-sizing: border-box;
+    height: var(--clock-band-h);
+    min-height: 0;
+    /* 44px on the clock's line. The status items grow to the left while a video or music
+       plays, so the right side is wider than they are at rest. */
+    padding: 26px 216px calc(var(--clock-band-h) - 70px) 16px;
+    border-bottom: none;
+  }
+  html.clockBand #mainBar[data-view="projects"] #mobileProjMain { grid-column: 1 / -1; }
+  html.clockBand #mainBar[data-view="projects"] .mobileProjDropdownChev { display: none; }
+  html.clockBand #mainBar[data-view="projects"] > #streamSwitch {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    margin: 6px 0 0 calc(10px + env(safe-area-inset-left, 0px));
+  }
+  /* Its room stays while it is hidden, so the Ideas button doesn't move. */
+  html.clockBand .streamSwitchBtn:first-child[aria-pressed="true"] .streamSwitchCount {
+    display: inline;
+    visibility: hidden;
+  }
+  /* Hidden with the switch while there is no project. */
+  html.clockBand #mainBar[data-view="projects"]:not([data-stream="ideas"]) > #streamSwitch:not([hidden]) ~ #streamProjectsBtn {
+    grid-row: 2;
+    grid-column: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 2; /* or the filter bar covers part of its focus ring */
+    min-width: 44px;
+    height: 44px;
+    margin: 6px 0 0 8px;
+    padding: 0 8px;
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  html.clockBand #streamProjectsBtn:hover,
+  html.clockBand #streamProjectsBtn:active { background: var(--bg-hover); }
+  html.clockBand #streamProjectsBtn:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+  html.clockBand #mainBar[data-view="projects"] > #taskFilterBar {
+    grid-column: 3;
+    gap: 6px;
+    padding: 6px calc(10px + env(safe-area-inset-right, 0px)) 0 8px;
+  }
+  /* What phones do at 480px, to fit the rest of the line. */
+  html.clockBand .taskFilterDots,
+  html.clockBand .taskAcceptAllWord,
+  html.clockBand .taskAcceptAllSep { display: none; }
+  html.clockBand .taskAcceptAllBtn::before { content: '✓\00a0'; }
+  html.clockBand .taskAcceptAllBtn,
+  html.clockBand .taskRunDeckBtn { padding: 0 6px; }
+  /* In a narrower window the filter's name is cut before Sort is pushed off. */
+  html.clockBand .taskCyclePill {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  html.clockBand .taskFilterPillLabel {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* The page that makes the first project has the filter bar alone on top. */
+  html.clockBand #mainBar[data-view="projects"] > #streamSwitch[hidden] ~ #taskFilterBar { margin-top: var(--clock-band-h); }
+  html.clockBand #mainBar[data-stream="ideas"] > #ideasView { grid-row: 3 / -1; }
 }
 
 @media (min-width: 1024px) {
