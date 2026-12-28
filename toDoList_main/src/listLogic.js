@@ -3780,41 +3780,79 @@ export const listLogic = (function () {
     }
 
 
-    // Cross-project read backing the INBOX view: every committed, not-yet-
-    // completed todo whose workflow status is 'idea', gathered from every
-    // project, newest capture first. Mirrors getAllTodosDueOn's shape and
-    // intent — it walks the same in-memory `allProjects` model the per-
-    // project views render from, so the LIVE item reference is returned.
-    // That live reference matters: the INBOX rows reuse the entry-#2 status
-    // popover, which mutates the item in place through setToDoStatus, so the
-    // returned object must be the same one the model holds (a detached
-    // Supabase row would corrupt the persisted payload). Blank placeholders
-    // (empty title) and completed items are skipped. Sorted by `created_at`
-    // descending; items without a timestamp sort last so a legacy cache row
-    // can't jump to the top. Returns an array of `{ item, project }`.
-    function getIdeaTodosAcrossProjects() {
+    // ── IDEAS ──
+    // An idea is an ordinary todo with status 'idea' that was never turned into
+    // an entry. Claude reads ideas in Supabase and answers through two optional
+    // columns, read into `item.ideaStage` and `item.ideaNote`. The app never
+    // writes them, so toTodoRowPayload leaves them out.
+    const IDEA_ANSWER_STAGES = ['talking', 'entry_ready'];
+
+    function isIdea(item) {
+        return !!item && !!item.tit && !item.entryId
+            && normalizeTodoStatus(item.status) === 'idea';
+    }
+
+    // Every idea of every project as `{ item, project, stage }`, newest first,
+    // items without a date last. `item` is the one the model holds, so a caller
+    // can pass it on to the setters.
+    function listIdeas() {
         const out = [];
-        const projectNames = Object.keys(allProjects);
-        projectNames.forEach(function(projectName) {
-            const entry = allProjects[projectName];
-            if (!entry || !Array.isArray(entry.items)) return;
-            entry.items.forEach(function(item) {
-                if (!item || !item.tit) return;
-                if (item.completed) return;
-                if (normalizeTodoStatus(item.status) !== 'idea') return;
-                out.push({ item: item, project: projectName });
+        Object.keys(allProjects).forEach(function(name) {
+            allProjects[name].items.filter(isIdea).forEach(function(item) {
+                let stage = 'new';
+                if (item.completed) stage = 'dropped';
+                else if (IDEA_ANSWER_STAGES.indexOf(item.ideaStage) !== -1) stage = item.ideaStage;
+                out.push({ item: item, project: name, stage: stage });
             });
         });
-        out.sort(function(a, b) {
-            const ca = (a.item && a.item.created_at) || '';
-            const cb = (b.item && b.item.created_at) || '';
-            if (ca === cb) return 0;
-            // Newest first; missing timestamps ('') sink to the bottom.
-            if (!ca) return 1;
-            if (!cb) return -1;
-            return ca < cb ? 1 : -1;
+        const at = function(idea) { return Date.parse(idea.item.created_at) || 0; };
+        return out.sort(function(a, b) { return at(b) - at(a); });
+    }
+
+    // Create an idea. Its status is set before the one INSERT goes out, for the
+    // reason addEntryTodo gives. Returns the new item, or null for an unknown
+    // project or a blank title.
+    // @category: user-mutation-only
+    function addIdea(projectName, title) {
+        const cleanTitle = (title || '').toString().trim();
+        const project = allProjects[projectName];
+        if (!project || cleanTitle === '') return null;
+
+        const item = toDo(cleanTitle, '', '', 1, 0);
+        item.status = 'idea';
+        project.items.push(item);
+        sortCompletedInPlace(project.items);
+
+        saveToStorage();
+        persistMutation({
+            op: 'insert',
+            table: 'todos',
+            payload: toTodoRowPayload(item, project.id || null),
         });
-        return out;
+        return item;
+    }
+
+    // Move an idea to another project under the same id. The item is looked up
+    // by id because a sync replaces the objects a caller may still be holding.
+    // @category: user-mutation-only
+    function moveIdea(fromProject, item, toProject) {
+        const from = allProjects[fromProject];
+        const to = allProjects[toProject];
+        if (!from || !to || from === to || !item) return;
+        const held = from.items.find(function(i) { return i === item || i.id === item.id; });
+        if (!isIdea(held)) return;
+
+        from.items.splice(from.items.indexOf(held), 1);
+        to.items.push(held);
+        sortCompletedInPlace(to.items);
+        held.pos = to.items.indexOf(held);
+
+        saveToStorage();
+        persistMutation({
+            op: 'update',
+            table: 'todos',
+            payload: toTodoRowPayload(held, to.id || null),
+        });
     }
 
 
@@ -4914,6 +4952,10 @@ export const listLogic = (function () {
                         shippedAt: t.shipped_at
                             || (localTodosById[t.id] && localTodosById[t.id].shippedAt)
                             || undefined,
+                        // Claude's answer to an idea. Only the server's value
+                        // counts, so an empty or missing column clears it.
+                        ideaStage: t.idea_stage || undefined,
+                        ideaNote: t.idea_note || undefined,
                         created_at: t.created_at || null,
                     });
                 });
@@ -4976,11 +5018,19 @@ export const listLogic = (function () {
                     table: 'projects',
                     payload: toProjectRowPayload(merged[name], name, 0),
                 });
+                // An idea moved here before the server had this project: its row
+                // still names the old one. Keep it here only, and move the row.
+                const itemIds = new Set(merged[name].items.map(function(it) { return it.id; }));
+                Object.keys(merged).forEach(function(other) {
+                    if (other === name) return;
+                    merged[other].items = merged[other].items
+                        .filter(function(it) { return !itemIds.has(it.id); });
+                });
                 merged[name].items.forEach(function(it, idx) {
                     if (!it.id) it.id = genId();
                     it.pos = idx;
                     persistMutation({
-                        op: 'insert',
+                        op: remoteTodoIds.has(it.id) ? 'update' : 'insert',
                         table: 'todos',
                         payload: toTodoRowPayload(it, local.id),
                     });
@@ -5088,15 +5138,17 @@ export const listLogic = (function () {
         return evt.new && evt.new.id ? evt.new : evt.old;
     }
 
-    // Tell the UI that a row appeared or disappeared because of a change made
-    // outside this tab; index.js redraws from memory on it. Field edits to a
-    // row already held are deliberately not announced: _selfEchoIds drops only
-    // one echo per id, so this tab's own quick edits can come back through the
-    // handlers below and would redraw the list mid-work.
-    function announceRemoteChange() {
+    // Tell the UI about a change made outside this tab. `listLogicRemoteChange`
+    // says a row appeared, disappeared, or went between idea and task; index.js
+    // redraws from memory on it. Field edits to a row already held are
+    // deliberately not announced that way: _selfEchoIds drops only one echo per
+    // id, so this tab's own quick edits can come back through the handlers below
+    // and would redraw the list mid-work. `listLogicIdeasChange` says anything
+    // about an idea changed, field edits included.
+    function announce(eventName) {
         if (typeof document === 'undefined' || typeof CustomEvent !== 'function') return;
         try {
-            document.dispatchEvent(new CustomEvent('listLogicRemoteChange'));
+            document.dispatchEvent(new CustomEvent(eventName));
         } catch (_) { /* ignore */ }
     }
 
@@ -5178,7 +5230,7 @@ export const listLogic = (function () {
             listChanged = Object.keys(allProjects).length !== names.length;
         }
         saveFromRealtime({ fromSync: true });
-        if (listChanged) announceRemoteChange();
+        if (listChanged) announce('listLogicRemoteChange');
     }
 
     function handleTodosRealtime(evt) {
@@ -5199,11 +5251,30 @@ export const listLogic = (function () {
             }
             return null;
         };
+        const isRow = function(i) { return i.id === row.id; };
         let listChanged = false;
+        let wasIdea = false;
+        let nowIdea = false;
+        // Take the row out of every project but `keep`, and return it.
+        const takeOut = function(keep) {
+            let taken = null;
+            Object.keys(allProjects).forEach(function(name) {
+                const entry = allProjects[name];
+                const held = entry.items.find(isRow);
+                if (!held) return;
+                if (isIdea(held)) wasIdea = true;
+                if (entry === keep) return;
+                taken = held;
+                entry.items.splice(entry.items.indexOf(held), 1);
+                sortCompletedInPlace(entry.items);
+            });
+            if (taken) listChanged = true;
+            return taken;
+        };
         if (evt.eventType === 'INSERT' || evt.eventType === 'UPDATE') {
             const proj = findProjectByPid(evt.new.project_id);
-            if (!proj) return;
-            const idx = proj.items.findIndex(function(i) { return i.id === evt.new.id; });
+            const moved = takeOut(proj);
+            if (!proj && !moved) return;
             const mapped = {
                 id: evt.new.id,
                 tit: evt.new.title || '',
@@ -5214,6 +5285,9 @@ export const listLogic = (function () {
                 completed: !!evt.new.completed,
                 status: normalizeTodoStatus(evt.new.status),
                 recurrence: evt.new.recurrence || null,
+                // Set even when empty, so a cleared answer clears here too.
+                ideaStage: evt.new.idea_stage || undefined,
+                ideaNote: evt.new.idea_note || undefined,
                 created_at: evt.new.created_at || null,
             };
             // Carry the injected-entry marker id so the row's run-status glyph
@@ -5229,27 +5303,26 @@ export const listLogic = (function () {
             // Same guard for the ship timestamp: carry it only when present so an
             // unrelated UPDATE never clears a local ship stamp.
             if (evt.new.shipped_at) mapped.shippedAt = evt.new.shipped_at;
-            if (idx === -1) {
+            let held = proj ? proj.items.find(isRow) : moved;
+            if (!held && moved) {
+                held = moved;
+                proj.items.push(held);
+            }
+            if (held) {
+                Object.assign(held, mapped);
+            } else {
                 proj.items.push(mapped);
                 listChanged = true;
-            } else {
-                Object.assign(proj.items[idx], mapped);
             }
-            sortCompletedInPlace(proj.items);
+            if (proj) sortCompletedInPlace(proj.items);
+            nowIdea = isIdea(held || mapped);
+            if (nowIdea !== wasIdea) listChanged = true;
         } else if (evt.eventType === 'DELETE') {
-            const oldId = evt.old.id;
-            Object.keys(allProjects).forEach(function(name) {
-                const arr = allProjects[name].items;
-                const idx = arr.findIndex(function(i) { return i.id === oldId; });
-                if (idx !== -1) {
-                    arr.splice(idx, 1);
-                    sortCompletedInPlace(arr);
-                    listChanged = true;
-                }
-            });
+            takeOut(null);
         }
         saveFromRealtime({ fromSync: true });
-        if (listChanged) announceRemoteChange();
+        if (wasIdea || nowIdea) announce('listLogicIdeasChange');
+        if (listChanged) announce('listLogicRemoteChange');
     }
 
     // Sign-out hook: clear in-memory + cached state and tear down the
@@ -5368,7 +5441,10 @@ export const listLogic = (function () {
         getTodayAggregation,
         getCalendarMonth,
         getAllTodosDueOn,
-        getIdeaTodosAcrossProjects,
+        isIdea,
+        listIdeas,
+        addIdea,
+        moveIdea,
         seedSampleProject,
         seedSampleTodos,
         persistMutation,
