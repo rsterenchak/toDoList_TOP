@@ -57,10 +57,28 @@ function readBlob(blob) {
     });
 }
 
+// A fixed wait, only for tests that then check nothing happened. A test that
+// needs something to have happened waits for that thing (pickFile, nudgePlaced).
 function flush() {
     return new Promise(function(resolve) { setTimeout(resolve, 20); });
 }
 
+// Resolves once #backupNudge is in the list.
+function nudgePlaced(list) {
+    return new Promise(function(resolve) {
+        function check() {
+            if (!list.querySelector('#backupNudge')) return;
+            observer.disconnect();
+            resolve();
+        }
+        const observer = new MutationObserver(check);
+        observer.observe(list, { childList: true });
+        check();
+    });
+}
+
+// Picks a file in the import picker. Resolves when the import calls its
+// "after import" callback, so no import can outlive the test that started it.
 function pickFile(contents) {
     const realCreate = document.createElement.bind(document);
     let input = null;
@@ -72,11 +90,12 @@ function pickFile(contents) {
         }
         return el;
     });
-    openImportPicker(function() {});
+    const imported = new Promise(function(resolve) { openImportPicker(resolve); });
     document.createElement.mockRestore();
     const file = new File([contents], 'todolist-export.json', { type: 'application/json' });
     Object.defineProperty(input, 'files', { value: [file] });
     input.dispatchEvent(new Event('change'));
+    return imported;
 }
 
 beforeEach(() => {
@@ -143,8 +162,7 @@ describe('offline import', () => {
             ] }],
         });
 
-        pickFile(file);
-        await flush();
+        await pickFile(file);
 
         expect(listLogic.listProjectsArray()).toEqual(['Imported']);
         const stored = JSON.parse(localStorage.getItem('allProjects'));
@@ -167,8 +185,7 @@ describe('offline import', () => {
             ],
         });
 
-        pickFile(file);
-        await flush();
+        await pickFile(file);
 
         expect(listLogic.listProjectsArray()).toEqual(['First', 'Second']);
         const first = listLogic.listItems('First').filter(i => i.tit);
@@ -285,7 +302,7 @@ describe('backup nudge', () => {
 
         while (list.firstChild) list.removeChild(list.firstChild);
         list.appendChild(document.createElement('div'));
-        await flush();
+        await nudgePlaced(list);
 
         expect(list.querySelector('#backupNudge')).not.toBeNull();
     });
