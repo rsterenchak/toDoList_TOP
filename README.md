@@ -14,7 +14,7 @@ Built and maintained solo. It's a daily-driver tool first and a sandbox for full
 ## Contents
 
 - [Signed in vs offline](#signed-in-vs-offline)
-- [The four tabs](#the-four-tabs)
+- [The five tabs](#the-five-tabs)
 - [The agent pipeline](#the-agent-pipeline)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
@@ -34,28 +34,37 @@ The sign-in gate has two doors, and which one you take decides how much of the a
 |---|---|---|
 | How you get in | Passwordless magic link to an e-mail on the allowlist — sign-up is restricted | **Use offline on this device**, the outlined button under the sign-in form |
 | Where your data lives | Supabase, with a localStorage cache; edits sync across devices in realtime | This browser's localStorage only — nothing leaves the device, nothing syncs |
-| What you see | All four tabs, the assistant, the agent pipeline, Models, the TODO.md viewer, the ghost | The **Stream** tab only: projects, tasks, filters and sort, Today and Calendar, plain quick capture, and the focus tools (Pomodoro, focus mode, music, the footer companion) |
+| What you see | All five tabs, the assistant, the agent pipeline, Models, the TODO.md viewer, the ghost | The **Stream** tab only: projects, tasks, filters and sort, Today and Calendar, plain quick capture, and the focus tools (Pomodoro, focus mode, music, the footer companion) |
 | Backup | The cloud is the copy | **Settings → Export to JSON** (the top bar's **Menu** on desktop); a one-line reminder appears above the list after 7 days without an export |
 | Remembered? | Yes — the device boots signed in until you sign out | Yes — the device skips the gate and boots straight into offline mode |
 
 **Switching.** From offline, **Settings → Sign in** (**Menu → Sign in** on desktop) raises the gate again; when a session lands, the device flips to account mode, reloads, and the first signed-in boot migrates the offline projects and tasks up to Supabase (cloud wins on conflict). **Sign out** wipes that user's data from the device, keeps device preferences, and shows the gate — from there either door is open again. Exports made offline can be imported into a signed-in device and vice versa.
 
-**What offline hides, and why.** Everything that reads or writes through the Worker or a linked repo — Pipeline, Understanding, Structure, chat, Generate / Inject / Discuss on a task, the Runs and Models panels, repo setup, split-into-tasks capture — is absent, not merely greyed out: none of it mounts, and no request fires. Signed-in use of those surfaces is additionally admin-only on the Worker side; a signed-in account that isn't an admin sees them but gets *Your account isn't an admin* when it tries.
+**What offline hides, and why.** Everything that reads or writes through the Worker or a linked repo — Pipeline, Results, Understanding, Structure, chat, Generate / Inject / Discuss on a task, the Runs and Models panels, repo setup, split-into-tasks capture — is absent, not merely greyed out: none of it mounts, and no request fires. Signed-in use of those surfaces is additionally admin-only on the Worker side; a signed-in account that isn't an admin sees them but gets *Your account isn't an admin* when it tries.
 
 **Two meanings of "offline".** This section is about running *without an account*. Separately, the installed app works *without a network* in either mode: the service worker precaches the shell, a signed-in device renders its cached snapshot and reconciles when it reconnects — see [PWA update contract](#pwa-update-contract).
 
 ---
 
-## The four tabs
+## The five tabs
 
 The tabs sit along the bottom edge: centered in the footer line on desktop, in the tab bar on phones. The app opens on Pipeline (offline, or before there is a project, it opens on Stream), and a reload comes back to the view you were on.
 
 ### Pipeline — what is ready, running and finished
 
 - **Running** — every run in flight across all projects, with how long each has been going and a link to its GitHub run; tap one from another project to switch to it.
-- **Ready** — the selected project's entries that have not run yet; **Run** starts its run after a five-second countdown you can undo, and a tap on the entry's text opens the run deck on it.
+- **Needs you** — pull requests held for review and stuck runs in your other repos, each with **Open PR** or **Retry**. It shows only when something waits.
+- **Merged, not reviewed** — one line that counts merged tasks in every repo and opens into a list; accept them one by one or all at once, with an undo.
+- **Ready** — the selected project's entries that have not run yet; **Run** starts its run after a five-second countdown you can undo, and a tap on the entry's text opens the run deck on it. The project's own stuck and held entries come first. An entry marked to start by itself has an **Auto** chip, and the next one says when it starts or what it is waiting for.
 - **Finished** — the project's past runs with their status and screenshots; tap a shipped one to **Iterate** on it, or **Revert** it from its row. On phones the assistant opens from a button beside this heading.
-- **Repos** — a chip for each linked repo: tap one to switch to its project, with a dot on any repo that has a run going.
+- **Repos** — a button for each linked repo: tap one to switch to its project. Each shows how many entries it has ready, and a dot while it has a run going. On phones they sit on one line above **Ready** that scrolls sideways.
+
+### Results — how the runs went
+
+- Every linked repo's runs over the last **7, 30 or 90 days**, counted four ways: merged on its own, waited for you, stopped by a rule, or failed.
+- **Merge gate** — how many pull requests it checked, passed, merged and stopped.
+- **By repo** — each repo's own split. A repo that couldn't be read has a **Try again** button.
+- **Why runs didn't merge on their own** — the reasons, with counts; tap one to see its runs, with links to GitHub.
 
 ### Stream — tasks
 
