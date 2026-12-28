@@ -10,6 +10,19 @@ const css = readFileSync(resolve(__dirname, '../src/style.css'), 'utf8');
 
 let topInset = 0;
 let registered = [];
+let probeObservers = [];
+
+// Stands in for the browser's ResizeObserver, which jsdom does not have. fire()
+// is what the browser does once the watched box has a new size.
+class StubResizeObserver {
+    constructor(callback) {
+        this.callback = callback;
+        this.observed = [];
+        probeObservers.push(this);
+    }
+    observe(node, options) { this.observed.push({ node, options }); }
+    fire() { this.callback(); }
+}
 
 vi.mock('../src/viewport.js', async (importOriginal) => ({
     ...(await importOriginal()),
@@ -44,16 +57,22 @@ beforeEach(() => {
     registered = [];
     localStorage.clear();
     root.className = '';
-    const add = window.addEventListener.bind(window);
-    vi.spyOn(window, 'addEventListener').mockImplementation((type, fn, opts) => {
-        registered.push([type, fn, opts]);
-        add(type, fn, opts);
+    document.body.innerHTML = '';
+    probeObservers = [];
+    [window, document].forEach((target) => {
+        const add = target.addEventListener.bind(target);
+        vi.spyOn(target, 'addEventListener').mockImplementation((type, fn, opts) => {
+            registered.push([target, type, fn, opts]);
+            add(type, fn, opts);
+        });
     });
 });
 
 afterEach(() => {
     vi.restoreAllMocks();
-    registered.forEach(([type, fn, opts]) => window.removeEventListener(type, fn, opts));
+    vi.unstubAllGlobals();
+    registered.forEach(([target, type, fn, opts]) => target.removeEventListener(type, fn, opts));
+    delete document.visibilityState;
     setWindow({ width: 1024, height: 768, standalone: undefined });
     root.className = '';
 });
@@ -151,6 +170,78 @@ describe('initCornerGuard', () => {
     });
 });
 
+describe('a top inset that changes after the resize event', () => {
+    // Full screen on the inner display, then Split View beside another app.
+    const FULL = { width: 669, height: 951, standalone: true };
+    const SPLIT = { width: 469, height: 669, standalone: true };
+
+    function resizeTo(size) {
+        setWindow(size);
+        window.dispatchEvent(new Event('resize'));
+    }
+
+    it('turns the guard on once the inset has gone, and off once it is back', async () => {
+        vi.stubGlobal('ResizeObserver', StubResizeObserver);
+        topInset = 82;
+        setWindow(FULL);
+        await start();
+        expect(probeObservers).toHaveLength(1);
+        const [observer] = probeObservers;
+        expect(guarded()).toBe(false);
+
+        resizeTo(SPLIT);
+        expect(guarded()).toBe(false);
+        topInset = 0;
+        observer.fire();
+        expect(guarded()).toBe(true);
+
+        resizeTo(FULL);
+        expect(guarded()).toBe(true);
+        topInset = 82;
+        observer.fire();
+        expect(guarded()).toBe(false);
+    });
+
+    it('watches the border box of one probe that stays in the page', async () => {
+        // The insets are the probe's padding, so its content box never changes.
+        vi.stubGlobal('ResizeObserver', StubResizeObserver);
+        setWindow(SPLIT);
+        await start();
+        resizeTo(FULL);
+        const probes = document.querySelectorAll('.safeAreaProbe');
+        expect(probes).toHaveLength(1);
+        expect(probeObservers.map((o) => o.observed)).toEqual([
+            [{ node: probes[0], options: { box: 'border-box' } }],
+        ]);
+    });
+
+    it.each([
+        ['pageshow', () => window.dispatchEvent(new Event('pageshow'))],
+        ['the page becoming visible', () => document.dispatchEvent(new Event('visibilitychange'))],
+    ])('decides again on %s, in a browser without ResizeObserver too', async (_name, happen) => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        topInset = 82;
+        setWindow(FULL);
+        await start();
+        resizeTo(SPLIT);
+        expect(guarded()).toBe(false);
+
+        topInset = 0;
+        happen();
+        expect(guarded()).toBe(true);
+    });
+
+    it('does not decide while the page is being hidden', async () => {
+        topInset = 82;
+        setWindow(SPLIT);
+        await start();
+        topInset = 0;
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(guarded()).toBe(false);
+    });
+});
+
 describe('the Corner spacing setting', () => {
     it('defaults to Auto, saves a choice and applies it at once', async () => {
         setWindow({ width: 390, height: 844, standalone: true });
@@ -190,10 +281,17 @@ describe('style.css', () => {
         expect(rootRule).toMatch(/--corner-guard-h:\s*0px;/);
 
         const onRule = css.match(/^html\.cornerGuard \{[\s\S]*?^\}/m)[0];
-        expect(onRule).toMatch(/--corner-guard-w:\s*76px;/);
+        expect(onRule).toMatch(/--corner-guard-w:\s*80px;/);
         expect(onRule).toMatch(/--corner-guard-h:\s*112px;/);
 
         expect(css.match(/--corner-guard-w:/g)).toHaveLength(2);
         expect(css.match(/--corner-guard-h:/g)).toHaveLength(2);
+    });
+
+    it('the stand-in is the size of the status strip and fits the guard', () => {
+        const rule = css.match(/^html\.cornerGuardShow::after \{[\s\S]*?^\}/m)[0];
+        const px = (name) => Number(rule.match(new RegExp('\\n\\s*' + name + ':\\s*(\\d+)px;'))[1]);
+        expect([px('top'), px('right'), px('width'), px('height')]).toEqual([14, 22, 57, 186]);
+        expect(px('right') + px('width')).toBeLessThanOrEqual(80);
     });
 });

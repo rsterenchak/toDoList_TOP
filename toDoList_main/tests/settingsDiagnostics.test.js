@@ -57,6 +57,7 @@ const REQUIRED_FIELDS = [
     'safeAreaRight',
     'safeAreaBottom',
     'safeAreaLeft',
+    'cornerGuard',
     'visualViewportHeight',
     'visualViewportOffsetTop',
     'clientHeight',
@@ -247,6 +248,23 @@ describe('Settings → Diagnostics — window width and safe-area rows', () => {
             safeAreaBottom: '34',
             safeAreaLeft: '4',
         });
+    });
+});
+
+describe('Settings → Diagnostics — the corner guard row', () => {
+    const root = document.documentElement;
+
+    afterEach(() => root.classList.remove('cornerGuard'));
+
+    it('follows the insets and says whether the guard is on, re-read on every open', () => {
+        const rows = collectDiagnostics();
+        const at = rows.findIndex((row) => row.key === 'safeAreaLeft');
+        expect(rows[at + 1]).toEqual({ key: 'cornerGuard', label: 'corner guard', value: 'off' });
+
+        root.classList.add('cornerGuard');
+        expect(valueOf(mount(), 'cornerGuard')).toBe('on');
+        root.classList.remove('cornerGuard');
+        expect(valueOf(mount(), 'cornerGuard')).toBe('off');
     });
 });
 

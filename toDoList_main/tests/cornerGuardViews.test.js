@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Pins the corner guard rules for the main header, Structure, Understanding, the
+// Pins the corner guard rules for the main header, Stream, Structure, Understanding, the
 // tour player and the full-screen code sheet. Source inspection only: jsdom does
 // no layout, so the boxes themselves are measured by rendering
 // `/?cornerGuard=show`.
@@ -32,6 +32,7 @@ const W = 'var(--corner-guard-w)';
 // row's own padding, where it has any, plus the width of the box.
 const INSET_ROWS = {
     '#mobileProjHeader': `calc(16px + ${W})`,
+    '#taskFilterBar': `calc(4px + ${W})`,
     '.structureHeader': W,
     '.structureToolbar': W,
     '.understandingHeader': W,
@@ -42,9 +43,14 @@ const INSET_ROWS = {
     '.structureCodeSheetPanel .claudeReaderHead': `calc(12px + ${W})`,
 };
 
-describe('corner guard: main header, Structure and Understanding', () => {
+describe('corner guard: main header, Stream, Structure and Understanding', () => {
     it.each(Object.entries(INSET_ROWS))('ends %s left of the box', (selector, value) => {
         expect(guardBody(selector)).toContain(`padding-right: ${value};`);
+    });
+
+    // Their parent, #ideasView, already pads the right side by 16px.
+    it.each(['.ideaBox', '.ideaFor'])('ends %s in Ideas left of the box', (selector) => {
+        expect(guardBody(selector)).toContain(`margin-right: ${W};`);
     });
 
     it('starts the filter bar below the box', () => {
