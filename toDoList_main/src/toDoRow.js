@@ -2303,8 +2303,9 @@ export function mountDescFilePicker(descSibling, descInput, item, projectName, i
         textarea: descInput,
         onInsert: function () {
             item.desc = descInput.value;
+            const live = copyNotesToLive(item, projectName);
             listLogic.saveToStorage();
-            if (projectName) listLogic.editToDoItem(projectName, item);
+            if (live.project) listLogic.editToDoItem(live.project, live.item);
             if (injectBtn) refreshInjectButton(injectBtn, item, projectName);
             refreshViewerExpandedHeight();
         },
@@ -2401,11 +2402,16 @@ function mountDescScreenshotRow(descSibling, footer, descInput, item, projectNam
     }
     footer.appendChild(row);
     wireScreenshotRow(row, {
-        item: item,
+        get item() { return findLiveTask(item, projectName).item; },
         fileInput: row.querySelector('.descScreenshotInput'),
         textarea: descInput,
-        projectName: projectName,
+        get projectName() { return findLiveTask(item, projectName).project; },
         onChange: function () {
+            // The row's Inject button still reads the item it was drawn with.
+            item.desc = descInput.value;
+            item.entryId = findLiveTask(item, projectName).item.entryId;
+            // An image can be pasted with the field focused, so tell its edit.
+            if (descInput.__notesEdit) descInput.__notesEdit.markSaved();
             if (injectBtn) refreshInjectButton(injectBtn, item, projectName);
             refreshViewerExpandedHeight();
         },
@@ -2480,8 +2486,9 @@ function applyPastedEntryToOpenTask(descSibling, descInput, item, projectName, i
         return;
     }
     item.desc = parsed.description;
+    const live = copyNotesToLive(item, projectName);
     listLogic.saveToStorage();
-    if (projectName) listLogic.editToDoItem(projectName, item);
+    if (live.project) listLogic.editToDoItem(live.project, live.item);
     if (descInput) {
         descInput.value = parsed.description;
         // Auto-grow reads scrollHeight off the synthetic input event.
@@ -2790,8 +2797,9 @@ function landGeneratedDraft(btn, item, projectName, row) {
     const draft = (row && typeof row.draft === 'string') ? row.draft : '';
     if (!draft) return;
     item.desc = draft;
+    const live = copyNotesToLive(item, projectName);
     listLogic.saveToStorage();
-    if (projectName) listLogic.editToDoItem(projectName, item);
+    if (live.project) listLogic.editToDoItem(live.project, live.item);
     if (typeof btn._genOnLanded === 'function') {
         try { btn._genOnLanded(draft); } catch (e) { /* defensive */ }
     }
@@ -3354,11 +3362,11 @@ function openDescEditorForRow(toDoChild) {
     let titleBeforeEdit = item.tit;
     showDescEditorModal(item, {
         projectName: projectName,
+        findLive: function() { return findLiveTask(item, projectName); },
         onSave: function() {
-            // Route through listLogic so Supabase persistMutation fires —
-            // saveToStorage in the modal only writes localStorage, which
-            // the next hydrate would overwrite with the backend snapshot.
-            if (projectName) listLogic.editToDoItem(projectName, item);
+            // Sends the change; a task deleted meanwhile has no project.
+            const live = findLiveTask(item, projectName);
+            if (live.project) listLogic.editToDoItem(live.project, live.item);
         },
         onTitleSave: function(newTitle) {
             // Sync the row's visible title cells with the saved value so the
@@ -4239,6 +4247,62 @@ function findLiveTask(item, projectName) {
 }
 
 
+// ── NOTES EDITS ──
+// Keeps one edit of a notes field from overwriting what another device wrote.
+// The row's panel and the phone's sheet both use it. `findLive` returns the task
+// as findLiveTask does. Notes that change also go on `item`, the object the
+// field was drawn with, because the Inject button beside it reads that one.
+export function trackNotesEdit(field, item, findLive) {
+    // The text that needs no saving: the field's when the edit started, or the
+    // last one saved since.
+    let savedText = field.value;
+    // Unsaved text this edit has put in the task, or null.
+    let typedText = null;
+    // The task's own notes that typedText replaced.
+    let replacedText = '';
+
+    return {
+        // Put the field's text in the task. Text that is back to where it started
+        // gives the task its own notes back instead, which another device may have
+        // changed. Returns false when there was nothing to write.
+        write: function() {
+            const text = field.value;
+            if (typedText === null && text === savedText) return false;
+            const live = findLive().item;
+            const found = live.desc || '';
+            if (text === typedText && text === found) return false;
+            if (text === savedText) {
+                if (found === typedText) live.desc = replacedText;
+                typedText = null;
+            } else {
+                if (found !== typedText) replacedText = found;
+                live.desc = text;
+                typedText = text;
+            }
+            item.desc = live.desc;
+            return true;
+        },
+
+        isChanged: function() { return field.value !== savedText; },
+
+        // The field's text needs no saving: an edit starts here, or it was just
+        // saved and sent.
+        markSaved: function() {
+            savedText = field.value;
+            typedText = null;
+        },
+    };
+}
+
+// Give the task as it is now the notes just put on the drawn `item`, and return
+// it as findLiveTask does.
+function copyNotesToLive(item, projectName) {
+    const live = findLiveTask(item, projectName);
+    live.item.desc = item.desc;
+    return live;
+}
+
+
 // Factory function — builds and fully wires a single todo row for the given
 // item and project name. Does NOT append to mainList — that's the caller's job.
 export function buildToDoRow(item, toDoName) {
@@ -4507,6 +4571,7 @@ export function buildToDoRow(item, toDoName) {
         resolveInjectBtn: function() { return injectBtn; },
         onLanded: function(draft) {
             descInput.value = draft;
+            notesEdit.markSaved();
             // Auto-grow reads scrollHeight off the synthetic input event.
             descInput.dispatchEvent(new Event("input"));
             refreshInjectButton(injectBtn, item, toDoName);
@@ -4572,6 +4637,11 @@ export function buildToDoRow(item, toDoName) {
         descInput.style.height = descInput.scrollHeight + "px";
     }
     descInput.addEventListener("input", autoGrowDescInput);
+
+    const notesEdit = trackNotesEdit(descInput, item, function() {
+        return findLiveTask(item, toDoName);
+    });
+    descInput.__notesEdit = notesEdit;
 
     // Keep the read-only FILE readout in step with the entry text. Both edit
     // paths — keystrokes and the file picker's insertion — dispatch `input` on
@@ -5028,21 +5098,21 @@ export function buildToDoRow(item, toDoName) {
         if (event.key !== "Enter") return;
         if (!event.ctrlKey && !event.metaKey) return;
         event.preventDefault();
-        item.desc = descInput.value;
-        listLogic.saveToStorage();
+        if (notesEdit.write()) listLogic.saveToStorage();
         descInput.style.border = "none";
         refreshInjectButton(injectBtn, item, toDoName);
         descInput.blur();
     });
 
-    // descInput keyup — save on every keystroke (empty saves too). No trim:
+    // descInput keyup — save on every change (empty saves too). A key that
+    // changed nothing, such as an arrow, writes nothing. No trim:
     // leading / trailing newlines and indentation are part of the user's
     // markdown draft and must survive save → reload round-trips. Coalesced
     // for the same reason as the title above — a description is typed in long
     // bursts, and each unbatched write re-serialized the entire app state.
     // The blur handler below still persists synchronously on every exit path.
     descInput.addEventListener("keyup", function() {
-        item.desc = descInput.value;
+        if (!notesEdit.write()) return;
         listLogic.saveToStorageSoon();
         refreshInjectButton(injectBtn, item, toDoName);
     });
@@ -5056,12 +5126,15 @@ export function buildToDoRow(item, toDoName) {
     // hard refresh. Mirrors the mobile descriptor modal's onSave path.
     // Ctrl+Enter and Escape both call descInput.blur(), so this single
     // boundary covers every exit path without flooding Supabase on every
-    // keystroke the way attaching to keyup would.
+    // keystroke the way attaching to keyup would. A field left with the text
+    // it was entered with saves and sends nothing.
     descInput.addEventListener("blur", function() {
-        item.desc = descInput.value;
-        listLogic.saveToStorage();
-        if (toDoName) listLogic.editToDoItem(toDoName, item);
+        const isWritten = notesEdit.write();
         refreshInjectButton(injectBtn, item, toDoName);
+        if (isWritten || notesEdit.isChanged()) listLogic.saveToStorage();
+        const live = findLiveTask(item, toDoName);
+        if (notesEdit.isChanged() && live.project) listLogic.editToDoItem(live.project, live.item);
+        notesEdit.markSaved();
         // A programmatic revert (Escape) sets .value without firing `input`, so
         // repaint the readout here too — blur is the other persist signal.
         refreshFileReadout(descSibling, descInput.value);
@@ -5072,13 +5145,13 @@ export function buildToDoRow(item, toDoName) {
     // Escape semantics so both inline-edit surfaces feel the same.
     let savedDesc = item.desc || "";
     descInput.addEventListener("focus", function() {
-        savedDesc = item.desc || "";
+        savedDesc = descInput.value;
+        notesEdit.markSaved();
     });
     descInput.addEventListener("keydown", function(event) {
         if (event.key !== "Escape") return;
         descInput.value = savedDesc;
-        item.desc = savedDesc;
-        listLogic.saveToStorage();
+        if (notesEdit.write()) listLogic.saveToStorage();
         descInput.blur();
         event.preventDefault();
     });

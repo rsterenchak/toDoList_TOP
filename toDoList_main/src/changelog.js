@@ -9,13 +9,13 @@ export const changelog = [
         fixed: [
             'The run lists stay as they were when the app can\'t reach your account for a moment, and catch up by themselves once it can, using far less data.',
             'Ticking or dragging a task no longer undoes what you changed in the project\'s other tasks on another device.',
+            'Closing a task\'s notes without typing no longer puts old notes back or unticks the task when it was changed on another device, and notes you do type are kept when a sync arrives meanwhile.',
         ],
     },
     {
         version: '1.1',
         date: '2026-12-27',
         fixed: [
-            'A task title you change and leave without pressing Enter is saved on all your devices, instead of going back to the old title at the next sync.',
             'Your linked repos stay listed when the app can\'t reach your account, with a note that says so, and the app keeps trying until it can.',
             'A run that finished while the app was closed shows how it ended instead of Unknown, and runs already marked Unknown turn to Shipped once their entry is checked off.',
         ],

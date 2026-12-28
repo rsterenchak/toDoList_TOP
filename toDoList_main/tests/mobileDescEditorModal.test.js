@@ -56,9 +56,11 @@ describe('mobile desc editor modal — modals.js export and shell', () => {
         // on (nested list bullets, code-block indentation).
         expect(modals).toMatch(/textarea\.value\s*=\s*[^;]*item[\.\[]/);
         // The persist path must also avoid .trim() so saved markdown round-
-        // trips through localStorage unchanged.
-        const persistBlock = modals.match(/item\.desc\s*=\s*textarea\.value[^;]*;/);
+        // trips through localStorage unchanged. The value itself is written by
+        // trackNotesEdit; desktopDescInputTextarea.test.js pins that part.
+        const persistBlock = modals.match(/function\s+persist\s*\(\s*\)\s*\{[\s\S]*?\n    \}/);
         expect(persistBlock).toBeTruthy();
+        expect(persistBlock[0]).toMatch(/notesEdit\.write\(\)/);
         expect(persistBlock[0]).not.toMatch(/\.trim\(/);
     });
 
@@ -159,8 +161,9 @@ describe('mobile desc editor modal — close affordances (X / backdrop / Escape)
         // Escape / X close paths all save the user's edits.
         const fnIdx = modals.indexOf('function showDescEditorModal(');
         const fn = modals.slice(fnIdx);
-        // Persist routine assigns item.desc and saves.
-        expect(fn).toMatch(/item\.desc\s*=\s*textarea\.value/);
+        // Persist routine writes the field through trackNotesEdit and saves.
+        expect(fn).toMatch(/trackNotesEdit\(\s*textarea\s*,\s*item\b/);
+        expect(fn).toMatch(/function\s+persist\s*\(\s*\)\s*\{[\s\S]*?notesEdit\.write\(\)/);
         // The close hook passed to the shared helper invokes persist().
         const call = fn.match(/wireModalDismiss\(\{[\s\S]*?\}\)/);
         expect(call).not.toBeNull();

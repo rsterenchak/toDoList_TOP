@@ -31,6 +31,7 @@ import {
     buildReviewActions,
     mountRunReportBlock,
     invokeIterateTask,
+    trackNotesEdit,
 } from './toDoRow.js';
 import { derivePhase, isBlockedPhase, PHASE } from './phase.js';
 import { buildPhaseRail, paintPhaseRail } from './phaseRail.js';
@@ -304,8 +305,8 @@ export function confirmClearCaches() {
 // 16px font (CLAUDE.md mobile-input rule against iOS auto-zoom), markdown
 // formatting preserved as-is, and a toolbar with a "Copy as TODO.md entry"
 // primary action plus a confirmation-gated "Clear". Save is implicit on
-// close — any close path persists the textarea value back to item.desc and
-// fires the optional refresh callback so the row's indicator stays in sync.
+// close — any close path writes a changed textarea value back to the task and
+// fires the optional onSave callback, which sends it. Unchanged text is left alone.
 //
 // Closes on the close X, the backdrop, or Escape (CLAUDE.md modal contract).
 // The Clear destructive-action path routes through showConfirmModal.
@@ -1130,6 +1131,11 @@ export function showDescEditorModal(item, options) {
     // user is drafting for paste into TODO.md.
     textarea.setAttribute('autocorrect', 'off');
     textarea.value = (item && typeof item.desc === 'string') ? item.desc : '';
+    // The task as it is now: a sync can replace `item` while the sheet is open.
+    const findLive = typeof opts.findLive === 'function'
+        ? opts.findLive
+        : function() { return { item: item, project: opts.projectName || '' }; };
+    const notesEdit = trackNotesEdit(textarea, item, findLive);
     notesPane.appendChild(textarea);
 
     // ── FILE:-PATH PICKER ──
@@ -1208,6 +1214,7 @@ export function showDescEditorModal(item, options) {
         onLanded: function(draft) {
             textarea.value = draft;
             textarea.dispatchEvent(new Event('input'));
+            notesEdit.markSaved();
         },
     });
     generateBtn.classList.add('descEditorModalBtn');
@@ -1274,10 +1281,15 @@ export function showDescEditorModal(item, options) {
         screenshotInput.className = 'descScreenshotInput';
         screenshotRow.appendChild(screenshotInput);
         wireScreenshotRow(screenshotRow, {
-            item: item,
+            get item() { return findLive().item; },
             fileInput: screenshotInput,
             textarea: textarea,
-            projectName: opts.projectName || '',
+            get projectName() { return findLive().project; },
+            onChange: function() {
+                // Inject still reads the item the sheet was opened with.
+                item.entryId = findLive().item.entryId;
+                notesEdit.markSaved();
+            },
         });
     }
 
@@ -1295,15 +1307,21 @@ export function showDescEditorModal(item, options) {
 
     const previouslyFocused = document.activeElement;
 
+    // Save and send the notes if they changed. Markdown formatting (backticks,
+    // indentation, multi-line) is kept: the raw textarea value is stored — no
+    // trim, no normalization.
     function persist() {
-        // Preserve markdown formatting (backticks, indentation, multi-line)
-        // by storing the raw textarea value — no trim, no normalization.
-        // Matches the descInput.blur handler's "treat textarea contents as
-        // the source of truth on save" semantics but without the trim.
-        item.desc = textarea.value;
-        listLogic.saveToStorage();
-        if (typeof opts.onSave === 'function') opts.onSave();
+        if (notesEdit.write() || notesEdit.isChanged()) listLogic.saveToStorage();
+        if (notesEdit.isChanged() && typeof opts.onSave === 'function') opts.onSave();
+        notesEdit.markSaved();
     }
+
+    // A new title or status sends the whole task, half-typed notes included. Save
+    // the notes before any other control acts, so that changing them back later
+    // still counts as a change.
+    dialog.addEventListener('click', function(event) {
+        if (event.target !== textarea) persist();
+    }, true);
 
     // Save is implicit on any close — no separate Save button — then focus
     // returns to whatever opened the editor.
@@ -1361,7 +1379,7 @@ export function showDescEditorModal(item, options) {
             confirmLabel: 'Clear',
             onConfirm: function() {
                 textarea.value = '';
-                item.desc = '';
+                notesEdit.write();
                 refreshInjectButton(injectBtn, item, opts.projectName || '');
                 refreshScreenshotRow(dialog, item, '');
                 textarea.focus();
@@ -1374,7 +1392,7 @@ export function showDescEditorModal(item, options) {
     // empty / non-empty visibility tracks what's actually in the textarea.
     // persist() on close still does the final localStorage write.
     textarea.addEventListener('input', function() {
-        item.desc = textarea.value;
+        notesEdit.write();
         refreshInjectButton(injectBtn, item, opts.projectName || '');
         refreshScreenshotRow(dialog, item, textarea.value);
     });

@@ -68,8 +68,8 @@ describe('desktop descInput — textarea element + multi-line semantics', () => 
             /descInput\.addEventListener\(\s*["']keyup["'][\s\S]{0,400}?\}\s*\)/
         );
         expect(keyupBlock).toBeTruthy();
-        expect(keyupBlock[0]).toMatch(/item\.desc\s*=\s*descInput\.value\b/);
-        expect(keyupBlock[0]).not.toMatch(/item\.desc\s*=\s*descInput\.value\.trim\(/);
+        expect(keyupBlock[0]).toMatch(/notesEdit\.write\(\)/);
+        expect(keyupBlock[0]).not.toMatch(/\.trim\(/);
 
         const blurBlock = toDoRow.match(
             // Window widened: the blur handler now also repaints the FILE readout
@@ -77,8 +77,15 @@ describe('desktop descInput — textarea element + multi-line semantics', () => 
             /descInput\.addEventListener\(\s*["']blur["'][\s\S]{0,600}?\}\s*\)/
         );
         expect(blurBlock).toBeTruthy();
-        expect(blurBlock[0]).toMatch(/item\.desc\s*=\s*descInput\.value\b/);
-        expect(blurBlock[0]).not.toMatch(/item\.desc\s*=\s*descInput\.value\.trim\(/);
+        expect(blurBlock[0]).toMatch(/notesEdit\.write\(\)/);
+        expect(blurBlock[0]).not.toMatch(/\.trim\(/);
+
+        // Both write through trackNotesEdit, which stores the field's raw value.
+        const writer = toDoRow.slice(toDoRow.indexOf('export function trackNotesEdit('));
+        const body = writer.slice(0, writer.indexOf('\n}\n'));
+        expect(body).toMatch(/const\s+text\s*=\s*field\.value;/);
+        expect(body).toMatch(/live\.desc\s*=\s*text;/);
+        expect(body).not.toMatch(/\.trim\(/);
     });
 
     it('descInput blur handler mirrors the desc edit to Supabase via listLogic.editToDoItem', () => {
@@ -97,7 +104,7 @@ describe('desktop descInput — textarea element + multi-line semantics', () => 
         );
         expect(blurBlock).toBeTruthy();
         expect(blurBlock[0]).toMatch(/listLogic\.saveToStorage\s*\(/);
-        expect(blurBlock[0]).toMatch(/listLogic\.editToDoItem\s*\(\s*toDoName\s*,\s*item\s*\)/);
+        expect(blurBlock[0]).toMatch(/listLogic\.editToDoItem\s*\(\s*live\.project\s*,\s*live\.item\s*\)/);
     });
 
     it('plain Enter falls through (textarea inserts a newline); only Ctrl/Cmd+Enter commits', () => {
@@ -113,8 +120,8 @@ describe('desktop descInput — textarea element + multi-line semantics', () => 
         expect(enterBlock).toMatch(/event\.ctrlKey/);
         expect(enterBlock).toMatch(/event\.metaKey/);
         // Commits without .trim() so a trailing newline survives the save.
-        expect(enterBlock).toMatch(/item\.desc\s*=\s*descInput\.value\b/);
-        expect(enterBlock).not.toMatch(/item\.desc\s*=\s*descInput\.value\.trim\(/);
+        expect(enterBlock).toMatch(/notesEdit\.write\(\)/);
+        expect(enterBlock).not.toMatch(/\.trim\(/);
     });
 });
 
