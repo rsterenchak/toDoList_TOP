@@ -314,7 +314,7 @@
         "listLogic.js:listLogic.sortCompletedToBottom": "9e231c391b923567.e216ae59e1cc673c",
         "toDoRow.js": "ed5e5d25a01db63c.b521de31e988487e",
         "toDoRow.js:appendNewToDoRow": "52a79c2b8f4fd3c9.da39a3ee5e6b4b0d",
-        "toDoRow.js:buildToDoRow": "2ec236ac861fa861.da39a3ee5e6b4b0d",
+        "toDoRow.js:buildToDoRow": "70a3e55e86e9321d.da39a3ee5e6b4b0d",
         "todoStatus.js:moveToIdeas": "b123992005594310.da39a3ee5e6b4b0d",
         "todoStatus.js:refreshTodoStatusUI": "28c92420dcc01b6d.97cee0727a66f7ef",
         "todoStatus.js:showStatusPopover": "c8f8f3c83d6320f9.da39a3ee5e6b4b0d",

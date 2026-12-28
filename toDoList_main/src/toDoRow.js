@@ -3479,8 +3479,8 @@ export function wireToDoRowClick(toDoChild, toDoInput, descToggle) {
             // Set data-title-edit BEFORE focus(): the input is opacity:0 /
             // pointer-events:none until this attribute flips the CSS swap, so
             // focus() without it is a no-op. Set at every width — the swap now
-            // hosts the ellipsized title span in the desktop rail too, not just
-            // on phones (at 421–1023px no swap rule matches, so it is inert).
+            // hosts the title span everywhere: two lines up to 1023px, one
+            // ellipsized line in the desktop rail.
             toDoChild.setAttribute('data-title-edit', 'true');
             const end = toDoInput.value.length;
             toDoInput.focus();
@@ -4353,12 +4353,12 @@ export function buildToDoRow(item, toDoName) {
 
     spacer.id = "spacer";
 
-    // Wrappable display element for the title. On ≤420px the span is the
-    // visible title and the input is visually hidden until focus; long
-    // titles can wrap to multiple lines when the row enters mobile-read
-    // mode, which a single-line <input> cannot do by HTML spec. Desktop /
-    // tablet keep the input as the visible title — CSS hides this span at
-    // those breakpoints.
+    // Wrappable display element for the title. On a committed row the span is
+    // the visible title at every width and the input is visually hidden until
+    // the title is edited. Up to 1023px it shows two lines and wraps in full
+    // when the row enters mobile-read mode, which a single-line <input> cannot
+    // do by HTML spec; from 1024px it shows one line. The blank placeholder
+    // row keeps its input visible.
     toDoTitleDisplay.id        = "toDoTitleDisplay";
     toDoTitleDisplay.className = "toDoTitleDisplay";
     toDoTitleDisplay.textContent = item.tit || "";
@@ -4448,8 +4448,8 @@ export function buildToDoRow(item, toDoName) {
     // Safari refusing to reopen the keyboard after the async recognition-end
     // event, which stranded the transcript with no reachable Enter. Cancelling
     // (Escape / surface-close) suppresses onFinal, so it discards rather than
-    // commits. focusTarget reveals the input (which the ≤420px layout hides until
-    // focus) so the transcript is visible; stopPropagation keeps the tap from
+    // commits. focusTarget moves the focus into the input (this blank row shows
+    // it at every width) as dictation starts; stopPropagation keeps the tap from
     // also firing the row's focus/commit click handler.
     const micBtn = !item.tit
         ? mountMicButton(toDoInput, {

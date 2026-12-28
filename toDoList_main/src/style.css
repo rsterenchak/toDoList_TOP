@@ -16864,9 +16864,10 @@ body.row-dragging * { cursor: grabbing !important; }
 .todoStatusOption:hover { background: var(--bg-hover); }
 .todoStatusOption.selected { color: var(--accent-text); }
 
-/* Wrappable title display element used in place of #toDoInput on phones —
-   inputs are single-line by HTML spec so the input can't wrap, but a span
-   can. Hidden everywhere except inside the ≤420px media block below. */
+/* Wrappable title display element used in place of #toDoInput on committed
+   rows — inputs are single-line by HTML spec so the input can't wrap, but a
+   span can. Hidden by default; the ≤1023px title block below shows it on two
+   lines and the ≥1024px rail block on one. */
 .toDoTitleDisplay {
   display: none;
 }
@@ -20927,7 +20928,7 @@ body.row-dragging * { cursor: grabbing !important; }
   }
   /* Unclamp the title input so a long task reads as wrapped paragraph
      text rather than a clipped single line. Overrides the ≤420px
-     ellipsis rule below for this active state only. The collapsed-row
+     #toDoInput ellipsis rule below for this active state only. The collapsed-row
      ellipsis treatment returns automatically once data-mobile-read is
      cleared (descToggle close or another row activation). */
   #toDoChild[data-mobile-read="true"] #toDoInput {
@@ -21025,7 +21026,7 @@ body.row-dragging * { cursor: grabbing !important; }
 
   /* When the glyph IS shown it already provides the tab-clearance the title
      padding above added, so reclaim those 12px from the title — this matters
-     against the ≤420px two-line-clamped titles. The state classes in :has() are
+     against the two-line-clamped titles. The state classes in :has() are
      required: #descIndicator exists on every row and is only display:none when
      stateless, so a bare :has(#descIndicator) would strip padding from every row
      including glyph-less ones. */
@@ -23416,17 +23417,16 @@ body.row-dragging * { cursor: grabbing !important; }
 }
 
 /* ══════════════════════════════════════════
-   PHONE ≤ 420px
+   PHONE AND TABLET TASK TITLES ≤ 1023px
+   Every width below the desktop rail (phones, an opened foldable iPhone and its
+   Split View, tablets) shows a committed row's title in the wrappable
+   .toDoTitleDisplay span, clamped to two lines. The ≥1024px block above takes
+   over from there with one line, so no width shows the raw #toDoInput, which
+   cuts a long title off with no ellipsis. The blank "Add a task" row keeps its
+   input at every width.
 ══════════════════════════════════════════ */
-@media (max-width: 420px) {
-  /* Title truncates with an ellipsis so the date column has guaranteed space. */
-  #toDoInput {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* Phone-only: committed rows hand the visible title slot to the wrappable
+@media (max-width: 1023px) {
+  /* Committed rows hand the visible title slot to the wrappable
      span so long titles can unclamp into multi-line text. #toDoInput stays
      in the layout flow for focus/edit but is opacity'd out and pulled out
      of normal flow until it receives focus, at which point the span hides
@@ -23436,11 +23436,10 @@ body.row-dragging * { cursor: grabbing !important; }
      auto-zoom threshold because this is a span, not an input — the rule
      only applies to focused inputs. The underlying #toDoInput stays at
      16px so focused editing still avoids the zoom. */
-  /* Collapsed phone title clamps to two lines (was single-line ellipsis)
+  /* Collapsed title clamps to two lines (was single-line ellipsis)
      so a long task reads without a tap-to-expand: -webkit-box + line-clamp:2
      paints the ellipsis on the 2nd line, and line-height 1.45 keeps both
-     lines inside the fixed row height. The desktop / 421–1023px input title
-     is untouched — an <input> is single-line by spec and can't clamp. */
+     lines inside the fixed row height. */
   #toDoChild:not([data-original-blank="true"]) .toDoTitleDisplay {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -23470,7 +23469,7 @@ body.row-dragging * { cursor: grabbing !important; }
     height: 100%;
     pointer-events: none;
   }
-  /* Override the global .todo-active pointer-events rule on phones — the
+  /* Override the global .todo-active pointer-events rule here too — the
      first tap on a collapsed row must fall through to the row click
      handler instead of focusing the input. The input re-enables on its
      own :focus. */
@@ -23483,7 +23482,7 @@ body.row-dragging * { cursor: grabbing !important; }
      received focus and hid the title behind an empty band). The attribute
      is cleared on input blur and on descToggle close so read mode keeps
      the wrappable span visible. The same attribute drives the desktop
-     queue-rail swap in the ≥1024px block below. */
+     queue-rail swap in the ≥1024px block above. */
   #toDoChild[data-title-edit="true"]:not([data-original-blank="true"]) .toDoTitleDisplay {
     display: none;
   }
@@ -23498,9 +23497,11 @@ body.row-dragging * { cursor: grabbing !important; }
   /* Tap-to-expand active state: the data-mobile-read attribute set by
      wireToDoRowClick on first tap drops the single-line clamp on the
      display span so long titles wrap into readable paragraph text.
-     Specificity (two attribute selectors + one ID + one class) beats the
-     collapsed-row ellipsis rule above. */
-  #toDoChild[data-mobile-read="true"]:not([data-original-blank="true"]) .toDoTitleDisplay {
+     Specificity (three attribute selectors + one ID + one class) beats the
+     collapsed-row ellipsis rule above. It skips a row whose title is being
+     edited: a mouse click there opens the input while the row is still in read
+     mode, and showing the span as well would draw the title twice. */
+  #toDoChild[data-mobile-read="true"]:not([data-title-edit="true"]):not([data-original-blank="true"]) .toDoTitleDisplay {
     /* Tap-to-read drops the 2-line clamp entirely so the full title wraps
        into readable paragraph text (revert display + line-clamp set by the
        collapsed rule above). */
@@ -23522,6 +23523,18 @@ body.row-dragging * { cursor: grabbing !important; }
   #toDoChild[data-mobile-read="true"]:not([data-original-blank="true"]) {
     height: auto;
     min-height: var(--item-h);
+  }
+}
+
+/* ══════════════════════════════════════════
+   PHONE ≤ 420px
+══════════════════════════════════════════ */
+@media (max-width: 420px) {
+  /* Title truncates with an ellipsis so the date column has guaranteed space. */
+  #toDoInput {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* Collapse bulk description buttons to chevron-only so they don't overlap

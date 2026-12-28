@@ -169,6 +169,14 @@ describe('STACK mobile tap-to-view — active row title is unclamped and washed'
         return css.slice(idx);
     }
 
+    // The ≤1023px block that shows committed titles in the wrappable span.
+    function titleBlock() {
+        const block = (css.match(/^@media \(max-width: 1023px\) \{\n[\s\S]*?^\}/gm) || [])
+            .find((b) => b.includes('#toDoChild[data-title-edit="true"]'));
+        expect(block).toBeTruthy();
+        return block;
+    }
+
     it('active mobile-read row applies a subtle wash background so it reads as the active card', () => {
         // Without the wash, the only visual cue that a row is active is
         // the left-edge accent — long titles still get lost in the row's
@@ -206,10 +214,12 @@ describe('STACK mobile tap-to-view — active row title is unclamped and washed'
         expect(body).toMatch(/line-height:\s*1\.4/);
     });
 
-    it('collapsed rows still get the ≤420px single-line ellipsis treatment', () => {
-        // Acceptance criterion: "A 60-character title in a collapsed row
-        // truncates with an ellipsis as today." Don't drop the existing
-        // narrow-phone ellipsis rule when introducing the unclamp.
+    it('collapsed rows end a long title in an ellipsis', () => {
+        // The unclamp belongs to the read state only: at rest the span clamps
+        // to two lines. The phone's one-line rule on the raw input stays too.
+        expect(titleBlock()).toMatch(
+            /#toDoChild:not\(\[data-original-blank="true"\]\)\s+\.toDoTitleDisplay\s*\{[^}]*-webkit-line-clamp:\s*2[^}]*overflow:\s*hidden/
+        );
         const idx = css.indexOf('@media (max-width: 420px)');
         expect(idx).toBeGreaterThan(-1);
         const phoneBlock = css.slice(idx);
@@ -226,7 +236,7 @@ describe('STACK mobile tap-to-view — active row title is unclamped and washed'
         // middle line readable). The fix promotes the row to a flexible
         // height with a 54px floor so short titles still anchor to the
         // standard row height while long titles can expand.
-        const block = mobileBlock();
+        const block = titleBlock();
         const ruleMatch = block.match(
             /#toDoChild\[data-mobile-read="true"\]:not\(\[data-original-blank="true"\]\)\s*\{([\s\S]{0,400}?)\}/
         );

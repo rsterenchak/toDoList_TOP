@@ -65,8 +65,8 @@ describe('mobile row restructure — left-edge status tab + reordered controls',
     it('pads the title past the left-edge status tab so the first letter clears it', () => {
         // The tab spans left: 3px → 6px; without left padding the title (which
         // sits at the row's 4px content padding) butts against the colored
-        // sliver. The fix pads both title elements — #toDoInput (visible title
-        // 421–1023px) and .toDoTitleDisplay (the ≤420px read span) — so the
+        // sliver. The fix pads both title elements — #toDoInput (the title while
+        // it is edited) and .toDoTitleDisplay (the ≤1023px read span) — so the
         // first character clears the tab. Must NOT pad the row itself (that
         // would inset the absolutely-positioned swipe panes).
         const paddingRule = mobileSlice.match(
