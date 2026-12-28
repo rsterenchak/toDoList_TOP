@@ -1681,3 +1681,23 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/src/modals.js`, `toDoList_main/tests/descUntouchedSave.test.js`, `toDoList_main/tests/desktopDescInputTextarea.test.js`, `toDoList_main/tests/mobileDescEditorModal.test.js`, `toDoList_main/tests/coalescedKeystrokeSave.test.js`
   - Unattended: yes
   <!-- id: c8f78c75-d92e-4f25-8d3c-a8a787f54d23 -->
+
+- [ ] **[HIGH]** Fix a run that finished while the phone was locked staying in Running
+  - Type: bug
+  - Description: Press Run, lock the phone for 25 minutes, and come back after the run has merged: Pipeline still lists it under Running, and its entry is in no other list, until 90 minutes after the start or a full reload. `reconcileTick` in `agentQueueStore.js` gives up on a row 15 minutes after the last sign that its run was alive, before it asks how the run ended. After a sleep that is its very first tick, and nothing asks again. This device's own run records were fixed the same way on Dec 27; the queue row, which hides that record, was not. The 90 minutes hide a second case: `selectShownRuns` in `runBanner.js` counts them from the press on Run, so a run that waited its turn behind others leaves the strip while it is still going.
+  - Behavior:
+    1. A row past the 15 minutes is asked about before it is given up on. An answer is handled as it is within the 15 minutes: a finished run settles, and one still waiting or going counts as alive and stays.
+    2. It is given up on when the answer is that the run isn't found, or when three asks in a row got no answer. The asks are counted in memory.
+    3. When the app comes back to the screen, rows that were given up on get another chance, and if any row is in flight `kickDispatchReconciler` runs at once. With nothing in flight it makes no request.
+    4. `getInFlightRuns` also returns `aliveAt`, when a run was last seen waiting or going, or null. `selectShownRuns` drops a run 90 minutes after its start or its `aliveAt`, whichever is later. The run lock follows, since it uses the same list.
+    5. The elapsed time shown and the order of the strip do not change.
+  - Acceptance criteria:
+    - Back after 25 minutes with the run merged: it leaves Running and shows as Shipped in Finished within a few seconds, with no tap. If it failed, the entry reads Stuck.
+    - A run that is still going after 25 minutes of sleep stays in Running and settles when it ends.
+    - Four runs started together: the fourth is still listed 95 minutes after its press while it is going.
+    - A row whose run never existed still leaves the strip, and is not asked about for ever.
+  - Tests: `agentDispatchReconciler.test.js` for steps 1 to 3 with fake timers, where "still gives up on a row with no alive signal for 15 minutes" keeps passing; `agentQueueStore.test.js` for `aliveAt`, where a test that lists a run's exact fields gains the new one; `runBanner.test.js` and `runLock.test.js` for step 4, whose 90-minute tests must pass unchanged. The first criterion must fail before the fix.
+  - Out of scope: this device's own run records in `claudeSheet.js`, the TODO.md viewer's timer, settling runs while no app is open, the Worker, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/agentQueueStore.js`, `toDoList_main/src/runBanner.js`, `toDoList_main/tests/agentDispatchReconciler.test.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/tests/runBanner.test.js`, `toDoList_main/tests/runLock.test.js`
+  - Unattended: yes
+  <!-- id: 7bd2fdf7-0c95-4028-a026-57df753be99f -->
