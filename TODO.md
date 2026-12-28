@@ -1701,3 +1701,19 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/agentQueueStore.js`, `toDoList_main/src/runBanner.js`, `toDoList_main/tests/agentDispatchReconciler.test.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/tests/runBanner.test.js`, `toDoList_main/tests/runLock.test.js`
   - Unattended: yes
   <!-- id: 7bd2fdf7-0c95-4028-a026-57df753be99f -->
+
+- [ ] **[MEDIUM]** Keep the run lists when a read fails, and stop fetching them over and over
+  - Type: bug
+  - Description: One failed read of `agent_queue` empties the run lists. `fetchQueueRows` and `fetchAllQueueRows` in `agentQueueStore.js` turn an error into "no rows", and `loadQueueRows`, `loadAllQueueRows` and the 15-second check then replace the good list with it. "Needs you" goes away, the strip says "Nothing running", held entries count as ready, and in the selected project a held entry shows Run again for a moment. The selected project recovers at the next check; the other repos stay wrong until some run changes or the app is reloaded. The same check, `pollAgentWorkingWatch`, also reads every column of the selected project's rows twice every 15 seconds, also in a background tab. For Task Management App that is about 730 KB each time.
+  - Behavior:
+    1. Both fetches resolve to null, not an empty list, on an error, a throw, no answer within 8 seconds, or an empty answer while the session can't be read. The two loaders keep the list they have on null. With none yet, it stays empty.
+    2. After a failed load the store loads again after 5, 15 and 30 seconds and then once a minute, only while the page is visible, and at once on coming back to it. One timer serves both lists. The first good load stops it, loads both lists, tells the listeners once and runs `kickDispatchReconciler`, so runs that were missed at boot are followed too.
+    3. `pollAgentWorkingWatch` makes one read per check, of `id` and `state` only. When these differ from the list in memory, it loads the selected project's full rows and tells the listeners once, as today. A failed check changes nothing on screen, including the working dot.
+    4. It asks the Worker for a triage run only when that read holds a row for which `isGeneratingState` is true.
+    5. It does nothing while the page is hidden, and checks once at once when the page is shown again.
+  - Implementation notes: the store must not import `inject.js`. PR 1325's timer there (`TARGETS_RETRY_DELAYS_MS`) is the pattern to copy. `agentView.js` also calls `fetchQueueRows`: read null as an empty list there and change nothing else in it. Update the comments that say a failed read resolves to `[]`.
+  - Tests: `agentQueueStore.test.js` for steps 1 and 2 with fake timers: a good load followed by a failed one keeps both lists, and another project's held row comes back within a minute once reads work again. Both must fail before the fix. `agentWorkingWatchStrandedReap.test.js` and `agentQueueSubscriptionReconnect.test.js` for steps 3 to 5, changing only what counts the reads or their columns. "survives a queue fetch that came back empty" must pass unchanged.
+  - Out of scope: a message on screen (the Repos section already says when the account can't be reached), keeping the runs on the device across a reload, the TODO.md viewer's and the sidebar spinner's own checks, the Worker, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/agentQueueStore.js`, `toDoList_main/src/agentView.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/tests/agentWorkingWatchStrandedReap.test.js`, `toDoList_main/tests/agentQueueSubscriptionReconnect.test.js`
+  - Unattended: yes
+  <!-- id: 5e02a6b5-86ed-489b-861a-af6101110831 -->
