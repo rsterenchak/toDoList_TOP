@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T10:39:59.283Z",
-  "sha": "21ee97d8cae30fe11909ce6539f31cb45c72e0dd",
+  "generatedAt": "2026-12-28T11:41:57.835Z",
+  "sha": "e010e2bc082666233b878a0b4beba82c0f9e2de5",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -129,11 +129,11 @@
       "selector": "#addGlyph",
       "label": "Add Glyph",
       "file": "toDoRow.js",
-      "line": 4338,
+      "line": 4402,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4338
+          "line": 4402
         },
         {
           "file": "style.css",
@@ -189,11 +189,11 @@
       "selector": "#addTaskMic",
       "label": "Add Task Mic",
       "file": "toDoRow.js",
-      "line": 4389,
+      "line": 4453,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4389
+          "line": 4453
         }
       ]
     },
@@ -249,11 +249,11 @@
       "selector": "#assignmentEditorModal",
       "label": "Assignment Editor Modal",
       "file": "modals.js",
-      "line": 1521,
+      "line": 1539,
       "files": [
         {
           "file": "modals.js",
-          "line": 1521
+          "line": 1539
         },
         {
           "file": "style.css",
@@ -265,11 +265,11 @@
       "selector": "#assignmentEditorModalActions",
       "label": "Assignment Editor Modal Actions",
       "file": "modals.js",
-      "line": 1577,
+      "line": 1595,
       "files": [
         {
           "file": "modals.js",
-          "line": 1577
+          "line": 1595
         },
         {
           "file": "style.css",
@@ -281,11 +281,11 @@
       "selector": "#assignmentEditorModalBackdrop",
       "label": "Assignment Editor Modal Backdrop",
       "file": "modals.js",
-      "line": 1518,
+      "line": 1536,
       "files": [
         {
           "file": "modals.js",
-          "line": 1518
+          "line": 1536
         },
         {
           "file": "style.css",
@@ -297,11 +297,11 @@
       "selector": "#assignmentEditorModalBody",
       "label": "Assignment Editor Modal Body",
       "file": "modals.js",
-      "line": 1553,
+      "line": 1571,
       "files": [
         {
           "file": "modals.js",
-          "line": 1553
+          "line": 1571
         },
         {
           "file": "style.css",
@@ -313,11 +313,11 @@
       "selector": "#assignmentEditorModalCancel",
       "label": "Assignment Editor Modal Cancel",
       "file": "modals.js",
-      "line": 1580,
+      "line": 1598,
       "files": [
         {
           "file": "modals.js",
-          "line": 1580
+          "line": 1598
         },
         {
           "file": "style.css",
@@ -329,11 +329,11 @@
       "selector": "#assignmentEditorModalClose",
       "label": "Assignment Editor Modal Close",
       "file": "modals.js",
-      "line": 1544,
+      "line": 1562,
       "files": [
         {
           "file": "modals.js",
-          "line": 1544
+          "line": 1562
         },
         {
           "file": "style.css",
@@ -345,11 +345,11 @@
       "selector": "#assignmentEditorModalEyebrow",
       "label": "Assignment Editor Modal Eyebrow",
       "file": "modals.js",
-      "line": 1533,
+      "line": 1551,
       "files": [
         {
           "file": "modals.js",
-          "line": 1533
+          "line": 1551
         },
         {
           "file": "style.css",
@@ -361,11 +361,11 @@
       "selector": "#assignmentEditorModalHeader",
       "label": "Assignment Editor Modal Header",
       "file": "modals.js",
-      "line": 1527,
+      "line": 1545,
       "files": [
         {
           "file": "modals.js",
-          "line": 1527
+          "line": 1545
         },
         {
           "file": "style.css",
@@ -377,11 +377,11 @@
       "selector": "#assignmentEditorModalResize",
       "label": "Assignment Editor Modal Resize",
       "file": "modals.js",
-      "line": 1599,
+      "line": 1617,
       "files": [
         {
           "file": "modals.js",
-          "line": 1599
+          "line": 1617
         },
         {
           "file": "style.css",
@@ -393,11 +393,11 @@
       "selector": "#assignmentEditorModalSave",
       "label": "Assignment Editor Modal Save",
       "file": "modals.js",
-      "line": 1586,
+      "line": 1604,
       "files": [
         {
           "file": "modals.js",
-          "line": 1586
+          "line": 1604
         }
       ]
     },
@@ -405,11 +405,11 @@
       "selector": "#assignmentEditorModalStatus",
       "label": "Assignment Editor Modal Status",
       "file": "modals.js",
-      "line": 1572,
+      "line": 1590,
       "files": [
         {
           "file": "modals.js",
-          "line": 1572
+          "line": 1590
         },
         {
           "file": "style.css",
@@ -421,11 +421,11 @@
       "selector": "#assignmentEditorModalTextarea",
       "label": "Assignment Editor Modal Textarea",
       "file": "modals.js",
-      "line": 1556,
+      "line": 1574,
       "files": [
         {
           "file": "modals.js",
-          "line": 1556
+          "line": 1574
         },
         {
           "file": "style.css",
@@ -437,11 +437,11 @@
       "selector": "#assignmentEditorModalTitle",
       "label": "Assignment Editor Modal Title",
       "file": "modals.js",
-      "line": 1530,
+      "line": 1548,
       "files": [
         {
           "file": "modals.js",
-          "line": 1530
+          "line": 1548
         },
         {
           "file": "style.css",
@@ -453,11 +453,11 @@
       "selector": "#assignmentEditorModalTitleText",
       "label": "Assignment Editor Modal Title Text",
       "file": "modals.js",
-      "line": 1537,
+      "line": 1555,
       "files": [
         {
           "file": "modals.js",
-          "line": 1537
+          "line": 1555
         },
         {
           "file": "style.css",
@@ -913,11 +913,11 @@
       "selector": "#changelogModal",
       "label": "Changelog Modal",
       "file": "modals.js",
-      "line": 1783,
+      "line": 1801,
       "files": [
         {
           "file": "modals.js",
-          "line": 1783
+          "line": 1801
         },
         {
           "file": "style.css",
@@ -929,11 +929,11 @@
       "selector": "#changelogModalActions",
       "label": "Changelog Modal Actions",
       "file": "modals.js",
-      "line": 1810,
+      "line": 1828,
       "files": [
         {
           "file": "modals.js",
-          "line": 1810
+          "line": 1828
         },
         {
           "file": "style.css",
@@ -945,11 +945,11 @@
       "selector": "#changelogModalBackdrop",
       "label": "Changelog Modal Backdrop",
       "file": "modals.js",
-      "line": 1780,
+      "line": 1798,
       "files": [
         {
           "file": "modals.js",
-          "line": 1780
+          "line": 1798
         },
         {
           "file": "style.css",
@@ -961,11 +961,11 @@
       "selector": "#changelogModalBody",
       "label": "Changelog Modal Body",
       "file": "modals.js",
-      "line": 1805,
+      "line": 1823,
       "files": [
         {
           "file": "modals.js",
-          "line": 1805
+          "line": 1823
         },
         {
           "file": "style.css",
@@ -977,11 +977,11 @@
       "selector": "#changelogModalClose",
       "label": "Changelog Modal Close",
       "file": "modals.js",
-      "line": 1796,
+      "line": 1814,
       "files": [
         {
           "file": "modals.js",
-          "line": 1796
+          "line": 1814
         },
         {
           "file": "style.css",
@@ -993,11 +993,11 @@
       "selector": "#changelogModalCloseBtn",
       "label": "Changelog Modal Close Btn",
       "file": "modals.js",
-      "line": 1813,
+      "line": 1831,
       "files": [
         {
           "file": "modals.js",
-          "line": 1813
+          "line": 1831
         },
         {
           "file": "style.css",
@@ -1009,11 +1009,11 @@
       "selector": "#changelogModalHeader",
       "label": "Changelog Modal Header",
       "file": "modals.js",
-      "line": 1789,
+      "line": 1807,
       "files": [
         {
           "file": "modals.js",
-          "line": 1789
+          "line": 1807
         },
         {
           "file": "style.css",
@@ -1025,11 +1025,11 @@
       "selector": "#changelogModalTitle",
       "label": "Changelog Modal Title",
       "file": "modals.js",
-      "line": 1792,
+      "line": 1810,
       "files": [
         {
           "file": "modals.js",
-          "line": 1792
+          "line": 1810
         },
         {
           "file": "style.css",
@@ -1057,11 +1057,11 @@
       "selector": "#checkToDo",
       "label": "Check To Do",
       "file": "toDoRow.js",
-      "line": 3170,
+      "line": 3178,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 3170
+          "line": 3178
         },
         {
           "file": "style.css",
@@ -1717,11 +1717,11 @@
       "selector": "#closeButtonToDo",
       "label": "Close Button To Do",
       "file": "toDoRow.js",
-      "line": 4411,
+      "line": 4475,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4411
+          "line": 4475
         },
         {
           "file": "style.css",
@@ -1841,11 +1841,11 @@
       "selector": "#confirmModal",
       "label": "Confirm Modal",
       "file": "modals.js",
-      "line": 81,
+      "line": 82,
       "files": [
         {
           "file": "modals.js",
-          "line": 81
+          "line": 82
         },
         {
           "file": "style.css",
@@ -1857,11 +1857,11 @@
       "selector": "#confirmModalActions",
       "label": "Confirm Modal Actions",
       "file": "modals.js",
-      "line": 90,
+      "line": 91,
       "files": [
         {
           "file": "modals.js",
-          "line": 90
+          "line": 91
         },
         {
           "file": "style.css",
@@ -1873,11 +1873,11 @@
       "selector": "#confirmModalBackdrop",
       "label": "Confirm Modal Backdrop",
       "file": "modals.js",
-      "line": 78,
+      "line": 79,
       "files": [
         {
           "file": "modals.js",
-          "line": 78
+          "line": 79
         },
         {
           "file": "style.css",
@@ -1889,11 +1889,11 @@
       "selector": "#confirmModalCancel",
       "label": "Confirm Modal Cancel",
       "file": "modals.js",
-      "line": 93,
+      "line": 94,
       "files": [
         {
           "file": "modals.js",
-          "line": 93
+          "line": 94
         },
         {
           "file": "style.css",
@@ -1905,11 +1905,11 @@
       "selector": "#confirmModalConfirm",
       "label": "Confirm Modal Confirm",
       "file": "modals.js",
-      "line": 98,
+      "line": 99,
       "files": [
         {
           "file": "modals.js",
-          "line": 98
+          "line": 99
         },
         {
           "file": "style.css",
@@ -1921,11 +1921,11 @@
       "selector": "#confirmModalMessage",
       "label": "Confirm Modal Message",
       "file": "modals.js",
-      "line": 86,
+      "line": 87,
       "files": [
         {
           "file": "modals.js",
-          "line": 86
+          "line": 87
         },
         {
           "file": "style.css",
@@ -1937,11 +1937,11 @@
       "selector": "#copyTitleBtn",
       "label": "Copy Title Btn",
       "file": "toDoRow.js",
-      "line": 4436,
+      "line": 4500,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4436
+          "line": 4500
         }
       ]
     },
@@ -2325,11 +2325,11 @@
       "selector": "#descEditorModal",
       "label": "Desc Editor Modal",
       "file": "modals.js",
-      "line": 353,
+      "line": 354,
       "files": [
         {
           "file": "modals.js",
-          "line": 353
+          "line": 354
         },
         {
           "file": "style.css",
@@ -2341,11 +2341,11 @@
       "selector": "#descEditorModalActions",
       "label": "Desc Editor Modal Actions",
       "file": "modals.js",
-      "line": 1163,
+      "line": 1169,
       "files": [
         {
           "file": "modals.js",
-          "line": 1163
+          "line": 1169
         },
         {
           "file": "style.css",
@@ -2357,11 +2357,11 @@
       "selector": "#descEditorModalAgentPane",
       "label": "Desc Editor Modal Agent Pane",
       "file": "modals.js",
-      "line": 589,
+      "line": 590,
       "files": [
         {
           "file": "modals.js",
-          "line": 589
+          "line": 590
         },
         {
           "file": "style.css",
@@ -2373,11 +2373,11 @@
       "selector": "#descEditorModalAgentSection-",
       "label": "Desc Editor Modal Agent Section",
       "file": "modals.js",
-      "line": 699,
+      "line": 700,
       "files": [
         {
           "file": "modals.js",
-          "line": 699
+          "line": 700
         }
       ]
     },
@@ -2385,11 +2385,11 @@
       "selector": "#descEditorModalAgentSectionBody-",
       "label": "Desc Editor Modal Agent Section Body",
       "file": "modals.js",
-      "line": 720,
+      "line": 721,
       "files": [
         {
           "file": "modals.js",
-          "line": 720
+          "line": 721
         }
       ]
     },
@@ -2397,11 +2397,11 @@
       "selector": "#descEditorModalAgentTab",
       "label": "Desc Editor Modal Agent Tab",
       "file": "modals.js",
-      "line": 567,
+      "line": 568,
       "files": [
         {
           "file": "modals.js",
-          "line": 567
+          "line": 568
         }
       ]
     },
@@ -2409,11 +2409,11 @@
       "selector": "#descEditorModalBackdrop",
       "label": "Desc Editor Modal Backdrop",
       "file": "modals.js",
-      "line": 350,
+      "line": 351,
       "files": [
         {
           "file": "modals.js",
-          "line": 350
+          "line": 351
         },
         {
           "file": "style.css",
@@ -2425,11 +2425,11 @@
       "selector": "#descEditorModalBody",
       "label": "Desc Editor Modal Body",
       "file": "modals.js",
-      "line": 539,
+      "line": 540,
       "files": [
         {
           "file": "modals.js",
-          "line": 539
+          "line": 540
         },
         {
           "file": "style.css",
@@ -2441,11 +2441,11 @@
       "selector": "#descEditorModalClear",
       "label": "Desc Editor Modal Clear",
       "file": "modals.js",
-      "line": 1166,
+      "line": 1172,
       "files": [
         {
           "file": "modals.js",
-          "line": 1166
+          "line": 1172
         },
         {
           "file": "style.css",
@@ -2457,11 +2457,11 @@
       "selector": "#descEditorModalClose",
       "label": "Desc Editor Modal Close",
       "file": "modals.js",
-      "line": 407,
+      "line": 408,
       "files": [
         {
           "file": "modals.js",
-          "line": 407
+          "line": 408
         },
         {
           "file": "style.css",
@@ -2473,11 +2473,11 @@
       "selector": "#descEditorModalCopy",
       "label": "Desc Editor Modal Copy",
       "file": "modals.js",
-      "line": 1172,
+      "line": 1178,
       "files": [
         {
           "file": "modals.js",
-          "line": 1172
+          "line": 1178
         },
         {
           "file": "style.css",
@@ -2489,11 +2489,11 @@
       "selector": "#descEditorModalEntryDisclosure",
       "label": "Desc Editor Modal Entry Disclosure",
       "file": "modals.js",
-      "line": 1084,
+      "line": 1085,
       "files": [
         {
           "file": "modals.js",
-          "line": 1084
+          "line": 1085
         }
       ]
     },
@@ -2501,11 +2501,11 @@
       "selector": "#descEditorModalEntryLabel",
       "label": "Desc Editor Modal Entry Label",
       "file": "modals.js",
-      "line": 787,
+      "line": 788,
       "files": [
         {
           "file": "modals.js",
-          "line": 787
+          "line": 788
         },
         {
           "file": "style.css",
@@ -2517,11 +2517,11 @@
       "selector": "#descEditorModalGenerateSpend",
       "label": "Desc Editor Modal Generate Spend",
       "file": "modals.js",
-      "line": 1221,
+      "line": 1228,
       "files": [
         {
           "file": "modals.js",
-          "line": 1221
+          "line": 1228
         },
         {
           "file": "style.css",
@@ -2533,11 +2533,11 @@
       "selector": "#descEditorModalHeader",
       "label": "Desc Editor Modal Header",
       "file": "modals.js",
-      "line": 362,
+      "line": 363,
       "files": [
         {
           "file": "modals.js",
-          "line": 362
+          "line": 363
         },
         {
           "file": "style.css",
@@ -2549,11 +2549,11 @@
       "selector": "#descEditorModalHeld",
       "label": "Desc Editor Modal Held",
       "file": "modals.js",
-      "line": 874,
+      "line": 875,
       "files": [
         {
           "file": "modals.js",
-          "line": 874
+          "line": 875
         }
       ]
     },
@@ -2561,11 +2561,11 @@
       "selector": "#descEditorModalMockup",
       "label": "Desc Editor Modal Mockup",
       "file": "modals.js",
-      "line": 909,
+      "line": 910,
       "files": [
         {
           "file": "modals.js",
-          "line": 909
+          "line": 910
         }
       ]
     },
@@ -2573,11 +2573,11 @@
       "selector": "#descEditorModalNotesPane",
       "label": "Desc Editor Modal Notes Pane",
       "file": "modals.js",
-      "line": 583,
+      "line": 584,
       "files": [
         {
           "file": "modals.js",
-          "line": 583
+          "line": 584
         }
       ]
     },
@@ -2585,11 +2585,11 @@
       "selector": "#descEditorModalNotesTab",
       "label": "Desc Editor Modal Notes Tab",
       "file": "modals.js",
-      "line": 559,
+      "line": 560,
       "files": [
         {
           "file": "modals.js",
-          "line": 559
+          "line": 560
         }
       ]
     },
@@ -2597,11 +2597,11 @@
       "selector": "#descEditorModalRail",
       "label": "Desc Editor Modal Rail",
       "file": "modals.js",
-      "line": 493,
+      "line": 494,
       "files": [
         {
           "file": "modals.js",
-          "line": 493
+          "line": 494
         },
         {
           "file": "style.css",
@@ -2661,11 +2661,11 @@
       "selector": "#descEditorModalStuck",
       "label": "Desc Editor Modal Stuck",
       "file": "modals.js",
-      "line": 840,
+      "line": 841,
       "files": [
         {
           "file": "modals.js",
-          "line": 840
+          "line": 841
         }
       ]
     },
@@ -2673,11 +2673,11 @@
       "selector": "#descEditorModalTabs",
       "label": "Desc Editor Modal Tabs",
       "file": "modals.js",
-      "line": 554,
+      "line": 555,
       "files": [
         {
           "file": "modals.js",
-          "line": 554
+          "line": 555
         },
         {
           "file": "style.css",
@@ -2689,11 +2689,11 @@
       "selector": "#descEditorModalTextarea",
       "label": "Desc Editor Modal Textarea",
       "file": "modals.js",
-      "line": 1122,
+      "line": 1123,
       "files": [
         {
           "file": "modals.js",
-          "line": 1122
+          "line": 1123
         },
         {
           "file": "style.css",
@@ -2705,11 +2705,11 @@
       "selector": "#descEditorModalTitle",
       "label": "Desc Editor Modal Title",
       "file": "modals.js",
-      "line": 365,
+      "line": 366,
       "files": [
         {
           "file": "modals.js",
-          "line": 365
+          "line": 366
         },
         {
           "file": "style.css",
@@ -2721,11 +2721,11 @@
       "selector": "#descEditorModalTitleEdit",
       "label": "Desc Editor Modal Title Edit",
       "file": "modals.js",
-      "line": 382,
+      "line": 383,
       "files": [
         {
           "file": "modals.js",
-          "line": 382
+          "line": 383
         },
         {
           "file": "style.css",
@@ -2737,11 +2737,11 @@
       "selector": "#descEditorModalTitleEyebrow",
       "label": "Desc Editor Modal Title Eyebrow",
       "file": "modals.js",
-      "line": 375,
+      "line": 376,
       "files": [
         {
           "file": "modals.js",
-          "line": 375
+          "line": 376
         },
         {
           "file": "style.css",
@@ -2753,11 +2753,11 @@
       "selector": "#descEditorModalTitleEyebrowLabel",
       "label": "Desc Editor Modal Title Eyebrow Label",
       "file": "modals.js",
-      "line": 378,
+      "line": 379,
       "files": [
         {
           "file": "modals.js",
-          "line": 378
+          "line": 379
         },
         {
           "file": "style.css",
@@ -2769,11 +2769,11 @@
       "selector": "#descEditorModalTitleInput",
       "label": "Desc Editor Modal Title Input",
       "file": "modals.js",
-      "line": 394,
+      "line": 395,
       "files": [
         {
           "file": "modals.js",
-          "line": 394
+          "line": 395
         },
         {
           "file": "style.css",
@@ -2785,11 +2785,11 @@
       "selector": "#descEditorModalTitleText",
       "label": "Desc Editor Modal Title Text",
       "file": "modals.js",
-      "line": 390,
+      "line": 391,
       "files": [
         {
           "file": "modals.js",
-          "line": 390
+          "line": 391
         },
         {
           "file": "style.css",
@@ -2801,11 +2801,11 @@
       "selector": "#descIndicator",
       "label": "Desc Indicator",
       "file": "toDoRow.js",
-      "line": 4592,
+      "line": 4662,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4592
+          "line": 4662
         },
         {
           "file": "style.css",
@@ -2817,11 +2817,11 @@
       "selector": "#descInput",
       "label": "Desc Input",
       "file": "toDoRow.js",
-      "line": 4471,
+      "line": 4535,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4471
+          "line": 4535
         },
         {
           "file": "style.css",
@@ -2833,11 +2833,11 @@
       "selector": "#descSibling",
       "label": "Desc Sibling",
       "file": "toDoRow.js",
-      "line": 4470,
+      "line": 4534,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4470
+          "line": 4534
         },
         {
           "file": "style.css",
@@ -3025,7 +3025,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 4282
+          "line": 4346
         },
         {
           "file": "style.css",
@@ -3233,11 +3233,11 @@
       "selector": "#helpModal",
       "label": "Help Modal",
       "file": "modals.js",
-      "line": 1951,
+      "line": 1969,
       "files": [
         {
           "file": "modals.js",
-          "line": 1951
+          "line": 1969
         },
         {
           "file": "style.css",
@@ -3249,11 +3249,11 @@
       "selector": "#helpModalActions",
       "label": "Help Modal Actions",
       "file": "modals.js",
-      "line": 2055,
+      "line": 2073,
       "files": [
         {
           "file": "modals.js",
-          "line": 2055
+          "line": 2073
         },
         {
           "file": "style.css",
@@ -3265,11 +3265,11 @@
       "selector": "#helpModalBackdrop",
       "label": "Help Modal Backdrop",
       "file": "modals.js",
-      "line": 1948,
+      "line": 1966,
       "files": [
         {
           "file": "modals.js",
-          "line": 1948
+          "line": 1966
         },
         {
           "file": "style.css",
@@ -3281,11 +3281,11 @@
       "selector": "#helpModalBody",
       "label": "Help Modal Body",
       "file": "modals.js",
-      "line": 1973,
+      "line": 1991,
       "files": [
         {
           "file": "modals.js",
-          "line": 1973
+          "line": 1991
         },
         {
           "file": "style.css",
@@ -3297,11 +3297,11 @@
       "selector": "#helpModalClose",
       "label": "Help Modal Close",
       "file": "modals.js",
-      "line": 1964,
+      "line": 1982,
       "files": [
         {
           "file": "modals.js",
-          "line": 1964
+          "line": 1982
         },
         {
           "file": "style.css",
@@ -3313,11 +3313,11 @@
       "selector": "#helpModalCloseBtn",
       "label": "Help Modal Close Btn",
       "file": "modals.js",
-      "line": 2058,
+      "line": 2076,
       "files": [
         {
           "file": "modals.js",
-          "line": 2058
+          "line": 2076
         },
         {
           "file": "style.css",
@@ -3329,11 +3329,11 @@
       "selector": "#helpModalHeader",
       "label": "Help Modal Header",
       "file": "modals.js",
-      "line": 1957,
+      "line": 1975,
       "files": [
         {
           "file": "modals.js",
-          "line": 1957
+          "line": 1975
         },
         {
           "file": "style.css",
@@ -3345,11 +3345,11 @@
       "selector": "#helpModalTitle",
       "label": "Help Modal Title",
       "file": "modals.js",
-      "line": 1960,
+      "line": 1978,
       "files": [
         {
           "file": "modals.js",
-          "line": 1960
+          "line": 1978
         },
         {
           "file": "style.css",
@@ -4457,11 +4457,11 @@
       "selector": "#missedDatesModal",
       "label": "Missed Dates Modal",
       "file": "modals.js",
-      "line": 2114,
+      "line": 2132,
       "files": [
         {
           "file": "modals.js",
-          "line": 2114
+          "line": 2132
         },
         {
           "file": "style.css",
@@ -4473,11 +4473,11 @@
       "selector": "#missedDatesModalActions",
       "label": "Missed Dates Modal Actions",
       "file": "modals.js",
-      "line": 2216,
+      "line": 2234,
       "files": [
         {
           "file": "modals.js",
-          "line": 2216
+          "line": 2234
         },
         {
           "file": "style.css",
@@ -4489,11 +4489,11 @@
       "selector": "#missedDatesModalBackdrop",
       "label": "Missed Dates Modal Backdrop",
       "file": "modals.js",
-      "line": 2111,
+      "line": 2129,
       "files": [
         {
           "file": "modals.js",
-          "line": 2111
+          "line": 2129
         },
         {
           "file": "style.css",
@@ -4505,11 +4505,11 @@
       "selector": "#missedDatesModalBody",
       "label": "Missed Dates Modal Body",
       "file": "modals.js",
-      "line": 2136,
+      "line": 2154,
       "files": [
         {
           "file": "modals.js",
-          "line": 2136
+          "line": 2154
         },
         {
           "file": "style.css",
@@ -4521,11 +4521,11 @@
       "selector": "#missedDatesModalClose",
       "label": "Missed Dates Modal Close",
       "file": "modals.js",
-      "line": 2127,
+      "line": 2145,
       "files": [
         {
           "file": "modals.js",
-          "line": 2127
+          "line": 2145
         },
         {
           "file": "style.css",
@@ -4537,11 +4537,11 @@
       "selector": "#missedDatesModalCloseBtn",
       "label": "Missed Dates Modal Close Btn",
       "file": "modals.js",
-      "line": 2219,
+      "line": 2237,
       "files": [
         {
           "file": "modals.js",
-          "line": 2219
+          "line": 2237
         },
         {
           "file": "style.css",
@@ -4553,11 +4553,11 @@
       "selector": "#missedDatesModalHeader",
       "label": "Missed Dates Modal Header",
       "file": "modals.js",
-      "line": 2120,
+      "line": 2138,
       "files": [
         {
           "file": "modals.js",
-          "line": 2120
+          "line": 2138
         },
         {
           "file": "style.css",
@@ -4569,11 +4569,11 @@
       "selector": "#missedDatesModalTitle",
       "label": "Missed Dates Modal Title",
       "file": "modals.js",
-      "line": 2123,
+      "line": 2141,
       "files": [
         {
           "file": "modals.js",
-          "line": 2123
+          "line": 2141
         },
         {
           "file": "style.css",
@@ -6789,11 +6789,11 @@
       "selector": "#spacer",
       "label": "Spacer",
       "file": "toDoRow.js",
-      "line": 4287,
+      "line": 4351,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4287
+          "line": 4351
         },
         {
           "file": "style.css",
@@ -6961,11 +6961,11 @@
       "selector": "#statsToggle",
       "label": "Stats Toggle",
       "file": "toDoRow.js",
-      "line": 4461,
+      "line": 4525,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4461
+          "line": 4525
         },
         {
           "file": "style.css",
@@ -7141,11 +7141,11 @@
       "selector": "#textPromptModal",
       "label": "Text Prompt Modal",
       "file": "modals.js",
-      "line": 194,
+      "line": 195,
       "files": [
         {
           "file": "modals.js",
-          "line": 194
+          "line": 195
         },
         {
           "file": "style.css",
@@ -7157,11 +7157,11 @@
       "selector": "#textPromptModalBackdrop",
       "label": "Text Prompt Modal Backdrop",
       "file": "modals.js",
-      "line": 191,
+      "line": 192,
       "files": [
         {
           "file": "modals.js",
-          "line": 191
+          "line": 192
         },
         {
           "file": "style.css",
@@ -7173,11 +7173,11 @@
       "selector": "#textPromptModalTitle",
       "label": "Text Prompt Modal Title",
       "file": "modals.js",
-      "line": 203,
+      "line": 204,
       "files": [
         {
           "file": "modals.js",
-          "line": 203
+          "line": 204
         }
       ]
     },
@@ -7201,11 +7201,11 @@
       "selector": "#toDoChild",
       "label": "To Do Child",
       "file": "toDoRow.js",
-      "line": 4266,
+      "line": 4330,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4266
+          "line": 4330
         },
         {
           "file": "style.css",
@@ -7217,11 +7217,11 @@
       "selector": "#toDoInput",
       "label": "To Do Input",
       "file": "toDoRow.js",
-      "line": 4302,
+      "line": 4366,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4302
+          "line": 4366
         },
         {
           "file": "style.css",
@@ -7233,11 +7233,11 @@
       "selector": "#toDoTitleDisplay",
       "label": "To Do Title Display",
       "file": "toDoRow.js",
-      "line": 4295,
+      "line": 4359,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4295
+          "line": 4359
         }
       ]
     },
@@ -9285,11 +9285,11 @@
       "selector": ".agentSection",
       "label": "Agent Section",
       "file": "modals.js",
-      "line": 693,
+      "line": 694,
       "files": [
         {
           "file": "modals.js",
-          "line": 693
+          "line": 694
         },
         {
           "file": "style.css",
@@ -9301,11 +9301,11 @@
       "selector": ".agentSectionBody",
       "label": "Agent Section Body",
       "file": "modals.js",
-      "line": 719,
+      "line": 720,
       "files": [
         {
           "file": "modals.js",
-          "line": 719
+          "line": 720
         },
         {
           "file": "style.css",
@@ -9317,11 +9317,11 @@
       "selector": ".agentSectionChevron",
       "label": "Agent Section Chevron",
       "file": "modals.js",
-      "line": 711,
+      "line": 712,
       "files": [
         {
           "file": "modals.js",
-          "line": 711
+          "line": 712
         },
         {
           "file": "style.css",
@@ -9333,11 +9333,11 @@
       "selector": ".agentSectionDot",
       "label": "Agent Section Dot",
       "file": "modals.js",
-      "line": 703,
+      "line": 704,
       "files": [
         {
           "file": "modals.js",
-          "line": 703
+          "line": 704
         },
         {
           "file": "style.css",
@@ -9349,11 +9349,11 @@
       "selector": ".agentSectionHeader",
       "label": "Agent Section Header",
       "file": "modals.js",
-      "line": 698,
+      "line": 699,
       "files": [
         {
           "file": "modals.js",
-          "line": 698
+          "line": 699
         },
         {
           "file": "style.css",
@@ -9365,11 +9365,11 @@
       "selector": ".agentSectionLabel",
       "label": "Agent Section Label",
       "file": "modals.js",
-      "line": 706,
+      "line": 707,
       "files": [
         {
           "file": "modals.js",
-          "line": 706
+          "line": 707
         },
         {
           "file": "style.css",
@@ -9381,11 +9381,11 @@
       "selector": ".agentSectionStatus",
       "label": "Agent Section Status",
       "file": "modals.js",
-      "line": 709,
+      "line": 710,
       "files": [
         {
           "file": "modals.js",
-          "line": 709
+          "line": 710
         },
         {
           "file": "style.css",
@@ -9757,11 +9757,11 @@
       "selector": ".assignmentEditorModalBtn",
       "label": "Assignment Editor Modal Btn",
       "file": "modals.js",
-      "line": 1582,
+      "line": 1600,
       "files": [
         {
           "file": "modals.js",
-          "line": 1582
+          "line": 1600
         },
         {
           "file": "style.css",
@@ -15013,11 +15013,11 @@
       "selector": ".copyTitleBtn",
       "label": "Copy Title Btn",
       "file": "toDoRow.js",
-      "line": 4438,
+      "line": 4502,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4438
+          "line": 4502
         },
         {
           "file": "style.css",
@@ -15685,11 +15685,11 @@
       "selector": ".descActionsRow",
       "label": "Desc Actions Row",
       "file": "toDoRow.js",
-      "line": 3995,
+      "line": 4003,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 3995
+          "line": 4003
         },
         {
           "file": "style.css",
@@ -15877,11 +15877,11 @@
       "selector": ".descEditorModalBtn",
       "label": "Desc Editor Modal Btn",
       "file": "modals.js",
-      "line": 1168,
+      "line": 1174,
       "files": [
         {
           "file": "modals.js",
-          "line": 1168
+          "line": 1174
         },
         {
           "file": "style.css",
@@ -15893,11 +15893,11 @@
       "selector": ".descEditorModalEntryDisclosure",
       "label": "Desc Editor Modal Entry Disclosure",
       "file": "modals.js",
-      "line": 1086,
+      "line": 1087,
       "files": [
         {
           "file": "modals.js",
-          "line": 1086
+          "line": 1087
         },
         {
           "file": "style.css",
@@ -15909,11 +15909,11 @@
       "selector": ".descEditorModalEntryDisclosureHint",
       "label": "Desc Editor Modal Entry Disclosure Hint",
       "file": "modals.js",
-      "line": 1095,
+      "line": 1096,
       "files": [
         {
           "file": "modals.js",
-          "line": 1095
+          "line": 1096
         },
         {
           "file": "style.css",
@@ -15925,11 +15925,11 @@
       "selector": ".descEditorModalEntryDisclosureLabel",
       "label": "Desc Editor Modal Entry Disclosure Label",
       "file": "modals.js",
-      "line": 1091,
+      "line": 1092,
       "files": [
         {
           "file": "modals.js",
-          "line": 1091
+          "line": 1092
         },
         {
           "file": "style.css",
@@ -16021,11 +16021,11 @@
       "selector": ".descEditorModalMockup",
       "label": "Desc Editor Modal Mockup",
       "file": "modals.js",
-      "line": 910,
+      "line": 911,
       "files": [
         {
           "file": "modals.js",
-          "line": 910
+          "line": 911
         },
         {
           "file": "style.css",
@@ -16037,11 +16037,11 @@
       "selector": ".descEditorModalMockupIntro",
       "label": "Desc Editor Modal Mockup Intro",
       "file": "modals.js",
-      "line": 914,
+      "line": 915,
       "files": [
         {
           "file": "modals.js",
-          "line": 914
+          "line": 915
         },
         {
           "file": "style.css",
@@ -16053,11 +16053,11 @@
       "selector": ".descEditorModalPane",
       "label": "Desc Editor Modal Pane",
       "file": "modals.js",
-      "line": 584,
+      "line": 585,
       "files": [
         {
           "file": "modals.js",
-          "line": 584
+          "line": 585
         },
         {
           "file": "style.css",
@@ -16085,11 +16085,11 @@
       "selector": ".descEditorModalStuck",
       "label": "Desc Editor Modal Stuck",
       "file": "modals.js",
-      "line": 841,
+      "line": 842,
       "files": [
         {
           "file": "modals.js",
-          "line": 841
+          "line": 842
         },
         {
           "file": "toDoRow.js",
@@ -16105,11 +16105,11 @@
       "selector": ".descEditorModalStuckLabel",
       "label": "Desc Editor Modal Stuck Label",
       "file": "modals.js",
-      "line": 845,
+      "line": 846,
       "files": [
         {
           "file": "modals.js",
-          "line": 845
+          "line": 846
         },
         {
           "file": "toDoRow.js",
@@ -16125,11 +16125,11 @@
       "selector": ".descEditorModalStuckReason",
       "label": "Desc Editor Modal Stuck Reason",
       "file": "modals.js",
-      "line": 850,
+      "line": 851,
       "files": [
         {
           "file": "modals.js",
-          "line": 850
+          "line": 851
         },
         {
           "file": "toDoRow.js",
@@ -16145,11 +16145,11 @@
       "selector": ".descEditorModalTab",
       "label": "Desc Editor Modal Tab",
       "file": "modals.js",
-      "line": 561,
+      "line": 562,
       "files": [
         {
           "file": "modals.js",
-          "line": 561
+          "line": 562
         },
         {
           "file": "style.css",
@@ -16161,11 +16161,11 @@
       "selector": ".descEditorModalTabBadge",
       "label": "Desc Editor Modal Tab Badge",
       "file": "modals.js",
-      "line": 575,
+      "line": 576,
       "files": [
         {
           "file": "modals.js",
-          "line": 575
+          "line": 576
         },
         {
           "file": "style.css",
@@ -16177,11 +16177,11 @@
       "selector": ".descFileReadout",
       "label": "Desc File Readout",
       "file": "toDoRow.js",
-      "line": 2339,
+      "line": 2340,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2339
+          "line": 2340
         },
         {
           "file": "style.css",
@@ -16193,11 +16193,11 @@
       "selector": ".descFileReadoutEmpty",
       "label": "Desc File Readout Empty",
       "file": "toDoRow.js",
-      "line": 2370,
+      "line": 2371,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2370
+          "line": 2371
         },
         {
           "file": "style.css",
@@ -16217,7 +16217,7 @@
         },
         {
           "file": "toDoRow.js",
-          "line": 2341
+          "line": 2342
         },
         {
           "file": "style.css",
@@ -16229,11 +16229,11 @@
       "selector": ".descFileReadoutPath",
       "label": "Desc File Readout Path",
       "file": "toDoRow.js",
-      "line": 2376,
+      "line": 2377,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2376
+          "line": 2377
         },
         {
           "file": "style.css",
@@ -16245,11 +16245,11 @@
       "selector": ".descFileReadoutPaths",
       "label": "Desc File Readout Paths",
       "file": "toDoRow.js",
-      "line": 2344,
+      "line": 2345,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2344
+          "line": 2345
         },
         {
           "file": "style.css",
@@ -16261,11 +16261,11 @@
       "selector": ".descGenerateAction",
       "label": "Desc Generate Action",
       "file": "toDoRow.js",
-      "line": 2571,
+      "line": 2578,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2571
+          "line": 2578
         },
         {
           "file": "style.css",
@@ -16277,11 +16277,11 @@
       "selector": ".descGenerateBody",
       "label": "Desc Generate Body",
       "file": "toDoRow.js",
-      "line": 2562,
+      "line": 2569,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2562
+          "line": 2569
         },
         {
           "file": "style.css",
@@ -16293,11 +16293,11 @@
       "selector": ".descGenerateState",
       "label": "Desc Generate State",
       "file": "toDoRow.js",
-      "line": 2566,
+      "line": 2573,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2566
+          "line": 2573
         },
         {
           "file": "style.css",
@@ -16373,11 +16373,11 @@
       "selector": ".descPanelFooter",
       "label": "Desc Panel Footer",
       "file": "toDoRow.js",
-      "line": 3982,
+      "line": 3990,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 3982
+          "line": 3990
         },
         {
           "file": "style.css",
@@ -16389,11 +16389,11 @@
       "selector": ".descPasteActions",
       "label": "Desc Paste Actions",
       "file": "toDoRow.js",
-      "line": 2528,
+      "line": 2535,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2528
+          "line": 2535
         },
         {
           "file": "style.css",
@@ -16405,11 +16405,11 @@
       "selector": ".descPasteBody",
       "label": "Desc Paste Body",
       "file": "toDoRow.js",
-      "line": 2511,
+      "line": 2518,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2511
+          "line": 2518
         },
         {
           "file": "style.css",
@@ -16421,11 +16421,11 @@
       "selector": ".descPasteInput",
       "label": "Desc Paste Input",
       "file": "toDoRow.js",
-      "line": 2515,
+      "line": 2522,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2515
+          "line": 2522
         },
         {
           "file": "style.css",
@@ -16437,11 +16437,11 @@
       "selector": ".descPasteParse",
       "label": "Desc Paste Parse",
       "file": "toDoRow.js",
-      "line": 2538,
+      "line": 2545,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2538
+          "line": 2545
         },
         {
           "file": "style.css",
@@ -16453,11 +16453,11 @@
       "selector": ".descPasteReport",
       "label": "Desc Paste Report",
       "file": "toDoRow.js",
-      "line": 2531,
+      "line": 2538,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2531
+          "line": 2538
         },
         {
           "file": "style.css",
@@ -16805,15 +16805,15 @@
       "selector": ".descScreenshotInput",
       "label": "Desc Screenshot Input",
       "file": "modals.js",
-      "line": 1274,
+      "line": 1281,
       "files": [
         {
           "file": "modals.js",
-          "line": 1274
+          "line": 1281
         },
         {
           "file": "toDoRow.js",
-          "line": 2399
+          "line": 2400
         }
       ]
     },
@@ -17157,11 +17157,11 @@
       "selector": ".discussBtn",
       "label": "Discuss Btn",
       "file": "toDoRow.js",
-      "line": 4529,
+      "line": 4594,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4529
+          "line": 4594
         },
         {
           "file": "style.css",
@@ -17173,11 +17173,11 @@
       "selector": ".discussBtnGlyph",
       "label": "Discuss Btn Glyph",
       "file": "toDoRow.js",
-      "line": 4532,
+      "line": 4597,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4532
+          "line": 4597
         }
       ]
     },
@@ -17185,11 +17185,11 @@
       "selector": ".discussBtnLabel",
       "label": "Discuss Btn Label",
       "file": "toDoRow.js",
-      "line": 4532,
+      "line": 4597,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4532
+          "line": 4597
         }
       ]
     },
@@ -19221,11 +19221,11 @@
       "selector": ".generateBtn",
       "label": "Generate Btn",
       "file": "toDoRow.js",
-      "line": 2860,
+      "line": 2868,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2860
+          "line": 2868
         },
         {
           "file": "style.css",
@@ -19237,11 +19237,11 @@
       "selector": ".generateBtnIcon",
       "label": "Generate Btn Icon",
       "file": "toDoRow.js",
-      "line": 2673,
+      "line": 2680,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2673
+          "line": 2680
         },
         {
           "file": "style.css",
@@ -19253,11 +19253,11 @@
       "selector": ".generateBtnLabel",
       "label": "Generate Btn Label",
       "file": "toDoRow.js",
-      "line": 2701,
+      "line": 2708,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2701
+          "line": 2708
         },
         {
           "file": "style.css",
@@ -19269,11 +19269,11 @@
       "selector": ".generateBtnSpinner",
       "label": "Generate Btn Spinner",
       "file": "toDoRow.js",
-      "line": 2701,
+      "line": 2708,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2701
+          "line": 2708
         },
         {
           "file": "style.css",
@@ -19285,11 +19285,11 @@
       "selector": ".generateFailure",
       "label": "Generate Failure",
       "file": "toDoRow.js",
-      "line": 2744,
+      "line": 2751,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2744
+          "line": 2751
         },
         {
           "file": "style.css",
@@ -19301,11 +19301,11 @@
       "selector": ".generateFailureDismiss",
       "label": "Generate Failure Dismiss",
       "file": "toDoRow.js",
-      "line": 2755,
+      "line": 2762,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2755
+          "line": 2762
         },
         {
           "file": "style.css",
@@ -19317,11 +19317,11 @@
       "selector": ".generateFailureText",
       "label": "Generate Failure Text",
       "file": "toDoRow.js",
-      "line": 2749,
+      "line": 2756,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 2749
+          "line": 2756
         },
         {
           "file": "style.css",
@@ -19349,11 +19349,11 @@
       "selector": ".helpTopic",
       "label": "Help Topic",
       "file": "modals.js",
-      "line": 1979,
+      "line": 1997,
       "files": [
         {
           "file": "modals.js",
-          "line": 1979
+          "line": 1997
         },
         {
           "file": "style.css",
@@ -19365,11 +19365,11 @@
       "selector": ".helpTopicLabel",
       "label": "Help Topic Label",
       "file": "modals.js",
-      "line": 1982,
+      "line": 2000,
       "files": [
         {
           "file": "modals.js",
-          "line": 1982
+          "line": 2000
         },
         {
           "file": "style.css",
@@ -19381,11 +19381,11 @@
       "selector": ".helpTopicList",
       "label": "Help Topic List",
       "file": "modals.js",
-      "line": 1987,
+      "line": 2005,
       "files": [
         {
           "file": "modals.js",
-          "line": 1987
+          "line": 2005
         },
         {
           "file": "style.css",
@@ -20669,11 +20669,11 @@
       "selector": ".missedDatesMonthGroup",
       "label": "Missed Dates Month Group",
       "file": "modals.js",
-      "line": 2188,
+      "line": 2206,
       "files": [
         {
           "file": "modals.js",
-          "line": 2188
+          "line": 2206
         },
         {
           "file": "style.css",
@@ -20685,11 +20685,11 @@
       "selector": ".missedDatesMonthHeading",
       "label": "Missed Dates Month Heading",
       "file": "modals.js",
-      "line": 2191,
+      "line": 2209,
       "files": [
         {
           "file": "modals.js",
-          "line": 2191
+          "line": 2209
         },
         {
           "file": "style.css",
@@ -20701,11 +20701,11 @@
       "selector": ".missedDatesOverview",
       "label": "Missed Dates Overview",
       "file": "modals.js",
-      "line": 2146,
+      "line": 2164,
       "files": [
         {
           "file": "modals.js",
-          "line": 2146
+          "line": 2164
         },
         {
           "file": "style.css",
@@ -25637,11 +25637,11 @@
       "selector": ".shortcutsDesc",
       "label": "Shortcuts Desc",
       "file": "modals.js",
-      "line": 2040,
+      "line": 2058,
       "files": [
         {
           "file": "modals.js",
-          "line": 2040
+          "line": 2058
         },
         {
           "file": "style.css",
@@ -25653,11 +25653,11 @@
       "selector": ".shortcutsGroup",
       "label": "Shortcuts Group",
       "file": "modals.js",
-      "line": 2010,
+      "line": 2028,
       "files": [
         {
           "file": "modals.js",
-          "line": 2010
+          "line": 2028
         },
         {
           "file": "style.css",
@@ -25669,11 +25669,11 @@
       "selector": ".shortcutsGroupLabel",
       "label": "Shortcuts Group Label",
       "file": "modals.js",
-      "line": 2013,
+      "line": 2031,
       "files": [
         {
           "file": "modals.js",
-          "line": 2013
+          "line": 2031
         },
         {
           "file": "style.css",
@@ -25685,11 +25685,11 @@
       "selector": ".shortcutsKey",
       "label": "Shortcuts Key",
       "file": "modals.js",
-      "line": 2034,
+      "line": 2052,
       "files": [
         {
           "file": "modals.js",
-          "line": 2034
+          "line": 2052
         },
         {
           "file": "style.css",
@@ -25701,11 +25701,11 @@
       "selector": ".shortcutsKeySep",
       "label": "Shortcuts Key Sep",
       "file": "modals.js",
-      "line": 2029,
+      "line": 2047,
       "files": [
         {
           "file": "modals.js",
-          "line": 2029
+          "line": 2047
         },
         {
           "file": "style.css",
@@ -25717,11 +25717,11 @@
       "selector": ".shortcutsKeys",
       "label": "Shortcuts Keys",
       "file": "modals.js",
-      "line": 2025,
+      "line": 2043,
       "files": [
         {
           "file": "modals.js",
-          "line": 2025
+          "line": 2043
         },
         {
           "file": "style.css",
@@ -25733,11 +25733,11 @@
       "selector": ".shortcutsList",
       "label": "Shortcuts List",
       "file": "modals.js",
-      "line": 2018,
+      "line": 2036,
       "files": [
         {
           "file": "modals.js",
-          "line": 2018
+          "line": 2036
         },
         {
           "file": "style.css",
@@ -25749,11 +25749,11 @@
       "selector": ".shortcutsRow",
       "label": "Shortcuts Row",
       "file": "modals.js",
-      "line": 2022,
+      "line": 2040,
       "files": [
         {
           "file": "modals.js",
-          "line": 2022
+          "line": 2040
         },
         {
           "file": "style.css",
@@ -25937,11 +25937,11 @@
       "selector": ".statsGridWrapper",
       "label": "Stats Grid Wrapper",
       "file": "toDoRow.js",
-      "line": 3690,
+      "line": 3698,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 3690
+          "line": 3698
         },
         {
           "file": "style.css",
@@ -26001,11 +26001,11 @@
       "selector": ".statsMissedList",
       "label": "Stats Missed List",
       "file": "modals.js",
-      "line": 2199,
+      "line": 2217,
       "files": [
         {
           "file": "modals.js",
-          "line": 2199
+          "line": 2217
         },
         {
           "file": "statsDrawerPanel.js",
@@ -26037,11 +26037,11 @@
       "selector": ".statsMissedPill",
       "label": "Stats Missed Pill",
       "file": "modals.js",
-      "line": 2206,
+      "line": 2224,
       "files": [
         {
           "file": "modals.js",
-          "line": 2206
+          "line": 2224
         },
         {
           "file": "statsDrawerPanel.js",
@@ -26073,11 +26073,11 @@
       "selector": ".statsToggle",
       "label": "Stats Toggle",
       "file": "toDoRow.js",
-      "line": 4462,
+      "line": 4526,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4462
+          "line": 4526
         }
       ]
     },
@@ -28657,11 +28657,11 @@
       "selector": ".swipeActionGlyph",
       "label": "Swipe Action Glyph",
       "file": "toDoRow.js",
-      "line": 4604,
+      "line": 4674,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4604
+          "line": 4674
         },
         {
           "file": "style.css",
@@ -28673,11 +28673,11 @@
       "selector": ".swipeActionPane",
       "label": "Swipe Action Pane",
       "file": "toDoRow.js",
-      "line": 4601,
+      "line": 4671,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4601
+          "line": 4671
         },
         {
           "file": "style.css",
@@ -29281,11 +29281,11 @@
       "selector": ".textPromptActions",
       "label": "Text Prompt Actions",
       "file": "modals.js",
-      "line": 230,
+      "line": 231,
       "files": [
         {
           "file": "modals.js",
-          "line": 230
+          "line": 231
         },
         {
           "file": "style.css",
@@ -29297,11 +29297,11 @@
       "selector": ".textPromptCancel",
       "label": "Text Prompt Cancel",
       "file": "modals.js",
-      "line": 234,
+      "line": 235,
       "files": [
         {
           "file": "modals.js",
-          "line": 234
+          "line": 235
         },
         {
           "file": "style.css",
@@ -29313,11 +29313,11 @@
       "selector": ".textPromptClose",
       "label": "Text Prompt Close",
       "file": "modals.js",
-      "line": 209,
+      "line": 210,
       "files": [
         {
           "file": "modals.js",
-          "line": 209
+          "line": 210
         },
         {
           "file": "style.css",
@@ -29329,11 +29329,11 @@
       "selector": ".textPromptConfirm",
       "label": "Text Prompt Confirm",
       "file": "modals.js",
-      "line": 239,
+      "line": 240,
       "files": [
         {
           "file": "modals.js",
-          "line": 239
+          "line": 240
         },
         {
           "file": "style.css",
@@ -29345,11 +29345,11 @@
       "selector": ".textPromptHeader",
       "label": "Text Prompt Header",
       "file": "modals.js",
-      "line": 199,
+      "line": 200,
       "files": [
         {
           "file": "modals.js",
-          "line": 199
+          "line": 200
         },
         {
           "file": "style.css",
@@ -29361,11 +29361,11 @@
       "selector": ".textPromptInput",
       "label": "Text Prompt Input",
       "file": "modals.js",
-      "line": 222,
+      "line": 223,
       "files": [
         {
           "file": "modals.js",
-          "line": 222
+          "line": 223
         },
         {
           "file": "style.css",
@@ -29377,11 +29377,11 @@
       "selector": ".textPromptLabel",
       "label": "Text Prompt Label",
       "file": "modals.js",
-      "line": 217,
+      "line": 218,
       "files": [
         {
           "file": "modals.js",
-          "line": 217
+          "line": 218
         },
         {
           "file": "style.css",
@@ -29393,11 +29393,11 @@
       "selector": ".textPromptTitle",
       "label": "Text Prompt Title",
       "file": "modals.js",
-      "line": 202,
+      "line": 203,
       "files": [
         {
           "file": "modals.js",
-          "line": 202
+          "line": 203
         },
         {
           "file": "style.css",
@@ -29441,11 +29441,11 @@
       "selector": ".toDoTitleDisplay",
       "label": "To Do Title Display",
       "file": "toDoRow.js",
-      "line": 4296,
+      "line": 4360,
       "files": [
         {
           "file": "toDoRow.js",
-          "line": 4296
+          "line": 4360
         },
         {
           "file": "style.css",
@@ -34071,7 +34071,7 @@
     },
     {
       "path": "modals.js",
-      "lines": 2302,
+      "lines": 2320,
       "imports": [
         "accessMode.js",
         "agentQueueStore.js",
@@ -34544,7 +34544,7 @@
     },
     {
       "path": "toDoRow.js",
-      "lines": 5615,
+      "lines": 5688,
       "imports": [
         "accessMode.js",
         "agentQueueStore.js",
