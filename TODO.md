@@ -1717,3 +1717,16 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/agentQueueStore.js`, `toDoList_main/src/agentView.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/tests/agentWorkingWatchStrandedReap.test.js`, `toDoList_main/tests/agentQueueSubscriptionReconnect.test.js`
   - Unattended: yes
   <!-- id: 5e02a6b5-86ed-489b-861a-af6101110831 -->
+
+- [ ] **[LOW]** Stop two offline import tests failing when the test machine is slow
+  - Type: bug
+  - Description: On Dec 28 a test run failed on two tests of "offline import" in `offlineBackup.test.js`, after a change to CLAUDE.md and the README only. Both wait a fixed 20 ms for the picked file to be read. That time the read took longer, so "restores a signed-in (Supabase rows) export" found an empty list, and its import then landed in the next test, which counted two imports instead of one. A failure like that holds a finished run's pull request for nothing.
+  - Behavior:
+    1. `pickFile` returns a promise that resolves when the import calls its own "after import" callback, the function handed to `openImportPicker`. The two tests that pick a file wait for that instead of the 20 ms, so no import can outlive its test.
+    2. A test in this file that uses the fixed wait for anything else waits for the thing itself in the same way, or keeps it when it only checks that nothing happened.
+    3. What the tests expect stays the same. No test is skipped, retried or given a longer time limit.
+  - Tests: this is a change to the tests only. Run the file 20 times in a row, and once with the file read delayed by 100 ms, to see that it no longer depends on time.
+  - Out of scope: any file under `src/`, and other test files.
+  - File: `toDoList_main/tests/offlineBackup.test.js`
+  - Unattended: yes
+  <!-- id: 8219cbaa-8ee4-4296-aba4-f1b2e3be8ee6 -->
