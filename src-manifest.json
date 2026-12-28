@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T11:41:57.835Z",
-  "sha": "e010e2bc082666233b878a0b4beba82c0f9e2de5",
+  "generatedAt": "2026-12-28T12:50:48.576Z",
+  "sha": "90dc12201929db05e8280e00fdda985bb0b1b778",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -6197,11 +6197,11 @@
       "selector": "#runBanner",
       "label": "Run Banner",
       "file": "runBanner.js",
-      "line": 70,
+      "line": 75,
       "files": [
         {
           "file": "runBanner.js",
-          "line": 70
+          "line": 75
         },
         {
           "file": "style.css",
@@ -24329,11 +24329,11 @@
       "selector": ".runBannerDot",
       "label": "Run Banner Dot",
       "file": "runBanner.js",
-      "line": 75,
+      "line": 80,
       "files": [
         {
           "file": "runBanner.js",
-          "line": 75
+          "line": 80
         },
         {
           "file": "style.css",
@@ -24345,11 +24345,11 @@
       "selector": ".runBannerText",
       "label": "Run Banner Text",
       "file": "runBanner.js",
-      "line": 78,
+      "line": 83,
       "files": [
         {
           "file": "runBanner.js",
-          "line": 78
+          "line": 83
         },
         {
           "file": "style.css",
@@ -24361,11 +24361,11 @@
       "selector": ".runBannerTime",
       "label": "Run Banner Time",
       "file": "runBanner.js",
-      "line": 80,
+      "line": 85,
       "files": [
         {
           "file": "runBanner.js",
-          "line": 80
+          "line": 85
         },
         {
           "file": "style.css",
@@ -33445,7 +33445,7 @@
     },
     {
       "path": "agentQueueStore.js",
-      "lines": 2184,
+      "lines": 2257,
       "imports": [
         "listLogic.js",
         "supabaseClient.js"
@@ -34294,7 +34294,7 @@
     },
     {
       "path": "runBanner.js",
-      "lines": 150,
+      "lines": 155,
       "imports": [
         "runState.js"
       ],
