@@ -1818,7 +1818,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 0918d006-2e17-4b0d-8fbf-c4cecbbda8ab -->
 
-- [ ] **[MEDIUM]** Move the project name beside the clock in Stream on an opened foldable iPhone
+- [x] **[MEDIUM]** Move the project name beside the clock in Stream on an opened foldable iPhone — Completed: 2026-12-28
   - Type: feature
   - Description: With the app installed on a foldable iPhone, opened and held upright, the window is 669x951 and iOS reports a top inset of 82px. The clock and wifi ring take only the right end of that band and the rest is empty. In Stream, put the project name and counts there, and the switch and the filter bar on one line right under the band. The name up there is for reading, not for tapping: iOS keeps taps in that band for itself on this phone (another web app's header buttons there never answered on a real one), so the drawer gets a button of its own below the band. Every other window keeps the one-line header.
     - Needs: the entry "Put the project name and the Tasks and Ideas switch on one line in Stream on the phone" merged first.
