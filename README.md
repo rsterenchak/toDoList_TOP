@@ -53,9 +53,11 @@ The tabs sit along the bottom edge: centered in the footer line on desktop, in t
 ### Pipeline — what is ready, running and finished
 
 - **Running** — every run in flight across all projects, with how long each has been going and a link to its GitHub run; tap one from another project to switch to it.
-- **Ready** — the selected project's entries that have not run yet; **Run** starts its run after a five-second countdown you can undo, and a tap on the entry's text opens the run deck on it.
+- **Needs you** — pull requests held for review and stuck runs in your other repos, each with **Open PR** or **Retry**. It shows only when something waits.
+- **Merged, not reviewed** — one line that counts merged tasks in every repo and opens into a list; accept them one by one or all at once, with an undo.
+- **Ready** — the selected project's entries that have not run yet; **Run** starts its run after a five-second countdown you can undo, and a tap on the entry's text opens the run deck on it. The project's own stuck and held entries come first. An entry marked to start by itself has an **Auto** chip, and the next one says when it starts or what it is waiting for.
 - **Finished** — the project's past runs with their status and screenshots; tap a shipped one to **Iterate** on it, or **Revert** it from its row. On phones the assistant opens from a button beside this heading.
-- **Repos** — a chip for each linked repo: tap one to switch to its project, with a dot on any repo that has a run going.
+- **Repos** — a button for each linked repo: tap one to switch to its project. Each shows how many entries it has ready, and a dot while it has a run going. On phones they sit on one line above **Ready** that scrolls sideways.
 
 ### Stream — tasks
 
