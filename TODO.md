@@ -1730,3 +1730,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/tests/offlineBackup.test.js`
   - Unattended: yes
   <!-- id: 8219cbaa-8ee4-4296-aba4-f1b2e3be8ee6 -->
+
+- [ ] **[MEDIUM]** Add ideas to the data model, ready for an Ideas view in Stream
+  - Type: feature
+  - Description: Stream is getting an Ideas list beside the task list, for ideas about the user's own apps. This entry adds what that list needs in `listLogic.js` and changes nothing on screen. An idea is an ordinary todo with the existing status `idea` and no `entryId`. It is dropped when it is also completed. Claude reads ideas in Supabase and answers through two optional columns on `todos`: `idea_stage` (`talking`, `entry_ready`, or null for new) and `idea_note` (one line). The app only reads those two, so it works the same before and after the columns exist.
+    - Behavior:
+      1. `isIdea(item)` is true for a titled todo with status `idea` and no `entryId`. `listIdeas()` replaces the unused `getIdeaTodosAcrossProjects`: every idea of every project as `{ item, project, stage }`, with the live item, newest first, items without a date last. `stage` is `dropped` when completed, otherwise `talking` or `entry_ready` from the item, and `new` for anything else.
+      2. `addIdea(projectName, title)` creates one with an empty description and no due date. The status is set before the one insert goes out, as `addEntryTodo` does with its fields. It returns the new item, or null for an unknown project or a blank title.
+      3. `moveIdea(fromProject, item, toProject)` moves an idea to another project under the same id, with one update that carries the new `project_id`. It does nothing for an item that is not an idea, or when either project is unknown.
+      4. A sync and a realtime push both read the columns into `item.ideaStage` and `item.ideaNote`. A null or a missing column clears them. No write ever contains `idea_stage` or `idea_note`, so an edit on a device that is behind can't undo what Claude wrote.
+      5. A realtime UPDATE that moves a todo to another project takes it out of the old one. Today it stays in both until the next full sync.
+      6. A realtime event about an idea, before or after the change, dispatches `listLogicIdeasChange` on `document` once. One that turns an idea into a task, or a task into an idea, also counts as a list change, so `listLogicRemoteChange` fires and the task list redraws. Other field edits stay quiet, as today.
+    - Tests: rewrite `inboxIdeasQuery.test.js` in place for `listIdeas`, and add `listLogicIdeas.test.js` for steps 1 to 4, including that an update of an item with a stage and a note sends neither, and that an idea added to a project whose own insert is still on its way arrives after it. Steps 5 and 6 go in `remoteChangeRedraw.test.js`; "moved to another project" and "an idea turned into a task" must fail before the change. `listLogicUnsentTodos.test.js` must pass unchanged.
+    - Out of scope: anything on screen, leaving ideas out of the task list and its counts (the next entry), creating the columns, the Worker, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/inboxIdeasQuery.test.js`, `toDoList_main/tests/listLogicIdeas.test.js`, `toDoList_main/tests/remoteChangeRedraw.test.js`
+  <!-- id: 19128096-4914-474f-b42e-3b3284987d4d -->
