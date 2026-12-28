@@ -21,6 +21,9 @@
 
 import { listLogic } from './listLogic.js';
 import { reorderToDoDOM } from './toDoRow.js';
+import { findLiveTask, refreshDrawnTasks } from './toDoRow.js';
+import { getQueueRowForTodoAnywhere } from './agentQueueStore.js';
+import { showUndoToast } from './undoToast.js';
 
 
 // Display metadata per status. The glyph + uppercase label match the Option C
@@ -273,6 +276,50 @@ export function refreshTodoStatusUI(toDoChild, item, overlay) {
 }
 
 
+// ── CHOOSING IDEA ──
+
+// Whether a task may still be made an idea. One with an entry id is in TODO.md, and
+// one with an `agent_queue` row has been handed to Claude, so both stay tasks.
+function canBecomeIdea(item, projectName) {
+    if (!item) return false;
+    return !findLiveTask(item, projectName).item.entryId && !getQueueRowForTodoAnywhere(item.id);
+}
+
+// Make a task an idea, which takes it out of the task list and into Ideas. Undo
+// puts it back in the place it had.
+function moveToIdeas(item, projectName) {
+    const task = findLiveTask(item, projectName);
+    if (!task.project) return;
+    const status = task.item.status;
+    // reorderToDo counts the project's items without the blank one.
+    const placeOf = function (live) {
+        return listLogic.listItems(live.project).filter(function (i) { return i.tit !== ''; }).indexOf(live.item);
+    };
+    const place = placeOf(task);
+    listLogic.setToDoStatus(task.project, task.item, 'idea');
+    refreshDrawnTasks(task.project);
+    showUndoToast({
+        label: 'Moved to Ideas',
+        onUndo: function () {
+            const live = findLiveTask(task.item, task.project);
+            if (!live.project) return;
+            listLogic.setToDoStatus(live.project, live.item, status);
+            if (live.project === task.project) listLogic.reorderToDo(live.project, placeOf(live), place);
+            refreshDrawnTasks(live.project);
+        },
+    });
+}
+
+// Show the Idea segment of every open status control only while its task may be
+// made an idea. Runs again on each change to the queue or to an entry id, and for a
+// panel that is opened again.
+export function syncIdeaSegments(root) {
+    (root || document).querySelectorAll('.descEditorModalStatusSeg[data-status="idea"]').forEach(function (seg) {
+        if (seg.__canBecomeIdea) seg.hidden = !seg.__canBecomeIdea();
+    });
+}
+
+
 // ── SHARED MANUAL-STATUS SEGMENTED CONTROL ──
 // A labeled "Manual status" row with three connected segments (Active / In
 // Progress / Idea), single-sourced from STATUS_META / STATUS_ORDER. It is the
@@ -289,7 +336,9 @@ export function refreshTodoStatusUI(toDoChild, item, overlay) {
 // and the status-filter counts stay correct. The markup + class names match the
 // stylesheet block (#descEditorModalStatusRow / -Label / -Control /
 // .descEditorModalStatusSeg) so one set of CSS styles both hosts.
-export function buildManualStatusControl(item, projectName) {
+// Idea is the exception: it moves the task to the Ideas list. `opts.onMovedToIdeas`
+// runs after that, so the phone's editor can close.
+export function buildManualStatusControl(item, projectName, opts) {
     const statusRow = document.createElement('div');
     statusRow.id = 'descEditorModalStatusRow';
 
@@ -315,6 +364,12 @@ export function buildManualStatusControl(item, projectName) {
 
     function selectStatus(status) {
         const name = projectName || '';
+        if (status === 'idea') {
+            if (!canBecomeIdea(item, name)) return;
+            moveToIdeas(item, name);
+            if (opts && opts.onMovedToIdeas) opts.onMovedToIdeas();
+            return;
+        }
         // Single mutation channel — same path the on-row popover uses. A no-op
         // (already this status) is harmless: setToDoStatus early-returns.
         listLogic.setToDoStatus(name, item, status);
@@ -345,6 +400,10 @@ export function buildManualStatusControl(item, projectName) {
         seg.setAttribute('aria-checked', status === currentStatus ? 'true' : 'false');
         seg.textContent = STATUS_META[status].label;
         seg.addEventListener('click', function () { selectStatus(status); });
+        if (status === 'idea') {
+            seg.__canBecomeIdea = function () { return canBecomeIdea(item, projectName || ''); };
+            seg.hidden = !seg.__canBecomeIdea();
+        }
         statusControl.appendChild(seg);
     });
 
@@ -400,6 +459,7 @@ export function showStatusPopover(anchor, item, projectName, toDoChild) {
 
     const current = normalizeStatus(item && item.status);
     STATUS_ORDER.forEach(function (status) {
+        if (status === 'idea' && !canBecomeIdea(item, projectName)) return;
         const opt = document.createElement('button');
         opt.type = 'button';
         opt.className = 'todoStatusOption' + (status === current ? ' selected' : '');
@@ -409,6 +469,11 @@ export function showStatusPopover(anchor, item, projectName, toDoChild) {
         opt.textContent = STATUS_META[status].label;
         opt.addEventListener('click', function (event) {
             event.stopPropagation();
+            if (status === 'idea') {
+                hideStatusPopover();
+                moveToIdeas(item, projectName);
+                return;
+            }
             // Single update channel — same path as any other todo mutation.
             listLogic.setToDoStatus(projectName, item, status);
             refreshTodoStatusUI(toDoChild, item);

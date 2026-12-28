@@ -118,10 +118,10 @@ describe('shared manual-status control — write-through + live reflection', () 
 
         const control = buildManualStatusControl(item, 'Work');
         document.body.appendChild(control);
-        control.querySelector('.descEditorModalStatusSeg[data-status="idea"]').click();
+        control.querySelector('.descEditorModalStatusSeg[data-status="in_progress"]').click();
 
         // refreshTodoStatusUI repaints the live row's modifier class in place.
-        expect(liveRow.classList.contains('todo-row--idea')).toBe(true);
+        expect(liveRow.classList.contains('todo-row--in_progress')).toBe(true);
     });
 });
 

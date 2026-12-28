@@ -62,6 +62,7 @@
         "footerCounts.js",
         "emptyState.js",
         "completedClearAll.js",
+        "ideasView.js",
         "undoToast.js",
         "statsDrawerPanel.js",
         "mobileTaskCreate.js",

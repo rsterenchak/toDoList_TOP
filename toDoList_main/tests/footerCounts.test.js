@@ -65,6 +65,20 @@ describe('footerCounts — createFooterCounts factory', () => {
         expect(updateMobileProjHeader).toHaveBeenCalledWith('Work', 2, 1);
     });
 
+    it('leaves ideas out of both counts', () => {
+        listLogic.addProject('Work');
+        listLogic.addToDo('Work', 'A');
+        listLogic.addIdea('Work', 'An idea');
+        listLogic.setToDoCompleted('Work', listLogic.addIdea('Work', 'A dropped one'), true);
+        const footOpen = document.createElement('span');
+        const footDone = document.createElement('span');
+        const updateMobileProjHeader = vi.fn();
+        createFooterCounts({
+            sideMain: selectedSidebar('Work'), footOpen, footDone, updateMobileProjHeader,
+        }).updateFooterCounts();
+        expect(updateMobileProjHeader).toHaveBeenCalledWith('Work', 1, 0);
+    });
+
     it('reports zeros with no selected project and still calls the header writer', () => {
         const sideMain = document.createElement('div');
         sideMain.id = 'sideMa';

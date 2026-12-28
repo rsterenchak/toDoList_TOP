@@ -26,7 +26,7 @@ export function createFooterCounts({
             name = input ? input.value.trim() : '';
             const items = listLogic.listItems(name) || [];
             items.forEach(function(i) {
-                if (!i.tit) return;
+                if (!i.tit || listLogic.isIdea(i)) return;
                 if (i.completed) done++; else open++;
             });
         }

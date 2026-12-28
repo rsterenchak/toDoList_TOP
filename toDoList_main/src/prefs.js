@@ -29,6 +29,8 @@ export const TODO_MD_SHOW_COMPLETED_KEY = 'todoapp_todoMdShowCompleted';
 export const STRUCTURE_LENS_KEY = 'todoapp_structureLens';
 export const COLLAPSED_FOLDERS_KEY = 'todoapp_collapsedFolders';
 export const CORNER_GUARD_KEY = 'todoapp_cornerGuard';
+export const STREAM_MODE_KEY = 'todoapp_streamMode';
+export const IDEA_PROJECT_KEY = 'todoapp_ideaProject';
 
 // ── completed section open/closed ──
 export function isCompletedSectionOpen() {
@@ -110,6 +112,38 @@ export function setActiveView(view) {
         if (view === 'pipeline') stored = 'pipeline';
         if (view === 'results') stored = 'results';
         localStorage.setItem(ACTIVE_VIEW_KEY, stored);
+    } catch (e) { /* ignore quota/private-mode */ }
+}
+
+// ── stream mode (tasks / ideas) ──
+// Which of its two lists Stream shows: the selected project's tasks, or the ideas
+// of every project. Anything but 'ideas' reads as 'tasks'.
+export function getStreamMode() {
+    try {
+        return localStorage.getItem(STREAM_MODE_KEY) === 'ideas' ? 'ideas' : 'tasks';
+    } catch (e) {
+        return 'tasks';
+    }
+}
+
+export function setStreamMode(mode) {
+    try {
+        localStorage.setItem(STREAM_MODE_KEY, mode === 'ideas' ? 'ideas' : 'tasks');
+    } catch (e) { /* ignore quota/private-mode */ }
+}
+
+// The project the last new idea was filed in, '' before the first one.
+export function getIdeaProject() {
+    try {
+        return localStorage.getItem(IDEA_PROJECT_KEY) || '';
+    } catch (e) {
+        return '';
+    }
+}
+
+export function setIdeaProject(name) {
+    try {
+        localStorage.setItem(IDEA_PROJECT_KEY, name);
     } catch (e) { /* ignore quota/private-mode */ }
 }
 

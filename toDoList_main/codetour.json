@@ -2409,7 +2409,7 @@
           "symbol": "removeCompletedToDos",
           "parent": "listLogic",
           "match": [
-            "const removed = arr.filter(function(i) { return i.tit !== '' && !!i.completed; });",
+            "const removed = arr.filter(function(i) { return i.tit !== '' && !!i.completed && !isIdea(i); });",
             "saveToStorage();",
             "payload: { ids: ids },"
           ],
