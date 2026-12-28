@@ -1664,3 +1664,20 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogicUnsentTodos.test.js`
   - Unattended: yes
   <!-- id: 699e7f05-7f14-42b4-8fb9-a5c53267241c -->
+
+- [ ] **[HIGH]** Fix closing a task's notes without typing putting old notes back
+  - Type: bug
+  - Description: A task's notes are saved every time their field is left, even when nothing was typed. If the task changed on another device meanwhile, the older copy wins: with a task's sheet open on the phone, rewrite its notes and tick it on the computer, then close the sheet on the phone. The old notes are back and the task is unticked. On the computer, clicking into the notes and out again does the same. Typed notes can be lost too: a sync replaces the item objects, and the open field keeps writing to the one it was drawn with. Titles already have both protections; notes were left out of that entry. The two places are the `descInput` handlers in `buildToDoRow` (`toDoRow.js`) and `persist()` in `showDescEditorModal` (`modals.js`).
+  - Behavior:
+    1. Both fields remember the text they had when they were focused or opened. Leaving with that same text saves nothing and sends nothing.
+    2. When the text did change, it is written to the task as it is now, found with `findLiveTask` in `toDoRow.js`, so a tick, title or date changed on another device stays. The sheet gets the live task from `openDescEditorForRow`, which already lives in that file.
+    3. A key press that changes nothing, such as an arrow key, no longer writes the item on `keyup`.
+    4. A task deleted elsewhere while its notes were open is not brought back.
+    5. Everything that sets the text without typing still saves: Clear, the file picker, a screenshot line added or removed, a Generate draft that lands, and Escape, which puts back the text from when the field was focused.
+    6. If the notes were really changed on both devices, the last one to leave the field still wins, as today.
+  - Implementation notes: `desktopDescInputTextarea.test.js`, `mobileDescEditorModal.test.js` and `coalescedKeystrokeSave.test.js` read these handlers as text. Keep the shapes they look for where you can, and change only the lines that no longer hold.
+  - Tests: a new `descUntouchedSave.test.js` for steps 1 to 5 in both fields, with a sync that replaces the item while the field is open. The two cases in the description must fail before the fix.
+  - Out of scope: titles, merging two versions of the notes, showing the other device's notes in an open field, and any new stored data.
+  - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/src/modals.js`, `toDoList_main/tests/descUntouchedSave.test.js`, `toDoList_main/tests/desktopDescInputTextarea.test.js`, `toDoList_main/tests/mobileDescEditorModal.test.js`, `toDoList_main/tests/coalescedKeystrokeSave.test.js`
+  - Unattended: yes
+  <!-- id: c8f78c75-d92e-4f25-8d3c-a8a787f54d23 -->
