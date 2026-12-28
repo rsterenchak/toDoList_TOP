@@ -1,8 +1,8 @@
 // Keeps tappable controls out of the window's top right corner while a foldable iPhone draws its status items there.
 //
 // On a foldable's inner display in Split View, iOS paints the Focus icon, clock
-// and wifi ring inside the installed app's window and reports no safe-area inset
-// for them, so nothing padded by `env(safe-area-inset-top)` moves out of the
+// and wifi ring in a strip inside the installed app's window, longer while a video
+// or music plays, and reports no safe-area inset for them, so nothing padded by `env(safe-area-inset-top)` moves out of the
 // way. This module decides when that is happening and sets the class
 // `cornerGuard` on <html>; style.css turns the class into the size of the box
 // (`--corner-guard-w` / `--corner-guard-h`) that the full-height layers keep clear.
@@ -62,9 +62,29 @@ export function applyCornerGuard() {
     root.classList.toggle(SHOW_CLASS, urlFlag === 'show');
 }
 
+export function isCornerGuardOn() {
+    return document.documentElement.classList.contains(GUARD_CLASS);
+}
+
+// iOS can change the top inset after the resize event that belongs to it, and
+// fires no event of its own then. The probe's padding is the insets, so its
+// border box changes size with them.
+function watchInsets() {
+    if (typeof window.ResizeObserver !== 'function') return;
+    const probe = document.createElement('div');
+    probe.className = 'safeAreaProbe';
+    document.body.appendChild(probe);
+    new window.ResizeObserver(applyCornerGuard).observe(probe, { box: 'border-box' });
+}
+
 export function initCornerGuard() {
     urlFlag = readUrlFlag();
     applyCornerGuard();
     window.addEventListener('resize', applyCornerGuard);
     window.addEventListener('orientationchange', applyCornerGuard);
+    window.addEventListener('pageshow', applyCornerGuard);
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') applyCornerGuard();
+    });
+    watchInsets();
 }

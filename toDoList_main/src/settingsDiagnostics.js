@@ -14,6 +14,7 @@
 // re-opening settings after a viewport change is what refreshes the numbers.
 
 import { changelog } from './changelog.js';
+import { isCornerGuardOn } from './cornerGuard.js';
 import { readSafeAreaInsets } from './viewport.js';
 import { getViewportHealStatus } from './viewportHeal.js';
 
@@ -142,6 +143,7 @@ export function collectDiagnostics() {
             label: 'safe-area left',
             value: insets ? num(insets.left) : ABSENT,
         },
+        { key: 'cornerGuard', label: 'corner guard', value: isCornerGuardOn() ? 'on' : 'off' },
         {
             key: 'visualViewportHeight',
             label: 'visualViewport.height',

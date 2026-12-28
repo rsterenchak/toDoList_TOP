@@ -112,19 +112,20 @@
    A foldable iPhone in Split View draws its status items inside the window and
    reports no inset for them. cornerGuard.js sets the class while that is so. */
 html.cornerGuard {
-  --corner-guard-w: 76px;
+  --corner-guard-w: 80px;
   --corner-guard-h: 112px;
 }
-/* ?cornerGuard=show — a stand-in for the status items, so the guard can be
-   checked in a desktop browser. Shares the app lock's z-index, the highest
-   there is, and paints over it by coming after <body>. */
+/* ?cornerGuard=show — a stand-in for the status strip at its largest, while a
+   video or music plays, so the guard can be checked in a desktop browser. Shares
+   the app lock's z-index, the highest there is, and paints over it by coming
+   after <body>. */
 html.cornerGuardShow::after {
   content: '';
   position: fixed;
-  top: 23px;
-  right: 27px;
-  width: 41px;
-  height: 85px;
+  top: 14px;
+  right: 22px;
+  width: 57px;
+  height: 186px;
   background: color-mix(in srgb, var(--text-primary) 35%, transparent);
   pointer-events: none;
   z-index: 100000;
@@ -22315,8 +22316,9 @@ body.row-dragging * { cursor: grabbing !important; }
   pointer-events: none;
 }
 
-/* Throwaway element readSafeAreaInsets() (viewport.js) appends, measures and
-   removes. The paddings are the reading; nothing here is ever seen. */
+/* An element whose paddings are the safe-area insets; nothing here is ever seen.
+   readSafeAreaInsets() (viewport.js) appends one, measures it and removes it, and
+   cornerGuard.js keeps one in the page to hear when the insets change. */
 .safeAreaProbe {
   position: fixed;
   top: 0;
@@ -33220,6 +33222,10 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
   }
   /* The project header under the switch ends below the box without help. */
   html.cornerGuard #mainBar[data-view="projects"] > #streamSwitch:not([hidden]) ~ #mobileProjHeader { min-height: 0; }
+  /* The status strip can reach lower than the box, so these end left of it too. */
+  html.cornerGuard #taskFilterBar { padding-right: calc(4px + var(--corner-guard-w)); }
+  html.cornerGuard .ideaBox,
+  html.cornerGuard .ideaFor { margin-right: var(--corner-guard-w); }
 }
 
 @media (min-width: 1024px) {
