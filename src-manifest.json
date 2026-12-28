@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T18:44:55.723Z",
-  "sha": "d77339c8f2d6d56a7bb64a49f8c3953967b55e0f",
+  "generatedAt": "2026-12-28T19:55:04.622Z",
+  "sha": "5d29ce0d0cc0c45e4dc303fb3d4fa091767e0898",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -806,11 +806,11 @@
       "selector": "#bulkDescActions",
       "label": "Bulk Desc Actions",
       "file": "main.js",
-      "line": 1528,
+      "line": 1529,
       "files": [
         {
           "file": "main.js",
-          "line": 1528
+          "line": 1529
         },
         {
           "file": "style.css",
@@ -2898,11 +2898,11 @@
       "selector": "#drawerFooter",
       "label": "Drawer Footer",
       "file": "main.js",
-      "line": 1922,
+      "line": 1923,
       "files": [
         {
           "file": "main.js",
-          "line": 1922
+          "line": 1923
         },
         {
           "file": "style.css",
@@ -2914,11 +2914,11 @@
       "selector": "#drawerFooterCount",
       "label": "Drawer Footer Count",
       "file": "main.js",
-      "line": 1927,
+      "line": 1928,
       "files": [
         {
           "file": "main.js",
-          "line": 1927
+          "line": 1928
         },
         {
           "file": "style.css",
@@ -2930,11 +2930,11 @@
       "selector": "#drawerFooterVersion",
       "label": "Drawer Footer Version",
       "file": "main.js",
-      "line": 1924,
+      "line": 1925,
       "files": [
         {
           "file": "main.js",
-          "line": 1924
+          "line": 1925
         },
         {
           "file": "style.css",
@@ -2946,11 +2946,11 @@
       "selector": "#drawerSettingsBtn",
       "label": "Drawer Settings Btn",
       "file": "main.js",
-      "line": 1861,
+      "line": 1862,
       "files": [
         {
           "file": "main.js",
-          "line": 1861
+          "line": 1862
         },
         {
           "file": "style.css",
@@ -2962,11 +2962,11 @@
       "selector": "#drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1879,
+      "line": 1880,
       "files": [
         {
           "file": "main.js",
-          "line": 1879
+          "line": 1880
         }
       ]
     },
@@ -2974,11 +2974,11 @@
       "selector": "#drawerSettingsBtnWrap",
       "label": "Drawer Settings Btn Wrap",
       "file": "main.js",
-      "line": 1918,
+      "line": 1919,
       "files": [
         {
           "file": "main.js",
-          "line": 1918
+          "line": 1919
         },
         {
           "file": "style.css",
@@ -3362,11 +3362,11 @@
       "selector": "#ideaDetail",
       "label": "Idea Detail",
       "file": "ideasView.js",
-      "line": 247,
+      "line": 253,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 247
+          "line": 253
         }
       ]
     },
@@ -3374,11 +3374,11 @@
       "selector": "#ideaInput",
       "label": "Idea Input",
       "file": "ideasView.js",
-      "line": 166,
+      "line": 172,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 166
+          "line": 172
         }
       ]
     },
@@ -3386,11 +3386,27 @@
       "selector": "#ideasDropped",
       "label": "Ideas Dropped",
       "file": "ideasView.js",
-      "line": 237,
+      "line": 243,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 237
+          "line": 243
+        }
+      ]
+    },
+    {
+      "selector": "#ideasTitle",
+      "label": "Ideas Title",
+      "file": "ideasView.js",
+      "line": 159,
+      "files": [
+        {
+          "file": "ideasView.js",
+          "line": 159
+        },
+        {
+          "file": "style.css",
+          "line": 32862
         }
       ]
     },
@@ -3398,15 +3414,15 @@
       "selector": "#ideasView",
       "label": "Ideas View",
       "file": "ideasView.js",
-      "line": 298,
+      "line": 304,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 298
+          "line": 304
         },
         {
           "file": "style.css",
-          "line": 32861
+          "line": 32863
         }
       ]
     },
@@ -4846,11 +4862,11 @@
       "selector": "#mobileSidebarClose",
       "label": "Mobile Sidebar Close",
       "file": "main.js",
-      "line": 1509,
+      "line": 1510,
       "files": [
         {
           "file": "main.js",
-          "line": 1509
+          "line": 1510
         },
         {
           "file": "style.css",
@@ -5626,11 +5642,11 @@
       "selector": "#projChild",
       "label": "Proj Child",
       "file": "main.js",
-      "line": 2510,
+      "line": 2511,
       "files": [
         {
           "file": "main.js",
-          "line": 2510
+          "line": 2511
         },
         {
           "file": "sidebarFolders.js",
@@ -5662,11 +5678,11 @@
       "selector": "#projInput",
       "label": "Proj Input",
       "file": "main.js",
-      "line": 2518,
+      "line": 2519,
       "files": [
         {
           "file": "main.js",
-          "line": 2518
+          "line": 2519
         },
         {
           "file": "sidebarFolders.js",
@@ -7038,7 +7054,7 @@
         },
         {
           "file": "style.css",
-          "line": 32860
+          "line": 32861
         }
       ]
     },
@@ -7102,11 +7118,11 @@
       "selector": "#taskRefreshBtn",
       "label": "Task Refresh Btn",
       "file": "main.js",
-      "line": 4354,
+      "line": 4355,
       "files": [
         {
           "file": "main.js",
-          "line": 4354
+          "line": 4355
         },
         {
           "file": "style.css",
@@ -7118,11 +7134,11 @@
       "selector": "#taskSortBtn",
       "label": "Task Sort Btn",
       "file": "main.js",
-      "line": 1546,
+      "line": 1547,
       "files": [
         {
           "file": "main.js",
-          "line": 1546
+          "line": 1547
         },
         {
           "file": "style.css",
@@ -7134,11 +7150,11 @@
       "selector": "#taskSortBtnMobile",
       "label": "Task Sort Btn Mobile",
       "file": "main.js",
-      "line": 1583,
+      "line": 1584,
       "files": [
         {
           "file": "main.js",
-          "line": 1583
+          "line": 1584
         },
         {
           "file": "style.css",
@@ -10218,11 +10234,11 @@
       "selector": ".bulkDescBtn",
       "label": "Bulk Desc Btn",
       "file": "main.js",
-      "line": 1547,
+      "line": 1548,
       "files": [
         {
           "file": "main.js",
-          "line": 1547
+          "line": 1548
         },
         {
           "file": "style.css",
@@ -10234,11 +10250,11 @@
       "selector": ".bulkDescCaret",
       "label": "Bulk Desc Caret",
       "file": "main.js",
-      "line": 1553,
+      "line": 1554,
       "files": [
         {
           "file": "main.js",
-          "line": 1553
+          "line": 1554
         },
         {
           "file": "style.css",
@@ -10250,11 +10266,11 @@
       "selector": ".bulkDescLabel",
       "label": "Bulk Desc Label",
       "file": "main.js",
-      "line": 1551,
+      "line": 1552,
       "files": [
         {
           "file": "main.js",
-          "line": 1551
+          "line": 1552
         }
       ]
     },
@@ -10714,11 +10730,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 66,
+      "line": 68,
       "files": [
         {
           "file": "changelog.js",
-          "line": 66
+          "line": 68
         },
         {
           "file": "style.css",
@@ -10730,11 +10746,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 35,
+      "line": 37,
       "files": [
         {
           "file": "changelog.js",
-          "line": 35
+          "line": 37
         },
         {
           "file": "style.css",
@@ -10746,11 +10762,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 45,
+      "line": 47,
       "files": [
         {
           "file": "changelog.js",
-          "line": 45
+          "line": 47
         },
         {
           "file": "style.css",
@@ -10762,11 +10778,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 38,
+      "line": 40,
       "files": [
         {
           "file": "changelog.js",
-          "line": 38
+          "line": 40
         },
         {
           "file": "style.css",
@@ -10778,11 +10794,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 41,
+      "line": 43,
       "files": [
         {
           "file": "changelog.js",
-          "line": 41
+          "line": 43
         },
         {
           "file": "style.css",
@@ -10794,11 +10810,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 62,
+      "line": 64,
       "files": [
         {
           "file": "changelog.js",
-          "line": 62
+          "line": 64
         },
         {
           "file": "style.css",
@@ -17350,11 +17366,11 @@
       "selector": ".drawerSettingsBtnLabel",
       "label": "Drawer Settings Btn Label",
       "file": "main.js",
-      "line": 1867,
+      "line": 1868,
       "files": [
         {
           "file": "main.js",
-          "line": 1867
+          "line": 1868
         },
         {
           "file": "style.css",
@@ -17366,11 +17382,11 @@
       "selector": ".drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1880,
+      "line": 1881,
       "files": [
         {
           "file": "main.js",
-          "line": 1880
+          "line": 1881
         },
         {
           "file": "style.css",
@@ -22762,11 +22778,11 @@
       "selector": ".projBadge",
       "label": "Proj Badge",
       "file": "main.js",
-      "line": 2530,
+      "line": 2531,
       "files": [
         {
           "file": "main.js",
-          "line": 2530
+          "line": 2531
         },
         {
           "file": "style.css",
@@ -22982,11 +22998,11 @@
       "selector": ".projQuestionCount",
       "label": "Proj Question Count",
       "file": "main.js",
-      "line": 3748,
+      "line": 3749,
       "files": [
         {
           "file": "main.js",
-          "line": 3748
+          "line": 3749
         },
         {
           "file": "style.css",
@@ -23870,11 +23886,11 @@
       "selector": ".refreshSplashGlyph",
       "label": "Refresh Splash Glyph",
       "file": "main.js",
-      "line": 4256,
+      "line": 4257,
       "files": [
         {
           "file": "main.js",
-          "line": 4256
+          "line": 4257
         },
         {
           "file": "template.html",
@@ -28762,11 +28778,11 @@
       "selector": ".swipeCompleteFlash",
       "label": "Swipe Complete Flash",
       "file": "main.js",
-      "line": 3462,
+      "line": 3463,
       "files": [
         {
           "file": "main.js",
-          "line": 3462
+          "line": 3463
         },
         {
           "file": "style.css",
@@ -28778,11 +28794,11 @@
       "selector": ".swipeCompleteFlashCheck",
       "label": "Swipe Complete Flash Check",
       "file": "main.js",
-      "line": 3467,
+      "line": 3468,
       "files": [
         {
           "file": "main.js",
-          "line": 3467
+          "line": 3468
         },
         {
           "file": "style.css",
@@ -28794,11 +28810,11 @@
       "selector": ".swipeCompleteFlashRipple",
       "label": "Swipe Complete Flash Ripple",
       "file": "main.js",
-      "line": 3465,
+      "line": 3466,
       "files": [
         {
           "file": "main.js",
-          "line": 3465
+          "line": 3466
         },
         {
           "file": "style.css",
@@ -29194,11 +29210,11 @@
       "selector": ".taskRefreshBtnGlyph",
       "label": "Task Refresh Btn Glyph",
       "file": "main.js",
-      "line": 4359,
+      "line": 4360,
       "files": [
         {
           "file": "main.js",
-          "line": 4359
+          "line": 4360
         },
         {
           "file": "style.css",
@@ -29226,11 +29242,11 @@
       "selector": ".taskSortBtnMobileGlyph",
       "label": "Task Sort Btn Mobile Glyph",
       "file": "main.js",
-      "line": 1594,
+      "line": 1595,
       "files": [
         {
           "file": "main.js",
-          "line": 1594
+          "line": 1595
         },
         {
           "file": "style.css",
@@ -33651,7 +33667,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 80,
+      "lines": 82,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -33920,7 +33936,7 @@
     },
     {
       "path": "ideasView.js",
-      "lines": 567,
+      "lines": 573,
       "imports": [],
       "purpose": "The Ideas side of Stream: one list for every project of what the user would like their apps to do, and the switch between it and the task…"
     },
@@ -34000,7 +34016,7 @@
     },
     {
       "path": "main.js",
-      "lines": 4817,
+      "lines": 4818,
       "imports": [
         "aboutVersionCue.js",
         "accessMode.js",
