@@ -25,7 +25,7 @@ export function completedSectionProjectName() {
 
 export function countCompletedToDos(projectName) {
     const items = listLogic.listItems(projectName) || [];
-    return items.filter(function(i) { return i.tit !== '' && !!i.completed; }).length;
+    return items.filter(function(i) { return i.tit !== '' && !!i.completed && !listLogic.isIdea(i); }).length;
 }
 
 // Confirm, then delete every completed task in `projectName`. Cancel (button,

@@ -257,3 +257,92 @@ describe('the columns Claude answers through', () => {
         expect(item('idea-1')).toMatchObject({ ideaStage: 'entry_ready', ideaNote: 'Drafted, have a look.' });
     });
 });
+
+
+describe('ideas and the task list', () => {
+    const titles = (name) => listLogic.listItems(name).map((i) => i.tit);
+    const get = (title) => listLogic.listItems('Work').find((i) => i.tit === title);
+
+    beforeEach(() => {
+        ['one', 'two', 'done'].forEach((t) => listLogic.addToDo('Work', t));
+        listLogic.setToDoCompleted('Work', get('done'), true);
+        listLogic.setToDoCompleted('Work', listLogic.addIdea('Work', 'dropped'), true);
+        listLogic.sortCompletedToBottom('Work');
+    });
+
+    it('stand last in the project, after completed tasks, in both sorts', () => {
+        const order = ['', 'A task', 'one', 'two', 'done', 'An idea', 'dropped'];
+        expect(titles('Work')).toEqual(order);
+
+        const items = listLogic.listItems('Work');
+        items.unshift(items.pop(), items.pop());
+        listLogic.sortCompletedToBottom('Work');
+        expect(titles('Work').slice().sort()).toEqual(order.slice().sort());
+        expect(titles('Work').slice(0, 5)).toEqual(order.slice(0, 5));
+
+        listLogic.addToDo('Work', 'three'); // sorts in place
+        expect(titles('Work').slice(0, 6)).toEqual(['', 'A task', 'one', 'two', 'three', 'done']);
+    });
+
+    it('writes nothing when the order is right already', async () => {
+        await settle();
+        server.requests.length = 0;
+        listLogic.sortCompletedToBottom('Work');
+        await settle();
+        expect(server.requests).toEqual([]);
+    });
+
+    it('a drag moves the row it was dropped on', () => {
+        // The numbers count the drawn rows without the blank one.
+        listLogic.reorderToDo('Work', 0, 2);
+        expect(titles('Work')).toEqual(['', 'one', 'two', 'A task', 'done', 'An idea', 'dropped']);
+        listLogic.reorderToDo('Work', 2, 1);
+        expect(titles('Work')).toEqual(['', 'one', 'A task', 'two', 'done', 'An idea', 'dropped']);
+    });
+
+    it('are left out of the project badge', () => {
+        expect(listLogic.getProjectIncompleteCount('Work')).toBe(3);
+    });
+
+    it('are left out of Clear all, dropped ones too', async () => {
+        expect(listLogic.removeCompletedToDos('Work')).toBe(1);
+        await settle();
+        expect(titles('Work')).toEqual(['', 'A task', 'one', 'two', 'An idea', 'dropped']);
+        expect(listLogic.removeCompletedToDos('Work')).toBe(0);
+    });
+
+    it('a status change across the line moves the item, sends its place and is announced', async () => {
+        const heard = vi.fn();
+        document.addEventListener('listLogicIdeasChange', heard);
+        listLogic.setToDoStatus('Work', get('one'), 'in_progress');
+        expect(heard).not.toHaveBeenCalled();
+        await settle();
+        server.requests.length = 0;
+
+        listLogic.setToDoStatus('Work', get('one'), 'idea');
+        expect(titles('Work')).toEqual(['', 'A task', 'two', 'done', 'one', 'An idea', 'dropped']);
+        listLogic.setToDoStatus('Work', get('An idea'), 'active');
+        expect(titles('Work')).toEqual(['', 'A task', 'two', 'An idea', 'done', 'one', 'dropped']);
+        await settle();
+        expect(heard).toHaveBeenCalledTimes(2);
+        expect(todoRequests().map((r) => [r.op, r.row.status, r.row.position]))
+            .toEqual([['update', 'idea', 4], ['update', 'active', 3]]);
+        document.removeEventListener('listLogicIdeasChange', heard);
+    });
+});
+
+
+describe('renameIdea', () => {
+    it('keeps and sends the new words, and refuses blank or unchanged ones', async () => {
+        listLogic.renameIdea('Work', item('idea-1'), '  Better words ');
+        await settle();
+        expect(find('idea-1').title).toBe('Better words');
+        expect(JSON.parse(localStorage.getItem('allProjects')).Work.items.map((i) => i.tit)).toContain('Better words');
+        server.requests.length = 0;
+        listLogic.renameIdea('Work', item('idea-1'), '  ');
+        listLogic.renameIdea('Work', item('idea-1'), 'Better words');
+        listLogic.renameIdea('Nowhere', item('idea-1'), 'Other');
+        await settle();
+        expect(server.requests).toEqual([]);
+    });
+});

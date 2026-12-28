@@ -32849,3 +32849,413 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
   }
   html.cornerGuard .understandingReaderTop .understandingRepoChip { display: none; }
 }
+
+/* ── STREAM: TASKS OR IDEAS ──
+   A switch on top of Stream picks its list: the selected project's tasks, or the ideas
+   of every project (ideasView.js). data-stream="ideas" is on #mainBar and <body> while
+   Ideas is up, and everything that belongs to the task list steps aside for it. The
+   switch is a row of its own above the ones the task list already has. */
+#streamSwitch,
+#ideasView { display: none; }
+#mainBar[data-view="projects"] { grid-template-rows: auto auto auto 1fr; }
+#mainBar[data-view="projects"] > #streamSwitch:not([hidden]) { display: flex; }
+#mainBar[data-view="projects"] > #mainList { grid-row: 4; }
+#mainBar[data-stream="ideas"] > #mobileProjHeader,
+#mainBar[data-stream="ideas"] > #taskFilterBar,
+#mainBar[data-stream="ideas"] > #bulkDescActions,
+#mainBar[data-stream="ideas"] > #todoMdViewerStrip,
+#mainBar[data-stream="ideas"] > #mainList,
+body[data-stream="ideas"] #navBar > #mobileProjHeader,
+body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
+
+#streamSwitch {
+  grid-row: 1;
+  grid-column: 1;
+  box-sizing: border-box;
+  padding: 0 8px;
+}
+.streamSwitchBtn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.streamSwitchBtn:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+.streamSwitchBtn:last-child {
+  border-left: none;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.streamSwitchBtn:hover { background: var(--bg-hover); }
+.streamSwitchBtn[aria-pressed="true"] {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.streamSwitchBtn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.streamSwitchCount {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+#mainBar[data-stream="ideas"] > #ideasView {
+  grid-row: 2 / -1;
+  grid-column: 1;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 16px calc(96px + var(--run-banner-h, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#ideasView [hidden] { display: none; }
+.ideaBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ideaInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--text-primary);
+  background: var(--bg-row);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
+}
+.ideaInput::placeholder { color: var(--text-secondary); }
+.ideaInput:focus,
+.ideaField:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.ideaMic {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+}
+.ideaFor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+.ideaForLabel {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+/* One line that scrolls sideways. Its padding leaves room for a focus ring. */
+.ideaChips {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  overflow-x: auto;
+}
+.ideaChip {
+  flex: 0 0 auto;
+  max-width: 220px;
+  min-height: 32px;
+  padding: 0 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ideaChip:hover { background: var(--bg-hover); }
+.ideaChip[aria-pressed="true"] {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: var(--accent);
+}
+.ideaChip:focus-visible,
+.ideaBtn:focus-visible,
+.ideasDroppedBtn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 1px;
+}
+
+.ideaRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ideaRow,
+.ideaDetail { --stage: var(--text-secondary); }
+.ideaRow[data-stage="talking"],
+.ideaDetail[data-stage="talking"] { --stage: var(--accent); }
+.ideaRow[data-stage="entry_ready"],
+.ideaDetail[data-stage="entry_ready"] { --stage: var(--type-feature); }
+.ideaRow {
+  background: var(--bg-row);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+}
+.ideaRow:has(> [aria-expanded="true"]) { border-color: var(--accent); }
+.ideaRowBtn {
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ideaRowBtn:hover { background: var(--bg-hover); }
+.ideaRowBtn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+.ideaRowWords {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ideaRowTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ideaRow[data-stage="dropped"] .ideaRowTitle { color: var(--text-secondary); }
+.ideaRowMeta {
+  display: flex;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.ideaRowMeta > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre; /* the note starts with a space and a dot */
+}
+/* A long project name leaves the note half the line. */
+.ideaRowProject { flex: 0 0 auto; max-width: 50%; }
+.ideaRowNote { min-width: 0; }
+/* The plain colour is too faint on its own tint in some themes. */
+.ideaStage {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--stage) 55%, var(--text-primary));
+  background: color-mix(in srgb, var(--stage) 18%, transparent);
+  border-radius: 4px;
+}
+.ideasEmpty,
+.ideasSideEmpty {
+  margin: 0;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-bright);
+  border-radius: var(--radius-md);
+}
+.ideasDroppedBtn {
+  min-height: 36px;
+  margin: 16px 0 8px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.ideasDroppedBtn:hover { color: var(--text-primary); }
+/* The arrow: right when closed, down when open. */
+.ideasDroppedBtn::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.ideasDroppedBtn[aria-expanded="true"]::before { transform: rotate(45deg); }
+
+.ideasSide { display: none; }
+.ideaDetail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 12px 12px;
+}
+.ideaDetailAnswer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.ideaDetailNote {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+.ideaFieldLabel {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.ideaField {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: hidden; /* ideasView.js keeps it as tall as its text */
+  resize: none;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  background: var(--bg-base);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
+}
+#ideaNotes { min-height: 104px; }
+.ideaDetailActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ideaBtn {
+  min-height: 36px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.ideaBtn:hover { background: var(--bg-hover); }
+.ideaBtn--main { border-color: var(--accent); }
+.ideaBtn--main:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.ideaBtn--danger {
+  color: var(--text-danger);
+  border-color: var(--text-danger);
+}
+.descEditorModalStatusSeg[hidden] { display: none; }
+
+@media (max-width: 1023px) {
+  /* The switch is the topmost row here, so it takes over the project header's own
+     clearance of the status bar. */
+  #streamSwitch {
+    padding: calc(max(env(safe-area-inset-top, 0px), 12px) + 28px) 16px 4px;
+    background: var(--bg-elevated);
+  }
+  #mainBar[data-view="projects"] > #streamSwitch:not([hidden]) ~ #mobileProjHeader { padding-top: 8px; }
+  #mainBar[data-view="projects"] > #mobileProjHeader { grid-row: 2; }
+  #mainBar[data-view="projects"] > #taskFilterBar { grid-row: 3; }
+  .streamSwitchBtn,
+  .ideaChip,
+  .ideasDroppedBtn,
+  .ideaBtn { min-height: 44px; }
+  .ideaField { font-size: 16px; } /* or iOS zooms in on focus */
+  /* The line of chips runs off the screen's right edge. */
+  .ideaFor { margin-right: -16px; }
+  .ideaChips { scrollbar-width: none; }
+  .ideaChips::-webkit-scrollbar { display: none; }
+  /* Both start below the box in the corner, and the switch ends left of it. */
+  html.cornerGuard #streamSwitch { padding-right: calc(16px + var(--corner-guard-w)); }
+  html.cornerGuard #mainBar[data-stream="ideas"] > #streamSwitch {
+    align-items: flex-start;
+    min-height: calc(var(--corner-guard-h) + 4px);
+  }
+  /* The project header under the switch ends below the box without help. */
+  html.cornerGuard #mainBar[data-view="projects"] > #streamSwitch:not([hidden]) ~ #mobileProjHeader { min-height: 0; }
+}
+
+@media (min-width: 1024px) {
+  #mainBar[data-view="projects"] > #taskFilterBar { grid-row: 2; }
+  #mainBar[data-view="projects"] > #todoMdViewerStrip { grid-row: 3; }
+  /* Absolutely placed, so this row is what its offset counts from. */
+  #mainBar[data-view="projects"] > #bulkDescActions { grid-row: 2 / -1; }
+  body[data-stream="ideas"] #mainSec { grid-template-columns: minmax(0, 1fr); }
+  body[data-stream="ideas"] #queueResizeHandle { display: none; }
+  /* As wide as the task rail, so the switch stays where it is when it is used. */
+  #mainBar[data-stream="ideas"] > #streamSwitch {
+    width: var(--queue-width, 308px);
+    max-width: 100%;
+  }
+  /* The list on the left and the open idea on the right, each with its own scroll. */
+  #mainBar[data-stream="ideas"] > #ideasView {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 16px;
+    max-width: 1440px;
+    padding: 12px 8px 0;
+    overflow: hidden;
+  }
+  .ideasMain,
+  .ideasSide {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    padding: 1px 1px 24px; /* or a focus ring is cut off */
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .ideasSide > .ideaDetail {
+    padding: 16px;
+    background: var(--bg-row);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-md);
+  }
+}

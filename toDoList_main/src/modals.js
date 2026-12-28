@@ -1264,7 +1264,9 @@ export function showDescEditorModal(item, options) {
     // It sits BELOW the actions (last in the dialog) under its own label; the
     // rail above renders the DERIVED pipeline phase, this control is the user's
     // OWN annotation, so the label reads "Manual status".
-    const statusRow = buildManualStatusControl(item, opts.projectName || '');
+    const statusRow = buildManualStatusControl(item, opts.projectName || '', {
+        onMovedToIdeas: function() { closeDescEditor(); },
+    });
 
     // ── SCREENSHOT ROW ──
     // The mobile host of entryScreenshot.js's row, directly after the actions: one

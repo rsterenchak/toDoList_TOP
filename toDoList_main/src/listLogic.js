@@ -835,7 +835,8 @@ export const listLogic = (function () {
 
 
     // Remove every completed todo in one project — the COMPLETED section's
-    // "Clear all" control. One filter, one save and one batched Supabase delete
+    // "Clear all" control. A dropped idea is not a completed task and stays. One
+    // filter, one save and one batched Supabase delete
     // rather than looping removeToDoByItem, which would fire a full-state save
     // and a delete request per item (hundreds in a long-lived project). Other
     // projects are untouched. Returns the number of items removed; a project
@@ -846,7 +847,7 @@ export const listLogic = (function () {
         if (!allProjects[project]) return 0;
 
         const arr = allProjects[project].items;
-        const removed = arr.filter(function(i) { return i.tit !== '' && !!i.completed; });
+        const removed = arr.filter(function(i) { return i.tit !== '' && !!i.completed && !isIdea(i); });
         if (removed.length === 0) return 0;
 
         const kept = arr.filter(function(i) { return removed.indexOf(i) === -1; });
@@ -1010,6 +1011,8 @@ export const listLogic = (function () {
     // localStorage unconditionally and mirrors to Supabase via the same
     // update path. Out-of-vocabulary values are rejected (no-op) so a bad
     // caller can't push an illegal value past the column's CHECK constraint.
+    // A todo that becomes an idea, or stops being one, also moves to its new
+    // place in the project, and the change is announced to the Ideas list.
     // @category: user-mutation-only
     function setToDoStatus(projectName, item, status) {
 
@@ -1017,8 +1020,16 @@ export const listLogic = (function () {
         if (TODO_STATUSES.indexOf(status) === -1) return;
         if (item.status === status) return;
 
+        const wasIdea = isIdea(item);
         item.status = status;
+        const crossed = isIdea(item) !== wasIdea;
+        const arr = allProjects[projectName].items;
+        if (crossed && arr.indexOf(item) !== -1) {
+            sortCompletedInPlace(arr);
+            item.pos = arr.indexOf(item);
+        }
         saveToStorage();
+        if (crossed) announce('listLogicIdeasChange');
 
         if (item.id && item.tit && item.tit !== '') {
             persistMutation({
@@ -1217,7 +1228,8 @@ export const listLogic = (function () {
     // Pin the blank placeholder to index 0, followed by uncompleted items,
     // then completed items at the bottom. The placeholder is the sole entry
     // point for new todos, so it must always be present and always reachable
-    // without scrolling past completed work.
+    // without scrolling past completed work. Ideas come after everything else:
+    // the task list leaves them out, and a drag counts the rows it shows.
     function sortCompletedInPlace(arr) {
         if (!arr) return;
 
@@ -1229,18 +1241,20 @@ export const listLogic = (function () {
         }
         if (!blank) blank = toDo('', '', '', 1, 0);
 
-        const uncompleted = arr.filter(function(i) { return i.tit !== '' && !i.completed; });
-        const completed   = arr.filter(function(i) { return i.tit !== '' && !!i.completed; });
+        const uncompleted = arr.filter(function(i) { return i.tit !== '' && !i.completed && !isIdea(i); });
+        const completed   = arr.filter(function(i) { return i.tit !== '' && !!i.completed && !isIdea(i); });
+        const ideas       = arr.filter(isIdea);
 
         arr.length = 0;
         arr.push(blank);
         for (let i = 0; i < uncompleted.length; i++) arr.push(uncompleted[i]);
         for (let i = 0; i < completed.length; i++)   arr.push(completed[i]);
+        for (let i = 0; i < ideas.length; i++)       arr.push(ideas[i]);
     }
 
 
     // Sort the given project's items so completed entries sit beneath
-    // uncompleted ones. Preserves the trailing blank placeholder row.
+    // uncompleted ones, and ideas beneath both. Preserves the trailing blank placeholder row.
     //
     // `opts.fromSync: true` flags the sort as reconciliation work the
     // Supabase backend already knows about, so the per-row persistMutation
@@ -1274,14 +1288,16 @@ export const listLogic = (function () {
 
         const uncompleted = [];
         const completed = [];
+        const ideas = [];
         for (let i = 0; i < arr.length; i++) {
             const it = arr[i];
             if (it.tit === '') continue;
-            if (it.completed) completed.push(it);
+            if (isIdea(it)) ideas.push(it);
+            else if (it.completed) completed.push(it);
             else uncompleted.push(it);
         }
 
-        const desiredLen = 1 + uncompleted.length + completed.length;
+        const desiredLen = 1 + uncompleted.length + completed.length + ideas.length;
         let unchanged = blankExisted && arr.length === desiredLen && arr[0] === blank;
         if (unchanged) {
             let idx = 1;
@@ -1291,6 +1307,9 @@ export const listLogic = (function () {
             for (let i = 0; i < completed.length && unchanged; i++) {
                 if (arr[idx++] !== completed[i]) unchanged = false;
             }
+            for (let i = 0; i < ideas.length && unchanged; i++) {
+                if (arr[idx++] !== ideas[i]) unchanged = false;
+            }
         }
         if (unchanged) return;
 
@@ -1298,6 +1317,7 @@ export const listLogic = (function () {
         arr.push(blank);
         for (let i = 0; i < uncompleted.length; i++) arr.push(uncompleted[i]);
         for (let i = 0; i < completed.length; i++)   arr.push(completed[i]);
+        for (let i = 0; i < ideas.length; i++)       arr.push(ideas[i]);
 
         if (opts && opts.deferSave === true) return;
         saveToStorage(opts);
@@ -1321,7 +1341,7 @@ export const listLogic = (function () {
 
 
     // Count the project's currently-open todos: non-blank, non-completed
-    // items only. The blank placeholder pinned at index 0 is part of the
+    // items that are not ideas. The blank placeholder pinned at index 0 is part of the
     // data model (the "add a task" input) and is never user-visible work,
     // so it's filtered alongside completed entries. Returns 0 for unknown
     // project names and for projects whose items list is missing.
@@ -1332,7 +1352,7 @@ export const listLogic = (function () {
         for (let i = 0; i < entry.items.length; i++) {
             const item = entry.items[i];
             if (!item || !item.tit) continue;
-            if (item.completed) continue;
+            if (item.completed || isIdea(item)) continue;
             count++;
         }
         return count;
@@ -3832,6 +3852,18 @@ export const listLogic = (function () {
         return item;
     }
 
+    // Give an idea new words and send them. The caller passes the item the model
+    // holds now, which can have become a task since. A blank title is refused.
+    // @category: user-mutation-only
+    function renameIdea(projectName, item, title) {
+        const cleanTitle = (title || '').toString().trim();
+        if (!allProjects[projectName] || !item || cleanTitle === '') return;
+        if (item.tit === cleanTitle) return;
+        item.tit = cleanTitle;
+        saveToStorage();
+        editToDoItem(projectName, item);
+    }
+
     // Move an idea to another project under the same id. The item is looked up
     // by id because a sync replaces the objects a caller may still be holding.
     // @category: user-mutation-only
@@ -5144,7 +5176,7 @@ export const listLogic = (function () {
     // deliberately not announced that way: _selfEchoIds drops only one echo per
     // id, so this tab's own quick edits can come back through the handlers below
     // and would redraw the list mid-work. `listLogicIdeasChange` says anything
-    // about an idea changed, field edits included.
+    // about an idea changed, field edits included, and setToDoStatus sends it too.
     function announce(eventName) {
         if (typeof document === 'undefined' || typeof CustomEvent !== 'function') return;
         try {
@@ -5444,6 +5476,7 @@ export const listLogic = (function () {
         isIdea,
         listIdeas,
         addIdea,
+        renameIdea,
         moveIdea,
         seedSampleProject,
         seedSampleTodos,

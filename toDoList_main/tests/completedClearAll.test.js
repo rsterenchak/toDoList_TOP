@@ -26,7 +26,7 @@ vi.mock('../src/toDoRow.js', async () => {
 
 import { listLogic } from '../src/listLogic.js';
 import { openCompletedMobileSheet } from '../src/mobileSheets.js';
-import { buildClearCompletedPill, confirmClearCompleted } from '../src/completedClearAll.js';
+import { buildClearCompletedPill, confirmClearCompleted, countCompletedToDos } from '../src/completedClearAll.js';
 import { updateCompletedSection } from '../src/emptyState.js';
 
 function makeRow(item, project) {
@@ -97,6 +97,16 @@ describe('Clear all — mobile completed sheet', () => {
         expect(listLogic.listItems('Work').filter(i => i.tit !== '').map(i => i.tit).sort()).toEqual(['D', 'E']);
         expect(document.getElementById('completedMobileSheetBackdrop')).toBeNull();
         expect(document.getElementById('injectToast').textContent).toBe('3 completed tasks deleted');
+    });
+
+    it('neither counts nor deletes a dropped idea', () => {
+        seed(['A', 'B'], ['C']);
+        listLogic.setToDoCompleted('Work', listLogic.addIdea('Work', 'Dropped idea'), true);
+        expect(countCompletedToDos('Work')).toBe(2);
+        confirmClearCompleted('Work');
+        expect(document.getElementById('confirmModalConfirm').textContent).toBe('Delete 2');
+        document.getElementById('confirmModalConfirm').click();
+        expect(listLogic.listItems('Work').map(i => i.tit)).toEqual(['', 'C', 'Dropped idea']);
     });
 
     it('cancelling the confirm changes nothing', () => {

@@ -43,6 +43,10 @@ import {
     readQueueWidthPref,
     writeQueueWidthPref,
     getCollapsedFolders,
+    getStreamMode,
+    setStreamMode,
+    getIdeaProject,
+    setIdeaProject,
 } from './prefs.js';
 import {
     applyTheme,
@@ -58,6 +62,7 @@ import {
     applyPendingUpdate,
     hasPendingUpdate,
     isAnyModalOrPopoverOpen,
+    showConfirmModal,
 } from './modals.js';
 import {
     createDrawerToggleRow,
@@ -102,21 +107,27 @@ import { createPipelineView } from './pipelineView.js';
 import { enabledTargets } from './pipelineBar.js';
 import { createResultsView } from './resultsView.js';
 import { readRunHistory } from './runHistory.js';
+import { createIdeasView, IDEAS_PROJECT } from './ideasView.js';
+import { mountMicButton } from './voiceInput.js';
+import { showUndoToast } from './undoToast.js';
 import { countReadyItems, derivePhase, listReviewItems, listWaitingItems } from './phase.js';
 import { activeProjectNameForViewer, readActiveRun } from './runState.js';
 import { isEntryRunBlocked, isProjectRunLocked } from './runLock.js';
 import {
     addAllToDo_DOM,
     addToDos_restore,
+    findLiveTask,
     focusBlankToDoInput,
     focusBlankToDoInputIfDesktop,
     getOpenDetailTodoId,
     openDescEditorForTodoId,
+    refreshDrawnTasks,
     reopenDetailForTodoId,
     reorderToDoDOM,
     setDiscussTaskHandler,
     setIterateTaskHandler,
     setStuckReasonResolver,
+    trackNotesEdit,
     syncDetailPaneForViewport,
 } from './toDoRow.js';
 import { resetMobileCreateSession } from './mobileTaskCreate.js';
@@ -198,7 +209,7 @@ setRunDeckHandler(openRunDeck);
 
 // Give the Structure canvas's "Locate" action a way back to Tasks View without
 // making that leaf module import this heavy entry (which would form a cycle).
-setLocateTabSwitch(function () { applyActiveView('projects'); });
+setLocateTabSwitch(function () { showStreamTasks(); });
 
 // Same shape for the About → Version row's "Reload to finish" pill, which
 // appears when another tab applied a service-worker update: aboutVersionCue.js
@@ -1365,6 +1376,53 @@ function component() {
     }
     main2.appendChild(structureView);
     main2.appendChild(understandingView);
+
+    // Stream's other list, the ideas of every project, and the switch between the
+    // two. Offline mode has it too: an idea is a todo like any other.
+    ideasView = createIdeasView({
+        getIdeas: listLogic.listIdeas,
+        addIdea: listLogic.addIdea,
+        renameIdea: listLogic.renameIdea,
+        moveIdea: listLogic.moveIdea,
+        saveIdea: function(project, item) {
+            listLogic.saveToStorage();
+            listLogic.editToDoItem(project, item);
+        },
+        setDropped: listLogic.setToDoCompleted,
+        setIsIdea: function(project, item, isIdea) {
+            listLogic.setToDoStatus(project, item, isIdea ? 'idea' : 'active');
+            refreshDrawnTasks(project);
+            updateFooterCounts();
+        },
+        deleteIdea: listLogic.removeToDoByItem,
+        findLive: findLiveTask,
+        trackNotesEdit,
+        getProjects: function() {
+            const names = listLogic.listProjectsArray();
+            return hasAccount() ? names.filter(listLogic.getProjectTargetId) : names;
+        },
+        ensureIdeasProject: function() {
+            if (listLogic.listProjectsArray().includes(IDEAS_PROJECT)) return;
+            listLogic.addProject(IDEAS_PROJECT);
+            rebuildFromMemory();
+        },
+        getLastProject: getIdeaProject,
+        setLastProject: setIdeaProject,
+        setMode: function(mode) {
+            setStreamMode(mode);
+            applyActiveView('projects');
+        },
+        isActive: isIdeasShown,
+        isTouch: function() {
+            return !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        },
+        isWide: function() { return !isMobileViewport(); },
+        mountMic: mountMicButton,
+        showUndoToast,
+        showConfirmModal,
+    });
+    main2.appendChild(ideasView.switchEl);
+    main2.appendChild(ideasView.el);
     main2.appendChild(mobileProjHeader);
     // Status filter pills (ALL / Active / Ideas) sit above the list — below the
     // mobile project header, above the compose row inside #mainList. Built once
@@ -1399,6 +1457,7 @@ function component() {
         if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
         if (getActiveView() !== 'projects') return;
+        if (isIdeasShown()) return;
         const control = e.target && e.target.closest &&
             e.target.closest('.taskPhaseFilterPill, .taskCyclePill, .taskFilterSeg, .taskAcceptAllBtn, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile');
         if (!control) return;
@@ -1429,6 +1488,7 @@ function component() {
         if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
         if (getActiveView() !== 'projects') return;
+        if (isIdeasShown()) return;
         const control = e.target && e.target.closest &&
             e.target.closest('.taskPhaseFilterPill, .taskCyclePill, .taskFilterSeg, .taskAcceptAllBtn, .taskRunDeckBtn, #taskSortBtn, #taskSortBtnMobile');
         if (!control) return;
@@ -1478,7 +1538,7 @@ function component() {
     const TASK_SORT_OPTIONS = [
         { key: 'none',   label: 'None' },
         { key: 'due',    label: 'Due date' },
-        { key: 'status', label: 'Status', subtitle: 'In Progress · Active · Idea' },
+        { key: 'status', label: 'Status', subtitle: 'In Progress · Active' },
     ];
 
     const taskSortBtn = document.createElement('button');
@@ -2005,6 +2065,7 @@ function component() {
         if (!(e.ctrlKey || e.metaKey)) return;
         if (e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
+        if (isIdeasShown()) return;
         toggleBulkDescriptions();
         e.preventDefault();
     });
@@ -2059,6 +2120,7 @@ function component() {
         if (!(e.ctrlKey || e.metaKey)) return;
         if (e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
+        if (isIdeasShown()) return;
         const ae = document.activeElement;
         let row = (ae && ae.closest) ? ae.closest('#toDoChild') : null;
         if (!row) {
@@ -2096,6 +2158,7 @@ function component() {
         // either way, but the right side has no new-task input to receive
         // ArrowRight.
         if (getActiveView() !== 'projects') return;
+        if (isIdeasShown()) return;
         const ae = document.activeElement;
         const isInputLike = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable));
 
@@ -2229,6 +2292,7 @@ function component() {
         // on that view would yank focus to a stale .todo-active row in
         // the hidden #mainList.
         if (getActiveView() !== 'projects') return;
+        if (isIdeasShown()) return;
 
         const mainList = document.getElementById('mainList');
         if (!mainList) return;
@@ -2422,7 +2486,8 @@ function component() {
 
         // Creating a project implies the user wants the project view —
         // switch back from TODAY so the new row's todo list lands in
-        // front of the user instead of behind the dashboard shell.
+        // front of the user instead of behind the dashboard shell or Ideas.
+        setStreamMode('tasks');
         applyActiveView('projects');
 
         // on click should temporarily disable ability to continue clicking
@@ -2994,6 +3059,9 @@ function component() {
     // mutation on #sideMa alone — driving disabled off authoritative
     // state keeps the boundaries honest.
     function updateMobileProjHeader(activeName, open, done) {
+        ideasView.setTaskCount(open);
+        ideasView.paint(); // a deleted or imported project takes or brings ideas
+        syncStreamSwitch();
         const nav = projectNavHeaderState(visibleNavProjects(activeName), activeName);
 
         if (nav.label) {
@@ -3192,8 +3260,9 @@ function rebuildAfterImport() {
 // active project already has any titled item, or when the seed itself
 // declines (listLogic.seedSampleTodos returns false). Re-renders the
 // main list in place so the new rows appear without touching the
-// sidebar selection.
+// sidebar selection. The steps point at the task list, so Stream shows it.
 function seedSampleTodosIntoActiveProjectIfEmpty() {
+    showStreamTasks();
     const selected = document.querySelector('.selectedProject');
     if (!selected) return;
     const projInput = selected.querySelector('#projInput');
@@ -4121,6 +4190,7 @@ export function firstFocusableInActiveMainView() {
     if (getActiveView() === 'results') {
         return document.querySelector('#resultsView :not([hidden]) > button');
     }
+    if (isIdeasShown()) return document.getElementById('ideaInput');
     // PROJECTS view (default) — prefer the empty-state input when the
     // project has no todos, then the blank-placeholder row's #toDoInput,
     // then the first committed row's tabindex="-1" focus target.
@@ -4401,6 +4471,31 @@ function selectedProjectForView() {
     return input ? (input.value || '').trim() : '';
 }
 
+// ── STREAM'S TWO LISTS ──
+// Stream shows the selected project's tasks or the ideas of every project. The
+// Ideas view is set once component() has built it.
+let ideasView = null;
+let wereIdeasShown = false;
+
+// Without a project there is only the "create a project" page, so Ideas waits.
+function isIdeasShown() {
+    return getActiveView() === 'projects' && getStreamMode() === 'ideas'
+        && listLogic.listProjectsArray().length > 0;
+}
+
+// Go to Stream with the task list in front.
+function showStreamTasks() {
+    setStreamMode('tasks');
+    applyActiveView('projects');
+}
+
+// The first project brings the switch, and the last one takes it away.
+function syncStreamSwitch() {
+    if (!ideasView) return;
+    ideasView.switchEl.hidden = listLogic.listProjectsArray().length === 0;
+    if (isIdeasShown() !== wereIdeasShown) applyActiveView(getActiveView());
+}
+
 // Select a project through its row without leaving the current view: a restored
 // row's click takes Structure and Understanding to Stream, so put the view back afterwards.
 function switchProjectInPlace(name) {
@@ -4419,8 +4514,9 @@ function switchProjectInPlace(name) {
 // the boot order stays flexible.
 function applyActiveView(view) {
     // Leaving Tasks View: snapshot the live layout for the Structure block canvas
-    // while the app's regions are still on screen (another view hides them).
-    if (getActiveView() === 'projects' && view === 'structure') {
+    // while the app's regions are still on screen (another view hides them, and so
+    // does the Ideas list).
+    if (getActiveView() === 'projects' && view === 'structure' && !isIdeasShown()) {
         captureStructureSnapshot();
     }
 
@@ -4438,7 +4534,6 @@ function applyActiveView(view) {
     // longer under the task-pane grid, so the pane-scoped rules can't reach
     // them.
     document.body.setAttribute('data-view', safe);
-
     const pillProjects = document.getElementById('viewPillProjects');
     if (pillProjects) {
         pillProjects.classList.toggle('active', safe === 'projects');
@@ -4499,6 +4594,14 @@ function applyActiveView(view) {
         tabStructure.setAttribute('aria-pressed', safe === 'structure' ? 'true' : 'false');
     }
 
+    // Stream's second list has its own hook beside data-view, on the same two nodes.
+    const showsIdeas = isIdeasShown();
+    [mainBar, document.body].forEach(function(node) {
+        if (!node) return;
+        if (showsIdeas) node.setAttribute('data-stream', 'ideas');
+        else node.removeAttribute('data-stream');
+    });
+
     // Structure takes the full main pane at desktop widths — the queue|detail split
     // on #mainSec collapses (CSS, keyed off body[data-view="structure"]) and the
     // detail pane is hidden here so its "open a task" empty state can't show through
@@ -4506,8 +4609,8 @@ function applyActiveView(view) {
     // beats the pane's own display:flex); #descSibling stays mounted inside so
     // returning to Stream restores the open task without re-opening it.
     const detailPane = document.getElementById('descDetailPane');
-    // Understanding, Pipeline and Results fill the full pane the same way.
-    if (detailPane) detailPane.hidden = (safe === 'structure') || (safe === 'understanding') || (safe === 'pipeline') || (safe === 'results');
+    // Understanding, Pipeline, Results and Ideas fill the full pane the same way.
+    if (detailPane) detailPane.hidden = (safe === 'structure') || (safe === 'understanding') || (safe === 'pipeline') || (safe === 'results') || showsIdeas;
 
     // The writes above are idempotent and run every call; the renders below skip
     // a re-apply.
@@ -4546,6 +4649,14 @@ function applyActiveView(view) {
     // On leaving it too, which drops the answers still on their way.
     if (crossingResults) renderResultsView();
 
+    // Only on the way in or out, so a sync or another project leaves a half-written
+    // idea and the focus alone.
+    if (ideasView && showsIdeas !== wereIdeasShown) {
+        wereIdeasShown = showsIdeas;
+        if (showsIdeas) ideasView.show();
+        else ideasView.hide();
+    }
+    syncStreamSwitch();
 }
 
 // Mirror the desktop companion-enabled flag onto body.companion-ghost-off so
