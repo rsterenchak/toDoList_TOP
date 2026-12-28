@@ -5,10 +5,14 @@
 export const changelog = [
     {
         version: '1.1',
-        date: '2026-12-27',
-        changed: [
-            'On phones the Pipeline view lists your repos on one line above Ready, and each repo shows how many entries it has ready at every screen width.',
+        date: '2026-12-28',
+        fixed: [
+            'The run lists stay as they were when the app can\'t reach your account for a moment, and catch up by themselves once it can, using far less data.',
         ],
+    },
+    {
+        version: '1.1',
+        date: '2026-12-27',
         fixed: [
             'The stats grid of a repeating task puts every Sunday in its own week after the clocks go forward, and labels a month that starts on a Sunday over its first week.',
             'A task title you change and leave without pressing Enter is saved on all your devices, instead of going back to the old title at the next sync.',

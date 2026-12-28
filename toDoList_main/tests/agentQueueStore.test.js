@@ -8,11 +8,19 @@ import { vi, beforeEach, afterEach, describe, it, expect } from 'vitest';
 let queueRows = [];
 let allRows = [];
 let queueFetches = 0;
+// While set, every read gets this answer instead: () => the promise it resolves to.
+let outage = null;
+let reads = 0;
+let session; // () => the promise getSession resolves to
 
 vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
+        auth: { getSession: () => session() },
         from: () => ({
-            select: () => ({
+            select: () => (outage ? {
+                then: (...args) => { reads += 1; return outage().then(...args); },
+                eq: () => { reads += 1; return outage(); },
+            } : {
                 // The unfiltered read, which feeds the all-projects cache.
                 data: allRows,
                 error: null,
@@ -38,8 +46,10 @@ import {
     getQueueRowForTodo,
     loadQueueRows,
     loadAllQueueRows,
+    getAllQueueRows,
     getInFlightRuns,
     fetchQueueRows,
+    fetchAllQueueRows,
     pendingAnswers,
     isTriageInFlight,
     setTriageInFlight,
@@ -51,6 +61,7 @@ import {
     setDispatchReconcilerDeps,
     reconcileDispatchRow,
     evaluateReconciler,
+    isReconcilePollerActive,
     stopDispatchReconciler,
 } from '../src/agentQueueStore.js';
 
@@ -61,6 +72,9 @@ beforeEach(() => {
     queueRows = [];
     allRows = [];
     queueFetches = 0;
+    outage = null;
+    reads = 0;
+    session = () => Promise.resolve({ data: { session: null }, error: null });
     setQueueRows([]);
     pendingAnswers.clear();
     setTriageInFlight(false);
@@ -279,6 +293,182 @@ describe('fetchQueueRows', () => {
         queueRows = [{ id: 'z' }];
         const rows = await fetchQueueRows('pid');
         expect(rows).toEqual([{ id: 'z' }]);
+    });
+});
+
+describe('a failed read', () => {
+    const SECOND = 1000;
+    const refused = () => Promise.resolve({ data: null, error: { message: 'Failed to fetch' } });
+    const empty = () => Promise.resolve({ data: [], error: null });
+    const wait = (ms) => vi.advanceTimersByTimeAsync(ms);
+    let alphaRow;
+    let betaRow;
+    let heard;
+    let stopListening;
+
+    function setVisibility(value) {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+        document.dispatchEvent(new Event('visibilitychange'));
+    }
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        listLogic.addProject('Alpha');
+        listLogic.addProject('Beta');
+        alphaRow = { id: 'a1', project_id: listLogic.getProjectId('Alpha'), todo_id: 'ta', state: 'drafted' };
+        betaRow = { id: 'b1', project_id: listLogic.getProjectId('Beta'), todo_id: 'tb', state: 'no_change', pr_url: 'https://github.com/me/b/pull/1' };
+        queueRows = [alphaRow];
+        allRows = [alphaRow, betaRow];
+        document.body.innerHTML = '<div class="selectedProject"><input id="projInput" value="Alpha"></div>';
+        heard = 0;
+        stopListening = onQueueChange(() => { heard += 1; });
+    });
+
+    // The store lives as long as the page, so each test ends with a good load.
+    afterEach(async () => {
+        outage = null;
+        setVisibility('visible');
+        await loadAllQueueRows();
+        await wait(0);
+        stopListening();
+        stopDispatchReconciler();
+        setDispatchReconcilerDeps(null);
+        delete document.visibilityState;
+        document.body.innerHTML = '';
+        vi.useRealTimers();
+    });
+
+    async function loadBoth() {
+        await Promise.all([loadQueueRows('Alpha'), loadAllQueueRows()]);
+    }
+
+    it.each([
+        ['an error', refused],
+        ['a throw', () => Promise.reject(new Error('offline'))],
+        ['a throw before the request', () => { throw new Error('no such chain'); }],
+    ])('resolves both fetches to null (%s)', async (_, answer) => {
+        outage = answer;
+        expect(await fetchQueueRows('pid')).toBeNull();
+        expect(await fetchAllQueueRows()).toBeNull();
+    });
+
+    it('counts no answer within 8 seconds as failed', async () => {
+        outage = () => new Promise(() => {});
+        let rows = 'waiting';
+        fetchQueueRows('pid').then((r) => { rows = r; });
+        await wait(8 * SECOND - 1);
+        expect(rows).toBe('waiting');
+        await wait(1);
+        expect(rows).toBeNull();
+    });
+
+    it('takes an empty answer only while the session can be read', async () => {
+        outage = empty;
+        expect(await fetchQueueRows('pid')).toEqual([]);
+        session = () => Promise.resolve({ data: { session: null }, error: { message: 'Failed to fetch' } });
+        expect(await fetchQueueRows('pid')).toBeNull();
+        expect(await fetchAllQueueRows()).toBeNull();
+        session = () => Promise.reject(new Error('offline'));
+        expect(await fetchQueueRows('pid')).toBeNull();
+    });
+
+    it('keeps both lists', async () => {
+        await loadBoth();
+        outage = refused;
+        await loadBoth();
+        expect(getQueueRows()).toEqual([alphaRow]);
+        expect(getAllQueueRows()).toEqual([alphaRow, betaRow]);
+    });
+
+    it('does not keep the rows of a deleted project for a new one of the same name', async () => {
+        await loadBoth();
+        listLogic._reset();
+        listLogic.addProject('Alpha');
+        outage = refused;
+        await loadQueueRows('Alpha');
+        expect(getQueueRows()).toEqual([]);
+    });
+
+    it('brings another project\'s held row back within a minute once reads work again', async () => {
+        outage = refused;
+        allRows = [];
+        await loadBoth();
+        await wait(5 * 60 * SECOND);
+        outage = null;
+        allRows = [alphaRow, betaRow];
+        await wait(60 * SECOND);
+        expect(getAllQueueRows()).toContainEqual(betaRow);
+        expect(getQueueRows()).toEqual([alphaRow]);
+    });
+
+    it('is tried again after 5, 15 and 30 seconds and then every minute, both lists on one timer', async () => {
+        outage = refused;
+        await loadBoth();
+        for (const seconds of [5, 15, 30, 60, 60]) {
+            reads = 0;
+            await wait(seconds * SECOND - 1);
+            expect(reads).toBe(0);
+            await wait(1);
+            expect(reads).toBe(2);
+        }
+    });
+
+    it('tells the listeners once when a load works again, and stops', async () => {
+        outage = refused;
+        await loadBoth();
+        await wait(5 * SECOND);
+        expect(heard).toBe(0);
+        outage = null;
+        await wait(15 * SECOND);
+        expect(heard).toBe(1);
+        queueFetches = 0;
+        await wait(10 * 60 * SECOND);
+        expect(queueFetches).toBe(0);
+        expect(heard).toBe(1);
+    });
+
+    it('is over at the first good load, whoever asked for it', async () => {
+        outage = refused;
+        await loadBoth();
+        outage = null;
+        await loadQueueRows('Alpha');
+        await wait(0);
+        expect(getAllQueueRows()).toEqual([alphaRow, betaRow]);
+        expect(heard).toBe(1);
+        queueFetches = 0;
+        await wait(60 * SECOND);
+        expect(queueFetches).toBe(0);
+    });
+
+    it('waits while the page is hidden and loads at once on coming back', async () => {
+        outage = refused;
+        await loadBoth();
+        setVisibility('hidden');
+        reads = 0;
+        await wait(10 * 60 * SECOND);
+        expect(reads).toBe(0);
+        outage = null;
+        setVisibility('visible');
+        await wait(0);
+        expect(getAllQueueRows()).toEqual([alphaRow, betaRow]);
+        expect(heard).toBe(1);
+    });
+
+    it('follows a run that was missed at boot', async () => {
+        const pollRunStatus = vi.fn(() => Promise.resolve({ ok: true, found: false }));
+        setDispatchReconcilerDeps({
+            pollRunStatus,
+            findTargetById: () => null,
+            refreshShippedMarkersForProject: () => Promise.resolve(),
+            resolveEntryRunState: () => 'pending',
+        });
+        outage = refused;
+        await loadBoth();
+        allRows = [{ ...betaRow, state: 'running', entry_id: 'e1', correlation_id: 'c1' }];
+        outage = null;
+        await wait(5 * SECOND);
+        expect(isReconcilePollerActive()).toBe(true);
+        expect(pollRunStatus).toHaveBeenCalledWith({ correlationId: 'c1', target: null });
     });
 });
 
