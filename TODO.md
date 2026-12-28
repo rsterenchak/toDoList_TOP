@@ -1793,7 +1793,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 554a80ab-ccbf-4d0f-be7c-c09f1c8065bf -->
 
-- [ ] **[MEDIUM]** Put the project name and the Tasks and Ideas switch on one line in Stream on the phone
+- [x] **[MEDIUM]** Put the project name and the Tasks and Ideas switch on one line in Stream on the phone — Completed: 2026-12-28
   - Type: feature
   - Description: Below 1024px, five rows sit above the first task in Stream: the Tasks and Ideas switch, "Project 1 of 5", the project name, the counts and the filter bar. Put the name with its counts on the left and the switch on the right of one line, so the list starts about 60px higher. Nothing changes from 1024px up, or in Pipeline, which shows the same `#mobileProjHeader`.
     - Needs: the entry "Keep Stream's buttons clear of the status strip in Split View on a foldable iPhone" merged first.
