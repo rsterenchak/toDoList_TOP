@@ -1595,3 +1595,36 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 1100x800, 469x669, 390x844 → /
   - Unattended: yes
   <!-- id: c4e69e46-e266-4ff4-aecc-31162a1ae4ab -->
+
+- [ ] **[HIGH]** Keep showing the linked repos when the app can't reach your account
+  - Type: bug
+  - Description: When Supabase doesn't answer, the app says there are no repos. On Dec 27 Supabase answered with `PGRST003`, a timeout, and Inject settings said "No targets defined yet — add one to start routing" while Pipeline showed only Manage, so the repos looked deleted and about to need onboarding again. The cause is `loadInjectTargetRows` in `inject.js`: an error or a throw empties `cachedTargets`, and `loadInjectTargets` then marks the list as loaded. Every screen that reads `getCachedTargets` or `findTargetById` takes that as "none". Keep the last good list, say that the account couldn't be reached, and try again by itself.
+    - Behavior:
+      1. Every good read also saves the rows, with their `purpose` and the signed-in user's id, in `localStorage` under `todoapp_injectTargets`. A good read with no rows saves an empty list, so the last deleted repo doesn't come back.
+      2. A failed read never empties the list. It keeps the one in memory, and with none there it takes the saved one. Neither is used when it belongs to another user id than the session's. With no readable session, or no `localStorage`, only the list in memory is kept.
+      3. A read with no answer after 8 seconds counts as failed. Race it against a timer rather than adding a call to the query, so the tests' stubs of it still work. The Worker call before it, in `ensureRepoPurposes`, gets the same limit through `postToWorker`'s `timeoutMs`, since it holds up the first read.
+      4. `inject.js` exports `targetsReadState()`: 'reading' until the first read ends, then 'read' or 'failed' as the latest one ended. A later read leaves it alone until it ends, so nothing blinks. A change is announced as `injectTargetsReadChanged`. `targetsLoaded()` becomes true only once a list is known, read or saved, so with none known Structure, Understanding and Results keep their loading text instead of saying that no repo is linked.
+      5. After a failed read the app reads again after 5, 15 and 30 seconds and then once a minute, only while the page is visible, and at once on coming back to it. One timer serves the whole app. The first good read stops it and then does what the boot read does: `refreshAllInjectButtons()` and one `injectTargetsLoaded`, so every screen fills without a reload. A good read that follows no failure still announces nothing.
+      6. Pipeline's Repos section gets one line under the chips, in the style of "Couldn't read TODO.md.", from `targetsReadState()` through a new dep:
+         - reading, and no list known: "Loading your repos…"
+         - failed, with a list: "Couldn't reach your account. These are the last repos saved on this device." and the button "Try again"
+         - failed, and no list known: "Couldn't reach your account, so your repos can't be shown yet." and "Try again"
+         - otherwise the line is gone and leaves no gap. With no list known, the heading shows no count.
+      7. Inject settings says the same three things at the top of Inject targets, above the list when there is one. "No targets defined yet" and "Define a target first" show only after a good read that found none. With no list known, Project routing is empty, and "+ Add target" and "Onboard a new repo" are disabled, so a repo can't be onboarded twice by mistake. An open Inject settings repaints when the list comes in.
+      8. "Try again" reads at once and is disabled, with the text "Trying…", until that read ends. If it failed again, focus stays on the button.
+    - Acceptance criteria:
+      - Opened while every read fails, on a device that has read the repos before, Pipeline shows all the repo chips and the line, Inject settings lists every repo with its routing, and Results lists the same repos.
+      - The same on a device with nothing saved shows the third text, and nowhere "No targets defined yet", "No repo is linked yet" or "isn't linked to a repo".
+      - When reads work again, the line leaves and the chips and counts fill in within a minute, with no tap and no reload.
+      - A read that fails later in a visit changes nothing on screen but the line.
+      - Signed in as another user on the same device, a failed read never shows the first user's repos.
+      - The line is announced to screen readers once, not on every retry.
+      - At 390x844 and 469x669 the line sits between the chips and Ready, wraps, "Try again" is at least 44px tall, and nothing scrolls sideways. At 1300x900 it sits in the Repos panel and the panels keep their own scrolling.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: a new `injectTargetsReadFailure.test.js` for steps 1 to 5, with fake timers; `injectTargetsWarmupEvent.test.js`, where "is false until the first load settles" changes to step 4; `pipelineView.test.js` for steps 6 and 8; `pipelineViewWiring.test.js` for the new dep and the styles; `injectTargetsManagement.test.js` for step 7.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Pipeline with the read of `inject_targets` failing, once with four saved repos and once with none, and Inject settings once in each case.
+    - Out of scope: the other reads that treat an error as "none" (`agent_queue` rows, projects and todos), saving changes while the account can't be reached, `migration.js` and what sign-out clears, the Worker, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/inject.js`, `toDoList_main/src/pipelineView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/injectTargetsReadFailure.test.js`, `toDoList_main/tests/injectTargetsWarmupEvent.test.js`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/injectTargetsManagement.test.js`
+  - Verify: 1300x900, 1100x800, 469x669, 390x844 → /
+  - Unattended: yes
+  <!-- id: bd7ec5dd-8ce3-481b-9fbe-d93f1d9a6113 -->
