@@ -1665,7 +1665,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 699e7f05-7f14-42b4-8fb9-a5c53267241c -->
 
-- [ ] **[HIGH]** Fix closing a task's notes without typing putting old notes back
+- [x] **[HIGH]** Fix closing a task's notes without typing putting old notes back — Completed: 2026-12-28
   - Type: bug
   - Description: A task's notes are saved every time their field is left, even when nothing was typed. If the task changed on another device meanwhile, the older copy wins: with a task's sheet open on the phone, rewrite its notes and tick it on the computer, then close the sheet on the phone. The old notes are back and the task is unticked. On the computer, clicking into the notes and out again does the same. Typed notes can be lost too: a sync replaces the item objects, and the open field keeps writing to the one it was drawn with. Titles already have both protections; notes were left out of that entry. The two places are the `descInput` handlers in `buildToDoRow` (`toDoRow.js`) and `persist()` in `showDescEditorModal` (`modals.js`).
   - Behavior:
