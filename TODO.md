@@ -1773,7 +1773,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: ba4e7418-2745-49f9-a140-d4cae6b38e78 -->
 
-- [ ] **[HIGH]** Keep Stream's buttons clear of the status strip in Split View on a foldable iPhone
+- [x] **[HIGH]** Keep Stream's buttons clear of the status strip in Split View on a foldable iPhone — Completed: 2026-12-28
   - Type: bug
   - Description: In Split View on a foldable iPhone (the installed app in a 469x669 window), iOS draws a strip over the window's right edge. While a video plays it is about 57px wide, 22px from the right edge, and runs from 14 to 200px from the top. In Ideas it covered the mic button, the end of the switch and a project chip. Two causes. The corner guard was off: the switch ended 16px from the edge, where the guard would have ended it at 92px. The likely reason is that the app had just been full screen, where the top inset is 82px. `applyCornerGuard` measures the inset on `resize`, iOS can update it after that event, and nothing measures it again. And with the guard on, only the switch moves in Ideas, while its box and chips still run under the strip, as do Refresh and Sort in Tasks.
     - Behavior:
