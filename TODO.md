@@ -1718,7 +1718,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 5e02a6b5-86ed-489b-861a-af6101110831 -->
 
-- [ ] **[LOW]** Stop two offline import tests failing when the test machine is slow
+- [x] **[LOW]** Stop two offline import tests failing when the test machine is slow — Completed: 2026-12-28
   - Type: bug
   - Description: On Dec 28 a test run failed on two tests of "offline import" in `offlineBackup.test.js`, after a change to CLAUDE.md and the README only. Both wait a fixed 20 ms for the picked file to be read. That time the read took longer, so "restores a signed-in (Supabase rows) export" found an empty list, and its import then landed in the next test, which counted two imports instead of one. A failure like that holds a finished run's pull request for nothing.
   - Behavior:
