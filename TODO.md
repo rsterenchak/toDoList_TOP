@@ -1731,7 +1731,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 8219cbaa-8ee4-4296-aba4-f1b2e3be8ee6 -->
 
-- [ ] **[MEDIUM]** Add ideas to the data model, ready for an Ideas view in Stream
+- [x] **[MEDIUM]** Add ideas to the data model, ready for an Ideas view in Stream — Completed: 2026-12-28
   - Type: feature
   - Description: Stream is getting an Ideas list beside the task list, for ideas about the user's own apps. This entry adds what that list needs in `listLogic.js` and changes nothing on screen. An idea is an ordinary todo with the existing status `idea` and no `entryId`. It is dropped when it is also completed. Claude reads ideas in Supabase and answers through two optional columns on `todos`: `idea_stage` (`talking`, `entry_ready`, or null for new) and `idea_note` (one line). The app only reads those two, so it works the same before and after the columns exist.
     - Behavior:
