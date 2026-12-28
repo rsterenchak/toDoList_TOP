@@ -1421,6 +1421,7 @@ function component() {
         showUndoToast,
         showConfirmModal,
     });
+    main2.appendChild(ideasView.titleEl);
     main2.appendChild(ideasView.switchEl);
     main2.appendChild(ideasView.el);
     main2.appendChild(mobileProjHeader);
