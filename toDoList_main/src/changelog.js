@@ -6,8 +6,10 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-28',
+        changed: [
+            'On the phone, Stream shows the project\'s name and counts and the Tasks and Ideas switch on one line, so the task list starts higher up, and the filter bar lines up with the tasks on wider screens.',
+        ],
         fixed: [
-            'The run lists stay as they were when the app can\'t reach your account for a moment, and catch up by themselves once it can, using far less data.',
             'Ticking or dragging a task no longer undoes what you changed in the project\'s other tasks on another device.',
             'Closing a task\'s notes without typing no longer puts old notes back or unticks the task when it was changed on another device, and notes you do type are kept when a sync arrives meanwhile.',
             'A run that finished while the phone was locked leaves Running and shows how it ended as soon as you come back, and a run that waited its turn stays listed for as long as it is going.',

@@ -1,6 +1,6 @@
 // The Ideas side of Stream: one list for every project of what the user would like their apps to do, and the switch between it and the task list.
 //
-// createIdeasView() builds #streamSwitch and #ideasView. An idea is a todo of its
+// createIdeasView() builds #streamSwitch, #ideasTitle and #ideasView. An idea is a todo of its
 // own project (`listIdeas` in listLogic.js). Claude reads ideas outside the app and
 // answers with a stage and a note, which are only shown here. Whatever the view needs
 // from the app arrives as deps (main.js wires them), so it imports nothing.
@@ -154,8 +154,14 @@ export function createIdeasView(deps) {
     const tasksSide = buildSide('tasks', 'Tasks');
     const ideasSide = buildSide('ideas', 'Ideas');
 
+    // Stands beside the switch on the phone, where the project's name is in Tasks.
+    const titleEl = el('div');
+    titleEl.id = 'ideasTitle';
+    titleEl.append(el('span', 'ideasTitleName', 'Ideas'), ' ', el('span', 'ideasTitleScope', 'every project'));
+
     function paintSwitch() {
         const active = deps.isActive();
+        titleEl.hidden = !active;
         tasksSide.btn.setAttribute('aria-pressed', String(!active));
         ideasSide.btn.setAttribute('aria-pressed', String(active));
     }
@@ -563,5 +569,5 @@ export function createIdeasView(deps) {
     });
     paint();
 
-    return { el: root, switchEl: switchEl, show: show, hide: hide, paint: paint, setTaskCount: setTaskCount };
+    return { el: root, titleEl: titleEl, switchEl: switchEl, show: show, hide: hide, paint: paint, setTaskCount: setTaskCount };
 }

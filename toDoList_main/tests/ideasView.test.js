@@ -544,7 +544,11 @@ describe('Ideas in the app', () => {
         expect(shown()).toBeNull();
         expect(side('Tasks').textContent).toBe('Tasks 3');
         expect(side('Ideas').textContent).toBe('Ideas 2');
+        expect($('ideasTitle').hidden).toBe(true);
         side('Ideas').click();
+        expect($('ideasTitle').hidden).toBe(false);
+        expect($('ideasTitle').textContent).toBe('Ideas every project');
+        expect(side('Tasks').textContent).toBe('Tasks 3');
         expect(shown()).toBe('ideas');
         expect(document.body.getAttribute('data-stream')).toBe('ideas');
         expect($('descDetailPane').hidden).toBe(true);
@@ -552,6 +556,7 @@ describe('Ideas in the app', () => {
         expect(localStorage.getItem('todoapp_streamMode')).toBe('ideas');
         side('Tasks').click();
         expect(shown()).toBeNull();
+        expect($('ideasTitle').hidden).toBe(true);
         expect($('descDetailPane').hidden).toBe(false);
     });
 
@@ -566,6 +571,7 @@ describe('Ideas in the app', () => {
         expect(side('Tasks').textContent).toBe('Tasks 0');
         $('viewPillResults').click();
         expect(shown()).toBeNull();
+        expect($('ideasTitle').hidden).toBe(true);
         $('viewPillProjects').click();
         expect(shown()).toBe('ideas');
     });

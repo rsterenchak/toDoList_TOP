@@ -53,9 +53,34 @@ describe('corner guard: main header, Stream, Structure and Understanding', () =>
         expect(guardBody(selector)).toContain(`margin-right: ${W};`);
     });
 
-    it('starts the filter bar below the box', () => {
+    it('starts what is under the project header in Pipeline below the box', () => {
         expect(guardBody('#mobileProjHeader')).toContain(
             'min-height: calc(var(--corner-guard-h) + 4px);');
+    });
+
+    // In Stream every row beside the status strip ends left of it, so none has to
+    // start below it.
+    it('takes the extra height off the first line of Stream', () => {
+        expect(guardBody('#mainBar[data-view="projects"] > #mobileProjHeader')).toContain('min-height: 0;');
+        expect(css).not.toMatch(/cornerGuard[^{}]*#streamSwitch/);
+    });
+
+    it('ends the switch left of the box', () => {
+        const rule = phoneCss.match(/#mainBar\[data-view="projects"\] > #streamSwitch \{([^}]*)\}/)[1];
+        expect(rule).toContain(`margin: 0 calc(16px + ${W}) 6px 8px;`);
+    });
+
+    it('ends the Add a task row and the backup reminder left of the box', () => {
+        expect(guardBody('#toDoChild[data-blank-placeholder]')).toContain(`margin-right: calc(4px + ${W});`);
+        expect(guardBody('#backupNudge')).toContain(`margin-right: calc(8px + ${W});`);
+    });
+
+    it('keeps the filter bar and the Add a task row in line with the task rows from 481px', () => {
+        const block = css.match(/^@media \(min-width: 481px\) and \(max-width: 1023px\) \{([\s\S]*?)^\}/m)[1];
+        const right = `calc(10px + env(safe-area-inset-right, 0px) + ${W});`;
+        expect(block).toMatch(/html\.cornerGuard #taskFilterBar \{\s*padding-right: /);
+        expect(block).toMatch(/html\.cornerGuard #toDoChild\[data-blank-placeholder\] \{\s*margin-right: /);
+        expect(block.split(right)).toHaveLength(3);
     });
 
     it('starts the Understanding shelf at the bottom of the box', () => {

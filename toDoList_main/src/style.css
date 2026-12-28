@@ -32856,11 +32856,14 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
    A switch on top of Stream picks its list: the selected project's tasks, or the ideas
    of every project (ideasView.js). data-stream="ideas" is on #mainBar and <body> while
    Ideas is up, and everything that belongs to the task list steps aside for it. The
-   switch is a row of its own above the ones the task list already has. */
+   switch is in a row above the ones the task list already has: its own on the desktop,
+   and one it shares with the project's name on the phone. */
 #streamSwitch,
+#ideasTitle,
 #ideasView { display: none; }
 #mainBar[data-view="projects"] { grid-template-rows: auto auto auto 1fr; }
 #mainBar[data-view="projects"] > #streamSwitch:not([hidden]) { display: flex; }
+#mainBar[data-view="projects"] > #taskFilterBar { grid-row: 2; }
 #mainBar[data-view="projects"] > #mainList { grid-row: 4; }
 #mainBar[data-stream="ideas"] > #mobileProjHeader,
 #mainBar[data-stream="ideas"] > #taskFilterBar,
@@ -32913,7 +32916,7 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
 
 #mainBar[data-stream="ideas"] > #ideasView {
   grid-row: 2 / -1;
-  grid-column: 1;
+  grid-column: 1 / -1;
   display: block;
   min-width: 0;
   min-height: 0;
@@ -33196,15 +33199,70 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
 .descEditorModalStatusSeg[hidden] { display: none; }
 
 @media (max-width: 1023px) {
-  /* The switch is the topmost row here, so it takes over the project header's own
-     clearance of the status bar. */
-  #streamSwitch {
-    padding: calc(max(env(safe-area-inset-top, 0px), 12px) + 28px) 16px 4px;
-    background: var(--bg-elevated);
+  /* One line: the project's name and counts on the left, or the title of Ideas, and
+     the switch on the right. What is on the left runs on under the switch, so a tap
+     anywhere beside the buttons still opens the project drawer. The name has the first
+     column only, so a long one is cut and never pushes the switch. */
+  #mainBar[data-view="projects"] { grid-template-columns: minmax(0, 1fr) auto; }
+  #mainBar[data-view="projects"] > * { grid-column: 1 / -1; }
+  #mainBar[data-view="projects"] > #streamSwitch {
+    grid-column: 2;
+    align-self: end;
+    position: relative;
+    z-index: 2; /* the project header is at 1 */
+    margin: 0 calc(16px + var(--corner-guard-w)) 6px 8px;
+    padding: 0;
+    background: var(--bg-elevated); /* a swiped name slides behind it */
+    border-radius: var(--radius-md);
   }
-  #mainBar[data-view="projects"] > #streamSwitch:not([hidden]) ~ #mobileProjHeader { padding-top: 8px; }
-  #mainBar[data-view="projects"] > #mobileProjHeader { grid-row: 2; }
-  #mainBar[data-view="projects"] > #taskFilterBar { grid-row: 3; }
+  .streamSwitchBtn {
+    flex: 0 0 auto;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  /* The counts line has this number while Tasks is on. */
+  .streamSwitchBtn:first-child[aria-pressed="true"] .streamSwitchCount { display: none; }
+  /* :where() leaves hiding it to the rules for no project and for Ideas. */
+  :where(#mainBar[data-view="projects"]) > #mobileProjHeader { display: grid; }
+  #mainBar[data-view="projects"] > #mobileProjHeader {
+    grid-row: 1;
+    grid-template-columns: subgrid;
+    gap: 0;
+  }
+  #mainBar[data-view="projects"] #mobileProjMain {
+    justify-content: center;
+    min-height: 44px;
+  }
+  #mainBar[data-view="projects"] #mobileProjLabel { display: none; }
+  /* So that a name of 19 letters fits beside the switch at 390px, a run's spinner too. */
+  #mainBar[data-view="projects"] #mobileProjName { font-size: 15px; }
+  #mainBar[data-view="projects"] .mobileProjDropdownChev { padding: 4px 0; }
+  /* Laid out like the project header, so the switch stays where it is when it is used. */
+  #ideasTitle:not([hidden]) {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    box-sizing: content-box;
+    min-height: 44px;
+    padding: calc(max(env(safe-area-inset-top, 0px), 12px) + 28px) 16px 6px;
+    font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-weight: 700;
+    background: var(--bg-elevated);
+    border-bottom: 0.5px solid var(--border-dim);
+  }
+  .ideasTitleName {
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--accent-soft);
+  }
+  .ideasTitleScope {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
   .streamSwitchBtn,
   .ideaChip,
   .ideasDroppedBtn,
@@ -33214,22 +33272,31 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
   .ideaFor { margin-right: -16px; }
   .ideaChips { scrollbar-width: none; }
   .ideaChips::-webkit-scrollbar { display: none; }
-  /* Both start below the box in the corner, and the switch ends left of it. */
-  html.cornerGuard #streamSwitch { padding-right: calc(16px + var(--corner-guard-w)); }
-  html.cornerGuard #mainBar[data-stream="ideas"] > #streamSwitch {
-    align-items: flex-start;
-    min-height: calc(var(--corner-guard-h) + 4px);
-  }
-  /* The project header under the switch ends below the box without help. */
-  html.cornerGuard #mainBar[data-view="projects"] > #streamSwitch:not([hidden]) ~ #mobileProjHeader { min-height: 0; }
-  /* The status strip can reach lower than the box, so these end left of it too. */
+  /* Everything here ends left of the status strip, which can reach lower than the box,
+     so nothing has to start below it. */
+  html.cornerGuard #mainBar[data-view="projects"] > #mobileProjHeader { min-height: 0; }
   html.cornerGuard #taskFilterBar { padding-right: calc(4px + var(--corner-guard-w)); }
+  html.cornerGuard #toDoChild[data-blank-placeholder] { margin-right: calc(4px + var(--corner-guard-w)); }
+  html.cornerGuard #backupNudge { margin-right: calc(8px + var(--corner-guard-w)); }
   html.cornerGuard .ideaBox,
   html.cornerGuard .ideaFor { margin-right: var(--corner-guard-w); }
 }
+/* The task rows are 10px from the edges here, and 4px on narrower phones. The filter bar
+   ends where they do. */
+@media (min-width: 481px) and (max-width: 1023px) {
+  #taskFilterBar {
+    padding-left: calc(10px + env(safe-area-inset-left, 0px));
+    padding-right: calc(10px + env(safe-area-inset-right, 0px));
+  }
+  html.cornerGuard #taskFilterBar {
+    padding-right: calc(10px + env(safe-area-inset-right, 0px) + var(--corner-guard-w));
+  }
+  html.cornerGuard #toDoChild[data-blank-placeholder] {
+    margin-right: calc(10px + env(safe-area-inset-right, 0px) + var(--corner-guard-w));
+  }
+}
 
 @media (min-width: 1024px) {
-  #mainBar[data-view="projects"] > #taskFilterBar { grid-row: 2; }
   #mainBar[data-view="projects"] > #todoMdViewerStrip { grid-row: 3; }
   /* Absolutely placed, so this row is what its offset counts from. */
   #mainBar[data-view="projects"] > #bulkDescActions { grid-row: 2 / -1; }
