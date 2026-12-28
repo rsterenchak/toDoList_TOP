@@ -1628,3 +1628,25 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 1100x800, 469x669, 390x844 → /
   - Unattended: yes
   <!-- id: bd7ec5dd-8ce3-481b-9fbe-d93f1d9a6113 -->
+
+- [ ] **[MEDIUM]** Show merged runs as Shipped instead of Unknown in the list of finished runs
+  - Type: bug
+  - Description: Runs that merged on Dec 23 are listed as Unknown in Finished and in the Runs tab. They were started before entry runs got an `agent_queue` row, so this device's own record is all there is. `pollRunRecordOnce` in `claudeSheet.js` marks such a record `unconfirmed` once 20 minutes have passed since its last sign of life, before it asks how the run ended even once, so opening the app later than that is enough. Nothing looks at it again: `resumeRunPollers` skips it, `promoteAwaitingRecords` only looks at AWAITING ones, and `getDisplayRunRecords` lets it hide the Shipped row that TODO.md would give. Let a checked-off entry settle it, and ask once before giving up.
+    - Behavior:
+      1. A record that is `unconfirmed` and has an `entryId` becomes SHIPPED once that id is among the checked entries of its repo's TODO.md (`getShippedMarkersForRepo`). It happens where AWAITING records are promoted today, in the same two places, and in the same way: `promoteAwaitingRecordIfMerged` takes both kinds and gets a name that fits both. The `unconfirmed` flag is removed with it, and the row then has the Shipped badge, opens the iterate chat and has Revert like any other.
+      2. Of several records of one entry, only the newest is promoted, and none when a newer one is already SHIPPED, so one merge never shows as two Shipped runs.
+      3. A record past the 20 minutes is no longer given up on unasked. `pollRunRecordOnce` asks for the run's status first, and an answer is handled as it is within the 20 minutes: a finished run settles as Shipped, No change or Failed, and one still going counts as alive and stays Running.
+      4. It is marked `unconfirmed`, as today, when the answer is that the run isn't found, or when three asks in a row, 5 seconds apart, got no answer. The asks are counted in memory, so nothing new is stored.
+      5. A Run backlog run has no entry id, so step 1 can't settle it. Step 3 can, and still names it after the one entry it checked off. Backlog runs already marked Unknown stay so, until "Clear completed" in the Runs tab removes them.
+    - Acceptance criteria:
+      - Stored records of five entries, all `unconfirmed`, four of them checked off in TODO.md, show as four Shipped and one Unknown once TODO.md has been read, in Finished and in the Runs tab, and are still so after a reload with no network.
+      - A promoted run keeps its place in the list and is listed once.
+      - Opened 25 minutes after a run was started, the app shows how it ended, for an entry run and for a Run backlog run. If it failed, it says Failed.
+      - Opened offline after 25 minutes, the run reads Unknown after the third ask, and Shipped later once TODO.md has been read with its entry checked off.
+      - No record is asked about again after it was marked Unknown, and a run within its 20 minutes is polled exactly as today.
+    - Tests: `runsTabShippedSpine.test.js` for steps 1 and 2; `claudeSheet.test.js` for steps 3 to 5, where "marks a record dispatched past the give-up window as unconfirmed on mount" and "still gives up on a stale run past the window that has no recent alive signal" change to expect the ask first. `RUN_GIVE_UP_MS` and `RUN_POLL_INTERVAL_MS` keep their values.
+    - `claudeSheet.js` is very large, so find these functions with grep and read only around them.
+    - Out of scope: the look and wording of the badges, runs with an `agent_queue` row, the TODO.md viewer's own 20 minutes, the Worker, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/claudeSheet.js`, `toDoList_main/tests/runsTabShippedSpine.test.js`, `toDoList_main/tests/claudeSheet.test.js`
+  - Unattended: yes
+  <!-- id: db916282-7fca-4fd3-9872-bf656d49495e -->
