@@ -1862,3 +1862,30 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 669x951, 469x669, 390x844, 1300x900 → /
   - Unattended: yes
   <!-- id: 3a420cc7-993b-4726-967c-67e8ea319314 -->
+
+- [ ] **[MEDIUM]** Move the box for a new idea into a card at the bottom of Ideas on the phone
+  - Type: feature
+  - Description: Below 1024px, Ideas starts with the box for a new idea and a line of project chips, so the list begins far down and, in Split View on a foldable iPhone, the box sits beside the status strip. Put the box in a card right above the tab bar, near the thumb, and start the list at the top. From 1024px up nothing changes. Today nothing in the app lifts a field over the iPhone's keyboard: iOS only shifts the page until the focused field shows, and what stands under the field stays behind the keyboard. The card's second line would, so the card lifts itself.
+    - Needs: "Put the project name and the Tasks and Ideas switch on one line in Stream on the phone" and "Move the project name beside the clock in Stream on an opened foldable iPhone" merged first.
+    - Behavior:
+      1. Below 1024px `#ideasView` is a column: the list (ideas, the empty line, the Dropped line and its list) scrolls and takes the room, and the card stands under it in the same flow, not `position: fixed`. The card ends 8px above the tab bar and the running banner, and the last idea scrolls fully clear of it. In the DOM the card comes after the list here and before it from 1024px. A resize moves it and keeps its text and focus. `fitField` and the open idea use the new scroller.
+      2. The card is full width with 16px at the sides, about 104px tall. First line: the field "What's the idea?" with 16px text. Second line: a button with the chosen project and ▾ at the left, the mic at the right, both at least 44px tall.
+      3. The project button opens the chips there are today as a line inside the card, between the two, that scrolls sideways. Picking one, Escape or the button again closes it. The button has `aria-expanded`, and its name says "For" and the project. The order of the chips, "No app yet" and the last project used work as they do now.
+      4. While the card's field has focus, the card stands 8px above the keyboard with its field, project button and mic all visible, and the list is as much shorter. Measure on `visualViewport`'s `resize` and `scroll`: the covered part is `innerHeight - offsetTop - height`, and it counts as a keyboard from 40px. When the focus leaves the card the lift goes back to 0 at once, without another measurement, because iOS can leave `visualViewport` about 24px off after the keyboard closes. Without `visualViewport` nothing is lifted.
+      5. Tapping the project button, a chip or the mic doesn't take the focus from the field, so the keyboard stays and the card doesn't jump away under the finger. The mic works as today.
+      6. Enter saves, empties the field and keeps the focus, and the list scrolls to its top, where the new idea is. On a phone the field still has no focus when Ideas opens.
+      7. With the corner guard on, the rows of the list end left of the status strip, so no idea's text or stage is under it. The card is below the strip and uses the full width, so the guard's inset for `.ideaBox` and `.ideaFor` goes. While the card is lifted it ends left of the strip too.
+      8. While Ideas is on below 1024px, the undo toast and the update pill stand above the card instead of on it.
+      9. The empty line says "Write one down below" below 1024px, and "above" from 1024px as now.
+    - Acceptance criteria:
+      - At 669x951 with `?cornerGuard=clock` the first idea starts about 144px from the top, and at 469x669 with `?cornerGuard=show` about 96px.
+      - With twelve ideas the last one and the Dropped line can be scrolled fully above the card, also with the running banner showing.
+      - With the lift set to 300px by hand, all of the card is in view at 390x844 and 469x669, and the list still scrolls.
+      - Tasks, and Ideas from 1024px, look as before. The page never scrolls sideways, and Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `ideasView.test.js` for the place of the card at both widths, a resize with typed text, the project button and its chips, the lift from a stubbed `visualViewport` (opens, moves, a 24px rest after closing gives 0, none there), and the scroll to the top after Enter; `cornerGuardViews.test.js` for step 7.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Stream with Ideas on: twelve ideas and two dropped, then none, then the chips open, then the lift at 300px.
+    - Out of scope: the keyboard anywhere else in the app, the 1px of page scroll that keeps the iOS keyboard bug away, how an open idea looks, the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/ideasView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/ideasView.test.js`, `toDoList_main/tests/cornerGuardViews.test.js`
+  - Verify: 669x951, 469x669, 390x844, 1300x900 → /?cornerGuard=clock, /?cornerGuard=show, /
+  - Unattended: yes
+  <!-- id: b10936e9-ad71-4d7a-b2b1-40f85faa1a9b -->
