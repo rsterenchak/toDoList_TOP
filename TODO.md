@@ -1702,7 +1702,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 7bd2fdf7-0c95-4028-a026-57df753be99f -->
 
-- [ ] **[MEDIUM]** Keep the run lists when a read fails, and stop fetching them over and over
+- [x] **[MEDIUM]** Keep the run lists when a read fails, and stop fetching them over and over — Completed: 2026-12-28
   - Type: bug
   - Description: One failed read of `agent_queue` empties the run lists. `fetchQueueRows` and `fetchAllQueueRows` in `agentQueueStore.js` turn an error into "no rows", and `loadQueueRows`, `loadAllQueueRows` and the 15-second check then replace the good list with it. "Needs you" goes away, the strip says "Nothing running", held entries count as ready, and in the selected project a held entry shows Run again for a moment. The selected project recovers at the next check; the other repos stay wrong until some run changes or the app is reloaded. The same check, `pollAgentWorkingWatch`, also reads every column of the selected project's rows twice every 15 seconds, also in a background tab. For Task Management App that is about 730 KB each time.
   - Behavior:
