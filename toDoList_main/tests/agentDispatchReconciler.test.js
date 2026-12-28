@@ -40,9 +40,11 @@ import {
     getInFlightRuns,
     noteRunDispatched,
     onQueueChange,
+    startDispatchReconciler,
     stopDispatchReconciler,
 } from '../src/agentQueueStore.js';
 import { isRunWaiting } from '../src/inject.js';
+import { selectShownRuns } from '../src/runBanner.js';
 
 // The injected Worker-call bundle. Each test scripts the relevant spy; defaults
 // keep a run un-shipped and un-resolved so a test only sets what it exercises.
@@ -648,5 +650,186 @@ describe('reconcileTick — sliding give-up window', () => {
         evaluateReconciler();
         expect(isReconcilePollerActive()).toBe(false);
         expect(shippedCalls('r1')).toHaveLength(0);
+    });
+
+    describe('after a sleep', () => {
+        const MINUTE = 60 * 1000;
+        const ALIVE = { ok: true, found: true, status: 'in_progress', runId: 7 };
+        const NOT_FOUND = { ok: true, found: false };
+        const NO_ANSWER = { ok: false, reason: 'offline' };
+        const ended = (conclusion) => ({ ok: true, found: true, status: 'completed', conclusion, runId: 7 });
+        const asks = () => deps.pollRunStatus.mock.calls.length;
+        const nextTick = () => vi.advanceTimersByTimeAsync(POLL_MS);
+        const isListed = () => selectShownRuns(getInFlightRuns(), () => null, Date.now()).length > 0;
+
+        // The clock moves on while no timer fires.
+        const sleep = (minutes) => vi.setSystemTime(Date.now() + minutes * MINUTE);
+
+        function setVisibility(value) {
+            Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+            document.dispatchEvent(new Event('visibilitychange'));
+        }
+
+        async function startWatching() {
+            vi.useFakeTimers();
+            listLogic.addProject('Alpha');
+            mockDb.rows = [{
+                ...row, project_id: listLogic.getProjectId('Alpha'), created_at: new Date().toISOString(),
+            }];
+            // A written patch is what the next read returns.
+            setStateSpy.mockImplementation(async (id, patch) => {
+                mockDb.rows = mockDb.rows.map((r) => (r.id === id ? { ...r, ...patch } : r));
+                return { ok: true };
+            });
+            deps.pollRunStatus.mockResolvedValue(ALIVE);
+            startDispatchReconciler();
+            await vi.advanceTimersByTimeAsync(0);
+        }
+
+        afterEach(() => { delete document.visibilityState; });
+
+        it.each([
+            ['success', 'shipped'],
+            ['failure', 'failed'],
+        ])('settles a run that ended in %s meanwhile on the first tick', async (conclusion, state) => {
+            await startWatching();
+            sleep(25);
+            deps.pollRunStatus.mockResolvedValue(ended(conclusion));
+            deps.refreshShippedMarkersForProject.mockImplementation(async () => {
+                if (conclusion === 'success') deps.resolveEntryRunState.mockReturnValue('shipped');
+            });
+            await nextTick();
+            expect(findCall('r1', state)).toBeTruthy();
+            expect(isListed()).toBe(false);
+            expect(isReconcilePollerActive()).toBe(false);
+        });
+
+        it('keeps a run that is still going, and settles it when it ends', async () => {
+            await startWatching();
+            sleep(25);
+            await nextTick();
+            await vi.advanceTimersByTimeAsync(MINUTE);
+            expect(setStateSpy).not.toHaveBeenCalled();
+            expect(isListed()).toBe(true);
+            deps.pollRunStatus.mockResolvedValue(ended('failure'));
+            await nextTick();
+            expect(findCall('r1', 'failed')).toBeTruthy();
+        });
+
+        it('gives up on a run that is not found after one ask', async () => {
+            await startWatching();
+            sleep(25);
+            deps.pollRunStatus.mockResolvedValue(NOT_FOUND);
+            const before = asks();
+            await vi.advanceTimersByTimeAsync(MINUTE);
+            expect(asks()).toBe(before + 1);
+        });
+
+        it('gives up on a run that completed without an outcome after one ask', async () => {
+            await startWatching();
+            sleep(25);
+            deps.pollRunStatus.mockResolvedValue(ended('neutral'));
+            const before = asks();
+            await vi.advanceTimersByTimeAsync(MINUTE);
+            expect(asks()).toBe(before + 1);
+            expect(setStateSpy).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ['refused', () => Promise.resolve(NO_ANSWER)],
+            ['empty', () => Promise.resolve(null)],
+        ])('gives up after three %s asks in a row', async (_, reply) => {
+            await startWatching();
+            sleep(25);
+            deps.pollRunStatus.mockImplementation(reply);
+            const before = asks();
+            await vi.advanceTimersByTimeAsync(MINUTE);
+            expect(asks()).toBe(before + 3);
+        });
+
+        it('starts the three asks over after an answer', async () => {
+            await startWatching();
+            sleep(25);
+            deps.pollRunStatus.mockResolvedValue(NO_ANSWER);
+            await nextTick();
+            await nextTick();
+            deps.pollRunStatus.mockResolvedValue(ALIVE);
+            await nextTick();
+            sleep(25);
+            deps.pollRunStatus.mockResolvedValue(NO_ANSWER);
+            const before = asks();
+            await vi.advanceTimersByTimeAsync(MINUTE);
+            expect(asks()).toBe(before + 3);
+        });
+
+        it('leaves unanswered asks within the 15 minutes uncounted', async () => {
+            await startWatching();
+            deps.pollRunStatus.mockResolvedValue(NO_ANSWER);
+            await vi.advanceTimersByTimeAsync(10 * MINUTE);
+            deps.pollRunStatus.mockResolvedValue(ended('failure'));
+            await nextTick();
+            expect(findCall('r1', 'failed')).toBeTruthy();
+        });
+
+        it('asks about a row it gave up on as soon as the app is back on screen', async () => {
+            await startWatching();
+            sleep(25);
+            deps.pollRunStatus.mockResolvedValue(NOT_FOUND);
+            await vi.advanceTimersByTimeAsync(MINUTE);
+            deps.pollRunStatus.mockResolvedValue(ended('failure'));
+            setVisibility('hidden');
+            await vi.advanceTimersByTimeAsync(0);
+            expect(findCall('r1', 'failed')).toBeFalsy();
+            setVisibility('visible');
+            await vi.advanceTimersByTimeAsync(0);
+            expect(findCall('r1', 'failed')).toBeTruthy();
+        });
+
+        it('makes no request on coming back with nothing in flight', async () => {
+            await startWatching();
+            deps.pollRunStatus.mockResolvedValue(ended('failure'));
+            await nextTick();
+            deps.pollRunStatus.mockClear();
+            deps.refreshShippedMarkersForProject.mockClear();
+            setVisibility('visible');
+            await vi.advanceTimersByTimeAsync(MINUTE);
+            expect(deps.pollRunStatus).not.toHaveBeenCalled();
+            expect(deps.refreshShippedMarkersForProject).not.toHaveBeenCalled();
+        });
+
+        it('does not let a slow answer write over the outcome', async () => {
+            await startWatching();
+            let answerLate;
+            deps.pollRunStatus.mockReturnValueOnce(new Promise((resolve) => { answerLate = resolve; }));
+            await nextTick();
+            deps.pollRunStatus.mockResolvedValue(ended('failure'));
+            await nextTick();
+            answerLate({ ...ALIVE, status: 'queued' });
+            await vi.advanceTimersByTimeAsync(0);
+            expect(mockDb.rows[0].state).toBe('failed');
+        });
+
+        it('lists a run for as long as it is going, and 90 minutes past its last sign of life', async () => {
+            await startWatching();
+            await vi.advanceTimersByTimeAsync(95 * MINUTE);
+            expect(isListed()).toBe(true);
+            deps.pollRunStatus.mockResolvedValue(NOT_FOUND);
+            await vi.advanceTimersByTimeAsync(89 * MINUTE);
+            expect(isListed()).toBe(true);
+            await vi.advanceTimersByTimeAsync(2 * MINUTE);
+            expect(isListed()).toBe(false);
+        });
+
+        it('tells the listeners when a run they dropped turns out to be going, once', async () => {
+            await startWatching();
+            sleep(95);
+            expect(isListed()).toBe(false);
+            const listed = [];
+            const unsubscribe = onQueueChange(() => { listed.push(isListed()); });
+            await nextTick();
+            await nextTick();
+            unsubscribe();
+            expect(listed).toEqual([true]);
+        });
     });
 });

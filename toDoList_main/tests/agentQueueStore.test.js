@@ -179,11 +179,11 @@ describe('getInFlightRuns', () => {
         expect(getInFlightRuns()).toEqual([
             {
                 id: 'q1', projectName: 'Alpha', state: 'running',
-                createdAt: Date.parse('2026-12-24T10:00:00Z'), startedAt: null,
+                createdAt: Date.parse('2026-12-24T10:00:00Z'), startedAt: null, aliveAt: null,
                 correlationId: 'c1', todoId: 't1', draft: 'Fix it', runUrl: 'https://x/1',
             },
             {
-                id: 'q2', projectName: 'Beta', state: 'dispatched', createdAt: 0, startedAt: null,
+                id: 'q2', projectName: 'Beta', state: 'dispatched', createdAt: 0, startedAt: null, aliveAt: null,
                 correlationId: null, todoId: null, draft: '', runUrl: '',
             },
         ]);
@@ -194,11 +194,11 @@ describe('getInFlightRuns', () => {
         expect(getInFlightRuns()).toEqual([]);
     });
 
-    describe('startedAt', () => {
+    describe('startedAt and aliveAt', () => {
         const STARTED = '2026-12-24T12:00:00Z';
         let row;
 
-        async function learnStart() {
+        async function learnStart(status = 'in_progress') {
             listLogic.addProject('Alpha');
             row = {
                 id: 'q1', project_id: listLogic.getProjectId('Alpha'), state: 'running',
@@ -207,7 +207,8 @@ describe('getInFlightRuns', () => {
             allRows = [row];
             await loadAllQueueRows();
             setDispatchReconcilerDeps({
-                pollRunStatus: () => Promise.resolve({ ok: true, found: true, status: 'in_progress', runId: 7 }),
+                pollRunStatus: () => Promise.resolve({ ok: true, found: true, status, runId: 7 }),
+                isRunWaiting: (s) => s === 'queued',
                 fetchActiveRuns: () => Promise.resolve({ ok: true, active: true, newest: { run_id: 7, created_at: STARTED } }),
                 findTargetById: () => null,
             });
@@ -232,17 +233,24 @@ describe('getInFlightRuns', () => {
             expect(getInFlightRuns()[0].createdAt).toBe(Date.parse('2026-12-24T09:00:00Z'));
         });
 
+        it.each(['queued', 'in_progress'])('carries when a poll last saw the run %s', async (status) => {
+            const before = Date.now();
+            await learnStart(status);
+            expect(getInFlightRuns()[0].aliveAt).toBeGreaterThanOrEqual(before);
+            expect(getInFlightRuns()[0].aliveAt).toBeLessThanOrEqual(Date.now());
+        });
+
         it('is forgotten once the row leaves flight', async () => {
             await learnStart();
             await reload([{ ...row, state: 'failed' }]);
             await reload([row]);
-            expect(getInFlightRuns()[0].startedAt).toBeNull();
+            expect(getInFlightRuns()[0]).toMatchObject({ startedAt: null, aliveAt: null });
         });
 
         it('is not carried over to the row\'s next run', async () => {
             await learnStart();
             await reload([{ ...row, correlation_id: 'c2' }]);
-            expect(getInFlightRuns()[0].startedAt).toBeNull();
+            expect(getInFlightRuns()[0]).toMatchObject({ startedAt: null, aliveAt: null });
         });
 
         // A failed fetch reads as an empty table, and the start is asked for only once.
@@ -469,6 +477,28 @@ describe('a failed read', () => {
         await wait(5 * SECOND);
         expect(isReconcilePollerActive()).toBe(true);
         expect(pollRunStatus).toHaveBeenCalledWith({ correlationId: 'c1', target: null });
+    });
+
+    it('asks again about a run given up on during the outage', async () => {
+        const pollRunStatus = vi.fn(() => Promise.resolve({ ok: false }));
+        setDispatchReconcilerDeps({
+            pollRunStatus,
+            findTargetById: () => null,
+            refreshShippedMarkersForProject: () => Promise.resolve(),
+            resolveEntryRunState: () => 'pending',
+        });
+        allRows = [{ ...betaRow, state: 'running', entry_id: 'e1', correlation_id: 'c1' }];
+        await loadAllQueueRows();
+        evaluateReconciler();
+        outage = refused;
+        await loadBoth();
+        await wait(16 * 60 * SECOND);
+        pollRunStatus.mockClear();
+        await wait(60 * SECOND);
+        expect(pollRunStatus).not.toHaveBeenCalled();
+        outage = null;
+        await wait(60 * SECOND);
+        expect(pollRunStatus).toHaveBeenCalled();
     });
 });
 

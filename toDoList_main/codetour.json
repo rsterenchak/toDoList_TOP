@@ -3823,7 +3823,7 @@
         },
         {
           "title": "Silence has a limit",
-          "body": "A row with no alive signal for RECONCILE_GIVE_UP_MS stops being polled."
+          "body": "A row with no alive signal for RECONCILE_GIVE_UP_MS is given up on, unless its next answer settles it or shows it alive."
         }
       ],
       "steps": [
@@ -3859,16 +3859,6 @@
         },
         {
           "file": "agentQueueStore.js",
-          "symbol": "reconcileTick",
-          "match": [
-            "if (now - _rowStartedAt.get(row.id) >= RECONCILE_GIVE_UP_MS) {",
-            "_rowGaveUp.add(row.id);"
-          ],
-          "title": "A silent row is given up on.",
-          "why": "No alive signal for 15 minutes and the row stops being polled. Only the checkbox pass can still settle it."
-        },
-        {
-          "file": "agentQueueStore.js",
           "symbol": "reconcileDispatchRow",
           "match": [
             "_reconcilerDeps.pollRunStatus({ correlationId: row.correlation_id",
@@ -3886,6 +3876,17 @@
           ],
           "title": "The status request leaves the app.",
           "why": "One POST to the Worker, which finds the run by correlation id and returns its status and conclusion."
+        },
+        {
+          "file": "agentQueueStore.js",
+          "symbol": "reconcileDispatchRow",
+          "match": [
+            "if (isOverdue) noteUnansweredAsk(rowId);",
+            "if (res.found === false) { // run not surfaced yet — stay dispatched",
+            "if (isOverdue) giveUpOnRow(rowId);"
+          ],
+          "title": "A silent row is given up on.",
+          "why": "After 15 minutes with no alive signal, when the run isn't found or three asks in a row get no answer. Coming back to the app asks again."
         },
         {
           "file": "agentQueueStore.js",

@@ -509,6 +509,8 @@ function recoverLoads() {
             return;
         }
         _loadRetries = 0;
+        // Asks made while the account couldn't be reached had no fair chance either.
+        restoreGivenUpRows();
         kickDispatchReconciler();
     });
 }
@@ -689,8 +691,12 @@ export function stopAgentQueueSubscription() {
 // they replace: a completed run is normally observed within minutes, and a run
 // that GitHub Actions no longer surfaces (aged out of the status window) can only
 // be settled by the checkbox signal, which the startup/mount backlog pass covers.
+// A row past the window is still asked about, since the page may have slept while its
+// run finished. It is given up on when that answer settles nothing, or after
+// RECONCILE_GIVE_UP_ASKS asks in a row without one.
 const RECONCILE_POLL_MS = 5000;
 const RECONCILE_GIVE_UP_MS = 15 * 60 * 1000;
+const RECONCILE_GIVE_UP_ASKS = 3;
 
 // Workflow conclusions that positively mean the run failed — mirrors the board's
 // FAILURE_CONCLUSIONS. Any other completed conclusion (neutral / skipped / none)
@@ -703,9 +709,11 @@ let _reconcilePoller = null;
 // tick a row is seen in flight (its real dispatch time is unknown for a stranded
 // row), then refreshed whenever a poll reports the run queued or in progress.
 const _rowStartedAt = new Map();
-// rowIds past the give-up window: skip status-polling them, but the checkbox
-// backlog pass can still settle a genuinely-shipped one.
+// rowIds given up on: skip status-polling them until the app comes back to the screen,
+// but the checkbox backlog pass can still settle a genuinely-shipped one.
 const _rowGaveUp = new Set();
+// rowId → how many asks in a row got no answer, for a row past the give-up window.
+const _unansweredAsks = new Map();
 // rowIds with a settle in flight — the double-settle guard. A row being settled by
 // one path (a poll tick) must not be settled again by another (a concurrent
 // backlog pass, or the board's mount kick), so both consult this set.
@@ -713,6 +721,8 @@ const _settleInFlight = new Set();
 // correlation_id → ms GitHub created the run. A row patched for a new run keeps
 // its old `created_at`, so this is the only shared record of when it started.
 const _runStartedAt = new Map();
+// correlation_id → ms a poll last saw the run waiting or going.
+const _runAliveAt = new Map();
 // correlation_ids already looked up, whatever the answer. Never pruned: it is
 // what holds the lookup to one call per run per page load.
 const _runStartAsked = new Set();
@@ -728,9 +738,11 @@ const _pullRequestAsked = new Set();
 // all-projects cache so a run finishing for a project the user is not looking at
 // still settles.
 function getInFlightRows() {
-    return getAllQueueRows().filter(function (r) {
-        return r && (r.state === 'dispatched' || r.state === 'running');
-    });
+    return getAllQueueRows().filter(isInFlightRow);
+}
+
+function isInFlightRow(row) {
+    return !!row && (row.state === 'dispatched' || row.state === 'running');
 }
 
 export function noteRunDispatched(correlationId, dispatchedAt) {
@@ -750,6 +762,7 @@ export function getInFlightRuns() {
             createdAt: Date.parse(row.created_at) || 0,
             startedAt: _runStartedAt.get(row.correlation_id)
                 ?? _runDispatchedAt.get(row.correlation_id) ?? null,
+            aliveAt: _runAliveAt.get(row.correlation_id) ?? null,
             correlationId: row.correlation_id || null,
             todoId: row.todo_id || null,
             draft: row.draft || '',
@@ -968,21 +981,60 @@ function learnRunStart(correlationId, runId, target) {
     }).catch(function () { /* the row's created_at stands in */ });
 }
 
+// Whether a row has gone the whole give-up window without a sign that its run is alive.
+function isRowOverdue(rowId) {
+    const lastSign = _rowStartedAt.get(rowId);
+    return lastSign !== undefined && Date.now() - lastSign >= RECONCILE_GIVE_UP_MS;
+}
+
+function giveUpOnRow(rowId) {
+    _rowGaveUp.add(rowId);
+    _unansweredAsks.delete(rowId);
+}
+
+function noteUnansweredAsk(rowId) {
+    const asks = (_unansweredAsks.get(rowId) || 0) + 1;
+    _unansweredAsks.set(rowId, asks);
+    if (asks >= RECONCILE_GIVE_UP_ASKS) giveUpOnRow(rowId);
+}
+
+function restoreGivenUpRows() {
+    _rowGaveUp.clear();
+    _unansweredAsks.clear();
+}
+
+// Whether the cache already holds the row's outcome. A slow answer can land after a
+// later ask has settled the row, and must not write over it.
+function isRowSettled(rowId) {
+    const cached = getAllQueueRows().find(function (r) { return r && r.id === rowId; });
+    return !!cached && !isInFlightRow(cached);
+}
+
 // One poll tick for a single dispatched row. Mirrors the board's pollDispatchOnce:
 // completed+success reconciles success against the checkbox proof; a recognized
 // failure conclusion flips to failed with the closing summary; any other completed
 // conclusion (neutral/skipped/none) is NOT a positive failure and keeps the row
-// in-progress; dispatched/running reflect whether GitHub has started it. Exported so a test can drive
-// one reconcile without the interval.
+// in-progress; dispatched/running reflect whether GitHub has started it. A row past the
+// give-up window is given up on when the answer neither settles it nor shows its run
+// alive. Exported so a test can drive one reconcile without the interval.
 export function reconcileDispatchRow(row) {
     if (!_reconcilerDeps || !row || !row.id) return Promise.resolve();
     const rowId = row.id;
     if (_settleInFlight.has(rowId)) return Promise.resolve();
     const target = resolveRowTarget(row);
+    const isOverdue = isRowOverdue(rowId);
     return Promise.resolve(_reconcilerDeps.pollRunStatus({ correlationId: row.correlation_id, target: target || null }))
         .then(function (res) {
-            if (!res || res.ok === false) return; // transient — keep polling
-            if (res.found === false) return; // run not surfaced yet — stay dispatched
+            if (isRowSettled(rowId)) return;
+            if (!res || res.ok === false) { // transient — keep polling
+                if (isOverdue) noteUnansweredAsk(rowId);
+                return;
+            }
+            _unansweredAsks.delete(rowId);
+            if (res.found === false) { // run not surfaced yet — stay dispatched
+                if (isOverdue) giveUpOnRow(rowId);
+                return;
+            }
             if (res.status === 'completed') {
                 if (res.conclusion === 'success') {
                     _rowGaveUp.delete(rowId);
@@ -1000,12 +1052,16 @@ export function reconcileDispatchRow(row) {
                         }).then(refreshQueueAndNotify);
                     });
                 }
-                return; // neutral / skipped / no conclusion — keep polling
+                // neutral / skipped / no conclusion — keep polling
+                if (isOverdue) giveUpOnRow(rowId);
+                return;
             }
             // The run is alive (waiting / in progress): slide the give-up window
             // forward so a healthy long build never ages out. The window only trips
             // after RECONCILE_GIVE_UP_MS with no alive signal.
+            _rowGaveUp.delete(rowId);
             _rowStartedAt.set(rowId, Date.now());
+            _runAliveAt.set(row.correlation_id, Date.now());
             learnRunStart(row.correlation_id, res.runId, target);
             const desired = _reconcilerDeps.isRunWaiting(res.status) ? 'dispatched' : 'running';
             if (row.state !== desired) {
@@ -1015,9 +1071,15 @@ export function reconcileDispatchRow(row) {
         .catch(function () { /* transient — keep polling */ });
 }
 
+// Whether no poll has seen the run alive for the whole give-up window, or ever.
+function isAliveSignOld(correlationId) {
+    return Date.now() - (_runAliveAt.get(correlationId) ?? 0) >= RECONCILE_GIVE_UP_MS;
+}
+
 // One interval tick: poll every in-flight row across all projects. Sets each row's
-// give-up anchor on first sight, skips rows past the window (or already settling),
-// and reconciles the rest.
+// give-up anchor on first sight and skips rows given up on (or already settling).
+// The Running strip drops an old run with no recent sign of life, so the first sign
+// after a gap tells the listeners.
 function reconcileTick() {
     const rows = getInFlightRows();
     const now = Date.now();
@@ -1025,11 +1087,10 @@ function reconcileTick() {
         if (!row || !row.correlation_id || !row.entry_id) return;
         if (_rowGaveUp.has(row.id) || _settleInFlight.has(row.id)) return;
         if (!_rowStartedAt.has(row.id)) _rowStartedAt.set(row.id, now);
-        if (now - _rowStartedAt.get(row.id) >= RECONCILE_GIVE_UP_MS) {
-            _rowGaveUp.add(row.id);
-            return;
-        }
-        reconcileDispatchRow(row);
+        const wasSignOld = isAliveSignOld(row.correlation_id);
+        reconcileDispatchRow(row).then(function () {
+            if (wasSignOld && !isAliveSignOld(row.correlation_id)) notifyQueueChange();
+        });
     });
 }
 
@@ -1181,18 +1242,19 @@ export function evaluateReconciler(rowsOverride) {
     const inFlight = Array.isArray(rowsOverride) ? rowsOverride : getInFlightRows();
     const liveIds = new Set();
     inFlight.forEach(function (r) { if (r && r.id != null) liveIds.add(r.id); });
-    Array.from(_rowStartedAt.keys()).forEach(function (id) {
-        if (!liveIds.has(id)) _rowStartedAt.delete(id);
-    });
-    Array.from(_rowGaveUp).forEach(function (id) {
-        if (!liveIds.has(id)) _rowGaveUp.delete(id);
+    [_rowStartedAt, _rowGaveUp, _unansweredAsks].forEach(function (tracked) {
+        Array.from(tracked.keys()).forEach(function (id) {
+            if (!liveIds.has(id)) tracked.delete(id);
+        });
     });
     // An empty cache can mean that no load has succeeded yet, and a start dropped here
     // is never asked for again, so it prunes nothing.
     if (getAllQueueRows().length) {
         const liveRuns = new Set(inFlight.map(function (r) { return r && r.correlation_id; }));
-        Array.from(_runStartedAt.keys()).forEach(function (correlationId) {
-            if (!liveRuns.has(correlationId)) _runStartedAt.delete(correlationId);
+        [_runStartedAt, _runAliveAt].forEach(function (tracked) {
+            Array.from(tracked.keys()).forEach(function (correlationId) {
+                if (!liveRuns.has(correlationId)) tracked.delete(correlationId);
+            });
         });
     }
     const pollable = inFlight.some(function (r) {
@@ -1226,15 +1288,24 @@ export function kickDispatchReconciler() {
     });
 }
 
+// A sleeping page can miss the end of a run, so every return to the screen asks about
+// the rows in flight at once, also those given up on.
+function reconcileOnReturn() {
+    if (!isPageVisible() || !getInFlightRows().length) return;
+    restoreGivenUpRows();
+    kickDispatchReconciler();
+}
+
 // Start the persistent dispatch reconciler. Idempotent (guarded against double-
 // init, like startAgentWorkingWatch). Registers an onQueueChange listener so every
 // realtime push re-evaluates what's in flight — the one signal that arms the poller
 // when a run is dispatched from ANY surface and stops it when the last run settles —
-// then runs the startup backlog reconcile.
+// follows the page's returns to the screen, then runs the startup backlog reconcile.
 export function startDispatchReconciler() {
     if (_reconcilerStarted) return;
     _reconcilerStarted = true;
     onQueueChange(function () { evaluateReconciler(); });
+    document.addEventListener('visibilitychange', reconcileOnReturn);
     kickDispatchReconciler();
 }
 
@@ -1243,10 +1314,12 @@ export function startDispatchReconciler() {
 export function stopDispatchReconciler() {
     if (_reconcilePoller) { clearInterval(_reconcilePoller); _reconcilePoller = null; }
     _reconcilerStarted = false;
+    document.removeEventListener('visibilitychange', reconcileOnReturn);
     _rowStartedAt.clear();
-    _rowGaveUp.clear();
+    restoreGivenUpRows();
     _settleInFlight.clear();
     _runStartedAt.clear();
+    _runAliveAt.clear();
     _runStartAsked.clear();
     _runDispatchedAt.clear();
     _pullRequestAsked.clear();
