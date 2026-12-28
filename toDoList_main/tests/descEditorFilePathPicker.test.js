@@ -321,7 +321,7 @@ describe('File:-path picker — desktop panel host (toDoRow.js)', () => {
         const idx = toDoRow.indexOf('function mountDescFilePicker(');
         const fn = toDoRow.slice(idx, idx + 1100);
         expect(fn).toMatch(/listLogic\.saveToStorage\(\)/);
-        expect(fn).toMatch(/listLogic\.editToDoItem\(projectName,\s*item\)/);
+        expect(fn).toMatch(/listLogic\.editToDoItem\(live\.project,\s*live\.item\)/);
         expect(fn).toMatch(/refreshInjectButton\(injectBtn,\s*item,\s*projectName\)/);
         expect(fn).toMatch(/refreshViewerExpandedHeight\(\)/);
     });

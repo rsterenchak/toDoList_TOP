@@ -289,7 +289,7 @@
       "body": [
         "Every row in the task list is built by `buildToDoRow` in `toDoRow.js`. It is a large function, presumably because a row does a lot: the title input, the description panel, the due-date pill, the status badge, the checkbox and the delete button are all wired there. The rows only ever ask `listLogic.js` to change data; they never change it themselves.",
         "Each project keeps one blank row at the bottom, ready for the next task. It is a real item in memory but is never saved to the database. When you type a title and press Enter, the first commit inserts the task and every later edit updates it; `commitBlankPlaceholder` refuses an empty title so the blank row can never slip through, and `appendNewToDoRow` moves the cursor into a fresh blank row so you can keep typing.",
-        "Editing is local until you leave. Each keystroke sets the item's title and asks for a batched local save. Leaving a changed title, by Enter or by clicking away, or leaving the description, calls `editToDoItem`, which sends the whole row to the server, every column, not only the one you touched.",
+        "Editing is local until you leave. Each keystroke sets the item's title and asks for a batched local save. Leaving a changed title, by Enter or by clicking away, or a changed description, calls `editToDoItem`, which sends the whole row to the server, every column, not only the one you touched.",
         "Status and done are separate ideas. The status badge sets Active, In Progress or Idea through `showStatusPopover` and `setToDoStatus`; the checkbox sets completed. `sortCompletedToBottom` keeps finished tasks under open ones, and `refreshTodoStatusUI` repaints only the badge and the row's class, so anything else in progress on the row is left alone.",
         "Due dates are stored as m-d-y text. `showDueDatePopover` offers Today, Tomorrow, a week ahead, a calendar grid and a Repeat section. Picking a day calls `setItemDue`, which saves locally and recolors the row, while urgency is never stored: `applyDueUrgency` works out overdue and due-soon from today's date every time it paints.",
         "There are two ways to delete. The × button asks first, in a confirm modal that names the task. A left swipe deletes straight away and offers an undo instead, through `showUndoToast`. Deleting matches the item itself in `removeToDoByItem`, never its title, so two tasks with the same name can't be confused, and undo is a fresh insert at the remembered slot through `insertToDoAt`.",
@@ -314,7 +314,7 @@
         "listLogic.js:listLogic.sortCompletedToBottom": "835722644b0203e8.e216ae59e1cc673c",
         "toDoRow.js": "ed5e5d25a01db63c.b521de31e988487e",
         "toDoRow.js:appendNewToDoRow": "52a79c2b8f4fd3c9.da39a3ee5e6b4b0d",
-        "toDoRow.js:buildToDoRow": "e7b8323d594275d5.da39a3ee5e6b4b0d",
+        "toDoRow.js:buildToDoRow": "2ec236ac861fa861.da39a3ee5e6b4b0d",
         "todoStatus.js:refreshTodoStatusUI": "28c92420dcc01b6d.97cee0727a66f7ef",
         "todoStatus.js:showStatusPopover": "a2068bbf6496955d.da39a3ee5e6b4b0d",
         "undoToast.js:showUndoToast": "781537e5a4773e94.44a9fe6512423c8e"
@@ -382,7 +382,7 @@
         "listLogic.js:listLogic.answerAgentTask": "140d6f15dfd7419a.e216ae59e1cc673c",
         "listLogic.js:listLogic.flagTaskForAgent": "e076ceeba141829a.e216ae59e1cc673c",
         "phase.js:derivePhase": "4c7472ff8c3a4707.79503d942b75b914",
-        "toDoRow.js:landGeneratedDraft": "9b38d5adcaa2f91e.da39a3ee5e6b4b0d",
+        "toDoRow.js:landGeneratedDraft": "cb66008885795cea.da39a3ee5e6b4b0d",
         "toDoRow.js:makeGenerateButton": "22b814e7b3848b38.91be5ad223753378",
         "toDoRow.js:onGenerateClick": "b2655f21f8437dda.da39a3ee5e6b4b0d",
         "toDoRow.js:syncGenerateControl": "992495734d84a6cb.91be5ad223753378"

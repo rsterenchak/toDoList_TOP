@@ -1698,7 +1698,7 @@
         },
         {
           "title": "Leaving reaches the server",
-          "body": "Leaving a changed title, or the description, calls editToDoItem."
+          "body": "Leaving a changed title or description calls editToDoItem."
         },
         {
           "title": "Updates send the whole row",
@@ -1748,11 +1748,11 @@
           "symbol": "buildToDoRow",
           "match": [
             "descInput.addEventListener(\"keyup\", function() {",
-            "item.desc = descInput.value;",
+            "if (!notesEdit.write()) return;",
             "listLogic.saveToStorageSoon();"
           ],
           "title": "Descriptions save locally as you type.",
-          "why": "The panel text goes into item.desc untrimmed, so line breaks and indents survive."
+          "why": "The panel text goes into the task untrimmed, so line breaks and indents survive. A key that changes nothing writes nothing."
         },
         {
           "file": "toDoRow.js",
@@ -1760,10 +1760,10 @@
           "match": [
             "descInput.addEventListener(\"blur\", function() {",
             "listLogic.saveToStorage();",
-            "if (toDoName) listLogic.editToDoItem(toDoName, item);"
+            "if (notesEdit.isChanged() && live.project) listLogic.editToDoItem(live.project, live.item);"
           ],
-          "title": "Leaving the description syncs it.",
-          "why": "Blur saves at once and sends the update. Ctrl+Enter and Escape both end in a blur."
+          "title": "Leaving a changed description syncs it.",
+          "why": "Blur saves at once and sends the update, unless the text is what it was. Ctrl+Enter and Escape both end in a blur."
         },
         {
           "file": "listLogic.js",
@@ -3246,7 +3246,7 @@
           "symbol": "landGeneratedDraft",
           "match": [
             "item.desc = draft;",
-            "listLogic.editToDoItem(projectName, item);"
+            "if (live.project) listLogic.editToDoItem(live.project, live.item);"
           ],
           "title": "The draft lands in the description.",
           "why": "syncGenerateControl calls this once per drafted row, so a later repaint cannot overwrite your edits [src: toDoRow.js:2550]."
