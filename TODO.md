@@ -1746,7 +1746,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/inboxIdeasQuery.test.js`, `toDoList_main/tests/listLogicIdeas.test.js`, `toDoList_main/tests/remoteChangeRedraw.test.js`
   <!-- id: 19128096-4914-474f-b42e-3b3284987d4d -->
 
-- [ ] **[MEDIUM]** Add an Ideas list beside the tasks in Stream
+- [x] **[MEDIUM]** Add an Ideas list beside the tasks in Stream — Completed: 2026-12-28
   - Type: feature
   - Description: Stream gets a switch at its top, Tasks and Ideas. Ideas is one list for every project, with a box to type a new one into and a stage on each. It stands beside the task list and replaces nothing. The user drops ideas about their own apps there; Claude reads them outside the app, talks them over in chat, and marks them. `listIdeas`, `addIdea`, `moveIdea`, `isIdea` and the `listLogicIdeasChange` event are in `listLogic.js` already. The view lives in a new `ideasView.js`, which gets its collaborators passed in, as `resultsView.js` does.
     - Behavior:
