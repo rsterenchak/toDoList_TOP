@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { mountClaudeSheet } from '../src/claudeSheet.js';
+import { mountClaudeSheet, getDisplayRunRecords } from '../src/claudeSheet.js';
 import {
     setQueueRows,
     notifyQueueChange,
@@ -258,5 +258,125 @@ describe('Runs tab — shipped-entry spine from the TODO.md marker cache', () =>
         document.querySelector('.claudeRunRow').click();
         const sheet = document.getElementById('claudeSheet');
         expect(sheet.getAttribute('data-tab')).toBe('chat');
+    });
+
+    // This device's own records of runs whose outcome it never learned.
+    describe('unconfirmed records, settled by their checked-off entry', () => {
+        let repo;
+
+        beforeEach(async () => {
+            repo = freshRepo();
+            await seedTargets([{ id: 't1', repo: repo, file_path: 'TODO.md' }]);
+            listLogic.addProject('ProjA');
+            listLogic.setProjectTargetId('ProjA', 't1');
+            setQueueRows([], 'ProjA');
+            goOffline();
+        });
+
+        function goOffline() {
+            globalThis.fetch = vi.fn(() => Promise.reject(new TypeError('Failed to fetch')));
+        }
+
+        // `minute` orders the runs: a higher one was started later.
+        function run(entryId, minute, over) {
+            return Object.assign({
+                entryId: entryId, correlationId: 'c-' + entryId + '-' + minute, title: entryId + ' at ' + minute,
+                status: 'RUNNING', unconfirmed: true, repo: repo, project: 'ProjA',
+                dispatchedAt: Date.parse('2026-12-23T10:00:00Z') + minute * 60 * 1000,
+            }, over);
+        }
+
+        async function mountWith(records) {
+            localStorage.setItem('todoapp_claudeRuns', JSON.stringify(records));
+            mountClaudeSheet(document.body);
+            await new Promise(function(r) { setTimeout(r, 0); });
+        }
+
+        const checkOff = (ids) => seedShippedMarker(repo, ids.map((id) => '- [x] ' + id + '\n  <!-- id: ' + id + ' -->').join('\n'));
+        const shown = () => Array.from(document.querySelectorAll('.claudeRunRow')).map(function(row) {
+            return row.querySelector('.claudeRunTitle').textContent + ': ' + row.querySelector('.claudeRunBadge').textContent;
+        });
+
+        it('shows four of five as Shipped once TODO.md is read, in place, and after an offline reload', async () => {
+            const ids = ['e5', 'e4', 'e3', 'e2', 'e1'];
+            // The entries also have todos, so TODO.md alone would list them too.
+            ids.forEach((id) => seedShippedTodo('ProjA', 't1', id, id));
+            await mountWith(ids.map((id, i) => run(id, 5 - i)));
+            expect(shown()).toEqual(['e5 at 5: Unknown', 'e4 at 4: Unknown', 'e3 at 3: Unknown', 'e2 at 2: Unknown', 'e1 at 1: Unknown']);
+
+            await checkOff(['e1', 'e2', 'e4', 'e5']);
+            const settled = ['e5 at 5: Shipped', 'e4 at 4: Shipped', 'e3 at 3: Unknown', 'e2 at 2: Shipped', 'e1 at 1: Shipped'];
+            expect(shown()).toEqual(settled);
+            // What the Finished section lists.
+            expect(getDisplayRunRecords().map((r) => [r.entryId, r.status, !!r.unconfirmed])).toEqual([
+                ['e5', 'SHIPPED', false], ['e4', 'SHIPPED', false], ['e3', 'RUNNING', true],
+                ['e2', 'SHIPPED', false], ['e1', 'SHIPPED', false],
+            ]);
+            const row = document.querySelector('.claudeRunRow');
+            expect(row.classList.contains('claudeRunRow--iterable')).toBe(true);
+            expect(row.querySelector('.claudeRunRevertBtn')).toBeTruthy();
+
+            // Reload with no network, and with a repo whose TODO.md was never read,
+            // so only what was stored can answer.
+            goOffline();
+            const records = JSON.parse(localStorage.getItem('todoapp_claudeRuns'));
+            repo = freshRepo();
+            document.body.innerHTML = '';
+            await mountWith(records.map((r) => Object.assign(r, { repo: repo })));
+            expect(shown()).toEqual(settled);
+        });
+
+        it('settles from a TODO.md read before the sheet opened', async () => {
+            await checkOff(['e1']);
+            goOffline();
+            await mountWith([run('e1', 1)]);
+            expect(shown()).toEqual(['e1 at 1: Shipped']);
+        });
+
+        it('settles a record with no correlation id, and only that one', async () => {
+            await mountWith([run('e2', 2, { correlationId: undefined }), run('e1', 1, { correlationId: undefined })]);
+            await checkOff(['e1']);
+            expect(shown()).toEqual(['e2 at 2: Unknown', 'e1 at 1: Shipped']);
+        });
+
+        it('promotes only the newest of several runs of one entry, whatever order they are stored in', async () => {
+            await mountWith([run('e1', 1), run('e1', 3), run('e1', 2)]);
+            await checkOff(['e1']);
+            const once = ['e1 at 3: Shipped', 'e1 at 2: Unknown', 'e1 at 1: Unknown'];
+            expect(shown()).toEqual(once);
+            await checkOff(['e1']);
+            expect(shown()).toEqual(once);
+        });
+
+        it.each([
+            ['SHIPPED', 'Shipped'],
+            ['AWAITING', 'Shipped'],
+        ])('promotes no older run when a newer one is %s', async (status, label) => {
+            await mountWith([run('e1', 2, { status: status, unconfirmed: undefined }), run('e1', 1)]);
+            await checkOff(['e1']);
+            expect(shown()).toEqual(['e1 at 2: ' + label, 'e1 at 1: Unknown']);
+        });
+
+        it.each([
+            ['NOCHANGE', 'No change'],
+            ['FAILED', 'Failed'],
+        ])('passes over a newer run that ended as %s', async (status, label) => {
+            await mountWith([
+                run('e1', 2, { status: status, unconfirmed: undefined, resolveAttempted: true }),
+                run('e1', 1),
+            ]);
+            await checkOff(['e1']);
+            expect(shown()).toEqual(['e1 at 2: ' + label, 'e1 at 1: Shipped']);
+        });
+
+        it('leaves a failed run Failed when its entry\'s merge already shows on another run', async () => {
+            await checkOff(['e1']);
+            globalThis.fetch = vi.fn((url, opts) => {
+                const json = JSON.parse(opts.body).resolve ? { found: true, merge_commit_sha: 'abc' } : { content: '' };
+                return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(json) });
+            });
+            await mountWith([run('e1', 2, { status: 'FAILED', unconfirmed: undefined }), run('e1', 1)]);
+            expect(shown()).toEqual(['e1 at 2: Failed', 'e1 at 1: Shipped']);
+        });
     });
 });
