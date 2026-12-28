@@ -167,6 +167,7 @@ import {
     markerReadState,
     findTargetById,
     targetsLoaded,
+    targetsReadState,
     isInjectConfigured,
     showInjectSettingsModal,
     showInjectToast,
@@ -1327,6 +1328,8 @@ function component() {
             showAssistantUnavailable: showClaudeUnavailableTooltip,
             getTargets: getCachedTargets,
             reloadTargets: loadInjectTargets,
+            targetsReadState,
+            targetsLoaded,
             projectsForTarget: function(targetId) {
                 return listLogic.listProjectsArray().filter(function(name) {
                     return listLogic.getProjectTargetId(name) === targetId;

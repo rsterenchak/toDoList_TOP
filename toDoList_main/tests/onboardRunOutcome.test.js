@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 
 // Tests for how a new repo's placeholder row in Inject settings ends: the
 // tracked onboard.yml run decides, not the registry wait. Driven in jsdom on
@@ -35,7 +35,7 @@ vi.mock('../src/supabaseClient.js', () => {
     };
 });
 
-import { showInjectSettingsModal, initInjectConfig } from '../src/inject.js';
+import { showInjectSettingsModal, initInjectConfig, loadInjectTargets } from '../src/inject.js';
 
 const RUNS_KEY = 'todoapp_injectOnboardRuns';
 const RUN_URL = 'https://github.com/rsterenchak/pipeline/actions/runs/7';
@@ -49,6 +49,9 @@ let statusAnswer;
 function bodies(flag) {
     return fetchSpy.mock.calls.map((c) => JSON.parse(c[1].body)).filter((b) => b[flag]);
 }
+
+// Onboarding is off until the repos are known, as they are once the app has started.
+beforeAll(() => loadInjectTargets());
 
 beforeEach(() => {
     vi.useFakeTimers();

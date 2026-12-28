@@ -1596,7 +1596,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: c4e69e46-e266-4ff4-aecc-31162a1ae4ab -->
 
-- [ ] **[HIGH]** Keep showing the linked repos when the app can't reach your account
+- [x] **[HIGH]** Keep showing the linked repos when the app can't reach your account — Completed: 2026-12-27
   - Type: bug
   - Description: When Supabase doesn't answer, the app says there are no repos. On Dec 27 Supabase answered with `PGRST003`, a timeout, and Inject settings said "No targets defined yet — add one to start routing" while Pipeline showed only Manage, so the repos looked deleted and about to need onboarding again. The cause is `loadInjectTargetRows` in `inject.js`: an error or a throw empties `cachedTargets`, and `loadInjectTargets` then marks the list as loaded. Every screen that reads `getCachedTargets` or `findTargetById` takes that as "none". Keep the last good list, say that the account couldn't be reached, and try again by itself.
     - Behavior:

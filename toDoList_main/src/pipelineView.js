@@ -29,6 +29,7 @@
 // each linked repo that selects its project and shows how many entries the repo has
 // ready: a row in a third panel on a wide desktop, a chip under the two panels on a
 // narrower one, and below that a chip on one line above Ready that scrolls sideways.
+// When the list of repos could not be read, a line under it says so.
 // Whatever the view needs from the app arrives as deps (main.js wires them), so
 // this module imports none of main.js, toDoRow.js, listLogic.js, claudeSheet.js and
 // phase.js.
@@ -36,7 +37,7 @@ import { countEnabledRepos, enabledTargets } from './pipelineBar.js';
 import { parseDeckCard, buildEntryChips, EMPTY_TEXT, HINT_LOCKED } from './runDeck.js';
 import { describeRun, formatElapsed, selectShownRuns } from './runBanner.js';
 import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
-import { SHIPPED_MARKERS_TTL_MS, TODO_RUN_STATUS_EVENT } from './inject.js';
+import { createTargetsReadNote, SHIPPED_MARKERS_TTL_MS, TODO_RUN_STATUS_EVENT } from './inject.js';
 
 const REPAINT_MS = 30 * 1000;
 const NOTHING_RUNNING_TEXT = 'Nothing running';
@@ -160,7 +161,11 @@ function rowKey(record) {
 //   isAssistantUnavailable() — true on a project with no routed repo
 //   showAssistantUnavailable(anchorEl)
 //   getTargets()         — the cached inject targets
-//   reloadTargets()      — read them again; resolves once the cache is fresh
+//   reloadTargets()      — read them again; resolves once that read has ended
+//   targetsReadState()   — how the latest read of them ended: 'reading' until the first one
+//                          has, then 'read' or 'failed'. 'read' when this dep is left out
+//   targetsLoaded()      — whether the list is known, read or saved on this device. true
+//                          when this dep is left out
 //   projectsForTarget(id) — names of the projects routed to a target, in sidebar order
 //   countReady(project)  — how many of its entries are ready to run
 //   hasMarkersForRepo(repo) — true once its TODO.md has been read, which that count needs
@@ -955,7 +960,14 @@ export function createPipelineView(deps) {
     const reposRow = el('div', 'pipelineRepoRow');
     const manageBtn = buildButton('pipelineBtn pipelineManageBtn', 'Manage', function() { deps.openInjectSettings(); });
     manageBtn.setAttribute('aria-haspopup', 'dialog');
-    repos.append(reposHead, reposRow);
+    const isTargetListKnown = deps.targetsLoaded || function() { return true; };
+    const reposNote = createTargetsReadNote({
+        readState: deps.targetsReadState || function() { return 'read'; },
+        isListKnown: isTargetListKnown,
+        reload: function() { return deps.reloadTargets(); },
+        buttonClass: 'pipelineBtn',
+    });
+    repos.append(reposHead, reposRow, reposNote.el);
 
     const reposPanelMq = window.matchMedia ? window.matchMedia(REPOS_PANEL_QUERY) : null;
 
@@ -1083,11 +1095,12 @@ export function createPipelineView(deps) {
         const targets = enabledTargets(deps);
         refreshRepoMarkers(targets);
         // The marks change on the chips in place, so a tapped chip keeps focus.
-        const next = JSON.stringify(targets.map(function(t) { return [t.id, t.repo]; }));
+        const known = isTargetListKnown();
+        const next = JSON.stringify([known, targets.map(function(t) { return [t.id, t.repo]; })]);
         if (next !== paintedTargets) {
             paintedTargets = next;
             repoChips = targets.map(buildRepoChip);
-            setHeading(reposTitle, 'Repos', countEnabledRepos(deps));
+            setHeading(reposTitle, 'Repos', known ? countEnabledRepos(deps) : null);
             reposRow.replaceChildren(...repoChips.map(function(entry) { return entry.chip; }));
             placeManageBtn();
         }
@@ -1183,6 +1196,10 @@ export function createPipelineView(deps) {
             renderWaiting();
             renderReview();
         });
+    });
+    document.addEventListener('injectTargetsReadChanged', function() {
+        reposNote.paint();
+        renderRepos();
     });
     // On a cold start the shipped entries can only be read once the targets are in.
     document.addEventListener('injectTargetsLoaded', renderForTargets);

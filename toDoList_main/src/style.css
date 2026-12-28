@@ -6079,6 +6079,7 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   font-size: 12px;
   color: var(--text-secondary);
 }
+.targetsReadLine:not(:empty),
 .pipelineEmpty {
   margin: 0 0 12px;
   padding: 14px;
@@ -6236,6 +6237,11 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   color: var(--text-secondary);
   border-color: transparent;
 }
+/* What went wrong with the read of the repos, under the chips and in Inject settings. The
+   line is always in the page, and takes no room while it is empty. */
+.targetsReadLine { margin: 0; }
+.pipelineRepos .targetsReadLine:not(:empty) { margin-top: 12px; }
+.targetsReadLine:last-child { margin-bottom: 0; }
 
 /* ── RESULTS VIEW ──
    How the runs of every linked repo went (resultsView.js): four totals, the merge gate's
@@ -25171,6 +25177,15 @@ body.claudeUnavailable #assistantToggle:hover {
   .pipelineRepoCount--ready:not([hidden]) { margin-left: auto; }
   /* Inside the row, or the scrolling list would cut it off. */
   .pipelineRepoChip:focus-visible { outline-offset: -2px; }
+  /* Right under the last row, and clear of the ghost when the rows fill the panel. */
+  .pipelineRepoRow:has(+ .targetsReadNote > .targetsReadLine:not(:empty)) {
+    flex: 0 1 auto;
+    padding-bottom: 0;
+  }
+  .pipelineRepos .targetsReadNote:has(> .targetsReadLine:not(:empty)) {
+    flex: 0 0 auto;
+    padding-bottom: 64px;
+  }
 }
 
 .musicVizBars {
@@ -29132,6 +29147,7 @@ body.claudeUnavailable #assistantToggle:hover {
 .injectTargetRow--disabled .injectTargetDetail,
 .injectTargetRow--disabled .injectTargetIconBtn { color: var(--text-muted); }
 #injectAddTargetBtn { align-self: flex-start; }
+#injectTargetsSection .targetsReadNote:has(> .targetsReadLine:not(:empty)) { padding: 0 14px 14px; }
 
 
 /* ── UNATTENDED RUNS TAG ──
@@ -29412,6 +29428,11 @@ body.claudeUnavailable #assistantToggle:hover {
 }
 .injectOnboardCard:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
 .injectOnboardCard:focus { outline: none; box-shadow: 0 0 0 2px var(--accent-dim); }
+.injectOnboardCard:disabled {
+  opacity: 0.6;
+  cursor: default;
+  pointer-events: none;
+}
 .injectOnboardCardIcon {
   flex-shrink: 0;
   display: inline-flex;
