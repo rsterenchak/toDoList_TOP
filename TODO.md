@@ -1772,3 +1772,93 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1300x900, 1100x800, 469x669, 390x844 → /
   - Unattended: yes
   <!-- id: ba4e7418-2745-49f9-a140-d4cae6b38e78 -->
+
+- [ ] **[HIGH]** Keep Stream's buttons clear of the status strip in Split View on a foldable iPhone
+  - Type: bug
+  - Description: In Split View on a foldable iPhone (the installed app in a 469x669 window), iOS draws a strip over the window's right edge. While a video plays it is about 57px wide, 22px from the right edge, and runs from 14 to 200px from the top. In Ideas it covered the mic button, the end of the switch and a project chip. Two causes. The corner guard was off: the switch ended 16px from the edge, where the guard would have ended it at 92px. The likely reason is that the app had just been full screen, where the top inset is 82px. `applyCornerGuard` measures the inset on `resize`, iOS can update it after that event, and nothing measures it again. And with the guard on, only the switch moves in Ideas, while its box and chips still run under the strip, as do Refresh and Sort in Tasks.
+    - Behavior:
+      1. `cornerGuard.js` decides again whenever the inset changes, not only on `resize` and `orientationchange`. It keeps one probe element (class `safeAreaProbe`) in the page and watches its border box with a `ResizeObserver`, where the browser has one. It also decides again on `pageshow` and when the page becomes visible.
+      2. `--corner-guard-w` goes from 76px to 80px. `--corner-guard-h` stays at 112px, which other views use. The stand-in of `?cornerGuard=show` becomes 57px by 186px, 14px from the top and 22px from the right.
+      3. With the guard on, below 1024px, the box with its mic (`.ideaBox`), the "For" line (`.ideaFor`) and `#taskFilterBar` end left of the strip. The chips keep scrolling sideways inside what is left.
+      4. Settings → Diagnostics gets a row "corner guard" after the insets that says on or off.
+    - Acceptance criteria:
+      - `/?cornerGuard=show` at 469x669: in Ideas and in Tasks no button touches the stand-in, and the page never scrolls sideways.
+      - A window that goes from 669x951 with an inset of 82 to 469x669, where the inset reads 82 on `resize` and 0 after it, ends with the guard on. Going back ends with it off.
+      - With the guard off nothing on screen changes.
+    - Tests: `cornerGuard.test.js` for the late inset, both ways, with a stubbed `ResizeObserver`, for a browser without one, and for the new width; `cornerGuardViews.test.js` for step 3; `settingsDiagnostics.test.js` for step 4.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Stream with Tasks on (two tasks in Review, the In progress filter) and with Ideas on (four linked projects).
+    - Out of scope: dialogs and sheets, which start 120px from the top and can still have their close button under a tall strip; the layout of Stream (the next entries); the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/cornerGuard.js`, `toDoList_main/src/style.css`, `toDoList_main/src/settingsDiagnostics.js`, `toDoList_main/tests/cornerGuard.test.js`, `toDoList_main/tests/cornerGuardViews.test.js`, `toDoList_main/tests/settingsDiagnostics.test.js`
+  - Verify: 469x669, 669x951, 390x844, 1300x900 → /?cornerGuard=show, /
+  - Unattended: yes
+  <!-- id: 554a80ab-ccbf-4d0f-be7c-c09f1c8065bf -->
+
+- [ ] **[MEDIUM]** Put the project name and the Tasks and Ideas switch on one line in Stream on the phone
+  - Type: feature
+  - Description: Below 1024px, five rows sit above the first task in Stream: the Tasks and Ideas switch, "Project 1 of 5", the project name, the counts and the filter bar. Put the name with its counts on the left and the switch on the right of one line, so the list starts about 60px higher. Nothing changes from 1024px up, or in Pipeline, which shows the same `#mobileProjHeader`.
+    - Needs: the entry "Keep Stream's buttons clear of the status strip in Split View on a foldable iPhone" merged first.
+    - Behavior:
+      1. In Stream below 1024px, `#mobileProjHeader` and `#streamSwitch` share one line, at least 44px tall, centered on each other. Left: the name with its ▾ and run spinner, and "N open · N done" under it. Right: the switch, as wide as its words. The top padding stays the inset (12px at least) plus 28px, because iOS blurs what is closer to the status bar.
+      2. "Project N of M" is hidden in Stream below 1024px. Swiping the name and the project drawer still change the project, and a tap anywhere on the line outside the switch still opens the drawer.
+      3. Below 1024px the number on Tasks is hidden while Tasks is on, because the counts line has it. It is back while Ideas is on, where the project header is hidden. The number on Ideas always shows.
+      4. In Ideas the left of the line reads "Ideas" with "every project" under it, as plain text built in `ideasView.js`. The Ideas button stays at the same place on screen when the switch is used.
+      5. A name that is too long ends in "…" and never pushes the switch. "Task Management App" fits whole at 390px and at 469px beside the status strip: use 15px for the name and 10px side padding in the switch if it needs that.
+      6. From 481px to 1023px the filter bar gets the side padding the task rows have as margin (10px plus the side insets), so its ends line up with the rows. At 480px and below both are 4px already.
+      7. With the corner guard on, the line, the filter bar and the Add a task row all end left of the status strip, which is up to 200px tall. So in Stream nothing has to start below it, and the guard's `min-height` on `#mobileProjHeader` and `#streamSwitch` goes there. Pipeline keeps it.
+    - Acceptance criteria:
+      - At 390x844 the first task is about 60px higher than today, and at 469x669 with `?cornerGuard=show` it starts about 196px from the top (258px today). No button touches the stand-in and the page never scrolls sideways.
+      - At 669x951 the left end of the filter pill and the right end of Sort line up with the task rows.
+      - With no projects, the page that makes one looks as it does today.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `ideasView.test.js` for steps 3 and 4 (the switch still says "Tasks N" in the DOM; the title is there only in Ideas); `cornerGuardViews.test.js` for step 7; a new `streamHeaderLine.test.js` that reads `style.css` for steps 1, 2 and 6 and checks that the label rule is scoped to Stream. `mobileHeaderSingleRow.test.js` and `mobileTopChromeInsetFloor.test.js` keep passing as they are.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Stream: 231 open tasks and 9 done in "Task Management App", five projects, two tasks in Review, the In progress filter on, and once with Ideas on.
+    - Out of scope: the space beside the clock and cut-off task titles (the next two entries), the box and the list in Ideas, Pipeline's header, the desktop layout, the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/style.css`, `toDoList_main/src/ideasView.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/ideasView.test.js`, `toDoList_main/tests/cornerGuardViews.test.js`, `toDoList_main/tests/streamHeaderLine.test.js`
+  - Verify: 669x951, 469x669, 390x844, 1300x900 → /, /?cornerGuard=show
+  - Unattended: yes
+  <!-- id: 0918d006-2e17-4b0d-8fbf-c4cecbbda8ab -->
+
+- [ ] **[MEDIUM]** Move the project name beside the clock in Stream on an opened foldable iPhone
+  - Type: feature
+  - Description: With the app installed on a foldable iPhone, opened and held upright, the window is 669x951 and iOS reports a top inset of 82px. The clock and wifi ring take only the right end of that band and the rest is empty. In Stream, put the project name and counts there, and the switch and the filter bar on one line right under the band. The name up there is for reading, not for tapping: iOS keeps taps in that band for itself on this phone (another web app's header buttons there never answered on a real one), so the drawer gets a button of its own below the band. Every other window keeps the one-line header.
+    - Needs: the entry "Put the project name and the Tasks and Ideas switch on one line in Stream on the phone" merged first.
+    - Behavior:
+      1. `cornerGuard.js` also sets the class `clockBand` on `<html>`, on the same events as the guard. A pure `shouldUseClockBand` says yes only when all of these hold: the Corner spacing setting is Auto, the app is installed on iOS, the width is 600 to 1023px, the height is at least 600px and the top inset is at least 70px. That leaves out other iPhones, iPads, Split View and the phone held sideways. `clockBand` and `cornerGuard` are never on together.
+      2. `?cornerGuard=clock` forces it on in any browser and is not saved. It adds `clockBandShow`, which sets the band to 82px and paints a stand-in for the status items (26px from the top and the right, 92px by 44px), as `cornerGuardShow` does. The band's height is one CSS variable: 0px in `:root`, `env(safe-area-inset-top, 0px)` with `clockBand`.
+      3. In Stream with `clockBand`, the name (without its ▾) and the counts sit in the band on the clock's line, about 26 to 70px from the top, and end at least 216px from the right edge, because the status items get longer while a video or music plays. In Ideas its title stands there instead.
+      4. Right under the band, 6px below it, one line holds, from the left: the switch, a new button `#streamProjectsBtn` (a folder icon and ▾, labelled "Switch project", at least 44px wide), and the filter bar's controls in the order they have today. The button opens the project drawer through `activateProjectPicker` and shows only here and only in Tasks. The switch stays where it is when it is used.
+      5. To fit, on this line Accept all reads "✓ N" and the filter pill drops its dots, as phones do at 480px. Nothing is cut or pushed off at 669px with In progress on, two-digit counts, and Accept all and the run deck button both showing.
+      6. The name keeps its tap and swipe handlers, so they work if iOS ever passes a touch on.
+    - Hint: `#mainBar` has one column, so under `clockBand` it needs three (`auto auto minmax(0, 1fr)`), with everything else in it spanning all three.
+    - Acceptance criteria:
+      - At 669x951 with `?cornerGuard=clock` the first task starts about 188px from the top, and nothing overlaps the stand-in or sits in the band except the name and counts.
+      - Without `clockBand` no computed style and no element on screen differs from before: check `/` at 669x951, 390x844 and 1300x900, and `/?cornerGuard=show` at 469x669.
+      - Pipeline, Results, Understanding and Structure look the same with and without `clockBand`.
+      - The new button can be reached and used with the keyboard, and Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `cornerGuard.test.js` for `shouldUseClockBand` (669x951 with inset 82 is on; insets 69 and null, 430x932 with 62, 820x1180 with 24, 469x669 with 0, 867x594 with 0, not installed, and On or Off in the setting are all off), the class following a resize, the URL flag, and the variable being 0px in `:root`; a new `clockBand.test.js` for the button opening the drawer and the scoping of the new rules.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as in the entry before this one, with the run deck button showing too, and once with Ideas on.
+    - Out of scope: making the document stop scrolling so that taps in the band might land (its 1px of scroll keeps the iOS keyboard bug away), a new setting, the other views, the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/cornerGuard.js`, `toDoList_main/src/main.js`, `toDoList_main/src/ideasView.js`, `toDoList_main/src/taskFilter.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/cornerGuard.test.js`, `toDoList_main/tests/clockBand.test.js`, `toDoList_main/tests/ideasView.test.js`
+  - Verify: 669x951, 469x669, 390x844, 1300x900 → /?cornerGuard=clock, /, /?cornerGuard=show
+  - Unattended: yes
+  <!-- id: cdcb71aa-48a0-4c8c-9b11-4e32d790a58d -->
+
+- [ ] **[MEDIUM]** Show long task titles on two lines between 421 and 1023px instead of cutting them off
+  - Type: bug
+  - Description: On an opened foldable iPhone (669px wide) and in its Split View (469px), a long task title in Stream stops in the middle of a word with no "…". At 420px and below the title is the `.toDoTitleDisplay` span, which wraps to two lines and ends in "…", and from 1024px the same span takes one line. Between the two no rule shows the span, so the row shows the raw one-line `#toDoInput`, which can't draw "…". Give 421 to 1023px what phones have at 420px.
+    - Behavior:
+      1. The title rules in the `max-width: 420px` block of `style.css` (the span, the hidden input, the `data-title-edit` swap and the `data-mobile-read` unclamp with its row height) apply up to 1023px. The rest of that block stays at 420px.
+      2. A row keeps its 44px height, with one line or two. Editing a title, tap to read, swiping, the Review badge, the due pill and the copy button work as they do at 420px and below.
+      3. The "Add a task" row keeps its input.
+      4. Comments in `style.css` and `toDoRow.js` that say the span is for 420px and below, or that `data-title-edit` does nothing from 421 to 1023px, say what is true now.
+    - Acceptance criteria:
+      - At 669x951 and 469x669 a title longer than two lines ends in "…" on its second line, one that fits stays on one line, and no letters touch the row's edges.
+      - At 390x844 and 1300x900 nothing changes.
+      - At 669px a click on a title with a mouse lets it be edited, and Escape and leaving the field put the title back in place.
+    - Tests: `mobileTitleWrapSpan.test.js`, `mobileReadModeTitleVisible.test.js` and `mobileTapToViewEdit.test.js` look for these rules in the 420px block, so point them at the new one; add a check that no width from 421 to 1023px is left without a rule for the span.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Stream, with titles of one line, two lines and more than two, one of them in Review and one with a due date.
+    - Out of scope: the header, the titles in Ideas, Pipeline and the desktop rail, the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/style.css`, `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/mobileTitleWrapSpan.test.js`, `toDoList_main/tests/mobileReadModeTitleVisible.test.js`, `toDoList_main/tests/mobileTapToViewEdit.test.js`
+  - Verify: 669x951, 469x669, 390x844, 1300x900 → /
+  - Unattended: yes
+  <!-- id: 3a420cc7-993b-4726-967c-67e8ea319314 -->
