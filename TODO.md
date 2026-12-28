@@ -1650,3 +1650,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/claudeSheet.js`, `toDoList_main/tests/runsTabShippedSpine.test.js`, `toDoList_main/tests/claudeSheet.test.js`
   - Unattended: yes
   <!-- id: db916282-7fca-4fd3-9872-bf656d49495e -->
+
+- [ ] **[HIGH]** Fix a tick or a drag undoing changes made on another device
+  - Type: bug
+  - Description: Ticking one task can bring back old versions of the other tasks in its project. Tick B and rename C on the computer, then tick A on a phone that hasn't caught up yet: B is unticked and C has its old name again, on every device and with no message. Dragging a task does the same. After either, `sortCompletedToBottom` and `reorderToDo` in `listLogic.js` send a write for every task of the project, marked `order: true` because only the position is new. `persistMutation` cuts such a write down to the position only when it is sent again (`req.resend && req.order`). The first time, it sends the whole row as this device last knew it.
+  - Behavior:
+    1. An order-only update sends only the position the first time too.
+    2. It still sends the whole row when the unsent record says that the task also has a real edit waiting, so an edit made while offline is never lost behind a reorder. A resend keeps its present rule.
+    3. A task whose row does not exist on the server yet is still created with the whole row.
+    4. The ticked task itself goes out through `setToDoCompleted` as today.
+  - Tests: in `listLogicUnsentTodos.test.js`, beside "rule 5", all online. Another device ticks B and renames C on the server, then A is ticked here and the project re-sorted: B stays ticked and C keeps its new name. The same for a drag. Both must fail before the fix. Add one where a task is edited and dragged before the edit's request has ended, and the edit still reaches the server, also when that first request fails. Every existing test must pass unchanged.
+  - Out of scope: a title or note changed on two devices at once, where the last one still wins, project rows, and any new stored data.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogicUnsentTodos.test.js`
+  - Unattended: yes
+  <!-- id: 699e7f05-7f14-42b4-8fb9-a5c53267241c -->
