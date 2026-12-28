@@ -1629,7 +1629,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: bd7ec5dd-8ce3-481b-9fbe-d93f1d9a6113 -->
 
-- [ ] **[MEDIUM]** Show merged runs as Shipped instead of Unknown in the list of finished runs
+- [x] **[MEDIUM]** Show merged runs as Shipped instead of Unknown in the list of finished runs — Completed: 2026-12-27
   - Type: bug
   - Description: Runs that merged on Dec 23 are listed as Unknown in Finished and in the Runs tab. They were started before entry runs got an `agent_queue` row, so this device's own record is all there is. `pollRunRecordOnce` in `claudeSheet.js` marks such a record `unconfirmed` once 20 minutes have passed since its last sign of life, before it asks how the run ended even once, so opening the app later than that is enough. Nothing looks at it again: `resumeRunPollers` skips it, `promoteAwaitingRecords` only looks at AWAITING ones, and `getDisplayRunRecords` lets it hide the Shipped row that TODO.md would give. Let a checked-off entry settle it, and ask once before giving up.
     - Behavior:

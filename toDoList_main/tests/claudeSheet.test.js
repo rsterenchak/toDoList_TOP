@@ -780,6 +780,11 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
         await flush();
     }
 
+    // How many times the Worker was asked for a run's status.
+    function statusAsks() {
+        return fetchSpy.mock.calls.filter((c) => JSON.parse(c[1].body).status).length;
+    }
+
     it('enables the composer (no longer an inert placeholder)', () => {
         expect(document.getElementById('claudeComposerInput').disabled).toBe(false);
         expect(document.getElementById('claudeComposerSend').disabled).toBe(false);
@@ -1353,8 +1358,11 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
         ]));
         document.body.innerHTML = '';
         mountClaudeSheet(document.body);
+        // The run is asked about, once, before it is given up on.
+        expect(document.querySelector('.claudeRunBadge').textContent).toBe('Running');
         await flush();
-        // Aged out of the poll window with no resolution = couldn't confirm,
+        expect(statusAsks()).toBe(1);
+        // Aged out of the poll window and not found = couldn't confirm,
         // not confirmed failure. Leave the last-known status, flag unconfirmed.
         expect(document.querySelector('.claudeRunBadge').textContent).toBe('Unknown');
         const stored = JSON.parse(localStorage.getItem('todoapp_claudeRuns'));
@@ -1425,17 +1433,158 @@ describe('Claude sheet — author flow (chat, draft card, inject & run)', () => 
         // Guardrail for the lastAliveAt change: a run whose last confirmed-alive
         // signal is itself older than the window (here, never confirmed alive at
         // all — no lastAliveAt, dispatched 21 minutes ago) must still age out to
-        // "Unknown" rather than watch forever.
+        // "Unknown" rather than watch forever, once GitHub no longer finds it.
         localStorage.setItem('todoapp_claudeRuns', JSON.stringify([
             { entryId: 'e1', correlationId: 'c1', title: 'Truly stale', status: 'RUNNING', dispatchedAt: Date.now() - 21 * 60 * 1000 },
         ]));
         document.body.innerHTML = '';
         mountClaudeSheet(document.body);
         await flush();
+        expect(statusAsks()).toBe(1);
         expect(document.querySelector('.claudeRunBadge').textContent).toBe('Unknown');
         const stored = JSON.parse(localStorage.getItem('todoapp_claudeRuns'));
         expect(stored[0].status).not.toBe('FAILED');
         expect(stored[0].unconfirmed).toBe(true);
+    });
+
+    // ── A run past the give-up window is asked about before it is given up on ──
+    describe('opened 25 minutes after a run was started', () => {
+        // One repo per test: what was read of a repo's TODO.md outlives a test.
+        let repo;
+        let repoSeq = 0;
+        const badge = () => document.querySelector('.claudeRunBadge').textContent;
+        const stored = () => JSON.parse(localStorage.getItem('todoapp_claudeRuns'))[0];
+
+        // Mount the sheet on one stored run, with the poll timer under the test's control.
+        async function openLate(over) {
+            localStorage.setItem('todoapp_claudeRuns', JSON.stringify([Object.assign({
+                entryId: 'e1', correlationId: 'c1', title: 'Late', status: 'RUNNING', repo: repo,
+                dispatchedAt: Date.now() - 25 * 60 * 1000,
+            }, over)]));
+            document.body.innerHTML = '';
+            mountClaudeSheet(document.body);
+            await vi.advanceTimersByTimeAsync(0);
+        }
+
+        // Every Worker call fails, as it does offline.
+        function goOffline() {
+            fetchSpy.mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')));
+        }
+
+        beforeEach(() => {
+            repo = 'me/OpenedLate-' + (repoSeq++);
+            vi.useFakeTimers();
+        });
+        afterEach(() => { vi.useRealTimers(); });
+
+        it.each([
+            ['Shipped', { conclusion: 'success' }, '- [x]'],
+            ['No change', { conclusion: 'success' }, '- [ ]'],
+            ['Failed', { conclusion: 'failure' }, '- [ ]'],
+        ])('shows that an entry run ended as %s', async (label, answer, box) => {
+            statusJson = Object.assign({ found: true, status: 'completed' }, answer);
+            readJson = { content: box + ' Late\n  - Type: bug\n  <!-- id: e1 -->', sha: 's' };
+            await openLate();
+            expect(badge()).toBe(label);
+            expect(stored().unconfirmed).toBeUndefined();
+        });
+
+        it('settles a backlog run and names it after the entry it checked off', async () => {
+            statusJson = { found: true, status: 'completed', conclusion: 'success' };
+            readJson = { content: '- [x] Fix the run pill\n  - Type: bug\n\n- [ ] Tidy the sidebar', sha: 's' };
+            await openLate({ entryId: null, title: 'Backlog run', openTitles: ['Fix the run pill', 'Tidy the sidebar'] });
+            expect(badge()).toBe('Shipped');
+            expect(document.querySelector('.claudeRunTitle').textContent).toBe('Fix the run pill');
+        });
+
+        it('says Failed for a backlog run that failed', async () => {
+            statusJson = { found: true, status: 'completed', conclusion: 'failure' };
+            await openLate({ entryId: null, title: 'Backlog run', openTitles: ['Fix the run pill'] });
+            expect(badge()).toBe('Failed');
+        });
+
+        it('keeps a run that is still going Running, and keeps watching it', async () => {
+            statusJson = { found: true, status: 'in_progress' };
+            await openLate();
+            expect(badge()).toBe('Running');
+            expect(stored().lastAliveAt).toBe(Date.now());
+            statusJson = { found: true, status: 'completed', conclusion: 'failure' };
+            await vi.advanceTimersByTimeAsync(5000);
+            expect(badge()).toBe('Failed');
+        });
+
+        it('reads Unknown after the third unanswered ask, and is not asked about again', async () => {
+            goOffline();
+            await openLate();
+            await vi.advanceTimersByTimeAsync(5000);
+            expect(statusAsks()).toBe(2);
+            expect(badge()).toBe('Running');
+            await vi.advanceTimersByTimeAsync(5000);
+            expect(statusAsks()).toBe(3);
+            expect(badge()).toBe('Unknown');
+
+            await vi.advanceTimersByTimeAsync(60 * 1000);
+            document.getElementById('claudeTabRuns').click();
+            document.body.innerHTML = '';
+            mountClaudeSheet(document.body);
+            await vi.advanceTimersByTimeAsync(60 * 1000);
+            expect(statusAsks()).toBe(3);
+        });
+
+        it('turns Shipped once TODO.md is read with its entry checked off', async () => {
+            goOffline();
+            await openLate();
+            await vi.advanceTimersByTimeAsync(10 * 1000);
+            expect(badge()).toBe('Unknown');
+
+            readJson = { content: '- [x] Late\n  - Type: bug\n  <!-- id: e1 -->', sha: 's' };
+            fetchSpy.mockImplementation(makeFetch());
+            await refreshShippedMarkers({ repo: repo, file_path: 'TODO.md' }, true);
+            expect(badge()).toBe('Shipped');
+            expect(stored().status).toBe('SHIPPED');
+        });
+
+        it('starts the count of unanswered asks over when one is answered', async () => {
+            goOffline();
+            await openLate();
+            await vi.advanceTimersByTimeAsync(5000);
+            // Finished, but TODO.md can't be read, so the run has no outcome yet.
+            fetchSpy.mockImplementation((url, opts) => {
+                if (!JSON.parse(opts.body).status) return Promise.reject(new TypeError('Failed to fetch'));
+                const json = { found: true, status: 'completed', conclusion: 'success' };
+                return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(json) });
+            });
+            await vi.advanceTimersByTimeAsync(5000);
+            goOffline();
+            await vi.advanceTimersByTimeAsync(10 * 1000);
+            expect(badge()).toBe('Running');
+            await vi.advanceTimersByTimeAsync(5000);
+            expect(badge()).toBe('Unknown');
+        });
+
+        it('ignores an answer that lands after the run was given up on', async () => {
+            let answerFirst;
+            goOffline();
+            fetchSpy.mockImplementationOnce(() => new Promise((resolve) => { answerFirst = resolve; }));
+            await openLate();
+            await vi.advanceTimersByTimeAsync(15 * 1000);
+            expect(badge()).toBe('Unknown');
+            answerFirst({ ok: true, status: 200, json: () => Promise.resolve({ found: true, status: 'queued' }) });
+            await vi.advanceTimersByTimeAsync(0);
+            expect(stored().status).toBe('RUNNING');
+            expect(stored().lastAliveAt).toBeUndefined();
+        });
+
+        it('does not count unanswered asks within the 20 minutes', async () => {
+            goOffline();
+            await openLate({ dispatchedAt: Date.now() - 19 * 60 * 1000 });
+            await vi.advanceTimersByTimeAsync(55 * 1000);
+            expect(badge()).toBe('Running');
+            await vi.advanceTimersByTimeAsync(10 * 1000);
+            expect(badge()).toBe('Running');
+            await vi.advanceTimersByTimeAsync(5000);
+            expect(badge()).toBe('Unknown');
+        });
     });
 
     it('marks the run unconfirmed when the poll reports completed with a non-failure conclusion', async () => {

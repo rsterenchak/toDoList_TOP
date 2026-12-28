@@ -138,6 +138,8 @@ const RUNS_KEY = 'todoapp_claudeRuns';
 const RUNS_CAP = 100;
 const RUN_POLL_INTERVAL_MS = 5000;
 const RUN_GIVE_UP_MS = 20 * 60 * 1000;
+// Asks in a row that may go unanswered before a run past that window is given up on.
+const RUN_GIVE_UP_ASKS = 3;
 
 // Repos the file-attach picker can pull source from. The list is projected from
 // the user's Inject targets at runtime (via `loadWorkspaceRepos`, reading the
@@ -314,6 +316,9 @@ let chatPinPending = false;
 let runRecords = [];
 // correlationId -> interval handle for in-flight status polls.
 const runPollers = {};
+// correlationId -> how many asks in a row got no answer, for a run past the
+// give-up window. In memory only: a reload asks afresh.
+const unansweredAsks = {};
 
 export function isClaudeSheetOpen() {
     return !!(sheetEl && sheetEl.classList.contains('open'));
@@ -6718,22 +6723,24 @@ function settleHandoffRow(record, status) {
 }
 
 function setRunRecordStatus(correlationId, status) {
-    let changed = false;
+    applyRunStatus(runRecords.filter(function(rec) {
+        return rec.correlationId === correlationId && rec.status !== status;
+    }), status);
+}
+
+// Give `records` a new status, save them and tell everything that follows runs.
+function applyRunStatus(records, status) {
     let changedProject = null;
-    for (let i = 0; i < runRecords.length; i++) {
-        if (runRecords[i].correlationId === correlationId &&
-            runRecords[i].status !== status) {
-            runRecords[i].status = status;
-            changed = true;
-            changedProject = runRecords[i].project;
-            // A run handed off from an Agent-board card just reached a new
-            // status. When it's terminal, settle the originating row the same
-            // way a board-dispatched card settles, so a card handed off to chat
-            // doesn't stay parked at "Needs words" after its work ships/fails.
-            settleHandoffRow(runRecords[i], status);
-        }
-    }
-    if (changed) {
+    records.forEach(function(rec) {
+        rec.status = status;
+        changedProject = rec.project;
+        // A run handed off from an Agent-board card just reached a new
+        // status. When it's terminal, settle the originating row the same
+        // way a board-dispatched card settles, so a card handed off to chat
+        // doesn't stay parked at "Needs words" after its work ships/fails.
+        settleHandoffRow(rec, status);
+    });
+    if (records.length) {
         saveRunRecords();
         notifyRunsChange();
         // A run reaching SHIPPED means a new build just deployed. Force an
@@ -6762,9 +6769,10 @@ function setRunRecordStatus(correlationId, status) {
 // Flag a run as unconfirmed without asserting an outcome: its last-known status
 // is preserved so the row keeps whatever it last legitimately showed, but the
 // UI renders an "Unknown" pill so the user can tell "this finished but I can't
-// verify it" apart from a genuine failure. Used when a run ages out of the poll
-// window or completes with a conclusion that's neither success nor a recognized
-// failure signal.
+// verify it" apart from a genuine failure. Used when a run past the give-up window
+// can't be found or doesn't answer, or completes with a conclusion that's neither
+// success nor a recognized failure signal. It is never polled again; only its entry
+// being checked off in TODO.md settles it (see promoteRecordIfMerged).
 function markRunRecordUnconfirmed(correlationId) {
     let changed = false;
     for (let i = 0; i < runRecords.length; i++) {
@@ -6839,6 +6847,7 @@ function stopRunPoller(correlationId) {
         clearInterval(runPollers[correlationId]);
         delete runPollers[correlationId];
     }
+    delete unansweredAsks[correlationId];
 }
 
 async function pollRunRecordOnce(correlationId, startedAt, target, project) {
@@ -6851,20 +6860,24 @@ async function pollRunRecordOnce(correlationId, startedAt, target, project) {
     // would flip an actively-running row to "Unknown" at the 20-minute mark.
     const rec = findRunRecord(correlationId);
     const lastAlive = rec && typeof rec.lastAliveAt === 'number' ? rec.lastAliveAt : startedAt;
-    if (Date.now() - lastAlive >= RUN_GIVE_UP_MS) {
-        // Past the give-up window the run can no longer be reconciled. We can't
-        // see a positive outcome either way, so "couldn't confirm" is NOT
-        // "failed" — flag it unconfirmed (keeping its last-known status) and
-        // stop watching so the row neither lies about failure nor sits
-        // "Running" forever.
-        markRunRecordUnconfirmed(correlationId);
-        stopRunPoller(correlationId);
-        freeProjectRunGuard(project, correlationId);
+    const isOverdue = Date.now() - lastAlive >= RUN_GIVE_UP_MS;
+    // An overdue run is still asked about: the app may simply have been closed
+    // while it finished.
+    const res = await pollRunStatus({ correlationId: correlationId, target: target || null });
+    // A slow answer can land after a later ask, or TODO.md, settled the run.
+    const live = findRunRecord(correlationId);
+    if (live && (live.unconfirmed || isTerminalStatus(live.status))) return;
+    if (!res || res.ok === false) { // transient — keep polling
+        if (!isOverdue) return;
+        unansweredAsks[correlationId] = (unansweredAsks[correlationId] || 0) + 1;
+        if (unansweredAsks[correlationId] >= RUN_GIVE_UP_ASKS) giveUpOnRun(correlationId, project);
         return;
     }
-    const res = await pollRunStatus({ correlationId: correlationId, target: target || null });
-    if (!res || res.ok === false) return; // transient — keep polling
-    if (res.found === false) return; // run not surfaced yet — stay QUEUED
+    delete unansweredAsks[correlationId];
+    if (res.found === false) { // run not surfaced yet — stay QUEUED
+        if (isOverdue) giveUpOnRun(correlationId, project);
+        return;
+    }
     if (res.status === 'completed') {
         // Only assert FAILED on a positive failure signal. A success conclusion
         // is reconciled against the merged-PR proof (it might be a clean no-op,
@@ -6894,6 +6907,15 @@ async function pollRunRecordOnce(correlationId, startedAt, target, project) {
         markRunRecordAlive(correlationId);
         setRunRecordStatus(correlationId, 'RUNNING');
     }
+}
+
+// Stop watching a run whose outcome can't be learned. "Couldn't confirm" is NOT
+// "failed", so it is flagged unconfirmed (keeping its last-known status): the row
+// neither lies about failure nor sits "Running" forever.
+function giveUpOnRun(correlationId, project) {
+    markRunRecordUnconfirmed(correlationId);
+    stopRunPoller(correlationId);
+    freeProjectRunGuard(project, correlationId);
 }
 
 function findRunRecord(correlationId) {
@@ -7184,6 +7206,12 @@ async function promoteFailedRecordIfShipped(rec) {
     saveRunRecords();
     const res = await resolveEntryByMarker(rec.entryId);
     if (res && res.found === true && res.merge_commit_sha) {
+        // The marker names the entry, not the run, so that merge may already be
+        // showing on another run of it.
+        const isShown = runRecords.some(function(other) {
+            return other.entryId === rec.entryId && other.status === 'SHIPPED';
+        });
+        if (isShown) return;
         setRunRecordStatus(rec.correlationId, 'SHIPPED');
     }
 }
@@ -7213,27 +7241,41 @@ async function attachAwaitingPrUrl(correlationId, entryId) {
     notifyRunsChange();
 }
 
-// Promote a single AWAITING record once its entry turns up in the repo's shipped
-// marker set — the user merged the PR and the routine's `- [x]` landed on main.
-// That cache is already refreshed on the Runs tab's own cycle, so this costs no
-// extra network call: it reads what's there and flips the row when the proof
-// arrives. Mirrors the normal shipped branch (setRunRecordStatus fires the SW
-// update check and forces a marker refresh; logConceiveRun records the verdict).
-// Returns true when it promoted, so callers can tell a live change from a no-op.
-function promoteAwaitingRecordIfMerged(rec) {
-    if (!rec || rec.status !== 'AWAITING' || !rec.entryId) return false;
-    if (getShippedMarkersForRepo(rec.repo).indexOf(rec.entryId) === -1) return false;
-    setRunRecordStatus(rec.correlationId, 'SHIPPED');
-    logConceiveRun(rec.project, rec, 'shipped', rec.runId, targetForRunRecord(rec));
-    return true;
+// Whether `rec` is the run that a merge of its entry belongs to: the newest one,
+// passing over runs that ended without merging anything. TODO.md says an entry
+// merged, not which run did it, so this keeps one merge from showing twice.
+function isMergeCandidate(rec) {
+    const newest = runRecords.filter(function(other) {
+        if (other.entryId !== rec.entryId) return false;
+        return !!other.unconfirmed || (other.status !== 'FAILED' && other.status !== 'NOCHANGE');
+    }).sort(byDispatchedDesc)[0];
+    return newest === rec;
 }
 
-// Sweep every AWAITING record against the shipped-marker cache. Called from the
-// two places the cache can newly contain a merged entry: the resumeRunPollers
-// pass (a Runs-tab open, which also kicks refreshShippedMarkersForProject) and
-// the TODO_RUN_STATUS_EVENT the cache fires when it reconciles.
-function promoteAwaitingRecords() {
-    runRecords.slice().forEach(promoteAwaitingRecordIfMerged);
+// Promote a single AWAITING or unconfirmed record once its entry turns up in the
+// repo's shipped marker set: the `- [x]` landed on main. That cache is already
+// refreshed on the Runs tab's own cycle, so this costs no extra network call: it
+// reads what's there and flips the row when the proof arrives. Mirrors the normal
+// shipped branch (applyRunStatus fires the SW update check and forces a marker
+// refresh; logConceiveRun records the verdict). The record is passed on as it is
+// because an unconfirmed one may have no correlation id to be found by.
+function promoteRecordIfMerged(rec) {
+    if (!rec || !rec.entryId) return;
+    if (rec.status !== 'AWAITING' && !rec.unconfirmed) return;
+    if (getShippedMarkersForRepo(rec.repo).indexOf(rec.entryId) === -1) return;
+    if (!isMergeCandidate(rec)) return;
+    delete rec.unconfirmed;
+    applyRunStatus([rec], 'SHIPPED');
+    logConceiveRun(rec.project, rec, 'shipped', rec.runId, targetForRunRecord(rec));
+}
+
+// Sweep every AWAITING or unconfirmed record against the shipped-marker cache.
+// Called from the two places the cache can newly contain a merged entry: the
+// resumeRunPollers pass (a Runs-tab open, which also kicks
+// refreshShippedMarkersForProject) and the TODO_RUN_STATUS_EVENT the cache fires
+// when it reconciles.
+function promoteMergedRecords() {
+    runRecords.slice().forEach(promoteRecordIfMerged);
 }
 
 function resumeRunPollers() {
@@ -7251,15 +7293,14 @@ function resumeRunPollers() {
         // already completed, so polling would re-read the same green conclusion
         // forever. Its only path forward is the shipped-marker cache, so check
         // that instead and leave the record where it is when the merge hasn't
-        // landed yet.
-        if (rec.status === 'AWAITING') {
-            promoteAwaitingRecordIfMerged(rec);
+        // landed yet. The same goes for a record already flagged unconfirmed: its
+        // outcome can't be polled to anything more definite, so don't restart a
+        // poller that would just re-flag it.
+        if (rec.status === 'AWAITING' || rec.unconfirmed) {
+            promoteRecordIfMerged(rec);
             return;
         }
         if (isTerminalStatus(rec.status)) return;
-        // Already flagged unconfirmed: its outcome can't be polled to anything
-        // more definite, so don't restart a poller that would just re-flag it.
-        if (rec.unconfirmed) return;
         if (!rec.correlationId) {
             // With no correlation id this record can never be polled to a real
             // status. That's "couldn't confirm", not "failed" — flag it
@@ -7656,10 +7697,10 @@ export function mountClaudeSheet(parent) {
         if (typeof document !== 'undefined') {
             document.addEventListener(TODO_RUN_STATUS_EVENT, function() {
                 // The same cache reconcile is what proves a manually-merged PR
-                // landed, so settle any AWAITING record against it BEFORE the
-                // repaint — otherwise the row would paint amber one more time
-                // and only flip on the following refresh.
-                promoteAwaitingRecords();
+                // landed, so settle any AWAITING or unconfirmed record against it
+                // BEFORE the repaint — otherwise the row would paint amber one
+                // more time and only flip on the following refresh.
+                promoteMergedRecords();
                 notifyRunsChange();
             });
         }
