@@ -23,12 +23,19 @@ import { vi } from 'vitest';
 // a stuck-row flip (or its absence) is observable.
 let updateCalls = [];
 let rowsByProjectId = {};
+let readColumns = []; // what each read asked for
+let readFails = false;
 
 vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
-            select: () => ({
-                eq: (col, val) => Promise.resolve({ data: rowsByProjectId[val] || [], error: null }),
+            select: (columns) => ({
+                eq: (col, val) => {
+                    readColumns.push(columns);
+                    return Promise.resolve(readFails
+                        ? { data: null, error: { message: 'Failed to fetch' } }
+                        : { data: rowsByProjectId[val] || [], error: null });
+                },
             }),
             update: (patch) => ({
                 eq: (col, id) => {
@@ -48,6 +55,10 @@ import { listLogic } from '../src/listLogic.js';
 import {
     configureRunTrackers,
     pollAgentWorkingWatch,
+    startAgentWorkingWatch,
+    loadQueueRows,
+    getQueueRows,
+    onQueueChange,
     startSweepTracking,
     stopSweepTracking,
     clearWorkingWatchSweepSeed,
@@ -86,6 +97,8 @@ beforeEach(() => {
     listLogic._reset();
     updateCalls = [];
     rowsByProjectId = {};
+    readColumns = [];
+    readFails = false;
     now = BASE;
     vi.useFakeTimers();
     vi.setSystemTime(new Date(now));
@@ -222,5 +235,108 @@ describe('working watch — reaping rows stranded at triaging', () => {
         expect(flips).toHaveLength(1);
         expect(flips[0].id).toBe('escalated-1');
         expect(flips[0].patch.failure_reason).toMatch(/Retry triage/);
+    });
+});
+
+describe('working watch — what a check reads', () => {
+    const isWorking = () => document.body.classList.contains('agentWorking');
+    let repaints;
+    let stopListening;
+
+    // A selected project whose rows are loaded, with the reads counted from here on.
+    async function loadedProject(name, rows) {
+        strandedProject(name, 'unused');
+        rowsByProjectId[listLogic.getProjectId(name)] = rows;
+        await loadQueueRows(name);
+        readColumns = [];
+    }
+    function setRows(name, rows) {
+        rowsByProjectId[listLogic.getProjectId(name)] = rows;
+    }
+    function setVisibility(value) {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+        document.dispatchEvent(new Event('visibilitychange'));
+    }
+
+    beforeEach(() => {
+        repaints = vi.fn();
+        stopListening = onQueueChange(repaints);
+    });
+
+    afterEach(async () => {
+        stopListening();
+        delete document.visibilityState;
+        // The dot's state is module-level too, so leave it dark.
+        document.body.innerHTML = '';
+        await tick();
+    });
+
+    it('reads ids and states once, and the full rows only when those moved', async () => {
+        await loadedProject('India', [{ id: 'r1', state: 'triaging' }]);
+        await tick();
+        expect(readColumns).toEqual(['id, state']);
+        expect(repaints).not.toHaveBeenCalled();
+
+        setRows('India', [{ id: 'r1', state: 'drafted', draft: 'Fix it' }]);
+        await tick();
+        expect(readColumns).toEqual(['id, state', 'id, state', '*']);
+        expect(getQueueRows()).toEqual([{ id: 'r1', state: 'drafted', draft: 'Fix it' }]);
+        expect(repaints).toHaveBeenCalledTimes(1);
+    });
+
+    it('waits for a load already out instead of starting a second one', async () => {
+        await loadedProject('Juliett', [{ id: 'r1', state: 'triaging' }]);
+        setRows('Juliett', [{ id: 'r1', state: 'drafted' }]);
+        const check = tick();
+        await Promise.all([check, loadQueueRows('Juliett')]);
+        expect(readColumns.filter((c) => c === '*')).toHaveLength(1);
+    });
+
+    it('changes nothing on screen when the check fails, also not the dot', async () => {
+        await loadedProject('Kilo', [{ id: 'r1', state: 'running' }]);
+        await tick();
+        expect(isWorking()).toBe(true);
+
+        readFails = true;
+        await tick();
+        expect(isWorking()).toBe(true);
+        expect(getQueueRows()).toEqual([{ id: 'r1', state: 'running' }]);
+        expect(repaints).not.toHaveBeenCalled();
+    });
+
+    it('restarts the stranded window on a failed check', async () => {
+        strandedProject('Lima', 'stranded-8');
+        await tick();
+        advance(SWEEP_RECONCILE_QUIET_MS - 1000);
+        readFails = true;
+        await tick();
+        readFails = false;
+        advance(2000);
+        await tick();
+        expect(failedFlips()).toHaveLength(0);
+    });
+
+    it('asks the Worker for a triage run only when a row is generating', async () => {
+        await loadedProject('Mike', [{ id: 'r1', state: 'running' }, { id: 'r2', state: 'drafted' }]);
+        await tick();
+        expect(deps.fetchActiveRuns).not.toHaveBeenCalled();
+        setRows('Mike', [{ id: 'r1', state: 'escalated' }]);
+        await tick();
+        expect(deps.fetchActiveRuns).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing while the page is hidden, and checks once when it is shown', async () => {
+        await loadedProject('November', [{ id: 'r1', state: 'drafted' }]);
+        startAgentWorkingWatch();
+        await vi.advanceTimersByTimeAsync(0);
+        setVisibility('hidden');
+        readColumns = [];
+        await vi.advanceTimersByTimeAsync(60 * 1000);
+        await tick();
+        expect(readColumns).toEqual([]);
+
+        setVisibility('visible');
+        await vi.advanceTimersByTimeAsync(0);
+        expect(readColumns).toEqual(['id, state']);
     });
 });

@@ -3083,7 +3083,7 @@ export function refreshDescStatusDots() {
 // render, then notify once the fetch resolves: the derived badges repaint, and so
 // does an open Runs list. Opens the realtime subscription first (idempotent) so
 // subsequent pushes keep both live. Guarded on a project name; a fetch failure
-// degrades to no badge (fetchQueueRows resolves to []), never a throw.
+// keeps the rows the store has (none yet means no badge), never a throw.
 function loadQueueRowsForRender(projectName) {
     if (!projectName || typeof document === 'undefined') return;
     startAgentQueueSubscription();

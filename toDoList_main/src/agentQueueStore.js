@@ -43,6 +43,9 @@ export function isGeneratingState(state) {
 // mounted.
 let _rows = [];
 let _loadedProjectName = null;
+// The project's id beside its name: a project deleted and made again under the same
+// name is another one, and must not keep the old one's rows when its first read fails.
+let _loadedProjectId = null;
 let _channel = null;
 // Whether the realtime channel has dropped since it last reported SUBSCRIBED, so a
 // reconnect can be told apart from the first subscribe and replay the pushes the
@@ -131,7 +134,14 @@ export function getLoadedProjectName() {
 // belong to; omit it to leave the loaded-project marker untouched.
 export function setQueueRows(rows, projectName) {
     _rows = Array.isArray(rows) ? rows : [];
-    if (projectName !== undefined) _loadedProjectName = projectName;
+    if (projectName !== undefined) {
+        _loadedProjectName = projectName;
+        _loadedProjectId = findProjectId(projectName);
+    }
+}
+
+function findProjectId(projectName) {
+    return (projectName && listLogic.getProjectId(projectName)) || null;
 }
 
 // Recency key for a queue row, used to break ties when a single todo links more
@@ -273,46 +283,72 @@ export function getWaitingQuestionCounts() {
     return counts;
 }
 
-// Query agent_queue for one project's rows. Written to survive both the live
-// Supabase client (a chainable, awaitable query builder) and the test/stub
-// client (whose .select() resolves immediately and has no .eq); a synchronous
-// throw from the incompatible chain is caught and treated as "no rows", so the
-// view degrades to an empty board rather than crashing.
-export function fetchQueueRows(projectId) {
+// How long one read of agent_queue may take before it counts as failed.
+const QUEUE_READ_LIMIT_MS = 8000;
+
+// Whether the session can be read, asked beside each read of the table. Without its
+// session a read goes out signed out, and row level security then answers with no rows
+// instead of an error. A client that has no auth at all (the tests') has nothing to read.
+function isSessionReadable() {
+    try {
+        if (!supabase.auth) return Promise.resolve(true);
+        return Promise.resolve(supabase.auth.getSession()).then(function (res) {
+            return !(res && res.error);
+        }, function () { return false; });
+    } catch (e) {
+        return Promise.resolve(false);
+    }
+}
+
+// Run one read of agent_queue. Resolves to its rows, or to null when it failed: on an
+// error, a throw, no answer within QUEUE_READ_LIMIT_MS, or an empty answer while the
+// session can't be read. Never rejects. `buildQuery` returns the query, so a throw from
+// a client without that chain (the stub's .select() has no .eq) counts as failed too.
+function readQueue(buildQuery) {
     return new Promise(function (resolve) {
-        try {
-            Promise.resolve(
-                supabase.from('agent_queue').select('*').eq('project_id', projectId)
-            ).then(function (res) {
-                if (res && res.error) { resolve([]); return; }
-                resolve((res && res.data) || []);
-            }).catch(function () { resolve([]); });
-        } catch (e) {
-            resolve([]);
+        const limit = setTimeout(function () { resolve(null); }, QUEUE_READ_LIMIT_MS);
+        function settle(rows) {
+            clearTimeout(limit);
+            resolve(rows);
         }
+        const sessionReadable = isSessionReadable();
+        try {
+            Promise.resolve(buildQuery()).then(function (res) {
+                if (res && res.error) { settle(null); return; }
+                const rows = (res && res.data) || [];
+                if (rows.length) { settle(rows); return; }
+                sessionReadable.then(function (readable) { settle(readable ? rows : null); });
+            }, function () { settle(null); });
+        } catch (e) {
+            settle(null);
+        }
+    });
+}
+
+// Query agent_queue for one project's rows. Resolves to null when the read failed
+// (see readQueue), so a caller can tell that from a project without rows.
+export function fetchQueueRows(projectId) {
+    return readQueue(function () {
+        return supabase.from('agent_queue').select('*').eq('project_id', projectId);
+    });
+}
+
+// The same rows with their `id` and `state` only, for the working watch's check.
+function fetchQueueStates(projectId) {
+    return readQueue(function () {
+        return supabase.from('agent_queue').select('id, state').eq('project_id', projectId);
     });
 }
 
 // Query agent_queue for EVERY project's rows in a single round trip. RLS already
 // scopes the table to the user, so a select with no `project_id` filter returns
-// all of the user's rows. Same stub-client survival contract as fetchQueueRows:
-// the test client's `.select()` carries no row data of its own, so the wrapped
-// result has no `data`/`error` and this resolves to `[]` — the switcher degrades
-// to no counts rather than crashing.
+// all of the user's rows. Resolves to null when the read failed, as fetchQueueRows does.
 export function fetchAllQueueRows() {
-    return new Promise(function (resolve) {
-        try {
-            Promise.resolve(
-                supabase.from('agent_queue').select('*')
-            ).then(function (res) {
-                if (res && res.error) { resolve([]); return; }
-                const rows = (res && res.data) || [];
-                reconcileShippedStamps(rows);
-                resolve(rows);
-            }).catch(function () { resolve([]); });
-        } catch (e) {
-            resolve([]);
-        }
+    return readQueue(function () {
+        return supabase.from('agent_queue').select('*');
+    }).then(function (rows) {
+        if (rows) reconcileShippedStamps(rows);
+        return rows;
     });
 }
 
@@ -345,39 +381,143 @@ export function reconcileShippedStamps(rows) {
     });
 }
 
-// Reload the all-projects cache. Resolves to the cached rows. Does NOT repaint or
-// notify — the caller decides what to re-render. Used for the switcher's initial
-// paint; realtime pushes refresh it alongside the selected-project cache.
+// Reload the all-projects cache. A failed read keeps the rows it has. Resolves to
+// the cached rows. Does NOT repaint or notify — the caller decides what to re-render.
+// Used for the switcher's initial paint; realtime pushes refresh it alongside the
+// selected-project cache.
 export function loadAllQueueRows() {
-    return fetchAllQueueRows().then(function (rows) {
-        _allRows = Array.isArray(rows) ? rows : [];
+    return readAllRows().then(function (loaded) {
+        noteLoad(loaded);
         return getAllQueueRows();
+    });
+}
+
+// Resolves to whether the read succeeded.
+function readAllRows() {
+    return fetchAllQueueRows().then(function (rows) {
+        if (rows) _allRows = rows;
+        return !!rows;
     });
 }
 
 // Re-scope and reload the cache for a project. Sets `_loadedProjectName`
 // synchronously (the stale-guard anchor) and applies the fetched rows only when
 // that project is still the loaded one, so a stale in-flight fetch from a
-// since-abandoned project can't clobber a newer load. Until they arrive, a newly
-// loaded project shows its rows from the all-projects cache, never the previous
-// project's. Resolves to the cached rows. Does NOT repaint or notify — the caller
-// decides what to re-render.
+// since-abandoned project can't clobber a newer load. Until they arrive, and when
+// the read fails, a newly loaded project shows its rows from the all-projects cache,
+// never the previous project's, and a project loaded before keeps the rows it has.
+// Resolves to the cached rows. Does NOT repaint or notify — the caller decides what
+// to re-render.
 export function loadQueueRows(projectName) {
-    const switched = projectName !== _loadedProjectName;
+    const read = readProjectRows(projectName);
+    if (!read) return Promise.resolve(getQueueRows());
+    return read.then(function (loaded) {
+        noteLoad(loaded);
+        return getQueueRows();
+    });
+}
+
+// The latest read of the loaded project's rows, while it is out.
+let _projectRead = null;
+
+// Resolves to whether the read succeeded. Null when the project has no id, so there is
+// nothing to read.
+function readProjectRows(projectName) {
+    const projectId = findProjectId(projectName);
+    const switched = projectName !== _loadedProjectName || projectId !== _loadedProjectId;
     _loadedProjectName = projectName;
-    const projectId = projectName ? listLogic.getProjectId(projectName) : null;
+    _loadedProjectId = projectId;
     if (!projectId) {
         _rows = [];
-        return Promise.resolve(getQueueRows());
+        return null;
     }
     if (switched) {
         _rows = getAllQueueRows().filter(function (row) { return row && row.project_id === projectId; });
     }
-    return fetchQueueRows(projectId).then(function (rows) {
-        if (_loadedProjectName === projectName) {
-            _rows = Array.isArray(rows) ? rows : [];
+    const read = fetchQueueRows(projectId).then(function (rows) {
+        if (_projectRead === read) _projectRead = null;
+        if (rows && _loadedProjectName === projectName) _rows = rows;
+        return !!rows;
+    });
+    _projectRead = read;
+    return read;
+}
+
+// ── LOADING AGAIN AFTER A FAILED LOAD ──
+// One timer for both caches. It runs only while the page is visible; a page that comes
+// back to the front loads at once.
+
+// How long after each failed load the next one starts. The last wait repeats.
+const LOAD_RETRY_DELAYS_MS = [5000, 15000, 30000, 60000];
+let _loadFailed = false;
+let _loadRetries = 0;
+let _loadRetryTimer = null;
+let _isRecovering = false;
+
+function isPageVisible() {
+    return typeof document !== 'undefined' && document.visibilityState === 'visible';
+}
+
+function stopLoadRetry() {
+    clearTimeout(_loadRetryTimer);
+    _loadRetryTimer = null;
+}
+
+function scheduleLoadRetry() {
+    if (_loadRetryTimer || _isRecovering || !isPageVisible()) return;
+    const delay = LOAD_RETRY_DELAYS_MS[Math.min(_loadRetries, LOAD_RETRY_DELAYS_MS.length - 1)];
+    _loadRetryTimer = setTimeout(function () {
+        _loadRetries += 1;
+        recoverLoads();
+    }, delay);
+}
+
+// Told how every load ended. The first good one after a failure brings both caches
+// back, whichever cache it was for.
+function noteLoad(loaded) {
+    if (!loaded) {
+        _loadFailed = true;
+        scheduleLoadRetry();
+    } else if (_loadFailed) {
+        recoverLoads();
+    }
+}
+
+// Load both caches, repaint once, and follow the runs in flight, as at boot. What still
+// fails is tried again on the timer.
+function recoverLoads() {
+    if (_isRecovering) return;
+    stopLoadRetry();
+    _isRecovering = true;
+    // A load that fails while these are out sets it again.
+    _loadFailed = false;
+    const prevAllRows = getAllQueueRows();
+    Promise.all([
+        readProjectRows(resolveSelectedProjectName()),
+        readAllRows(),
+    ]).then(function (loaded) {
+        _isRecovering = false;
+        if (loaded.includes(false)) _loadFailed = true;
+        if (loaded.includes(true)) {
+            // With no rows from before there is nothing to compare, and every shipped
+            // row would count as just shipped.
+            if (prevAllRows.length) refreshMarkersForShippedTransitions(prevAllRows, getAllQueueRows());
+            notifyQueueChange();
         }
-        return getQueueRows();
+        if (_loadFailed) {
+            scheduleLoadRetry();
+            return;
+        }
+        _loadRetries = 0;
+        kickDispatchReconciler();
+    });
+}
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', function () {
+        if (!_loadFailed) return;
+        stopLoadRetry();
+        if (isPageVisible()) recoverLoads();
     });
 }
 
@@ -1047,8 +1187,8 @@ export function evaluateReconciler(rowsOverride) {
     Array.from(_rowGaveUp).forEach(function (id) {
         if (!liveIds.has(id)) _rowGaveUp.delete(id);
     });
-    // A failed fetch reads as an empty table, and a start dropped here is never
-    // asked for again, so an empty cache prunes nothing.
+    // An empty cache can mean that no load has succeeded yet, and a start dropped here
+    // is never asked for again, so it prunes nothing.
     if (getAllQueueRows().length) {
         const liveRuns = new Set(inFlight.map(function (r) { return r && r.correlation_id; }));
         Array.from(_runStartedAt.keys()).forEach(function (correlationId) {
@@ -1837,23 +1977,29 @@ function queueRowsSignature(rows) {
         .join('|');
 }
 
-// Fold the watch's own fetch back into the render cache. The watch already pulls the
-// selected project's rows fresh every WORKING_WATCH_POLL_MS and then throws them
-// away, so a realtime push missed while the app was backgrounded left the cache — and
-// every badge painted from it — stale indefinitely. Adopting the fetch whenever it
-// disagrees with the cache makes a missed push self-heal within one tick.
+// Bring the render cache in line with the watch's check. A realtime push missed while
+// the app was backgrounded leaves the cache, and every badge painted from it, stale
+// indefinitely, so when the check disagrees with it the project's full rows are loaded
+// and a missed push self-heals within one tick.
 //
 // Notified only on an actual `id:state` change, and only after `_rows` has been
 // replaced, so the board's full-paint listener (which clobbers the Run button's
-// transient label) fires at most once per change rather than on every tick. Rows from
-// a project that is no longer the loaded one are dropped rather than cached: the tick
-// is async, so a project switch mid-flight would otherwise write another project's
-// rows into the selected project's cache.
-function adoptWatchQueueRows(projectName, rows) {
-    if (!rows || !projectName || projectName !== _loadedProjectName) return;
-    if (queueRowsSignature(rows) === queueRowsSignature(_rows)) return;
-    _rows = rows;
-    notifyQueueChange();
+// transient label) fires at most once per change rather than on every tick. A check of
+// a project that is no longer the loaded one is dropped: the tick is async, so a
+// project switch mid-flight would otherwise load the project just left.
+//
+// A load already out is waited for first. A push starts one beside this check, and it
+// usually brings the same change.
+function adoptWatchQueueRows(projectName, states) {
+    if (!projectName || projectName !== _loadedProjectName) return Promise.resolve();
+    if (queueRowsSignature(states) === queueRowsSignature(_rows)) return Promise.resolve();
+    if (_projectRead) {
+        return _projectRead.then(function () { return adoptWatchQueueRows(projectName, states); });
+    }
+    const rowsBefore = _rows;
+    return loadQueueRows(projectName).then(function (rows) {
+        if (projectName === _loadedProjectName && rows !== rowsBefore) notifyQueueChange();
+    });
 }
 
 // One watch tick: compute `working` = a triage sweep in flight for the selected
@@ -1861,76 +2007,71 @@ function adoptWatchQueueRows(projectName, rows) {
 // flight (isDeriveActive, folded in below) — the same predicate the header pill uses
 // (refreshStatusPill), but resolved independently so it holds off-tab where the
 // board's row cache / `_sweepActive` are cleared.
-// Both halves are scoped to the selected project: the ship half reads its
-// dispatched/running rows, and the sweep half gates the repo-wide triage
-// active-runs probe on the project actually owning an in-flight 'triaging' row
-// (see below). The sweep component then folds the raw probe with any local seed
-// via resolveWatchSweepWorking, so a just-dispatched sweep stays lit through the
-// registration window instead of blinking dark until the probe first observes the
-// registered run. Both probes degrade to false on any error, and skip entirely
-// when there is no selected project or no routed target (or before the run
-// trackers register their Worker probes), so a pre-auth or repo-less state is a
-// cheap no-op (a local seed is still honored — the probe simply resolves false).
+// Both halves are scoped to the selected project and read from one fetch of its rows'
+// ids and states: the ship half looks for a dispatched/running row, and the sweep half
+// asks the repo-wide triage active-runs probe only when the project owns an in-flight
+// 'triaging' row (see below). The sweep component then folds the raw probe with any
+// local seed via resolveWatchSweepWorking, so a just-dispatched sweep stays lit through
+// the registration window instead of blinking dark until the probe first observes the
+// registered run. A check whose fetch failed knows nothing, so it leaves the dot and
+// the cache as they are. A hidden page is not checked at all. With no selected project
+// or no routed target (or before the run trackers register their Worker probes) the
+// fetch or the probe is skipped, so a pre-auth or repo-less state is a cheap no-op (a
+// local seed is still honored — the probe simply resolves false).
 export function pollAgentWorkingWatch() {
+    if (!isPageVisible()) return Promise.resolve();
     const projectName = resolveSelectedProjectName();
     const projectId = projectName ? listLogic.getProjectId(projectName) : null;
     const target = _trackerDeps ? _trackerDeps.resolveDispatchTarget() : null;
 
-    // The ship probe's fetch doubles as the cache self-heal's source (see
-    // adoptWatchQueueRows below), so its rows are retained rather than reduced away.
-    let fetchedRows = null;
-    const shipProbe = projectId
-        ? fetchQueueRows(projectId).then(function (rows) {
-            fetchedRows = Array.isArray(rows) ? rows : [];
-            return fetchedRows.some(function (r) {
+    return (projectId ? fetchQueueStates(projectId) : Promise.resolve([])).then(function (states) {
+        if (!states) {
+            // Not a confirmed reading, so the stranded-row window starts over.
+            noteStrandedTriaging(projectName, NO_SWEEP);
+            return;
+        }
+        return readTriageSweep(target, states).then(function (reading) {
+            const sweepWorking = resolveWatchSweepWorking(reading.repoActive && reading.projectTriaging);
+            // Repair a row the sweep left behind, using the same readings. Runs after the
+            // sweep resolution above so the local-seed check sees the settled seed state.
+            noteStrandedTriaging(projectName, reading);
+            const shipWorking = states.some(function (r) {
                 return r && (r.state === 'dispatched' || r.state === 'running');
             });
-        }).catch(function () { return false; })
-        : Promise.resolve(false);
+            // Fold in a live derive run. A derive isn't a triage sweep and leaves no
+            // dispatched/running row (its output lands as `proposed`), so neither half
+            // above catches it — without this the nav dot would never light for a derive.
+            // isDeriveActive() is a synchronous module flag, so this needs no extra probe.
+            setAgentWorkingClass(shipWorking || sweepWorking || isDeriveActive());
+            // Self-heal the render cache, so a row the realtime push never delivered
+            // still repaints within WORKING_WATCH_POLL_MS.
+            return adoptWatchQueueRows(projectName, states);
+        });
+    });
+}
 
-    // Scope the sweep half to the selected project the same way shipProbe scopes
-    // the ship half. The repo-wide triage active-runs probe only reports whether
-    // the TARGET REPO has a claude-triage.yml run in flight, with no project
-    // attribution — on its own it lights the dot for every project sharing that
-    // repo (or the null default target). Gate it on the project owning an
-    // in-flight 'triaging' agent_queue row (the state flagTaskForAgent writes and
-    // reconcileStuckTriaging later clears), so the dot lights only while THIS
-    // project has a sweep actually processing its flagged tasks.
-    // The raw pieces are kept rather than collapsed to one boolean: the dot reads
-    // `repoActive && projectTriaging`, while the stranded-row reap below needs the
-    // opposite pairing (a triaging row with NO run in flight) plus whether the probe
-    // reading is trustworthy at all — an errored probe must never reap a row.
-    const emptyReading = { repoActive: false, projectTriaging: false, probeOk: false };
-    const sweepProbe = (target && projectId)
-        ? Promise.all([
-            Promise.resolve(_trackerDeps.fetchActiveRuns(target, 'triage')),
-            fetchQueueRows(projectId),
-        ]).then(function (parts) {
-            const probeOk = !!(parts[0] && parts[0].ok !== false);
-            return {
-                repoActive: probeOk && !!parts[0].active,
-                projectTriaging: (Array.isArray(parts[1]) ? parts[1] : []).some(function (r) {
-                    return r && isGeneratingState(r.state);
-                }),
-                probeOk: probeOk,
-            };
-        }).catch(function () { return emptyReading; })
-        : Promise.resolve(emptyReading);
-
-    return Promise.all([shipProbe, sweepProbe]).then(function (parts) {
-        const reading = parts[1];
-        const sweepWorking = resolveWatchSweepWorking(reading.repoActive && reading.projectTriaging);
-        // Repair a row the sweep left behind, using the same readings. Runs after the
-        // sweep resolution above so the local-seed check sees the settled seed state.
-        noteStrandedTriaging(projectName, reading);
-        // Self-heal the render cache from this tick's fetch, so a row the realtime
-        // push never delivered still repaints within WORKING_WATCH_POLL_MS.
-        adoptWatchQueueRows(projectName, fetchedRows);
-        // Fold in a live derive run. A derive isn't a triage sweep and leaves no
-        // dispatched/running row (its output lands as `proposed`), so neither probe
-        // above catches it — without this the nav dot would never light for a derive.
-        // isDeriveActive() is a synchronous module flag, so this needs no extra probe.
-        setAgentWorkingClass(parts[0] || sweepWorking || isDeriveActive());
+// The sweep half of a tick. The repo-wide triage active-runs probe only reports whether
+// the TARGET REPO has a claude-triage.yml run in flight, with no project attribution —
+// on its own it lights the dot for every project sharing that repo (or the null default
+// target). It is therefore asked only when the project owns an in-flight 'triaging'
+// agent_queue row (the state flagTaskForAgent writes and reconcileStuckTriaging later
+// clears), so the dot lights only while THIS project has a sweep actually processing
+// its flagged tasks.
+// The raw pieces are kept rather than collapsed to one boolean: the dot reads
+// `repoActive && projectTriaging`, while the stranded-row reap needs the opposite
+// pairing (a triaging row with NO run in flight) plus whether the probe reading is
+// trustworthy at all — an errored probe must never reap a row.
+const NO_SWEEP = { repoActive: false, projectTriaging: false, probeOk: false };
+function readTriageSweep(target, states) {
+    const projectTriaging = states.some(function (r) { return r && isGeneratingState(r.state); });
+    if (!target || !projectTriaging) {
+        return Promise.resolve(NO_SWEEP);
+    }
+    return Promise.resolve().then(function () {
+        return _trackerDeps.fetchActiveRuns(target, 'triage');
+    }).catch(function () { return null; }).then(function (res) {
+        const probeOk = !!(res && res.ok !== false);
+        return { repoActive: probeOk && !!res.active, projectTriaging: projectTriaging, probeOk: probeOk };
     });
 }
 
@@ -1938,7 +2079,8 @@ export function pollAgentWorkingWatch() {
 // (app-init code can evaluate more than once), so a second call is a no-op
 // rather than a second channel plus a second poller. Opens its own agent_queue
 // realtime channel (each push re-evaluates the working signal) and a slow
-// background poller, then kicks one immediate tick.
+// background poller, then kicks one immediate tick. Ticks are skipped while the page
+// is hidden, so coming back to it kicks one too.
 export function startAgentWorkingWatch() {
     if (_workingWatchStarted) return;
     _workingWatchStarted = true;
@@ -1957,6 +2099,7 @@ export function startAgentWorkingWatch() {
     if (!_workingWatchPoller) {
         _workingWatchPoller = setInterval(pollAgentWorkingWatch, WORKING_WATCH_POLL_MS);
     }
+    document.addEventListener('visibilitychange', pollAgentWorkingWatch);
     pollAgentWorkingWatch();
 }
 
