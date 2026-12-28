@@ -1423,6 +1423,7 @@ function component() {
     });
     main2.appendChild(ideasView.titleEl);
     main2.appendChild(ideasView.switchEl);
+    main2.appendChild(buildStreamProjectsBtn(activateProjectPicker)); // shown beside the switch
     main2.appendChild(ideasView.el);
     main2.appendChild(mobileProjHeader);
     // Status filter pills (ALL / Active / Ideas) sit above the list — below the
@@ -4372,6 +4373,21 @@ export function buildTaskRefreshBtn() {
         requestAppReload();
     });
 
+    return btn;
+}
+
+// Builds the button for the project drawer (#streamProjectsBtn). It shows only with the
+// clock band (cornerGuard.js), where the project's name stands too high to be tapped.
+function buildStreamProjectsBtn(onOpen) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'streamProjectsBtn';
+    btn.setAttribute('aria-label', 'Switch project');
+    btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+        + ' stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">'
+        + '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2.5 3h8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/>'
+        + '</svg><span aria-hidden="true">▾</span>';
+    btn.addEventListener('click', onOpen);
     return btn;
 }
 
