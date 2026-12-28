@@ -564,6 +564,75 @@ describe('rule 5: a reorder is only an order', () => {
         expect(find('b').title).toBe('Beta edited');
         expect(find('b').position).toBe(1);
     });
+
+    // Bug symptom: online, the re-sort after a tick and a drag sent every task
+    // of the project whole, as this device last knew it, so a task another
+    // device had ticked or renamed since went back to its old version.
+    const MOVES = {
+        'a tick here': {
+            make: function() {
+                listLogic.setToDoCompleted('Synced', item('a'), true);
+                listLogic.sortCompletedToBottom('Synced');
+            },
+            order: ['b', 'c', 'a'],
+        },
+        'a drag here': {
+            make: function() { listLogic.reorderToDo('Synced', 2, 0); },
+            order: ['c', 'a', 'b'],
+        },
+    };
+
+    Object.keys(MOVES).forEach(function(kind) {
+        it(kind + ', online, keeps what another device changed', async () => {
+            find('b').completed = true;
+            find('c').title = 'Theirs';
+            MOVES[kind].make();
+            await settle();
+            expect(find('b').completed).toBe(true);
+            expect(find('c').title).toBe('Theirs');
+            expect(find('a').completed).toBe(kind === 'a tick here');
+            expect(MOVES[kind].order.map(function(id) { return find(id).position; })).toEqual([1, 2, 3]);
+            todoRequests().filter(function(r) { return r.ids[0] !== 'a'; })
+                .forEach(function(r) { expect(Object.keys(r.row)).toEqual(['position']); });
+            expect(record()).toEqual({});
+        });
+    });
+
+    ['is confirmed', 'fails'].forEach(function(outcome) {
+        it('a drag made before an edit\'s request has ended keeps the edit when that request ' + outcome, async () => {
+            let endEdit;
+            let endDrag;
+            server.hold = new Promise(function(resolve) { endEdit = resolve; });
+            edit('b', 'Beta edited');
+            await settle();
+            listLogic.reorderToDo('Synced', 1, 0);
+            await settle();
+            server.hold = new Promise(function(resolve) { endDrag = resolve; });
+            server.online = outcome === 'is confirmed';
+            endEdit();
+            await settle();
+            expect(find('b').title).toBe(server.online ? 'Beta edited' : 'Beta');
+            server.online = true;
+            endDrag();
+            await settle();
+            expect(find('b').title).toBe('Beta edited');
+            expect(find('b').position).toBe(1);
+            expect(record().b).toBeUndefined();
+        });
+    });
+
+    it('a drag of a task whose insert failed creates the whole row', async () => {
+        server.online = false;
+        const id = listLogic.addEntryTodo('Synced', 'Delta', 'note', '');
+        await settle();
+        server.online = true;
+        listLogic.reorderToDo('Synced', 3, 0);
+        await settle();
+        expect(find(id).title).toBe('Delta');
+        expect(find(id).description).toBe('note');
+        expect(find(id).position).toBe(1);
+        expect(record()).toEqual({});
+    });
 });
 
 

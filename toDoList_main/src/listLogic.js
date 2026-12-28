@@ -4432,6 +4432,10 @@ export const listLogic = (function () {
             let payload = req.payload || {};
             console.log('[persistMutation] called:', op, table, JSON.stringify(payload));
 
+            // A reorder sends only the position, so it can't overwrite what
+            // another device changed in the row meanwhile.
+            let onlyPosition = !!req.order;
+
             if (write && write.turn) await write.turn;
 
             // FK ordering gate: serialize child todo writes behind any
@@ -4462,6 +4466,8 @@ export const listLogic = (function () {
                     // An edit to a row whose insert failed has to create it.
                     op = entry.op;
                     if (entry.token === write.token) payload = entry.payload;
+                    // The todo also has a real edit waiting: send the whole row.
+                    if (!entry.order && !req.resend) onlyPosition = false;
                 }
                 saveUnsent();
             }
@@ -4598,9 +4604,7 @@ export const listLogic = (function () {
                     clears.forEach(function (col) {
                         if (CLEARABLE_TODO_COLUMNS.indexOf(col) !== -1) row[col] = null;
                     });
-                    // An unsent reorder puts back only the position, so it
-                    // can't overwrite what another device changed meanwhile.
-                    if (req.resend && req.order) row = { position: payload.position };
+                    if (onlyPosition) row = { position: payload.position };
                 } else {
                     return;
                 }
