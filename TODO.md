@@ -1682,7 +1682,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: c8f78c75-d92e-4f25-8d3c-a8a787f54d23 -->
 
-- [ ] **[HIGH]** Fix a run that finished while the phone was locked staying in Running
+- [x] **[HIGH]** Fix a run that finished while the phone was locked staying in Running — Completed: 2026-12-28
   - Type: bug
   - Description: Press Run, lock the phone for 25 minutes, and come back after the run has merged: Pipeline still lists it under Running, and its entry is in no other list, until 90 minutes after the start or a full reload. `reconcileTick` in `agentQueueStore.js` gives up on a row 15 minutes after the last sign that its run was alive, before it asks how the run ended. After a sleep that is its very first tick, and nothing asks again. This device's own run records were fixed the same way on Dec 27; the queue row, which hides that record, was not. The 90 minutes hide a second case: `selectShownRuns` in `runBanner.js` counts them from the press on Run, so a run that waited its turn behind others leaves the strip while it is still going.
   - Behavior:

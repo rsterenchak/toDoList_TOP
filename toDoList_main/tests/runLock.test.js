@@ -72,6 +72,11 @@ describe('isProjectRunLocked', () => {
         h.inFlight = [queueRun(91)];
         expect(isProjectRunLocked('Alpha')).toBe(false);
     });
+
+    it('holds for an older queue run that was seen alive since', () => {
+        h.inFlight = [queueRun(95, { aliveAt: NOW - MINUTE })];
+        expect(isProjectRunLocked('Alpha')).toBe(true);
+    });
 });
 
 describe('isEntryRunBlocked', () => {

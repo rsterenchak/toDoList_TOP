@@ -10,7 +10,8 @@ import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
 
 const REPAINT_MS = 30 * 1000;
 
-// A row that was never settled would otherwise pin the banner forever.
+// A row that was never settled would otherwise pin the banner forever. Counted from the
+// run's start, or from when it was last seen waiting or going when that is later.
 const MAX_IN_FLIGHT_MS = 90 * 60 * 1000;
 
 // On <body> while the banner shows: it sets --run-banner-h, which every phone
@@ -37,12 +38,16 @@ function runStartedAt(run, readActiveRun) {
     return run.createdAt;
 }
 
+function isWorthShowing(entry, now) {
+    return now - Math.max(entry.startedAt, entry.run.aliveAt || 0) <= MAX_IN_FLIGHT_MS;
+}
+
 // The in-flight runs worth showing, oldest first, each as { run, startedAt }.
 // The Pipeline view's Running strip shows these too, so both list the same runs.
 export function selectShownRuns(runs, readActiveRun, now) {
     return runs
         .map(function(run) { return { run: run, startedAt: runStartedAt(run, readActiveRun) }; })
-        .filter(function(entry) { return now - entry.startedAt <= MAX_IN_FLIGHT_MS; })
+        .filter(function(entry) { return isWorthShowing(entry, now); })
         .sort(function(a, b) { return a.startedAt - b.startedAt; });
 }
 

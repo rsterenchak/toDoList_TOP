@@ -205,6 +205,16 @@ describe('selectShownRuns', () => {
         ]);
         expect(input).toEqual([local, stale, remote]);
     });
+
+    it('keeps a run last seen alive within 90 minutes, still timed and ordered by its start', () => {
+        const waited = run({ id: 'waited', createdAt: NOW - 95 * MINUTE, aliveAt: NOW - 90 * MINUTE });
+        const silent = run({ id: 'silent', createdAt: NOW - 95 * MINUTE, aliveAt: NOW - 91 * MINUTE });
+        const fresh = run({ id: 'fresh', createdAt: NOW - 3 * MINUTE, aliveAt: null });
+        expect(selectShownRuns([fresh, silent, waited], () => null, NOW)).toEqual([
+            { run: waited, startedAt: NOW - 95 * MINUTE },
+            { run: fresh, startedAt: NOW - 3 * MINUTE },
+        ]);
+    });
 });
 
 describe('when it repaints', () => {
