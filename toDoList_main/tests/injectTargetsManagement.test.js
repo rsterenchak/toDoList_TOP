@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(here, '../src');
@@ -256,5 +257,140 @@ describe('inject targets — workspace-source exports and change event', () => {
         // `function notifyInjectTargetsChanged()` def.
         const calls = inject.match(/notifyInjectTargetsChanged\(\);/g) || [];
         expect(calls.length).toBe(5);
+    });
+});
+
+// Inject settings against a Supabase whose answer to the read the test steers.
+describe('inject targets — when the read fails', () => {
+    const REFUSED = { data: null, error: { code: 'PGRST003' } };
+    const ROWS = [
+        { id: 't1', nickname: 'one', repo: 'me/one', file_path: 'TODO.md' },
+        { id: 't2', nickname: 'two', repo: 'me/two', file_path: 'TODO.md' },
+    ];
+    let inject;
+    let listLogic;
+    let respond;
+    let held;
+    let listeners;
+
+    const $ = (id) => document.getElementById(id);
+    const line = () => document.querySelector('#injectTargetsSection .targetsReadLine').textContent;
+    const tryAgain = () => document.querySelector('#injectTargetsSection .targetsReadNote button');
+    const rows = () => Array.from(document.querySelectorAll('.injectTargetRow .injectTargetNickname'), (n) => n.textContent);
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+
+    // How the next reads end. With no answer given they stay out until `held` is called.
+    function answerWith(answer) {
+        respond = () => (answer ? Promise.resolve(answer) : new Promise((r) => { held = r; }));
+    }
+
+    beforeEach(async () => {
+        localStorage.clear();
+        document.body.replaceChildren();
+        listeners = vi.spyOn(document, 'addEventListener');
+        vi.resetModules();
+        vi.doMock('../src/supabaseClient.js', () => ({
+            supabase: {
+                auth: {
+                    getSession: async () => ({ data: { session: { user: { id: 'u1' } } }, error: null }),
+                },
+                from: () => ({
+                    select: () => ({ order: () => respond() }),
+                    insert: async () => ({ data: null, error: null }),
+                    update: () => ({ eq: async () => ({ data: null, error: null }) }),
+                    delete: () => ({ eq: async () => ({ data: null, error: null }) }),
+                }),
+                channel: () => ({ on() { return this; }, subscribe() { return this; } }),
+                removeChannel: () => {},
+            },
+        }));
+        inject = await import('../src/inject.js');
+        ({ listLogic } = await import('../src/listLogic.js'));
+        listLogic.addProject('Alpha');
+    });
+
+    afterEach(() => {
+        const close = $('injectSettingsClose');
+        if (close) close.click();
+        listeners.mock.calls.forEach(([type, fn, opts]) => document.removeEventListener(type, fn, opts));
+        listeners.mockRestore();
+        vi.doUnmock('../src/supabaseClient.js');
+        localStorage.clear();
+    });
+
+    it('loads, then lists the repos, with nothing to add or onboard until then', async () => {
+        answerWith(null);
+        inject.showInjectSettingsModal();
+        expect(line()).toBe('Loading your repos…');
+        expect($('injectTargetsEmpty')).toBeNull();
+        expect($('injectProjectRoutingBody').children).toHaveLength(0);
+        expect($('injectAddTargetBtn').disabled).toBe(true);
+        expect($('injectOnboardCard').disabled).toBe(true);
+        $('injectOnboardCard').click();
+        expect($('injectOnboardModal')).toBeNull();
+
+        held({ data: ROWS, error: null });
+        await settle();
+        expect(line()).toBe('');
+        expect(rows()).toEqual(['one', 'two']);
+        expect($('injectProjectRoutingTable')).toBeTruthy();
+        expect($('injectAddTargetBtn').disabled).toBe(false);
+        expect($('injectOnboardCard').disabled).toBe(false);
+    });
+
+    it('says there are none only after a good read that found none', async () => {
+        answerWith(REFUSED);
+        inject.showInjectSettingsModal();
+        await settle();
+        expect(line()).toBe('Couldn\'t reach your account, so your repos can\'t be shown yet.');
+        expect($('injectSettingsModal').textContent).not.toMatch(/No targets defined yet|Define a target first/);
+        expect($('injectAddTargetBtn').disabled).toBe(true);
+
+        answerWith({ data: [], error: null });
+        tryAgain().click();
+        await settle();
+        expect(line()).toBe('');
+        expect($('injectTargetsEmpty').textContent).toContain('No targets defined yet');
+        expect($('injectProjectRoutingEmpty').textContent).toContain('Define a target first');
+        expect($('injectAddTargetBtn').disabled).toBe(false);
+    });
+
+    it('lists the saved repos with their routing under the line, above which nothing stands', async () => {
+        localStorage.setItem('todoapp_injectTargets', JSON.stringify({ userId: 'u1', rows: ROWS }));
+        answerWith(REFUSED);
+        inject.showInjectSettingsModal();
+        await settle();
+        expect(line()).toBe('Couldn\'t reach your account. These are the last repos saved on this device.');
+        expect(rows()).toEqual(['one', 'two']);
+        expect(document.querySelectorAll('.injectProjectRoutingSelect option')).toHaveLength(3);
+        const note = document.querySelector('#injectTargetsSection .targetsReadNote');
+        expect(note.previousElementSibling.textContent).toBe('Inject targets');
+        expect($('injectAddTargetBtn').disabled).toBe(false);
+    });
+
+    it('fills in while it is open, and leaves the rows alone when only the line changes', async () => {
+        answerWith(REFUSED);
+        inject.showInjectSettingsModal();
+        await settle();
+        answerWith({ data: ROWS, error: null });
+        await inject.loadInjectTargets();
+        expect(rows()).toEqual(['one', 'two']);
+
+        const row = document.querySelector('.injectTargetRow');
+        answerWith(REFUSED);
+        await inject.loadInjectTargets();
+        expect(line()).toContain('These are the last repos saved on this device.');
+        expect(document.querySelector('.injectTargetRow')).toBe(row);
+    });
+
+    it('stops following the reads once it is closed', async () => {
+        answerWith(REFUSED);
+        inject.showInjectSettingsModal();
+        await settle();
+        const body = $('injectTargetsBody');
+        $('injectSettingsClose').click();
+        answerWith({ data: ROWS, error: null });
+        await inject.loadInjectTargets();
+        expect(body.querySelector('.injectTargetRow')).toBeNull();
     });
 });

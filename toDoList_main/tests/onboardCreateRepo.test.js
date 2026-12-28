@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -72,6 +72,9 @@ function onboardBodies() {
         .map((c) => { try { return JSON.parse(c[1].body); } catch (e) { return null; } })
         .filter((b) => b && b.onboard);
 }
+
+// Onboarding is off until the repos are known, as they are once the app has started.
+beforeAll(() => loadInjectTargets());
 
 beforeEach(() => {
     localStorage.setItem('todoapp_injectWorkerUrl', 'https://worker.example/');

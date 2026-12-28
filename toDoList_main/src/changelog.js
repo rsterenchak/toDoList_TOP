@@ -7,7 +7,6 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-27',
         added: [
-            'The Pipeline view counts the merged tasks you have not reviewed yet in all your repos, and opens into a list where you accept them one by one or all at once.',
             'Entries on the Pipeline view that start by themselves have an "Auto" chip, and the next one says when it starts or what it is waiting for.',
         ],
         changed: [
@@ -16,6 +15,7 @@ export const changelog = [
         fixed: [
             'The stats grid of a repeating task puts every Sunday in its own week after the clocks go forward, and labels a month that starts on a Sunday over its first week.',
             'A task title you change and leave without pressing Enter is saved on all your devices, instead of going back to the old title at the next sync.',
+            'Your linked repos stay listed when the app can\'t reach your account, with a note that says so, and the app keeps trying until it can.',
         ],
     },
 ];

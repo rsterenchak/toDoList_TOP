@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -21,7 +21,10 @@ const channelFor = vi.fn();
 
 vi.mock('../src/supabaseClient.js', () => {
     const noopQuery = {
-        select: function () { return Promise.resolve({ data: [], error: null }); },
+        select: function () {
+            const rows = Promise.resolve({ data: [], error: null });
+            return Object.assign(rows, { order: () => rows });
+        },
         insert: function () { return Promise.resolve({ data: null, error: null }); },
         update: function () { return this; },
         delete: function () { return this; },
@@ -51,7 +54,7 @@ vi.mock('../src/supabaseClient.js', () => {
     };
 });
 
-import { preflightRepo, showInjectSettingsModal, initInjectConfig } from '../src/inject.js';
+import { preflightRepo, showInjectSettingsModal, initInjectConfig, loadInjectTargets } from '../src/inject.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(resolve(here, '../src/style.css'), 'utf8');
@@ -69,6 +72,9 @@ function lastPreflightBody() {
     });
     return call ? JSON.parse(call[1].body) : null;
 }
+
+// Onboarding is off until the repos are known, as they are once the app has started.
+beforeAll(() => loadInjectTargets());
 
 beforeEach(() => {
     localStorage.setItem('todoapp_injectWorkerUrl', 'https://worker.example/');

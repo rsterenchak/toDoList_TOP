@@ -22,6 +22,7 @@ const LAST_TESTED_KEY      = 'todoapp_injectLastTestedAt';
 const LAST_RESULT_KEY      = 'todoapp_injectLastTestResult';
 const LAST_TESTED_NICK_KEY = 'todoapp_injectLastTestedNickname';
 const ONBOARD_RUNS_KEY     = 'todoapp_injectOnboardRuns';
+const TARGETS_KEY          = 'todoapp_injectTargets';
 
 // Module-level cache populated on app boot via initInjectConfig.
 let cachedUrl = '';
@@ -32,6 +33,10 @@ let cachedSecret = '';
 // realtime subscription — at this scale a refetch is cheap and avoids
 // extra wiring.
 let cachedTargets = [];
+// Whose rows those are, null when that isn't known, and whether they are a list at
+// all: false until a read has ended well or the saved list has been taken.
+let cachedTargetsUserId = null;
+let targetsKnown = false;
 
 // Each allowlisted repo's registry `purpose`, keyed by lowercased repo slug, as
 // reported by the Worker's `repos` route. Purpose has only ever travelled
@@ -1835,7 +1840,7 @@ export async function revertEntry(entryId, target) {
 // gracefully without surfacing an error.
 export async function fetchAllowedRepos() {
     try {
-        const res = await postToWorker({ repos: true });
+        const res = await postToWorker({ repos: true }, { timeoutMs: TARGETS_READ_LIMIT_MS });
         if (!res || !Array.isArray(res.repos)) return null;
         return { default: res.default, repos: res.repos };
     } catch (e) {
@@ -2067,14 +2072,19 @@ export function findTargetById(id) {
 // classifies the project as having no context at all.
 export async function initInjectTargets() {
     await ensureRepoPurposes();
-    await loadInjectTargets();
+    await readInjectTargets();
+    announceTargetsLoaded();
+}
+
+function announceTargetsLoaded() {
     refreshAllInjectButtons();
     // The cache is warm now. Tell the surfaces that resolve a routed target off
     // it — the coverage tab mounts long before this lands and leaves its read
     // unresolved rather than mis-settling as "no context document", so without
     // this signal it would only re-read on the next project switch. Distinct
     // from `injectTargetsChanged`, which reports a user edit to the target set;
-    // this one reports the boot warm-up completing, once.
+    // this one reports the boot warm-up completing, once, and again when a read
+    // succeeds after one that failed.
     try {
         document.dispatchEvent(new CustomEvent('injectTargetsLoaded'));
     } catch (e) { /* defensive: non-DOM environment */ }
@@ -2139,49 +2149,217 @@ function stampTargetPurposes() {
     });
 }
 
-// Whether a loadInjectTargets call has settled yet (success or failure). Until
-// then an empty cache means "not loaded", not "no targets" — the Understanding
-// and Structure views read this to show a loading state rather than claiming a
-// linked project isn't linked. Never resets: a later load only refreshes rows.
-let targetsLoadSettled = false;
+// Whether the list of targets is known, from a read or from the one saved on this
+// device. Until then an empty cache means "not known", not "no targets" — the
+// Understanding, Structure and Results views read this to show a loading state
+// rather than claiming a linked project isn't linked.
 export function targetsLoaded() {
-    return targetsLoadSettled;
+    return targetsKnown;
+}
+
+// How the latest read of the targets ended: 'reading' until the first one has, then
+// 'read' or 'failed'. A read on its way leaves it alone, so nothing blinks.
+let targetsState = 'reading';
+export function targetsReadState() {
+    return targetsState;
+}
+
+function setTargetsState(state, listChanged) {
+    if (state === targetsState && !listChanged) return;
+    targetsState = state;
+    try {
+        document.dispatchEvent(new CustomEvent('injectTargetsReadChanged'));
+    } catch (e) { /* defensive: non-DOM environment */ }
+}
+
+// How long a read of the targets, and the Worker call before the first one, may take.
+const TARGETS_READ_LIMIT_MS = 8000;
+// How long after each failed read the next one starts. The last wait repeats.
+const TARGETS_RETRY_DELAYS_MS = [5000, 15000, 30000, 60000];
+let targetsRetries = 0;
+let targetsRetryTimer = null;
+
+function stopTargetsRetry() {
+    clearTimeout(targetsRetryTimer);
+    targetsRetryTimer = null;
+}
+
+function scheduleTargetsRetry() {
+    if (targetsRetryTimer || document.visibilityState !== 'visible') return;
+    const delay = TARGETS_RETRY_DELAYS_MS[Math.min(targetsRetries, TARGETS_RETRY_DELAYS_MS.length - 1)];
+    targetsRetryTimer = setTimeout(function() {
+        targetsRetries += 1;
+        loadInjectTargets();
+    }, delay);
+}
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', function() {
+        if (targetsState !== 'failed') return;
+        stopTargetsRetry();
+        if (document.visibilityState === 'visible') loadInjectTargets();
+    });
+}
+
+function withinReadLimit(promise) {
+    let timer = null;
+    const limit = new Promise(function(resolve, reject) {
+        timer = setTimeout(function() { reject(new Error('Timed out')); }, TARGETS_READ_LIMIT_MS);
+    });
+    return Promise.race([promise, limit]).finally(function() { clearTimeout(timer); });
+}
+
+// The signed-in user as { id, failed }, no id when there is none to be had. `failed`
+// says that a session may exist but could not be read. Never rejects.
+async function readSessionUser() {
+    try {
+        const res = await withinReadLimit(supabase.auth.getSession());
+        const session = res && res.data && res.data.session;
+        return { id: (session && session.user && session.user.id) || null, failed: !!(res && res.error) };
+    } catch (e) {
+        return { id: null, failed: false };
+    }
+}
+
+function saveTargets() {
+    if (!cachedTargetsUserId) return;
+    try {
+        localStorage.setItem(TARGETS_KEY, JSON.stringify({ userId: cachedTargetsUserId, rows: cachedTargets }));
+    } catch (e) { /* private mode */ }
+}
+
+// The rows this device saved for the user, or null.
+function readSavedTargets(userId) {
+    try {
+        const saved = JSON.parse(localStorage.getItem(TARGETS_KEY));
+        return saved && saved.userId === userId && Array.isArray(saved.rows) ? saved.rows : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+// After a failed read: the list in memory stays, or the saved one takes its place when
+// memory has none or another user's. With no user to check against, memory is all there is.
+// Returns whether the list is another one now.
+function keepLastTargets(userId) {
+    if (!userId || (targetsKnown && cachedTargetsUserId === userId)) return false;
+    const saved = readSavedTargets(userId);
+    const changed = targetsKnown || !!saved;
+    cachedTargets = saved || [];
+    cachedTargetsUserId = saved ? userId : null;
+    targetsKnown = !!saved;
+    stampTargetPurposes();
+    return changed;
 }
 
 export async function loadInjectTargets() {
-    try {
-        return await loadInjectTargetRows();
-    } finally {
-        targetsLoadSettled = true;
-    }
+    const recovered = await readInjectTargets();
+    // The purposes come first, as they do at boot.
+    if (recovered) ensureRepoPurposes().then(announceTargetsLoaded);
+    return cachedTargets;
 }
 
-async function loadInjectTargetRows() {
+// Reads the rows once. Resolves to true when it succeeded after a read that failed.
+async function readInjectTargets() {
+    stopTargetsRetry();
+    const asked = readSessionUser();
+    let rows = null;
     try {
-        const res = await supabase
+        const res = await withinReadLimit(supabase
             .from('inject_targets')
             .select()
-            .order('created_at');
-        if (res && res.error) {
-            cachedTargets = [];
-            return cachedTargets;
-        }
-        cachedTargets = (res && res.data) || [];
-        stampTargetPurposes();
-        // Never await the allowlist here: loadInjectTargets is on the boot path
-        // and inside the onboard poll, and making it wait on a Worker round-trip
-        // would reorder everything downstream of it. initInjectTargets warms the
-        // purposes BEFORE the first load precisely so this stamp already has an
-        // answer; this only covers a caller that reached here first, or a boot
-        // fetch that failed, by re-stamping a tick later.
-        if (!cachedRepoPurposes) {
-            ensureRepoPurposes().then(stampTargetPurposes);
-        }
-        return cachedTargets;
-    } catch (e) {
-        cachedTargets = [];
-        return cachedTargets;
+            .order('created_at'));
+        if (!(res && res.error)) rows = (res && res.data) || [];
+    } catch (e) { /* counts as failed */ }
+    const user = await asked;
+    // Without its session the read goes out signed out, and row level security then
+    // answers with no rows instead of an error.
+    if (rows && !rows.length && user.failed) rows = null;
+
+    if (!rows) {
+        setTargetsState('failed', keepLastTargets(user.id));
+        scheduleTargetsRetry();
+        return false;
     }
+    const recovered = targetsState === 'failed';
+    cachedTargets = rows;
+    cachedTargetsUserId = user.id;
+    targetsKnown = true;
+    stampTargetPurposes();
+    saveTargets();
+    stopTargetsRetry();
+    targetsRetries = 0;
+    // Never await the allowlist here: loadInjectTargets is on the boot path
+    // and inside the onboard poll, and making it wait on a Worker round-trip
+    // would reorder everything downstream of it. initInjectTargets warms the
+    // purposes BEFORE the first load precisely so this stamp already has an
+    // answer; this only covers a caller that reached here first, or a boot
+    // fetch that failed, by re-stamping a tick later.
+    if (!cachedRepoPurposes) {
+        ensureRepoPurposes().then(function() {
+            if (!cachedRepoPurposes) return;
+            stampTargetPurposes();
+            saveTargets();
+        });
+    }
+    setTargetsState('read');
+    return recovered;
+}
+
+// What the Pipeline view and Inject settings say about the read of the repos: a line,
+// and "Try again" once it failed. Returns { el, paint }. The line stays in the page when
+// it is empty, since screen readers only announce text that lands in one that is there,
+// and is left alone while its text stays the same, so a retry announces nothing.
+//
+// deps: readState(), isListKnown(), reload() → a promise that settles when that read has
+// ended, and buttonClass.
+export function createTargetsReadNote(deps) {
+    const root = document.createElement('div');
+    root.className = 'targetsReadNote';
+    const line = document.createElement('p');
+    line.className = 'targetsReadLine';
+    line.setAttribute('role', 'status');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = deps.buttonClass;
+    root.append(line);
+
+    let trying = false;
+    button.addEventListener('click', async function() {
+        const hadFocus = document.activeElement === button;
+        trying = true;
+        paint();
+        try {
+            await deps.reload();
+        } finally {
+            trying = false;
+            paint();
+            // Disabling the button dropped its focus. Whatever took it since keeps it.
+            if (hadFocus && button.isConnected && document.activeElement === document.body) button.focus();
+        }
+    });
+
+    function lineText(state, known) {
+        if (state === 'failed') {
+            return known
+                ? 'Couldn\'t reach your account. These are the last repos saved on this device.'
+                : 'Couldn\'t reach your account, so your repos can\'t be shown yet.';
+        }
+        return state === 'reading' && !known ? 'Loading your repos…' : '';
+    }
+
+    function paint() {
+        const state = deps.readState();
+        const text = lineText(state, deps.isListKnown());
+        if (line.textContent !== text) line.textContent = text;
+        button.disabled = trying;
+        button.textContent = trying ? 'Trying…' : 'Try again';
+        if (state !== 'failed') button.remove();
+        else if (!button.parentElement) root.append(button);
+    }
+
+    paint();
+    return { el: root, paint: paint };
 }
 
 // Read-only snapshot of the inject-targets cache populated by loadInjectTargets.
@@ -4621,7 +4799,15 @@ export function showInjectSettingsModal(options) {
     unattendedHint.textContent = 'Auto starts the next entry marked for it, once an hour. A repo without a timer has no tag.';
     unattendedHint.hidden = true;
 
+    const readNote = createTargetsReadNote({
+        readState: targetsReadState,
+        isListKnown: targetsLoaded,
+        reload: loadInjectTargets,
+        buttonClass: 'injectSettingsBtn',
+    });
+
     targetsSection.appendChild(targetsHeader);
+    targetsSection.appendChild(readNote.el);
     targetsSection.appendChild(unattendedHint);
     targetsSection.appendChild(targetsBody);
 
@@ -4773,7 +4959,24 @@ export function showInjectSettingsModal(options) {
         return row;
     }
 
+    // What the list and the routing on screen were built from.
+    let paintedTargets = null;
+    function targetsKey() {
+        return JSON.stringify([targetsKnown, cachedTargets]);
+    }
+
+    // A read began to fail or to succeed. The rows are left alone when they are the same,
+    // since a repaint ends the check one of them may be running.
+    function onTargetsReadChanged() {
+        readNote.paint();
+        if (targetsKey() === paintedTargets) return;
+        renderTargets();
+        renderProjectRouting();
+    }
+    document.addEventListener('injectTargetsReadChanged', onTargetsReadChanged);
+
     function renderTargets() {
+        paintedTargets = targetsKey();
         // A repaint destroys the rows an in-flight check would render into, so
         // its channel goes with them — otherwise the subscription outlives its
         // host and the button set holds detached nodes.
@@ -4782,13 +4985,13 @@ export function showInjectSettingsModal(options) {
         rowHandles.clear();
         unattendedTags.clearRows();
         targetsBody.innerHTML = '';
-        if (!cachedTargets || cachedTargets.length === 0) {
+        if (targetsKnown && cachedTargets.length === 0) {
             const empty = document.createElement('div');
             empty.id = 'injectTargetsEmpty';
             empty.className = 'injectTargetsEmpty';
             empty.textContent = 'No targets defined yet — add one to start routing';
             targetsBody.appendChild(empty);
-        } else {
+        } else if (targetsKnown) {
             const list = document.createElement('div');
             list.id = 'injectTargetsList';
             list.className = 'injectTargetsList';
@@ -4813,6 +5016,8 @@ export function showInjectSettingsModal(options) {
         addBtn.type = 'button';
         addBtn.className = 'injectSettingsBtn injectSettingsBtn--primary';
         addBtn.textContent = '+ Add target';
+        // A repo that is already linked could be added or onboarded a second time.
+        addBtn.disabled = !targetsKnown;
         addBtn.addEventListener('click', function() {
             showInjectTargetSubModal({
                 target: null,
@@ -4828,6 +5033,7 @@ export function showInjectSettingsModal(options) {
         onboardCard.id = 'injectOnboardCard';
         onboardCard.type = 'button';
         onboardCard.className = 'injectOnboardCard';
+        onboardCard.disabled = !targetsKnown;
         const cardIcon = document.createElement('span');
         cardIcon.className = 'injectOnboardCardIcon';
         cardIcon.setAttribute('aria-hidden', 'true');
@@ -5403,7 +5609,8 @@ export function showInjectSettingsModal(options) {
 
     function renderProjectRouting() {
         routingBody.innerHTML = '';
-        if (!cachedTargets || cachedTargets.length === 0) {
+        if (!targetsKnown) return;
+        if (cachedTargets.length === 0) {
             const empty = document.createElement('div');
             empty.id = 'injectProjectRoutingEmpty';
             empty.className = 'injectProjectRoutingEmpty';
@@ -5529,6 +5736,7 @@ export function showInjectSettingsModal(options) {
         unattendedTags.close();
         disposeAllRowCheckChannels();
         document.removeEventListener('keydown', onKeydown, true);
+        document.removeEventListener('injectTargetsReadChanged', onTargetsReadChanged);
         if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
         if (previouslyFocused &&
             typeof previouslyFocused.focus === 'function' &&

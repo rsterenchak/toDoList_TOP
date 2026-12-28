@@ -1865,6 +1865,120 @@ describe('the Repos row', () => {
     });
 });
 
+describe('the line about the read of the repos', () => {
+    const FAILED_WITH_LIST = 'Couldn\'t reach your account. These are the last repos saved on this device.';
+    const FAILED_WITHOUT = 'Couldn\'t reach your account, so your repos can\'t be shown yet.';
+    let state;
+    let known;
+    let endRead;
+    const line = () => $('.pipelineRepos [role="status"]');
+    const button = () => $('.targetsReadNote button');
+    const heading = () => $('#pipelineReposTitle').textContent;
+    const chips = () => view.el.querySelectorAll('.pipelineRepoChip');
+
+    function mount(firstState, firstKnown, list) {
+        documentListeners.mock.calls.forEach(([type, fn]) => document.removeEventListener(type, fn));
+        state = firstState;
+        known = firstKnown;
+        targets = list || [];
+        deps.targetsReadState = () => state;
+        deps.targetsLoaded = () => known;
+        deps.reloadTargets = vi.fn(() => new Promise((r) => { endRead = r; }));
+        view = createPipelineView(deps);
+        document.body.replaceChildren(view.el);
+    }
+
+    function change(nextState, nextKnown, list) {
+        state = nextState;
+        known = nextKnown;
+        if (list) targets = list;
+        document.dispatchEvent(new CustomEvent('injectTargetsReadChanged'));
+    }
+
+    it('says each state, right under the chips, and nothing once the list was read', () => {
+        mount('reading', false);
+        expect(line().textContent).toBe('Loading your repos…');
+        expect(button()).toBeNull();
+        expect(heading()).toBe('Repos');
+        expect($('.pipelineRepoRow').nextElementSibling).toBe($('.targetsReadNote'));
+
+        change('failed', false);
+        expect(line().textContent).toBe(FAILED_WITHOUT);
+        expect(button().textContent).toBe('Try again');
+        expect(heading()).toBe('Repos');
+        expect(chips()).toHaveLength(0);
+
+        change('failed', true, [{ id: 't1', repo: 'me/one' }]);
+        expect(line().textContent).toBe(FAILED_WITH_LIST);
+        expect(button()).toBeTruthy();
+        expect(heading()).toBe('Repos 1');
+        expect(chips()).toHaveLength(1);
+
+        change('read', true);
+        expect(line().textContent).toBe('');
+        expect(button()).toBeNull();
+
+        change('read', true, []);
+        expect(heading()).toBe('Repos 0');
+    });
+
+    it('stays away when the deps are left out', () => {
+        expect(line().textContent).toBe('');
+        expect(button()).toBeNull();
+        expect(heading()).toBe('Repos 0');
+    });
+
+    it('leaves the chips and their focus alone when a later read fails', () => {
+        mount('read', true, [{ id: 't1', repo: 'me/one' }]);
+        const chip = chips()[0];
+        chip.focus();
+        change('failed', true);
+        expect(chips()[0]).toBe(chip);
+        expect(document.activeElement).toBe(chip);
+        change('read', true);
+        expect(document.activeElement).toBe(chip);
+    });
+
+    it('reads at once on Try again, and keeps the focus when that failed too', async () => {
+        mount('failed', false);
+        const status = line().firstChild;
+        const btn = button();
+        btn.focus();
+        btn.click();
+        expect(deps.reloadTargets).toHaveBeenCalledTimes(1);
+        expect(btn.disabled).toBe(true);
+        expect(btn.textContent).toBe('Trying…');
+        btn.blur(); // as a browser does with a disabled button
+        endRead();
+        await new Promise((r) => setTimeout(r));
+        expect(btn.disabled).toBe(false);
+        expect(btn.textContent).toBe('Try again');
+        expect(document.activeElement).toBe(btn);
+        // The same text node, so a screen reader has nothing new to say.
+        expect(line().firstChild).toBe(status);
+    });
+
+    it('does not take the focus back from where it went, and goes once the read is good', async () => {
+        mount('failed', true, [{ id: 't1', repo: 'me/one' }]);
+        button().focus();
+        button().click();
+        chips()[0].focus();
+        endRead();
+        await new Promise((r) => setTimeout(r));
+        expect(document.activeElement).toBe(chips()[0]);
+
+        button().click();
+        change('read', true);
+        endRead();
+        await new Promise((r) => setTimeout(r));
+        expect($('.targetsReadNote').children).toHaveLength(1);
+        expect(line().textContent).toBe('');
+        change('failed', true);
+        expect(button().textContent).toBe('Try again');
+        expect(button().disabled).toBe(false);
+    });
+});
+
 describe('the line of repos below 1024px', () => {
     const LINE = 390;
     const PADDING = 16;

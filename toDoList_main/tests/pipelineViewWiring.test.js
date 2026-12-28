@@ -582,6 +582,34 @@ describe('the Pipeline view in the app', () => {
         expect(titles()).toEqual(['b1']);
     });
 
+    it('keeps the repo chips when a read of them fails, says so, and forgets it on the next good one', async () => {
+        const { supabase } = await import('../src/supabaseClient.js');
+        let answer = { data: [{ id: 't1', repo: 'me/one' }, { id: 't2', repo: 'me/two' }], error: null };
+        const from = vi.spyOn(supabase, 'from').mockReturnValue({
+            select: () => ({ order: async () => answer }),
+        });
+        const good = answer;
+        const line = () => document.querySelector('.pipelineRepos .targetsReadLine').textContent;
+        const chips = () => document.querySelectorAll('.pipelineRepoChip');
+        await inject.loadInjectTargets();
+        await settle();
+        expect(chips()).toHaveLength(2);
+        expect(line()).toBe('');
+
+        answer = { data: null, error: { code: 'PGRST003' } };
+        await inject.loadInjectTargets();
+        expect(chips()).toHaveLength(2);
+        expect(line()).toContain('These are the last repos saved on this device.');
+
+        answer = good;
+        document.querySelector('.pipelineRepos .targetsReadNote button').click();
+        await settle();
+        from.mockRestore();
+        expect(line()).toBe('');
+        expect(document.querySelector('.pipelineRepos .targetsReadNote button')).toBeNull();
+        expect($('pipelineReposTitle').textContent).toBe('Repos 2');
+    });
+
     it('ArrowUp on the pill lands on the first button of the view', () => {
         $('viewPillPipeline').focus();
         press('ArrowUp');
@@ -655,6 +683,14 @@ describe('phone rules', () => {
         expect(line).toMatch(/padding: 4px 16px;\s*overflow-x: auto;\s*scrollbar-width: none;/);
         expect(css).toMatch(/\n {2}\.pipelineRepoRow::-webkit-scrollbar \{ display: none; \}/);
         expect(rule('  .pipelineRepos .pipelineSectionHead')).toMatch(/position: absolute;[^}]*clip-path: inset\(50%\);/);
+    });
+
+    it('puts the line about the repos in the dashed box, right under the last chip, and gives it no room while empty', () => {
+        expect(rule('.targetsReadLine')).toMatch(/^\s*margin: 0;\s*$/);
+        expect(css).toMatch(/\n\.targetsReadLine:not\(:empty\),\n\.pipelineEmpty \{/);
+        // The row of chips fills the third panel only while there is no line.
+        expect(rule('  .pipelineRepoRow:has(+ .targetsReadNote > .targetsReadLine:not(:empty))')).toMatch(/flex: 0 1 auto;/);
+        expect(css).not.toMatch(/\.targetsReadNote \{/);
     });
 
     it('marks the selected repo with an accent stripe and tint', () => {

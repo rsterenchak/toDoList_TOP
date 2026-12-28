@@ -67,9 +67,10 @@ describe('injectTargetsLoaded', () => {
     });
 });
 
-// Until the first load settles an empty cache means "not loaded", not "no
-// targets" — the Understanding and Structure views read this flag to show a
-// loading state instead of claiming a linked project isn't linked.
+// Until a list is known an empty cache means "not known", not "no targets" — the
+// Understanding and Structure views read this flag to show a loading state instead of
+// claiming a linked project isn't linked. injectTargetsReadFailure.test.js covers the
+// list a failed read takes from this device.
 describe('targetsLoaded', () => {
     let selectError;
 
@@ -93,7 +94,7 @@ describe('targetsLoaded', () => {
         vi.doUnmock('../src/supabaseClient.js');
     });
 
-    it('is false until the first load settles, then stays true', async () => {
+    it('is false until the first load brings a list, then stays true', async () => {
         const inject = await import('../src/inject.js');
         expect(inject.targetsLoaded()).toBe(false);
         const pending = inject.loadInjectTargets();
@@ -101,14 +102,23 @@ describe('targetsLoaded', () => {
         await pending;
         expect(inject.targetsLoaded()).toBe(true);
         expect(inject.getCachedTargets()).toHaveLength(1);
+
+        selectError = true;
+        await inject.loadInjectTargets();
+        expect(inject.targetsLoaded()).toBe(true);
+        expect(inject.getCachedTargets()).toHaveLength(1);
     });
 
-    it('turns true when the first load fails too', async () => {
+    it('stays false when the first load fails and no list is saved', async () => {
         selectError = true;
         const inject = await import('../src/inject.js');
         await inject.loadInjectTargets();
-        expect(inject.targetsLoaded()).toBe(true);
+        expect(inject.targetsLoaded()).toBe(false);
         expect(inject.getCachedTargets()).toEqual([]);
+
+        selectError = false;
+        await inject.loadInjectTargets();
+        expect(inject.targetsLoaded()).toBe(true);
     });
 
     it('is true by the time the warm-up announces injectTargetsLoaded', async () => {
