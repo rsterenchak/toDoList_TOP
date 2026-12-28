@@ -1651,7 +1651,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: db916282-7fca-4fd3-9872-bf656d49495e -->
 
-- [ ] **[HIGH]** Fix a tick or a drag undoing changes made on another device
+- [x] **[HIGH]** Fix a tick or a drag undoing changes made on another device — Completed: 2026-12-28
   - Type: bug
   - Description: Ticking one task can bring back old versions of the other tasks in its project. Tick B and rename C on the computer, then tick A on a phone that hasn't caught up yet: B is unticked and C has its old name again, on every device and with no message. Dragging a task does the same. After either, `sortCompletedToBottom` and `reorderToDo` in `listLogic.js` send a write for every task of the project, marked `order: true` because only the position is new. `persistMutation` cuts such a write down to the position only when it is sent again (`req.resend && req.order`). The first time, it sends the whole row as this device last knew it.
   - Behavior:
