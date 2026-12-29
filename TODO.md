@@ -2026,7 +2026,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 571f10a5-b3ce-4fa2-a3b3-6f0c55202e19 -->
 
-- [ ] **[MEDIUM]** Add a Testing tab that shows one check at a time to try by hand
+- [x] **[MEDIUM]** Add a Testing tab that shows one check at a time to try by hand — Completed: 2026-12-29
   - Type: feature
   - Description: Some things in a merged change only a person can try, on a real phone or a real screen, and today those checks are scattered over chats. Add a Testing tab, second on the bar after Pipeline, that goes through them one card at a time: Works, Doesn't work, or Later. It covers every linked repo, so picking another project changes nothing in it.
     - Needs: "Move Stream off the main bar into Menu on the desktop and into the project drawer on the phone" and "Read the checks to try by hand from merged entries and keep Robert's marks on them" merged first. If `testChecks.js` is not in `src/`, or `#viewPillProjects` is still in the footer's switcher with an account, stop without a change and say so.
