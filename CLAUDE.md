@@ -214,7 +214,7 @@ The rules are data, in `.github/merge-gate.json`: the folders a run may change a
 
 - a changed file is on the `never` list, is deleted or moved, is outside `allowed_roots`, or is a source file the entry's `File:` line does not name;
 - more source files or more changed lines than the limits, tests and bookkeeping not counted, unless the entry is a visual one;
-- the backlog file changes by anything other than this entry's own tick;
+- the backlog file changes by anything other than this entry's own tick and its completion date, at the end of the title or on a line of its own right above the id marker;
 - a check failed, a required check never finished, or GitHub cannot merge it cleanly.
 
 A visual change is not held for being visual, whatever its size. An entry is visual when it carries a `Verify:` line or its `File:` line names a file on the `visual` list, so a visual entry's logic is not held to the limits either. A rules file that leaves out `hold_entries_with_verify_line: false`, `hold_files: false` or `skip_limits: true` gets the stricter rule back. `template.html` (the start-up recovery script) and `manifest.webmanifest` (how the app installs) are on the `never` list because they do more than look.

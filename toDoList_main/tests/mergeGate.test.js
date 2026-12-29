@@ -110,6 +110,49 @@ describe('the backlog file change', () => {
     it('refuses a change it cannot read', () => {
         expect(backlogChangeProblem(undefined, ENTRY)).toContain('could not be read');
     });
+
+    // Some runs write the completion date on a line of its own, as the entry
+    // format in CLAUDE.md shows it, instead of at the end of the ticked title.
+    describe('with the completion date on its own line', () => {
+        const LINES = ENTRY.split('\n');
+        const MARKER = ' ' + LINES[4];
+        const FILE_LINE = ' ' + LINES[3];
+        const DATE = '+  - Completed: 2026-12-29';
+        const TICKED = ['@@ -3,5 +3,6 @@', '-' + TITLE, '+' + TITLE.replace('[ ]', '[x]')];
+        const problem = (lines) => backlogChangeProblem(lines.join('\n'), ENTRY);
+
+        it('accepts one date right above the entry\'s marker, with or without the pull request', () => {
+            expect(problem([...TICKED, FILE_LINE, DATE, MARKER])).toBe('');
+            expect(problem([...TICKED, FILE_LINE, DATE + ' (PR #67)', MARKER])).toBe('');
+        });
+        it('accepts it in a part of the diff of its own, as a long entry gives it', () => {
+            expect(problem([...TICKED, '   - Type: bug', '@@ -20,2 +20,3 @@', FILE_LINE, DATE, MARKER])).toBe('');
+        });
+        it('passes a whole change that carries it', () => {
+            const patch = [...TICKED, FILE_LINE, DATE, MARKER].join('\n');
+            expect(judgeChange(ENTRY, [SRC, TEST, file('TODO.md', { patch })], RULES).reasons).toEqual([]);
+        });
+        it('refuses a second date line', () => {
+            expect(problem([...TICKED, FILE_LINE, DATE, DATE, MARKER])).toContain('more than this entry');
+        });
+        it('refuses anything but the date on it', () => {
+            [' and more', ' (PR 67)', ' '].forEach((extra) => {
+                expect(problem([...TICKED, FILE_LINE, DATE + extra, MARKER])).toContain('more than this entry');
+            });
+            ['+  - Completed: yesterday', '+- Completed: 2026-12-29', '+  - Unattended: yes'].forEach((line) => {
+                expect(problem([...TICKED, FILE_LINE, line, MARKER])).toContain('more than this entry');
+            });
+        });
+        it('refuses it anywhere but right above this entry\'s marker', () => {
+            const other = MARKER.replace(ID, 'cccccccc-0000-4000-8000-000000000003');
+            expect(problem([...TICKED, DATE, FILE_LINE, MARKER])).toContain('more than this entry');
+            expect(problem([...TICKED, FILE_LINE, MARKER, DATE])).toContain('more than this entry');
+            expect(problem([...TICKED, FILE_LINE, DATE, other])).toContain('more than this entry');
+        });
+        it('refuses it without the tick', () => {
+            expect(problem(['@@ -6,2 +6,3 @@', FILE_LINE, DATE, MARKER])).toContain('more than this entry');
+        });
+    });
 });
 
 describe('judgeChange with this repo\'s rules', () => {
