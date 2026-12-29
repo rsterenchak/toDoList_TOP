@@ -1918,3 +1918,30 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1336x1254, 1024x768, 1920x1080, 390x844 → /
   - Unattended: yes
   <!-- id: 97c412b0-dfeb-4d54-8e68-a49293eb5965 -->
+
+- [ ] **[MEDIUM]** Read the checks to try by hand from merged entries and keep Robert's marks on them
+  - Type: feature
+  - Description: A coming Testing tab lists what only a person can try in a merged change. This task adds the reading and the storing behind it, with nothing on screen yet: a new module `testChecks.js` that turns merged tasks into changes with checks, and keeps each mark on the device and in Supabase, so it shows on every device and can be read outside the app.
+    - An entry carries its checks in its own text, which every task keeps in `desc`. The two lines look like this, among the entry's other lines, and neither is asked of this task:
+      `  - Try by hand:` with one check a line under it, indented further, as `    - Skip moves on to the next habit`
+      `  - Replaces checks of: Skip button in the routine widget` with the title of an earlier entry
+    - Two tables hold the rest. Their rows belong to the signed-in user, and both send realtime changes.
+      `test_checks`: id, user_id, repo, entry_id, title, body, result (`works`, `fails`, `skipped` or null), note, build, created_at, marked_at, handled_at. Unique on (user_id, entry_id, body). A row without an entry_id is a check added from outside the app, with its change's name in `title`.
+      `app_builds`, read only for the app: repo, build, commit_sha, committed_at, entry_ids (text array), uploaded_at.
+    - Behavior:
+      1. `entryParse.js` gets a function that returns `{ checks, replaces }` from an entry's text. Both lines count only with nothing but spaces before their dash, so the two samples above give nothing. A check list ends at the first line that is indented no deeper than its own "Try by hand:" line. Empty and repeated checks are dropped. Text without the lines gives empty results.
+      2. `testChecks.js` gets the merged tasks that wait for Accept, each with its project and repo, from its caller (what `listInLinkedProjects(listReviewItems)` in `main.js` gives), and imports neither `main.js` nor `listLogic.js`. It returns the changes that have checks, by project in the order given, then oldest first by `shippedAt`; each with title, project, repo, build, whether it still waits for a build, since when it could be tried, and its checks in the entry's order with result, note, build and `handledAt`. Rows without an entry_id join as changes of their own, grouped by repo and title.
+      3. A change waits for a build when its repo has rows in `app_builds` and none of them holds it. A row holds it when `entry_ids` has the entry's id or `committed_at` is later than its `shippedAt`; for a row without an entry, when `committed_at` is later than its `created_at`. A task without a `shippedAt` counts as the oldest, and only `entry_ids` can hold it. A repo without any build row never waits. The build shown is the newest one that holds the change.
+      4. A later merged task that names a change's title in "Replaces checks of:", in the same repo, hides that change, and lists its task among those it replaces.
+      5. Marks that no longer belong to a waiting change are the history: newest first by `marked_at`, with title, repo, body, result, note and build.
+      6. Saving a mark writes it on the device at once and then to `test_checks`: with an upsert on the unique key for a check from an entry, by id for the others. A null result takes the mark back. A change of the note alone keeps `handled_at`; a new result clears it. Saves of one check go out one after another, so the last one wins.
+      7. What could not be sent waits on the device, survives a reload, and is tried again on the next load, on coming back to the app and on `online`. A waiting mark outranks the row it changes.
+      8. The last rows read and the waiting marks are kept under `todoapp_testChecks`, so the list is there at once and without a connection. Nothing is read or sent without an account.
+      9. A failed read, also one that says a table doesn't exist, keeps what is known and never throws. Listeners hear of every change of the marks, the builds or whether something still waits to be sent.
+    - Follow `bookFlags.js` for the storing and the realtime channel in `agentQueueStore.js` for the subscription, which reads again after a dropped connection. Keep the change under 300 lines outside tests, the merge gate's limit.
+    - Nothing calls the new module yet. Do not add it to `CLAUDE.md`: a later change does that. No changelog bullet, since nothing is visible.
+    - Tests: `testChecks.test.js` for steps 2 to 9 with a stubbed client, among them two quick marks on one check, a mark made offline and sent after a reload, a missing table, both ways a build can hold a change, and a repo without builds; and the parsing in `testChecksParse.test.js`, among it a list at the end of an entry with the id marker right after it.
+    - Out of scope: anything visible, the tables themselves, the TODO.md viewer, how a run reads the two lines.
+  - File: `toDoList_main/src/testChecks.js`, `toDoList_main/src/entryParse.js`, `toDoList_main/src/prefs.js`, `toDoList_main/codemap.json`, `toDoList_main/tests/testChecks.test.js`, `toDoList_main/tests/testChecksParse.test.js`
+  - Unattended: yes
+  <!-- id: b9d1d8c7-c905-4143-8515-cf6bda087337 -->
