@@ -77,8 +77,10 @@ export function hasQueueWidthPref() {
 
 // ── active top-level view (pipeline / results / projects / understanding / structure) ──
 // The main panel hosts five top-level views: the Pipeline view, the Results view, the project view,
-// the Understanding tab and the Structure tab. The pill bar in the top nav switches between them;
-// this pref restores the active view across reloads (a fresh launch picks its
+// the Understanding tab and the Structure tab. The pill bar in the footer line and the phone's tab bar switch
+// between them, except the project view, Stream: it opens from Menu and the project
+// drawer, or has the one tab without an account.
+// This pref restores the active view across reloads (a fresh launch picks its
 // own, see getStartView). Default is 'projects'
 // so first-time users (or anyone whose storage was cleared) land on the
 // project list; any stored value other than the known tokens also falls

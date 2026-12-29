@@ -1,11 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The way to Stream that main.js hands the Seed tasks dialog.
+const seed = vi.hoisted(() => ({ showStream: null }));
+vi.mock('../src/seedTasksModal.js', async (importOriginal) => ({
+    ...(await importOriginal()),
+    setSeedTasksStreamSwitch: (fn) => { seed.showStream = fn; },
+}));
 
 // The Pipeline tab's ready count and running dot as main.js wires them, on the
 // desktop pill and the phone tab: the real shell, rows and filter. It covers that
 // the count stays right while the task list is hidden behind another view, and that
-// the top bar's arrow keys go straight from the view pills to the timer button.
+// the top bar's arrow keys go straight from the view pills to the timer button. Also
+// the drawer's way to Stream, and that another project keeps the view on screen.
 
 localStorage.setItem('todoapp_onboardingComplete', 'true');
 
@@ -43,6 +51,8 @@ function status() {
 const count = () => status().count;
 const barCount = () => document.querySelector('.taskRunDeckBtn').textContent.replace(/\D/g, '');
 const view = () => $('mainBar').getAttribute('data-view');
+// Stream has no pill with an account; the drawer opens it.
+const open = (name) => $(name === 'Stream' ? 'drawerStreamBtn' : 'viewPill' + name).click();
 
 function injectEntry(project, title) {
     const item = listLogic.listItems(project).find((i) => i.tit === title);
@@ -86,15 +96,15 @@ beforeEach(async () => {
     injectEntry('Beta', 'b1');
     $('sideMa').replaceChildren();
     $('mainList').replaceChildren();
-    $('viewPillProjects').click();
+    open('Stream');
     main.restoreFromStorage();
     selectProject('Alpha');
     await settle();
 });
 
 describe('the ready count on the Pipeline tab', () => {
-    it.each(['Pipeline', 'Projects', 'Understanding', 'Structure'])("matches the filter bar's count in %s, with no chips in the bar", (name) => {
-        $('viewPill' + name).click();
+    it.each(['Pipeline', 'Stream', 'Understanding', 'Structure'])("matches the filter bar's count in %s, with no chips in the bar", (name) => {
+        open(name);
         expect(count()).toBe('2');
         expect(barCount()).toBe('2');
         expect($('pipelineBar')).toBeNull();
@@ -103,7 +113,7 @@ describe('the ready count on the Pipeline tab', () => {
     });
 
     it.each(['Pipeline', 'Understanding', 'Structure'])('follows an inject and a project switch made from %s', async (name) => {
-        $('viewPill' + name).click();
+        open(name);
         listLogic.addToDo('Alpha', 'a3');
         listLogic.listItems('Alpha').find((i) => i.tit === 'a2').entryId = '';
         document.dispatchEvent(new CustomEvent(inject.TODO_RUN_STATUS_EVENT));
@@ -139,13 +149,70 @@ describe('the ready count on the Pipeline tab', () => {
     });
 });
 
+describe('Stream, opened from the drawer', () => {
+    it('closes the drawer, shows Stream, marks no tab, and is the current page in the drawer', () => {
+        open('Pipeline');
+        expect($('drawerStreamBtn').hasAttribute('aria-current')).toBe(false);
+        $('sidebarToggle').click();
+        expect($('sideBar').classList.contains('sidebar-open')).toBe(true);
+
+        $('drawerStreamBtn').click();
+        expect($('sideBar').classList.contains('sidebar-open')).toBe(false);
+        expect(view()).toBe('projects');
+        expect($('drawerStreamBtn').getAttribute('aria-current')).toBe('page');
+        expect(document.querySelectorAll('.viewPill.active, .mobileTab.active')).toHaveLength(0);
+
+        open('Results');
+        expect($('drawerStreamBtn').hasAttribute('aria-current')).toBe(false);
+    });
+
+    it('is where the Seed tasks dialog ends, with the task list in front', () => {
+        open('Pipeline');
+        localStorage.setItem('todoapp_streamMode', 'ideas');
+        seed.showStream();
+        expect(view()).toBe('projects');
+        expect($('mainBar').hasAttribute('data-stream')).toBe(false);
+    });
+});
+
+describe('picking another project', () => {
+    const selected = () => document.querySelector('.selectedProject').querySelector('#projInput').value;
+
+    it.each(['Pipeline', 'Results', 'Stream', 'Understanding', 'Structure'])(
+        'keeps %s on screen, from a restored row and from one made in this session', async (name) => {
+            const { createProjectByName } = await import('../src/projectCreate.js');
+            open(name);
+            createProjectByName('Gamma');
+            await settle();
+            expect(view()).toBe('projects'); // making one still opens Stream
+
+            open(name);
+            const shown = view();
+            for (const project of ['Beta', 'Gamma', 'Alpha']) {
+                // Whatever the two repo views show belongs to the last project.
+                const stale = ['understandingView', 'structureView'].map((id) => {
+                    const el = document.createElement('i');
+                    $(id).appendChild(el);
+                    return el;
+                });
+                selectProject(project);
+                await settle();
+                expect(selected()).toBe(project);
+                expect(view()).toBe(shown);
+                expect(localStorage.getItem('todoapp_active_view')).toBe(shown);
+                expect(stale.map((el) => el.isConnected)).toEqual([name !== 'Understanding', name !== 'Structure']);
+            }
+            expect(count()).toBe('2');
+        });
+});
+
 describe('the running dot on the Pipeline tab', () => {
     const startRun = (project) => runState.writeActiveRun(project, { correlationId: 'c-' + project, dispatchedAt: Date.now() });
 
     afterEach(() => ['Alpha', 'Beta'].forEach((p) => runState.clearActiveRun(p)));
 
-    it.each(['Pipeline', 'Projects', 'Understanding', 'Structure'])('follows the Running strip in %s', (name) => {
-        $('viewPill' + name).click();
+    it.each(['Pipeline', 'Stream', 'Understanding', 'Structure'])('follows the Running strip in %s', (name) => {
+        open(name);
         expect(status()).toEqual({ count: '2', running: false, name: 'Pipeline, 2 ready' });
         startRun('Alpha');
         expect(status()).toEqual({ count: '2', running: true, name: 'Pipeline, 2 ready, a run going' });
@@ -163,7 +230,7 @@ describe('the running dot on the Pipeline tab', () => {
 
     it('is shown by its class alone, breathing only when motion is allowed', () => {
         const css = readFileSync(resolve(__dirname, '../src/style.css'), 'utf8');
-        const uses = css.split('#viewPillPipeline.viewPill--running .agentWorkingMarker,').slice(1);
+        const uses = css.split('#viewPillPipeline.viewPill--running .agentWorkingMarker').slice(1);
         expect(uses).toHaveLength(2);
         expect(uses[0]).toMatch(/^[^{]*\{\s*display: inline-block;/);
         expect(uses[1]).toMatch(/^[^{]*\{\s*animation: agentDotBreathe/);
@@ -200,7 +267,7 @@ describe('top bar arrow keys', () => {
         const spy = (e) => reached.push(e.target.id + ' ' + e.key);
         document.addEventListener('keydown', spy);
         try {
-            ['viewPillPipeline', 'viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'].forEach((id) => {
+            ['viewPillPipeline', 'viewPillResults', 'viewPillUnderstanding', 'viewPillStructure'].forEach((id) => {
                 ['ArrowLeft', 'ArrowRight'].forEach((key) => {
                     $(id).focus();
                     press(key);

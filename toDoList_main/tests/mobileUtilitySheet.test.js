@@ -135,7 +135,7 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
     });
 
     describe('#mobileTabBar is unaffected', () => {
-        it('mounts the bar into base with all five destinations, Pipeline first', async () => {
+        it('mounts the bar into base with its four destinations, Pipeline first', async () => {
             const api = mount();
             await flushTimers();
             const bar = base.querySelector('#mobileTabBar');
@@ -143,21 +143,17 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             expect(bar).toBe(api.mobileTabBar);
             expect(bar.getAttribute('role')).toBe('tablist');
             const tabs = Array.from(bar.querySelectorAll('.mobileTab[role="tab"]'));
-            expect(tabs.map((t) => t.dataset.view)).toEqual(['pipeline', 'results', 'projects', 'understanding', 'structure']);
+            expect(tabs.map((t) => t.dataset.view)).toEqual(['pipeline', 'results', 'understanding', 'structure']);
             expect(tabs.map((t) => t.getAttribute('aria-label')))
-                .toEqual(['Pipeline', 'Results', 'Projects', 'Understanding', 'Structure']);
+                .toEqual(['Pipeline', 'Results', 'Understanding', 'Structure']);
             expect(tabs[0].id).toBe('mobileTabPipeline');
             expect(tabs[1].id).toBe('mobileTabResults');
-            expect(tabs[3].id).toBe('mobileTabUnderstanding');
-            expect(tabs[2].querySelector('.mobileTabLabel').textContent).toBe('Stream');
+            expect(tabs[2].id).toBe('mobileTabUnderstanding');
         });
 
-        it('keeps the STREAM working dot and the STRUCTURE no-repo marker', async () => {
+        it('keeps the STRUCTURE no-repo marker', async () => {
             mount();
             await flushTimers();
-            expect(
-                document.querySelector('#mobileTabProjects .agentWorkingMarker')
-            ).not.toBeNull();
             expect(
                 document.querySelector('#mobileTabStructure .agentNoRepoMarker')
             ).not.toBeNull();
@@ -176,8 +172,8 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             await flushTimers();
             document.querySelector('#mobileTabStructure').click();
             document.querySelector('#mobileTabUnderstanding').click();
-            document.querySelector('#mobileTabProjects').click();
-            expect(routedViews).toEqual(['structure', 'understanding', 'projects']);
+            document.querySelector('#mobileTabPipeline').click();
+            expect(routedViews).toEqual(['structure', 'understanding', 'pipeline']);
         });
 
         it('hides on the NO PROJECTS empty state and reveals again when it clears', async () => {
@@ -202,10 +198,10 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
     });
 
     describe('what the bar holds', () => {
-        it('is five tabs and nothing else', () => {
+        it('is four tabs and nothing else', () => {
             const items = Array.from(mount().mobileTabBar.children);
             expect(items.map((el) => el.querySelector('.mobileTabLabel').textContent))
-                .toEqual(['Pipeline', 'Results', 'Stream', 'Understanding', 'Structure']);
+                .toEqual(['Pipeline', 'Results', 'Understanding', 'Structure']);
             expect(items.every((el) => el.getAttribute('role') === 'tab')).toBe(true);
         });
 
@@ -222,7 +218,7 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             });
         });
 
-        it('routes a tap on Results, and drops the labels\' letter spacing where five would not fit', () => {
+        it('routes a tap on Results, and drops the labels\' letter spacing where they would not fit', () => {
             mount();
             document.querySelector('#mobileTabResults').click();
             expect(routedViews).toEqual(['results']);
@@ -235,6 +231,17 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             localStorage.setItem('todoapp_accessMode', 'local');
             const items = Array.from(mount().mobileTabBar.children);
             expect(items.map((el) => el.id)).toEqual(['mobileTabProjects']);
+            expect(items[0].querySelector('.mobileTabLabel').textContent).toBe('Stream');
+            expect(items[0].getAttribute('aria-label')).toBe('Projects');
+            items[0].click();
+            expect(routedViews).toEqual(['projects']);
+        });
+
+        it('is refilled for the access mode picked after it was built', () => {
+            const api = mount();
+            localStorage.setItem('todoapp_accessMode', 'local');
+            api.fillTabBar();
+            expect(Array.from(api.mobileTabBar.children).map((el) => el.id)).toEqual(['mobileTabProjects']);
         });
 
         it('shows the running dot on the Pipeline tab when told of a run', () => {
@@ -247,7 +254,7 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             api.setPipelineRunning(false);
             expect(tab.classList.contains('mobileTab--running')).toBe(false);
             expect(read('style.css')).toMatch(
-                /#mobileTabPipeline\.mobileTab--running \.agentWorkingMarker,\s*body\.agentWorking #mobileTabProjects \.agentWorkingMarker \{\s*display: block;/
+                /#mobileTabPipeline\.mobileTab--running \.agentWorkingMarker \{\s*display: block;/
             );
         });
     });

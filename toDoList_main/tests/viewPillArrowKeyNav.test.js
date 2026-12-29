@@ -11,8 +11,8 @@ function read(relative) {
 
 // Pins the contract for the ArrowUp boundaries around the visible main pane,
 // which sits between the top bar and the view pills in the footer line:
-//   • ArrowUp from the PIPELINE or STREAM pill moves focus into the visible main
-//     pane (the filter bar in STREAM).
+//   • ArrowUp from the PIPELINE or RESULTS pill, or the STREAM one without an
+//     account, moves focus into the visible main pane (the filter bar in STREAM).
 //   • ArrowUp from the blank-placeholder #toDoInput or #emptyStateInput in
 //     #mainList escapes up to the filter bar, then to the top bar.
 // The keys themselves are pressed in the real shell in footerViewDock.test.js.
@@ -83,14 +83,15 @@ describe('view-pill arrow-key navigation into and out of the main pane', () => {
         throw new Error('todo arrow-nav handler not found in main.js');
     }
 
-    it('wires a keydown listener on the STREAM pill that runs the pill drop-in handler', () => {
+    it('wires the drop-in handler on the PIPELINE, RESULTS and STREAM pills', () => {
         // Without a dedicated handler, the document-level todo arrow-nav
         // handler at best lands focus on a stale .todo-active row and at
         // worst silently no-ops — leaving the rendered items unreachable
-        // from the view pills. The drop-in only targets the STREAM (projects)
-        // pane's first focusable; the AGENT pill was retired and STRUCTURE has
-        // no list to drop into, so only the STREAM pill carries the handler.
-        expect(main).toMatch(/viewPillProjects\.addEventListener\(\s*['"]keydown['"]/);
+        // from the view pills. PIPELINE's is also the way into Stream's pane,
+        // which has no pill of its own with an account.
+        ['Pipeline', 'Results', 'Projects'].forEach((name) => {
+            expect(main).toContain("viewPill" + name + ".addEventListener('keydown', dropFocusIntoMainView)");
+        });
         expect(main).not.toMatch(/viewPillAgent\.addEventListener\(\s*['"]keydown['"]/);
     });
 

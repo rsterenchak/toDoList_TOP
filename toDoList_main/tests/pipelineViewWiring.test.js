@@ -74,7 +74,7 @@ beforeEach(async () => {
     injectEntry('Beta', 'b1');
     $('sideMa').replaceChildren();
     $('mainList').replaceChildren();
-    $('viewPillProjects').click();
+    $('drawerStreamBtn').click();
     main.restoreFromStorage();
     projectRow('Alpha').click();
     $('viewPillPipeline').click();

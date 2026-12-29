@@ -9,10 +9,12 @@ let main;
 let listLogic;
 const realInnerWidth = window.innerWidth;
 const realClientRects = Element.prototype.getClientRects;
-const PILLS = ['viewPillPipeline', 'viewPillResults', 'viewPillProjects', 'viewPillUnderstanding', 'viewPillStructure'];
+const PILLS = ['viewPillPipeline', 'viewPillResults', 'viewPillUnderstanding', 'viewPillStructure'];
 
 const $ = (id) => document.getElementById(id);
 const focused = () => document.activeElement.id;
+const openStream = () => $('drawerStreamBtn').click();
+const tabStops = () => PILLS.map((id) => $(id).getAttribute('tabindex'));
 
 // Presses `key` from `fromId`; returns whether the document-level handlers saw it.
 function press(key, fromId) {
@@ -48,7 +50,7 @@ afterAll(() => {
     Element.prototype.getClientRects = realClientRects;
 });
 
-beforeEach(() => { $('viewPillProjects').click(); });
+beforeEach(openStream);
 
 describe('where the pills sit', () => {
     it('is the footer line, between the version label and the counts', () => {
@@ -82,7 +84,25 @@ describe('arrow keys along the footer line', () => {
         expect(focused()).toBe('footVersion');
         expect(press('ArrowRight')).toBe(false);
         expect(focused()).toBe('viewPillUnderstanding');
-        expect(PILLS.map((id) => $(id).getAttribute('tabindex'))).toEqual(['-1', '-1', '-1', '0', '-1']);
+        expect(tabStops()).toEqual(['-1', '-1', '0', '-1']);
+    });
+
+    it('with Stream on screen no pill is active, the first is the tab stop, and ArrowRight from the version label lands on it', () => {
+        $('viewPillStructure').click();
+        openStream();
+        expect(document.body.dataset.view).toBe('projects');
+        PILLS.forEach((id) => {
+            expect($(id).classList.contains('active')).toBe(false);
+            expect($(id).getAttribute('aria-pressed')).toBe('false');
+        });
+        expect(tabStops()).toEqual(['0', '-1', '-1', '-1']);
+
+        expect(press('ArrowRight', 'footVersion')).toBe(false);
+        expect(focused()).toBe('viewPillPipeline');
+        PILLS.slice(1).forEach((id) => {
+            press('ArrowRight');
+            expect(focused()).toBe(id);
+        });
     });
 
     it('ArrowRight on the last pill does nothing, and never reaches the pane handlers', () => {
@@ -105,8 +125,8 @@ describe('arrow keys along the footer line', () => {
 });
 
 describe('ArrowUp in and out of the pane', () => {
-    it('from the Stream pill lands on the filter bar', () => {
-        expect(press('ArrowUp', 'viewPillProjects')).toBe(false);
+    it('from the first pill lands on the filter bar while Stream is on screen', () => {
+        expect(press('ArrowUp', 'viewPillPipeline')).toBe(false);
         expect($('taskFilterBar').contains(document.activeElement)).toBe(true);
     });
 
@@ -119,12 +139,12 @@ describe('ArrowUp in and out of the pane', () => {
     });
 
     it('from the filter bar lands on the first control showing in the top bar', () => {
-        press('ArrowUp', 'viewPillProjects');
+        press('ArrowUp', 'viewPillPipeline');
         expect(press('ArrowUp')).toBe(false);
         expect(focused()).toBe('settingsToggle');
 
         $('pomodoroToggle').style.display = '';
-        press('ArrowUp', 'viewPillProjects');
+        press('ArrowUp', 'viewPillPipeline');
         press('ArrowUp');
         expect(focused()).toBe('pomodoroToggle');
         $('pomodoroToggle').style.display = 'none';
@@ -132,7 +152,7 @@ describe('ArrowUp in and out of the pane', () => {
 
     it('from the filter bar stays put when there is no top bar', () => {
         $('navBar').style.display = 'none';
-        press('ArrowUp', 'viewPillProjects');
+        press('ArrowUp', 'viewPillPipeline');
         const from = document.activeElement;
         expect(press('ArrowUp')).toBe(false);
         expect(document.activeElement).toBe(from);

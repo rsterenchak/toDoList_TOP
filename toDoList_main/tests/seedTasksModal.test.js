@@ -61,7 +61,7 @@ vi.mock('../src/listLogic.js', () => ({
     },
 }));
 
-import { openSeedTasksModal, parseTasks, resolveProjectRepo } from '../src/seedTasksModal.js';
+import { openSeedTasksModal, parseTasks, resolveProjectRepo, setSeedTasksStreamSwitch } from '../src/seedTasksModal.js';
 import { chatWithWorker } from '../src/inject.js';
 import { listLogic } from '../src/listLogic.js';
 import { addToDos_restore, addAllToDo_DOM } from '../src/toDoRow.js';
@@ -424,6 +424,20 @@ describe('openSeedTasksModal — re-renders the active list after commit', () =>
         expect(addToDos_restore).toHaveBeenCalledWith(state.items, 'Proj');
         // #mainList was cleared before the render (no stale pre-seed rows).
         expect(document.getElementById('mainList').children.length).toBe(0);
+    });
+
+    it('goes to Stream through the switch main.js registers, once the dialog is gone', async () => {
+        const showStream = vi.fn(() => {
+            expect(document.getElementById('seedTasksModalBackdrop')).toBeNull();
+        });
+        setSeedTasksStreamSwitch(showStream);
+        state.reply = '["New one"]';
+        openSeedTasksModal('Proj');
+        await flush();
+        expect(showStream).not.toHaveBeenCalled();
+        document.getElementById('seedTasksModalAdd').click();
+        setSeedTasksStreamSwitch(null);
+        expect(showStream).toHaveBeenCalledTimes(1);
     });
 
     it('does not throw when #mainList is absent (re-render is guarded)', async () => {

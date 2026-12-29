@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The Tools section of the top bar's menu, in the real shell: what it lists, what
+// The Stream row and the Tools section of the top bar's menu, in the real shell: what they list, what
 // each item opens, and that the bar's arrow keys pass over the buttons it replaces.
 
 localStorage.setItem('todoapp_onboardingComplete', 'true');
@@ -55,31 +55,35 @@ afterEach(() => {
 });
 
 describe('what the menu lists', () => {
-    it('opens with Tools, then a divider, then Theme and the rest', () => {
+    it('opens with Stream, then Tools between dividers, then Theme and the rest', () => {
         openMenu();
         const menu = $('settingsMenu');
-        expect(menu.firstElementChild.textContent).toBe('Tools');
-        expect(items().map(labelOf).slice(0, 7)).toEqual([
-            'Timer', 'Music', 'Focus mode', 'API spend', 'Assistant', 'Theme', 'Toggle floating ghost',
+        expect(menu.firstElementChild).toBe(item('Stream'));
+        expect(menu.children[1].className).toBe('settingsMenuDivider');
+        expect(menu.children[2].textContent).toBe('Tools');
+        expect(items().map(labelOf).slice(0, 8)).toEqual([
+            'Stream', 'Timer', 'Music', 'Focus mode', 'API spend', 'Assistant', 'Theme', 'Toggle floating ghost',
         ]);
         expect(item('Assistant').nextElementSibling.className).toBe('settingsMenuDivider');
         expect(item('Assistant').nextElementSibling.nextElementSibling).toBe(item('Theme'));
     });
 
-    it('opens with focus on Timer, and the arrows walk on from there', () => {
+    it('opens with focus on Stream, and the arrows walk on from there', () => {
         openMenu();
-        expect(document.activeElement).toBe(item('Timer'));
+        expect(document.activeElement).toBe(item('Stream'));
         press('ArrowDown');
-        expect(document.activeElement).toBe(item('Music'));
+        expect(document.activeElement).toBe(item('Timer'));
         press('ArrowUp');
         press('ArrowUp');
         expect(document.activeElement).toBe(items().at(-1));
     });
 
-    it('leaves out API spend and Assistant without an account', () => {
+    it('leaves out Stream, API spend and Assistant without an account', () => {
         localStorage.setItem('todoapp_accessMode', 'local');
         openMenu();
+        expect($('settingsMenu').firstElementChild.textContent).toBe('Tools');
         expect(items().map(labelOf).slice(0, 4)).toEqual(['Timer', 'Music', 'Focus mode', 'Theme']);
+        expect(item('Stream')).toBeUndefined();
         expect(item('API spend')).toBeUndefined();
         expect(item('Assistant')).toBeUndefined();
     });
@@ -122,6 +126,18 @@ describe('the state on the right of each row', () => {
 });
 
 describe('what each item opens', () => {
+    it('Stream opens Stream, and reads Open while it is on screen', () => {
+        $('viewPillPipeline').click();
+        openMenu();
+        expect(stateOf('Stream')).toBe('');
+        item('Stream').click();
+        expect($('settingsMenu')).toBeNull();
+        expect(document.body.dataset.view).toBe('projects');
+        expect(localStorage.getItem('todoapp_active_view')).toBe('projects');
+        openMenu();
+        expect(stateOf('Stream')).toBe('Open');
+    });
+
     it('Timer opens the timer popover, which stays open, and focus comes back to Menu', () => {
         openMenu();
         item('Timer').click();

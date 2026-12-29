@@ -45,8 +45,9 @@ export function createMobileUtilitySheet(deps) {
     } = deps;
 
     // ── Persistent bottom tab bar (mobile only) ──
-    // Five destinations — Pipeline, Results, Stream, Understanding and Structure — pinned to
-    // the bottom of the viewport at ≤1023px. Tapping a tab routes through
+    // Pipeline, Results, Understanding and Structure, pinned to the bottom of the
+    // viewport at ≤1023px. Stream, the backup, opens from the project drawer and is
+    // the one tab without an account. Tapping a tab routes through
     // applyActiveView() so the same code path drives mobile tabs and the
     // desktop pill switcher; the active tab class is set in
     // applyActiveView. The bar height is exposed as `--mobile-tab-h` so
@@ -135,7 +136,7 @@ export function createMobileUtilitySheet(deps) {
         '<rect x="17" y="8" width="4" height="12" rx="1.5"/>' +
         '</svg>';
 
-    // Five destinations — Pipeline, Results, Stream, Understanding and Structure. The AGENT tab was retired: the
+    // The AGENT tab was retired: the
     // Agent board's blocked-on-you states (DRAFTED / STUCK / MOCKUP) now reach
     // the task row's phase badge, so the board is a routed destination reached
     // by tapping those badges rather than a tab. The Agent view stays mounted
@@ -168,29 +169,20 @@ export function createMobileUtilitySheet(deps) {
     mobileTabStructureMarker.setAttribute('aria-hidden', 'true');
     mobileTabStructure.appendChild(mobileTabStructureMarker);
 
-    // "Agent working" dot on the STREAM tab — the mobile counterpart to the
-    // desktop STREAM pill's dot. Hidden by default, revealed only while the
-    // persistent working watch sets `body.agentWorking`, so a live agent still
-    // reads as alive at a glance after the mobile AGENT tab that used to paint it
-    // was retired.
-    const mobileTabProjectsWorkingDot = document.createElement('span');
-    mobileTabProjectsWorkingDot.className = 'agentWorkingMarker';
-    mobileTabProjectsWorkingDot.setAttribute('aria-hidden', 'true');
-    mobileTabProjects.appendChild(mobileTabProjectsWorkingDot);
-
     // The PIPELINE tab's ready count, and its own dot for a run in flight in any
     // project. The Pipeline view decides when the dot shows (see onRunningChange in
     // pipelineView.js), so the dot and that view's Running strip always agree.
     const pipelineStatus = createPipelineTabStatus(mobileTabPipeline, 'mobileTab--running');
 
-    // Offline (no-account) mode has no repo to read, so Stream is the only item.
-    if (hasAccount()) mobileTabBar.appendChild(mobileTabPipeline);
-    if (hasAccount()) mobileTabBar.appendChild(mobileTabResults);
-    mobileTabBar.appendChild(mobileTabProjects);
-    if (hasAccount()) {
-        mobileTabBar.appendChild(mobileTabUnderstanding);
-        mobileTabBar.appendChild(mobileTabStructure);
+    // Offline (no-account) mode has no repo to read, so Stream is the only item. Runs
+    // again at launch, since offline can be picked after the bar was built.
+    function fillTabBar() {
+        const tabs = hasAccount()
+            ? [mobileTabPipeline, mobileTabResults, mobileTabUnderstanding, mobileTabStructure]
+            : [mobileTabProjects];
+        mobileTabBar.replaceChildren(...tabs);
     }
+    fillTabBar();
     base.appendChild(mobileTabBar);
 
     // Mirror refreshSheetVisibility for the tab bar — hide it whenever
@@ -249,6 +241,7 @@ export function createMobileUtilitySheet(deps) {
         mobileTabBar,
         refreshSheetVisibility,
         refreshTabBarVisibility,
+        fillTabBar,
         setPipelineReady: pipelineStatus.setReady,
         setPipelineRunning: pipelineStatus.setRunning,
         setSheetState,

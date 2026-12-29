@@ -76,7 +76,7 @@ beforeEach(async () => {
     });
     document.getElementById('sideMa').replaceChildren();
     document.getElementById('mainList').replaceChildren();
-    document.getElementById('mobileTabProjects').click();
+    document.getElementById('drawerStreamBtn').click();
     main.restoreFromStorage();
     await settle();
 });
@@ -127,7 +127,7 @@ describe('the running banner in the app', () => {
     });
 
     it('stops the Pipeline view\'s clock when that view is left', async () => {
-        document.getElementById('mobileTabProjects').click();
+        document.getElementById('drawerStreamBtn').click();
         await show([row('Alpha')]);
         const started = vi.spyOn(window, 'setInterval');
         const stopped = vi.spyOn(window, 'clearInterval');
@@ -156,8 +156,8 @@ describe('the Pipeline tab\'s dot', () => {
         await show([]);
         expect(dotted()).toBe(false);
         await show([row('Beta')]);
-        for (const name of ['Projects', 'Understanding', 'Structure', 'Pipeline']) {
-            document.getElementById('mobileTab' + name).click();
+        for (const id of ['drawerStreamBtn', 'mobileTabUnderstanding', 'mobileTabStructure', 'mobileTabPipeline']) {
+            document.getElementById(id).click();
             expect(selected()).toBe('Alpha');
             expect(dotted()).toBe(true);
         }

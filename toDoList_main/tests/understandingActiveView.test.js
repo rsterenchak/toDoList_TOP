@@ -181,11 +181,11 @@ describe('re-applying the active view', () => {
 });
 
 describe('main.js wiring', () => {
-    it('the stay-on-Understanding project switch forces a fresh shelf and records the project', () => {
-        const at = main.indexOf('if (stayOnUnderstanding) {');
-        expect(at).toBeGreaterThan(-1);
-        const block = main.slice(at, at + 400);
+    it('a project picked on Understanding forces a fresh shelf and records the project', () => {
+        const block = extractFunction('repaintViewForSelection');
         expect(block).toContain('renderUnderstandingView({ force: true })');
         expect(block).toContain('lastAppliedProject = selectedProjectForView()');
+        // Both kinds of project row, restored and new, end their click with it.
+        expect(main.match(/^\s+repaintViewForSelection\(\);$/gm)).toHaveLength(2);
     });
 });

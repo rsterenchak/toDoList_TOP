@@ -15,8 +15,7 @@ function read(relative) {
 // view and the Structure map. The active view is persisted in
 // localStorage under `todoapp_active_view` (default 'projects'). A
 // persisted legacy value (from a retired Inbox / Agent view) falls back to
-// 'projects'. Clicking any project row auto-switches back to PROJECTS so a
-// project context always implies the PROJECTS pill is active.
+// 'projects'. Clicking a project row keeps the view on screen.
 describe('Stream / Structure view switcher', () => {
     const main   = read('main.js');
     const prefs  = read('prefs.js');
@@ -75,7 +74,7 @@ describe('Stream / Structure view switcher', () => {
             expect(main).toMatch(/setActiveView/);
         });
 
-        it('renders #viewSwitcher with STREAM and STRUCTURE pills', () => {
+        it('builds #viewSwitcher and its STREAM and STRUCTURE pills', () => {
             expect(main).toMatch(/viewSwitcher\.id\s*=\s*['"]viewSwitcher['"]/);
             expect(main).toMatch(/viewPillProjects\.id\s*=\s*['"]viewPillProjects['"]/);
             expect(main).toMatch(/viewPillStructure\.id\s*=\s*['"]viewPillStructure['"]/);
@@ -101,12 +100,9 @@ describe('Stream / Structure view switcher', () => {
             expect(main).toMatch(/viewPillStructure\.addEventListener\('click'[\s\S]{0,200}applyActiveView\(\s*['"]structure['"]/);
         });
 
-        it('appends pills in STREAM, UNDERSTANDING, STRUCTURE order', () => {
-            // Visual order in the footer line: STREAM first, then UNDERSTANDING,
-            // then STRUCTURE. Pinned so a future refactor can't silently
-            // re-shuffle the pill sequence.
+        it('fills the bar with four pills in order, or with STREAM alone without an account', () => {
             expect(main).toMatch(
-                /viewSwitcher\.appendChild\(\s*viewPillProjects\s*\)\s*;\s*\n\s*viewSwitcher\.appendChild\(\s*viewPillUnderstanding\s*\)\s*;\s*\n\s*viewSwitcher\.appendChild\(\s*viewPillStructure\s*\)/
+                /hasAccount\(\)\s*\? \[viewPillPipeline, viewPillResults, viewPillUnderstanding, viewPillStructure\]\s*: \[viewPillProjects\]/
             );
         });
     });

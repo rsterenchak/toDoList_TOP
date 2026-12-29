@@ -833,7 +833,7 @@ describe('Ideas in the app', () => {
         listLogic.setToDoCompleted('Alpha', listLogic.addIdea('Alpha', 'dropped a'), true);
         listLogic.addIdea('Beta', 'idea b');
         main.rebuildFromMemory();
-        $('viewPillProjects').click();
+        $('drawerStreamBtn').click();
         if (!projectRow('Alpha').classList.contains('selectedProject')) projectRow('Alpha').click();
         await settle();
     });
@@ -876,15 +876,15 @@ describe('Ideas in the app', () => {
         $('viewPillResults').click();
         expect(shown()).toBeNull();
         expect($('ideasTitle').hidden).toBe(true);
-        $('viewPillProjects').click();
+        $('drawerStreamBtn').click();
         expect(shown()).toBe('ideas');
     });
 
     it('is reached from the view pills, with an idea open too', () => {
         side('Ideas').click();
         const up = () => {
-            $('viewPillProjects').focus();
-            key($('viewPillProjects'), 'ArrowUp');
+            $('viewPillPipeline').focus();
+            key($('viewPillPipeline'), 'ArrowUp');
             return document.activeElement.id;
         };
         expect(up()).toBe('ideaInput');

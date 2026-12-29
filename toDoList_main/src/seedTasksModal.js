@@ -36,6 +36,13 @@ import { actionableStageLabelForStages } from './conceiveShapes.js';
 import { addToDos_restore, addAllToDo_DOM } from './toDoRow.js';
 import { hasAccount } from './accessMode.js';
 
+// Shows Stream's task list once the tasks are added. main.js hands it over, so this
+// module never imports that heavy entry.
+let showStream = null;
+export function setSeedTasksStreamSwitch(fn) {
+    showStream = fn;
+}
+
 // Hard ceiling on proposed tasks so a runaway reply can't flood the list. The
 // title-only paths (string array / line-split fallback) allow more rows; the
 // object path (title + full TODO.md entry) caps lower since each entry is long.
@@ -495,10 +502,7 @@ export function openSeedTasksModal(projectName) {
             });
         }
         close();
-        // Switch to the Projects view via its pill so the wiring stays in
-        // main.js (the modal keeps no back-edge into the view switcher).
-        const projectsPill = document.getElementById('viewPillProjects');
-        if (projectsPill) projectsPill.click();
+        if (showStream) showStream();
         // Re-render the seeded project's #mainList once, after the whole
         // batch. The view switch above only flips the visible surface; the
         // list still holds the stale pre-seed rows until a project switch
