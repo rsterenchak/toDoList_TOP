@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29T06:56:53.828Z",
-  "sha": "1ab1afb7da60ead9f209f862de9505bb5bccf36b",
+  "generatedAt": "2026-12-29T07:49:56.746Z",
+  "sha": "76ae1314e9015100cd49c2852267d2864949fdb6",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -3362,11 +3362,27 @@
       "selector": "#ideaDetail",
       "label": "Idea Detail",
       "file": "ideasView.js",
-      "line": 254,
+      "line": 319,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 254
+          "line": 319
+        }
+      ]
+    },
+    {
+      "selector": "#ideaFor",
+      "label": "Idea For",
+      "file": "ideasView.js",
+      "line": 207,
+      "files": [
+        {
+          "file": "ideasView.js",
+          "line": 207
+        },
+        {
+          "file": "style.css",
+          "line": 33319
         }
       ]
     },
@@ -3374,11 +3390,11 @@
       "selector": "#ideaInput",
       "label": "Idea Input",
       "file": "ideasView.js",
-      "line": 173,
+      "line": 180,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 173
+          "line": 180
         }
       ]
     },
@@ -3386,11 +3402,11 @@
       "selector": "#ideasDropped",
       "label": "Ideas Dropped",
       "file": "ideasView.js",
-      "line": 244,
+      "line": 309,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 244
+          "line": 309
         }
       ]
     },
@@ -3398,11 +3414,11 @@
       "selector": "#ideasTitle",
       "label": "Ideas Title",
       "file": "ideasView.js",
-      "line": 160,
+      "line": 165,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 160
+          "line": 165
         },
         {
           "file": "style.css",
@@ -3414,11 +3430,11 @@
       "selector": "#ideasView",
       "label": "Ideas View",
       "file": "ideasView.js",
-      "line": 305,
+      "line": 372,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 305
+          "line": 372
         },
         {
           "file": "style.css",
@@ -7062,11 +7078,11 @@
       "selector": "#streamSwitch",
       "label": "Stream Switch",
       "file": "ideasView.js",
-      "line": 144,
+      "line": 149,
       "files": [
         {
           "file": "ideasView.js",
-          "line": 144
+          "line": 149
         },
         {
           "file": "style.css",
@@ -10746,11 +10762,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 66,
+      "line": 68,
       "files": [
         {
           "file": "changelog.js",
-          "line": 66
+          "line": 68
         },
         {
           "file": "style.css",
@@ -10762,11 +10778,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 35,
+      "line": 37,
       "files": [
         {
           "file": "changelog.js",
-          "line": 35
+          "line": 37
         },
         {
           "file": "style.css",
@@ -10778,11 +10794,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 45,
+      "line": 47,
       "files": [
         {
           "file": "changelog.js",
-          "line": 45
+          "line": 47
         },
         {
           "file": "style.css",
@@ -10794,11 +10810,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 38,
+      "line": 40,
       "files": [
         {
           "file": "changelog.js",
-          "line": 38
+          "line": 40
         },
         {
           "file": "style.css",
@@ -10810,11 +10826,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 41,
+      "line": 43,
       "files": [
         {
           "file": "changelog.js",
-          "line": 41
+          "line": 43
         },
         {
           "file": "style.css",
@@ -10826,11 +10842,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 62,
+      "line": 64,
       "files": [
         {
           "file": "changelog.js",
-          "line": 62
+          "line": 64
         },
         {
           "file": "style.css",
@@ -29098,7 +29114,7 @@
         },
         {
           "file": "style.css",
-          "line": 33406
+          "line": 33490
         }
       ]
     },
@@ -33687,7 +33703,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 80,
+      "lines": 82,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -33956,7 +33972,7 @@
     },
     {
       "path": "ideasView.js",
-      "lines": 574,
+      "lines": 662,
       "imports": [],
       "purpose": "The Ideas side of Stream: one list for every project of what the user would like their apps to do, and the switch between it and the task…"
     },
