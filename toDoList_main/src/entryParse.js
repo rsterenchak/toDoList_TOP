@@ -145,6 +145,30 @@ export function recognizedEntryFields(raw) {
 }
 
 
+// What an entry asks a person to try once it is merged (the lines under `- Try by hand:`)
+// and the titles of the entries whose checks it takes over (`- Replaces checks of: <title>`).
+// Only spaces may come before the dash, so a line quoted in a description never counts.
+export function parseHandChecks(text) {
+    const checks = new Set();
+    const replaces = new Set();
+    // The indent of the "Try by hand:" line whose list is being read, -1 outside one.
+    let listIndent = -1;
+    String(text == null ? '' : text).split(/\r?\n/).forEach(function(line) {
+        const indent = line.match(/^ */)[0].length;
+        const bullet = line.slice(indent).match(/^-\s+(.*)$/);
+        const value = bullet ? bullet[1].trim() : '';
+        if (listIndent !== -1 && indent > listIndent) {
+            if (value) checks.add(value);
+            return;
+        }
+        listIndent = /^Try by hand:$/i.test(value) ? indent : -1;
+        const replaced = value.match(/^Replaces checks of:\s*(.+)$/i);
+        if (replaced) replaces.add(replaced[1]);
+    });
+    return { checks: Array.from(checks), replaces: Array.from(replaces) };
+}
+
+
 // Commit a parsed entry into the ACTIVE project by driving its blank
 // placeholder through the same Enter path a typed task uses — so the committed
 // row gets its status badge, a fresh blank placeholder, and persistence, and

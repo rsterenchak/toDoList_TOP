@@ -741,6 +741,19 @@ export function setBookNotes(repo, list) {
     } catch (e) { /* ignore quota/private-mode */ }
 }
 
+// ── checks to try by hand ──
+// The rows last read, and by check key the marks not sent yet. testChecks.js owns them.
+export const TEST_CHECKS_KEY = 'todoapp_testChecks';
+
+export function getTestChecks() {
+    const { rows, builds, waiting } = readJsonObject(TEST_CHECKS_KEY);
+    return { rows: rows || [], builds: builds || [], waiting: waiting || {} };
+}
+
+export function setTestChecks(store) {
+    safeSetItem(TEST_CHECKS_KEY, JSON.stringify(store));
+}
+
 // ── Understanding tab abandoned chapters ──
 // Per-repo `{ [chapterId]: { chapter_id, para_index, pct } }` — the chapters the
 // reader left part-read and didn't come back to in that session. bookProgress.js
