@@ -6,8 +6,10 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-28',
+        changed: [
+            'On phones and foldables, the box for a new idea sits in a card at the bottom of Ideas, near your thumb and above the keyboard while you type, and the list starts at the top.',
+        ],
         fixed: [
-            'Ticking or dragging a task no longer undoes what you changed in the project\'s other tasks on another device.',
             'Closing a task\'s notes without typing no longer puts old notes back or unticks the task when it was changed on another device, and notes you do type are kept when a sync arrives meanwhile.',
             'A run that finished while the phone was locked leaves Running and shows how it ended as soon as you come back, and a run that waited its turn stays listed for as long as it is going.',
             'In Split View on a foldable iPhone, the buttons at the top of Stream stay clear of the clock and wifi strip, also right after the app was full screen and while a video plays.',

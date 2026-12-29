@@ -291,6 +291,180 @@ describe('the Ideas view against the data model', () => {
         });
     });
 
+    describe('the card on the phone', () => {
+        const order = (sel) => Array.from($(sel).children).map((n) => n.className);
+        const button = () => $('.ideaProjectBtn');
+        const chipLine = () => $('.ideaFor');
+        const resize = (toWide) => { wide = toWide; window.dispatchEvent(new Event('resize')); };
+        const press = (node) => {
+            const e = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+            node.dispatchEvent(e);
+            return e.defaultPrevented;
+        };
+
+        beforeEach(() => {
+            wide = false;
+            touch = true;
+            mic = { button: Object.assign(document.createElement('button'), { className: 'ideaMic' }) };
+        });
+
+        it('stands after the list, and before it from 1024px, with its parts in the order they are seen', () => {
+            mount();
+            expect(order('.ideasMain')).toEqual(['ideasLists', 'ideaBox']);
+            expect(order('.ideaBox')).toEqual(['ideaInput', 'ideaFor', 'ideaProjectBtn', 'ideaMic']);
+            expect($('.ideasEmpty').textContent).toContain('Write one down below,');
+            expect(document.activeElement).not.toBe(box());
+            resize(true);
+            expect(order('.ideasMain')).toEqual(['ideaBox', 'ideasLists']);
+            expect(order('.ideaBox')).toEqual(['ideaInput', 'ideaMic', 'ideaFor']);
+            expect(chipLine().hidden).toBe(false);
+            expect($('.ideasEmpty').textContent).toContain('Write one down above,');
+        });
+
+        it('keeps its text and focus when a resize moves it', () => {
+            mount();
+            box().focus();
+            box().value = 'half an idea';
+            [true, false].forEach((toWide) => {
+                resize(toWide);
+                expect(box().value).toBe('half an idea');
+                expect(document.activeElement).toBe(box());
+            });
+        });
+
+        it('has the chips behind a button that names the project', () => {
+            mount();
+            expect(button().textContent).toBe('Alpha ▾');
+            expect(button().getAttribute('aria-label')).toBe('For Alpha');
+            expect(button().getAttribute('aria-expanded')).toBe('false');
+            expect(chipLine().hidden).toBe(true);
+
+            button().click();
+            expect(button().getAttribute('aria-expanded')).toBe('true');
+            expect(chipLine().hidden).toBe(false);
+            chip('.ideaFor', 'Beta').click();
+            expect(button().getAttribute('aria-label')).toBe('For Beta');
+            expect(chipLine().hidden).toBe(true);
+            type('For beta');
+            expect(listLogic.listIdeas()[0].project).toBe('Beta');
+        });
+
+        it('closes the chips on the button again and on Escape, and hands their focus on', () => {
+            mount();
+            button().click();
+            button().click();
+            expect(chipLine().hidden).toBe(true);
+            button().click();
+            chip('.ideaFor', 'Beta').focus();
+            key(document.activeElement, 'Escape');
+            expect(chipLine().hidden).toBe(true);
+            expect(button().getAttribute('aria-expanded')).toBe('false');
+            expect(document.activeElement).toBe(button());
+        });
+
+        it('leaves the focus in the field when something beside it is tapped', () => {
+            mount();
+            expect(press(button())).toBe(false);
+            box().focus();
+            button().click();
+            [button(), chip('.ideaFor', 'Beta'), mic.button].forEach((n) => expect(press(n)).toBe(true));
+            expect(press(box())).toBe(false);
+            resize(true);
+            expect(press(mic.button)).toBe(false);
+        });
+
+        it('scrolls the list to the new idea on Enter', () => {
+            mount();
+            $('.ideasLists').scrollTop = 300;
+            box().focus();
+            type('   ');
+            expect($('.ideasLists').scrollTop).toBe(300);
+            type('Newest');
+            expect($('.ideasLists').scrollTop).toBe(0);
+            expect(document.activeElement).toBe(box());
+        });
+
+        describe('over the keyboard', () => {
+            const lift = () => document.documentElement.style.getPropertyValue('--idea-lift');
+            // The part of the window that is seen: `covered` px short at the bottom.
+            function see(covered, offsetTop = 0) {
+                const seen = window.visualViewport;
+                seen.offsetTop = offsetTop;
+                seen.height = window.innerHeight - offsetTop - covered;
+                seen.dispatchEvent(new Event(offsetTop ? 'scroll' : 'resize'));
+            }
+
+            beforeEach(() => {
+                window.visualViewport = Object.assign(new EventTarget(), { offsetTop: 0, height: window.innerHeight });
+            });
+            afterEach(() => {
+                delete window.visualViewport;
+                document.documentElement.style.removeProperty('--idea-lift');
+            });
+
+            it('is lifted by what is covered, and follows it', () => {
+                mount();
+                see(300);
+                expect(lift()).toBe('');
+                box().focus();
+                expect(lift()).toBe('300px');
+                see(340);
+                expect(lift()).toBe('340px');
+                see(250, 90);
+                expect(lift()).toBe('250px');
+                see(39);
+                expect(lift()).toBe('');
+                see(40);
+                expect(lift()).toBe('40px');
+            });
+
+            it('goes back at once when the focus leaves, and stays there with 24px left over', () => {
+                mount();
+                box().focus();
+                see(300);
+                box().blur();
+                expect(lift()).toBe('');
+                see(24);
+                box().focus();
+                expect(lift()).toBe('');
+            });
+
+            it('stays while the focus is elsewhere in the card', () => {
+                mount();
+                box().focus();
+                see(300);
+                button().focus();
+                expect(lift()).toBe('300px');
+            });
+
+            it('is never lifted from 1024px, for another field or once Ideas is left', () => {
+                idea('Alpha', 'words');
+                mount();
+                box().focus();
+                see(300);
+                resize(true);
+                expect(lift()).toBe('');
+                resize(false);
+                expect(lift()).toBe('300px');
+                active = false;
+                view.hide();
+                expect(lift()).toBe('');
+                active = true;
+                openRow('words');
+                $('#ideaTitle').focus();
+                see(300);
+                expect(lift()).toBe('');
+            });
+
+            it('stays down in a browser without visualViewport', () => {
+                delete window.visualViewport;
+                mount();
+                box().focus();
+                expect(lift()).toBe('');
+            });
+        });
+    });
+
     it('says so when there are no ideas', () => {
         mount();
         expect($('.ideasEmpty').hidden).toBe(false);
