@@ -32924,12 +32924,14 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
 }
 /* With the clock band, the project's name and counts stand in the band left of the status
    items. iOS keeps the taps there for itself, so a button for the project drawer shares
-   the line under it with the filter bar. */
+   the line under it with the search and the filter bar. The search is a field here, never
+   a button, and takes what the other two leave. */
 @media (min-width: 600px) and (max-width: 1023px) {
-  html.clockBand #mainBar[data-view="projects"] { grid-template-columns: auto minmax(0, 1fr); }
+  html.clockBand #mainBar[data-view="projects"] { grid-template-columns: minmax(150px, 1fr) auto minmax(0, auto); }
   html.clockBand #mainBar[data-view="projects"] > * { grid-column: 1 / -1; }
   html.clockBand #mainBar[data-view="projects"] > #mobileProjHeader {
     grid-row: 1;
+    grid-column: 1 / -1;
     box-sizing: border-box;
     height: var(--clock-band-h);
     min-height: 0;
@@ -32939,10 +32941,21 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
     border-bottom: none;
   }
   html.clockBand #mainBar[data-view="projects"] .mobileProjDropdownChev { display: none; }
+  html.clockBand #mainBar[data-view="projects"] > #streamSearch {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    justify-self: stretch;
+    margin: 6px 0 0 calc(10px + env(safe-area-inset-left, 0px));
+  }
+  html.clockBand #streamSearchBtn { display: none; }
+  html.clockBand #streamSearchField { display: flex; }
+  html.clockBand #mainBar #streamSearchInput:placeholder-shown ~ #streamSearchClear { display: none; }
+  html.clockBand #mainBar[data-search-results] > #streamSearchResults { grid-row: 3 / -1; }
   /* main.js hides it while there is no project. */
   html.clockBand #mainBar[data-view="projects"] > #streamProjectsBtn:not([hidden]) {
     grid-row: 2;
-    grid-column: 1;
+    grid-column: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -32952,7 +32965,7 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
     z-index: 2; /* or the filter bar covers part of its focus ring */
     min-width: 44px;
     height: 44px;
-    margin: 6px 0 0 calc(10px + env(safe-area-inset-left, 0px));
+    margin: 6px 0 0 8px;
     padding: 0 8px;
     color: var(--text-secondary);
     background: var(--bg-elevated);
@@ -32960,6 +32973,8 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
     border-radius: var(--radius-md);
     cursor: pointer;
   }
+  /* The filter bar is gone then, so this is the end of the line. */
+  html.clockBand #mainBar[data-search-results] > #streamProjectsBtn:not([hidden]) { margin-right: calc(10px + env(safe-area-inset-right, 0px)); }
   html.clockBand #streamProjectsBtn:hover,
   html.clockBand #streamProjectsBtn:active { background: var(--bg-hover); }
   html.clockBand #streamProjectsBtn:focus-visible {
@@ -32967,7 +32982,7 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
     outline-offset: 2px;
   }
   html.clockBand #mainBar[data-view="projects"] > #taskFilterBar {
-    grid-column: 2;
+    grid-column: 3;
     gap: 6px;
     padding: 6px calc(10px + env(safe-area-inset-right, 0px)) 0 8px;
   }
@@ -32989,5 +33004,261 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
     text-overflow: ellipsis;
   }
   /* The page that makes the first project has the filter bar alone on top. */
-  html.clockBand #mainBar[data-view="projects"] > #streamProjectsBtn[hidden] ~ #taskFilterBar { margin-top: var(--clock-band-h); }
+  html.clockBand #mainBar[data-view="projects"] > #streamProjectsBtn[hidden] ~ #taskFilterBar {
+    grid-column: 1 / -1;
+    margin-top: var(--clock-band-h);
+  }
+}
+
+/* ── STREAM: SEARCH ──
+   A field over every project's tasks (streamSearch.js). From 1024px it is the first row of
+   the rail. With the clock band it is on the line under the band, and on every other phone
+   width it is a button at the end of the line with the project's name, which the field
+   covers while it is open. The results take the place of the filter bar, Sort, the TODO.md
+   strip and the list. */
+#streamSearch,
+#streamSearchResults { display: none; }
+#mainBar[data-view="projects"] > #streamSearch:not([hidden]) { display: block; }
+#mainBar[data-search-results] > #streamSearchResults { display: block; }
+#mainBar[data-search-results] > #taskFilterBar,
+#mainBar[data-search-results] > #bulkDescActions,
+#mainBar[data-search-results] > #todoMdViewerStrip,
+#mainBar[data-search-results] > #mainList { display: none; }
+
+#streamSearch {
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+}
+#streamSearchBtn { display: none; }
+#streamSearchField {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.streamSearchGlass {
+  position: absolute;
+  left: 10px;
+  display: inline-flex;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+#streamSearchInput {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 40px 0 36px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  background: var(--bg-row);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
+}
+#streamSearchInput::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+#streamSearchInput:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+#streamSearchClear {
+  position: absolute;
+  right: 2px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+#streamSearchInput:placeholder-shown ~ #streamSearchClear { display: none; }
+#streamSearchClear:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+#streamSearchClear:focus-visible,
+#streamSearchBtn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+#streamSearchResults {
+  grid-row: 2 / -1;
+  grid-column: 1 / -1;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 8px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.streamSearchCount {
+  margin: 0;
+  padding: 8px 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+.streamSearchList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.streamSearchResult {
+  width: 100%;
+  min-height: 52px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  font-family: inherit;
+  text-align: left;
+  color: var(--text-primary);
+  background: var(--bg-row);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.streamSearchResult:hover { background: var(--bg-hover); }
+.streamSearchResult:focus-visible,
+.streamSearchMore:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+.streamSearchResult[aria-current="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-row));
+  border-color: var(--accent);
+}
+.streamSearchTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.streamSearchResult.is-done .streamSearchTitle { color: var(--text-secondary); }
+.streamSearchMeta {
+  display: flex;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.streamSearchProject {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.streamSearchFlag {
+  flex: 0 0 auto;
+  white-space: pre; /* it starts with a space and a dot */
+}
+.streamSearchFlag[hidden],
+.streamSearchMore[hidden] { display: none; }
+.streamSearchMore {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.streamSearchMore:hover { background: var(--bg-hover); }
+
+@media (min-width: 1024px) {
+  #mainBar[data-view="projects"] { grid-template-rows: auto auto auto 1fr; }
+  #mainBar[data-view="projects"] > #taskFilterBar { grid-row: 2; }
+  #mainBar[data-view="projects"] > #todoMdViewerStrip { grid-row: 3; }
+  #mainBar[data-view="projects"] > #mainList { grid-row: 4; }
+  /* Absolutely placed, so this is the row its offset counts from. */
+  #mainBar[data-view="projects"] > #bulkDescActions { grid-row: 2 / -1; }
+  #streamSearch { padding: 2px 8px 0; } /* 2px, or the focus ring is cut */
+}
+
+@media (max-width: 1023px) {
+  #streamSearchInput {
+    height: 44px;
+    padding: 0 46px 0 38px;
+    font-size: 16px; /* or iOS zooms in on focus */
+  }
+  #streamSearchClear {
+    right: 0;
+    width: 44px;
+    height: 44px;
+  }
+  .streamSearchTitle { font-size: 14px; }
+  .streamSearchMeta { font-size: 12px; }
+  .streamSearchMore { min-height: 44px; }
+  #streamSearchResults {
+    padding: 4px calc(10px + env(safe-area-inset-right, 0px) + var(--corner-guard-w))
+      calc(8px + var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px) + var(--run-banner-h, 0px))
+      calc(10px + env(safe-area-inset-left, 0px));
+  }
+
+  /* The button: 44px on the line with the name, which ends 8px before it. */
+  #mainBar[data-view="projects"] > #mobileProjHeader {
+    grid-row: 1; /* the search is in the same cell, over it */
+    grid-column: 1;
+    padding-right: calc(68px + var(--corner-guard-w));
+  }
+  #streamSearch {
+    align-self: end;
+    justify-self: end;
+    position: relative;
+    z-index: 2; /* the project header is at 1 */
+    margin: 0 calc(16px + var(--corner-guard-w)) 6px 16px;
+    background: var(--bg-elevated);
+  }
+  #streamSearchField { display: none; }
+  #streamSearchBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  #streamSearchBtn:hover,
+  #streamSearchBtn:active { background: var(--bg-hover); }
+  /* Open: the field over that line. */
+  #mainBar[data-search-open] > #streamSearch { justify-self: stretch; }
+  #mainBar[data-search-open] #streamSearchBtn { display: none; }
+  #mainBar[data-search-open] #streamSearchField { display: flex; }
+  #mainBar[data-search-open] #streamSearchClear { display: inline-flex; }
 }

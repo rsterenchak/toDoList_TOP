@@ -95,20 +95,31 @@ describe('the clock band in style.css', () => {
 
     it('puts the name in the band and left of the status items', () => {
         const rule = body(`${STREAM} > #mobileProjHeader`);
+        expect(rule).toMatch(/grid-row: 1;\s*grid-column: 1 \/ -1;/);
         expect(rule).toContain('height: var(--clock-band-h);');
         expect(rule).toContain('padding: 26px 216px calc(var(--clock-band-h) - 70px) 16px;');
         expect(body(`${STREAM} .mobileProjDropdownChev`)).toContain('display: none;');
     });
 
-    it('puts the button and the filter bar on one line under it', () => {
-        expect(body(STREAM)).toContain('grid-template-columns: auto minmax(0, 1fr);');
+    it('puts the search, the button and the filter bar on one line under it', () => {
+        // The search takes the room the other two leave, and at least 150px.
+        expect(body(STREAM)).toContain('grid-template-columns: minmax(150px, 1fr) auto minmax(0, auto);');
         expect(body(`${STREAM} > *`)).toContain('grid-column: 1 / -1;');
-        expect(body(`${STREAM} > #streamProjectsBtn:not([hidden])`)).toMatch(/grid-row: 2;\s*grid-column: 1;/);
-        expect(body(`${STREAM} > #taskFilterBar`)).toContain('grid-column: 2;');
+        expect(body(`${STREAM} > #streamSearch`)).toMatch(/grid-row: 2;\s*grid-column: 1;/);
+        expect(body(`${STREAM} > #streamProjectsBtn:not([hidden])`)).toMatch(/grid-row: 2;\s*grid-column: 2;/);
+        expect(body(`${STREAM} > #taskFilterBar`)).toContain('grid-column: 3;');
+    });
+
+    it('shows the search field itself, not its button, with the results below that line', () => {
+        expect(body('html.clockBand #streamSearchBtn')).toContain('display: none;');
+        expect(body('html.clockBand #streamSearchField')).toContain('display: flex;');
+        expect(body('html.clockBand #mainBar[data-search-results] > #streamSearchResults')).toContain('grid-row: 3 / -1;');
     });
 
     it('keeps the filter bar under the band on the page for the first project', () => {
-        expect(body(`${STREAM} > #streamProjectsBtn[hidden] ~ #taskFilterBar`)).toContain('margin-top: var(--clock-band-h);');
+        const rule = body(`${STREAM} > #streamProjectsBtn[hidden] ~ #taskFilterBar`);
+        expect(rule).toContain('margin-top: var(--clock-band-h);');
+        expect(rule).toContain('grid-column: 1 / -1;');
     });
 
     it('shortens Accept all and drops the dots of the filter pill', () => {

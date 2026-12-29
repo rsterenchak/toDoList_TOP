@@ -486,6 +486,7 @@ if ('serviceWorker' in navigator) {
 // One focused input is not an edit: the EMPTY new-task field. On a fine pointer
 // every draw ends by parking the caret there (focusBlankToDoInputIfDesktop), so
 // counting it would switch every trigger off for as long as the app is at rest.
+// Stream's search field edits nothing either, and a redraw leaves it alone.
 // The lookup below picks the same field focusBlankToDoInput does. It is spelled
 // out rather than imported because tests lift this body and run it on its own.
 function isEditableElementFocused() {
@@ -493,6 +494,7 @@ function isEditableElementFocused() {
     if (!el || typeof el.matches !== 'function') return false;
     const tag = el.tagName;
     if (tag !== 'INPUT') return tag === 'TEXTAREA' || el.matches('[contenteditable]');
+    if (el.id === 'streamSearchInput') return false;
     if (el.value !== '' || (el.id !== 'emptyStateInput' && el.id !== 'toDoInput')) return true;
     if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
     const mainList = document.getElementById('mainList');

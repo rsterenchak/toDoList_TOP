@@ -13,7 +13,8 @@ import { firstFocusableInActiveMainView } from './main.js';
 //   • STREAM — the status/sort filter bar at the top of the pane; a second key
 //     (handled on the bar's controls) moves on from there. The bar is
 //     display:none in the other views, so firstFocusableInTaskFilterBar returns
-//     null there and focus falls straight into the pane.
+//     null there and focus falls straight into the pane. While the search shows
+//     its results the bar is hidden too, and the key lands in the search field.
 // stopPropagation keeps the document-level todo arrow-nav handler from also
 // firing and clobbering the focus we just placed.
 export function dropFocusIntoMainView(e) {

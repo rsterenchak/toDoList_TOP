@@ -396,6 +396,16 @@ describe('index.js — a remote change redraws from memory', () => {
         expect(h.rebuild).toHaveBeenCalledTimes(1);
     });
 
+    it('words typed in Stream\'s search do not hold the redraw back', () => {
+        const search = document.getElementById('other');
+        search.id = 'streamSearchInput';
+        search.value = 'tea';
+        search.focus();
+        insertTodo('a');
+        vi.advanceTimersByTime(250);
+        expect(h.rebuild).toHaveBeenCalledTimes(1);
+    });
+
     it('with a textarea focused the redraw waits until focus leaves every editor', () => {
         const editing = document.getElementById('editing');
         const other = document.getElementById('other');

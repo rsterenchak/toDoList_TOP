@@ -59,6 +59,12 @@ describe('corner guard: main header, Stream, Structure and Understanding', () =>
         expect(guardBody('#mainBar[data-view="projects"] > #mobileProjHeader')).toContain('min-height: 0;');
     });
 
+    it('ends the search and its results left of the box', () => {
+        const rule = (selector) => phoneCss.match(new RegExp('\\n  ' + selector + ' \\{([^}]*)\\}'))[1];
+        expect(rule('#streamSearch')).toContain(`margin: 0 calc(16px + ${W}) 6px 16px;`);
+        expect(rule('#streamSearchResults')).toContain(`calc(10px + env(safe-area-inset-right, 0px) + ${W})`);
+    });
+
     it('ends the Add a task row and the backup reminder left of the box', () => {
         expect(guardBody('#toDoChild[data-blank-placeholder]')).toContain(`margin-right: calc(4px + ${W});`);
         expect(guardBody('#backupNudge')).toContain(`margin-right: calc(8px + ${W});`);

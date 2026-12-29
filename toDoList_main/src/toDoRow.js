@@ -5690,5 +5690,10 @@ export function focusBlankToDoInputIfDesktop() {
     // Wait for the current event loop to flush pending blur/focus churn
     // before we place our focus. Rendering a list synchronously can cause
     // race conditions where an immediately-following blur wins.
-    setTimeout(focusBlankToDoInput, 0);
+    setTimeout(function() {
+        // Stream's search redraws the list behind it and keeps the focus itself.
+        const focused = document.activeElement;
+        if (focused && focused.closest('#streamSearch, #streamSearchResults')) return;
+        focusBlankToDoInput();
+    }, 0);
 }
