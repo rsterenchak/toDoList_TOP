@@ -1890,7 +1890,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: b10936e9-ad71-4d7a-b2b1-40f85faa1a9b -->
 
-- [ ] **[MEDIUM]** Lay out Ideas on the desktop like Tasks, with the list on the left and one page on the right
+- [x] **[MEDIUM]** Lay out Ideas on the desktop like Tasks, with the list on the left and one page on the right — Completed: 2026-12-29
   - Type: feature
   - Description: From 1024px up, Ideas leaves most of the window empty. With no ideas, two dashed boxes say nearly the same thing, the line of project chips scrolls sideways and is cut off, and the right column holds nothing until an idea is opened. Lay it out like Tasks: a rail with the list on the left, as wide as the task rail, and one page on the right that is the form for a new idea until an idea is opened. Below 1024px nothing changes.
     - Behavior, from 1024px up:
