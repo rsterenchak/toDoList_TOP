@@ -1889,3 +1889,32 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 669x951, 469x669, 390x844, 1300x900 → /?cornerGuard=clock, /?cornerGuard=show, /
   - Unattended: yes
   <!-- id: b10936e9-ad71-4d7a-b2b1-40f85faa1a9b -->
+
+- [ ] **[MEDIUM]** Lay out Ideas on the desktop like Tasks, with the list on the left and one page on the right
+  - Type: feature
+  - Description: From 1024px up, Ideas leaves most of the window empty. With no ideas, two dashed boxes say nearly the same thing, the line of project chips scrolls sideways and is cut off, and the right column holds nothing until an idea is opened. Lay it out like Tasks: a rail with the list on the left, as wide as the task rail, and one page on the right that is the form for a new idea until an idea is opened. Below 1024px nothing changes.
+    - Behavior, from 1024px up:
+      1. The rail is `--queue-width` wide (308px when it isn't set) and holds, from the top: the Tasks/Ideas switch, a "+ New idea" button as wide as the rail, the ideas, and the Dropped line with its list. The switch and the button stand still and the rest scrolls. The rows look as they do now.
+      2. `#queueResizeHandle` stands between the rail and the page in Ideas too. Dragging it works as in Tasks and changes the same stored width, so both lists always have the same width.
+      3. The page starts at the top of the pane, beside the switch, and scrolls by itself. What is on it is at most 800px wide and starts at the left. It shows the new idea form or the open idea, never both.
+      4. The form has the heading "New idea", the words field with the mic, a notes field ("Notes, if you have any"), the project chips and an "Add idea" button. The words field, the mic and the chips are the ones there are today, moved, so a resize across 1024px keeps the text and the focus.
+      5. Enter in the words field, "Add idea", and Ctrl or Cmd+Enter in the notes field add the idea with its notes. Enter in the notes field is a new line. Both fields are then empty, the words field has the focus, the form stays up for the next one, and the list scrolls to its top, where the new idea is. Without words nothing is added and the focus goes to the words field.
+      6. The notes are saved through the existing `addIdea` and then `saveIdea`; the data model in `listLogic.js` doesn't change.
+      7. Opening an idea puts it on the page in place of the form. "+ New idea", or a click on the open row, brings the form back with whatever was typed in it, and "+ New idea" also focuses the words field. The button is marked as chosen (`aria-pressed`) while the form is up. After Drop it, Make it a task or Delete the form is back too, and the focus goes to the next row as it does now.
+      8. The project chips wrap onto as many lines as they need, in the form and in an open idea. There is no scrollbar and no chip is cut off by the edge.
+      9. With no ideas the rail says "Your ideas will be listed here." The text "Open an idea to read and edit it here." is gone.
+      10. Tab goes through the switch, "+ New idea", the list and then the page.
+    - Below 1024px the card, its project button, the lift over the keyboard, an idea open under its row and all texts stay as they are, without a notes field. Notes typed in the form before the window got narrower are saved with the next idea that is added.
+    - Acceptance criteria:
+      - At 1336x1254 with no ideas the form is on the right with every chip in view, and the rail has the switch, "+ New idea" and one line of text.
+      - At 1336x1254 with twelve ideas, two of them dropped, and one open, the open row is marked, and its stage, note, fields, chips and buttons are on the page without scrolling.
+      - At 1024x768 the words of a row are readable beside its stage, and the last idea and the Dropped line can be scrolled fully into view. At 1920x1080 the page's fields are 800px wide.
+      - The switch has the same place and size in Tasks and in Ideas, at the default width and at 260px and 480px.
+      - The page never scrolls sideways, 390x844 looks as before, and Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `ideasView.test.js` for where each part is at both widths, adding with notes in all three ways, an add without words, the form's text after an idea was opened and closed, a resize with typed words and notes, and the chosen state of "+ New idea". Its tests that pin the box above the list from 1024px change with this. `queueRailResizeHandle.test.js` for the handle in Ideas.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Stream with Ideas on: no ideas, then twelve ideas with two dropped and one open.
+    - Out of scope: Tasks and its detail pane, everything below 1024px, stages and Claude's notes, the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/ideasView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/ideasView.test.js`, `toDoList_main/tests/queueRailResizeHandle.test.js`
+  - Verify: 1336x1254, 1024x768, 1920x1080, 390x844 → /
+  - Unattended: yes
+  <!-- id: 97c412b0-dfeb-4d54-8e68-a49293eb5965 -->
