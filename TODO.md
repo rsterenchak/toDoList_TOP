@@ -2025,3 +2025,41 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1260x1240, 1024x768, 390x844, 469x669, 669x951 → /, /?cornerGuard=show, /?cornerGuard=clock
   - Unattended: yes
   <!-- id: 571f10a5-b3ce-4fa2-a3b3-6f0c55202e19 -->
+
+- [ ] **[MEDIUM]** Add a Testing tab that shows one check at a time to try by hand
+  - Type: feature
+  - Description: Some things in a merged change only a person can try, on a real phone or a real screen, and today those checks are scattered over chats. Add a Testing tab, second on the bar after Pipeline, that goes through them one card at a time: Works, Doesn't work, or Later. It covers every linked repo, so picking another project changes nothing in it.
+    - Needs: "Move Stream off the main bar into Menu on the desktop and into the project drawer on the phone" and "Read the checks to try by hand from merged entries and keep Robert's marks on them" merged first. If `testChecks.js` is not in `src/`, or `#viewPillProjects` is still in the footer's switcher with an account, stop without a change and say so.
+    - Behavior:
+      1. A new `testingView.js` builds `#testingView` from what `main.js` hands it, as `resultsView.js` does. The tab is "TESTING" in the footer and "Testing" with a check-list icon on the phone, stored as the view `testing`. It stays when another project is picked and comes back after a reload. Without an account there is no tab and no view.
+      2. The tab shows how many checks can be tried now, in the look of Pipeline's count, with "N to test" in its accessible name and nothing at 0. Not counted: checks that wait for a build, and those that could be tried for more than 14 days already.
+      3. The card shows the project's name and "Build 51" when the build is known, the change's title, and the check in large text. Under it are "Works" and "Doesn't work" side by side, at least 56px tall, and below them, smaller, "Later" and "Don't test". Over the card a line says "2 of 6 done" for this sitting.
+      4. Works marks the check and shows the next card. Later puts it behind the others until the view is left. Don't test marks it as skipped.
+      5. Doesn't work marks it at once, and the card then asks "What went wrong?" in a field with the mic, with "Next" under it, in the place of the buttons, so both stand above an open keyboard. Enter and Next save the note and go on; an empty note is fine. Leaving the view keeps what was typed.
+      6. For 400ms after a card changes its buttons don't answer, so a double tap never marks the next check. The focus goes to the new check's text, which is read out.
+      7. The order is by project as in the sidebar, then the oldest change, then the entry's own order. What could be tried for more than 14 days comes last.
+      8. "All checks" lists every change under its project, with "1 of 3" or "1 doesn't work". Opening a change shows its checks with their marks, its note texts, a link to its pull request when known, and "Test this change", which keeps the cards to that change until they are done or "Show all" is pressed. Tapping a check opens it on the card, where its mark shows as pressed and can be changed, taken back by pressing it again, or its note edited. A failing check that Claude has picked up (`handled_at`) says "Claude has it".
+      9. Below the changes two lines open into lists: "Waits for a build", whose changes can't be marked, and "Tested", the last 30 marks with their notes. A check older than 14 days stands under "Older". A line that would be empty isn't there.
+      10. From 1024px up "All checks" is on the left, 320 to 400px wide, and scrolls by itself; the card is beside it, at most 560px wide. Below that the card has the width to itself, and "All checks" at the right end of the line over it swaps it for the list, with "Back" to return.
+      11. When a mark leaves a change with no check untried and none failing, the change is accepted: its task and the tasks it replaces get the stamp that Accept in Pipeline sets, through `markEntriesReviewed`. The undo toast then says "Accepted" and the change's title; after any other mark it says what was marked. Undo takes back the mark and the acceptance together, and shows that check again.
+      12. A change with checks is no longer in Pipeline's "Merged, not reviewed", neither in its count nor in its Accept all, so it is never ticked twice. When there are such changes, a quiet line under that section says "3 more in Testing" and opens the tab. Accepting one from Stream still works and takes it out of Testing.
+      13. With nothing to try the card says "Nothing to test" and, when it applies, how many checks wait for a build. A mark not yet sent shows "Not saved to your account yet" at the bottom, and goes by itself.
+      14. A sync or a realtime change never replaces the card on screen, moves the focus or drops typed text, unless the check itself is gone.
+    - Notes, titles and checks go in as text, never as HTML. The note field has 16px text below 1024px. All of it works by keyboard: ArrowUp from the pill goes to the card, Tab goes through the card and then the list.
+    - The phone's project line stays on top as in Results, and with the corner guard on nothing of the view is under the status strip.
+    - Acceptance criteria:
+      - At 469x669 with `?cornerGuard=show` a card with a check of 90 letters shows all four buttons without scrolling, and the tab bar has five tabs of equal width with no label cut off, at 390x844 too.
+      - At 1260x1240 and 1024x768 the list and the card are side by side, and at 669x951 with `?cornerGuard=clock` the card is not under the clock.
+      - The page never scrolls sideways, and Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: a new `testingView.test.js` for the order, each button, the double tap, the note, Later, "Test this change", changing and taking back a mark, the acceptance with a replaced change and its Undo, the count on the tab, both long lists, a sync while a note is typed, and both widths. `pipelineView.test.js` and `pipelineViewWiring.test.js` for step 12, and the tests that list the tabs.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Testing with three projects, seven checks, one failing and two waiting for a build: the card, the note field, "All checks" with a change open, and nothing to test. Put a last check of 90 letters in it.
+    - The "Try by hand" list below is for Robert after the merge and asks nothing of the run.
+    - Out of scope: making or changing entries, starting a run from a failing check, a search, the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/testingView.js`, `toDoList_main/src/testChecks.js`, `toDoList_main/src/main.js`, `toDoList_main/src/pipelineView.js`, `toDoList_main/src/mobileUtilitySheet.js`, `toDoList_main/src/viewSwitcher.js`, `toDoList_main/src/viewFocusNav.js`, `toDoList_main/src/prefs.js`, `toDoList_main/src/accessMode.js`, `toDoList_main/src/style.css`, `toDoList_main/codemap.json`, `toDoList_main/tests/testingView.test.js`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/accessMode.test.js`, `toDoList_main/tests/activeViewDefault.test.js`, `toDoList_main/tests/mobileTabBarSync.test.js`, `toDoList_main/tests/mobileUtilitySheet.test.js`, `toDoList_main/tests/viewSwitcherRovingArrowNav.test.js`, `toDoList_main/tests/footerViewDock.test.js`, `toDoList_main/tests/resultsView.test.js`, `toDoList_main/tests/cornerGuardViews.test.js`
+  - Verify: 1260x1240, 1024x768, 390x844, 469x669, 669x951 → /, /?cornerGuard=show, /?cornerGuard=clock
+  - Try by hand:
+    - In Split View, the note field and Next stay above the keyboard
+    - A check marked on the phone shows as marked on the desktop
+    - A check marked in airplane mode is still marked after going back online
+  - Unattended: yes
+  <!-- id: 10a97aa9-5302-401d-96df-dec28153f1a0 -->
