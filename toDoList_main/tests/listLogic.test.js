@@ -581,6 +581,13 @@ describe('listLogic — todo status field', () => {
         listLogic.addProject('Work');
     });
 
+    it('stamps a created_at on newly added todos', () => {
+        listLogic.addToDo('Work', 'fresh');
+        const item = listLogic.listItems('Work').find((i) => i.tit === 'fresh');
+        expect(typeof item.created_at).toBe('string');
+        expect(item.created_at.length).toBeGreaterThan(0);
+    });
+
     it('a new todo defaults to status "active" when none is provided', () => {
         listLogic.addToDo('Work', 'A');
         const itemA = listLogic.listItems('Work').find(i => i.tit === 'A');
@@ -639,6 +646,51 @@ describe('listLogic — todo status field', () => {
         expect(rehydrated.status).toBe('active');
 
         localStorage.clear();
+    });
+});
+
+
+// Nothing in the app sets 'idea' any more, but another device or an import can.
+describe('listLogic — an item with the status "idea" is an ordinary task', () => {
+    const titles = () => listLogic.listItems('Work').map((i) => i.tit);
+    const get = (title) => listLogic.listItems('Work').find((i) => i.tit === title);
+
+    beforeEach(() => {
+        listLogic._reset();
+        listLogic.addProject('Work');
+        ['open idea', 'one', 'done idea', 'done'].forEach((t) => listLogic.addToDo('Work', t));
+        get('open idea').status = 'idea';
+        get('done idea').status = 'idea';
+        get('done idea').completed = true;
+        get('done').completed = true;
+    });
+
+    it('stands with the open tasks or with the completed ones, in both sorts', () => {
+        listLogic.sortCompletedToBottom('Work');
+        expect(titles()).toEqual(['', 'open idea', 'one', 'done idea', 'done']);
+        listLogic.addToDo('Work', 'two'); // sorts in place
+        expect(titles()).toEqual(['', 'open idea', 'one', 'two', 'done idea', 'done']);
+    });
+
+    it('is not written again when its place is right, and keeps its status', () => {
+        listLogic.sortCompletedToBottom('Work');
+        const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+        listLogic.sortCompletedToBottom('Work');
+        expect(setItemSpy).not.toHaveBeenCalled();
+        setItemSpy.mockRestore();
+        expect(get('open idea').status).toBe('idea');
+    });
+
+    it('keeps its place when its status changes', () => {
+        listLogic.sortCompletedToBottom('Work');
+        listLogic.setToDoStatus('Work', get('open idea'), 'active');
+        expect(titles()).toEqual(['', 'open idea', 'one', 'done idea', 'done']);
+    });
+
+    it('counts in the project badge, and goes with Clear all once it is completed', () => {
+        expect(listLogic.getProjectIncompleteCount('Work')).toBe(2);
+        expect(listLogic.removeCompletedToDos('Work')).toBe(2);
+        expect(titles()).toEqual(['', 'open idea', 'one']);
     });
 });
 

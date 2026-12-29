@@ -1972,7 +1972,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 06ca8f6f-9236-4115-a417-84848cb66323 -->
 
-- [ ] **[MEDIUM]** Take the Ideas list out of Stream, with its switch and the Idea status
+- [x] **[MEDIUM]** Take the Ideas list out of Stream, with its switch and the Idea status — Completed: 2026-12-29
   - Type: feature
   - Description: Ideas are written down and talked through outside the app now, so the Ideas list beside the tasks isn't used and holds none. Remove it at every width. Stream is then the selected project's task list alone. No task and no note is lost, and nothing changes in the database: the columns `idea_stage` and `idea_note` stay there, unread.
     - Behavior:

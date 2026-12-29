@@ -77,7 +77,7 @@
         "accessMode.js:chooseAccountMode": "5a0d40c9ad7a39d8.a77b15c0d64cf611",
         "accessMode.js:hasAccount": "f9e6f30ba440a8ff.5a334c5e36d7622a",
         "accessMode.js:switchToAccountAndReload": "e00d4629a03d0f3e.a77b15c0d64cf611",
-        "agentQueueStore.js": "36a561e094533fe3.d02ae34b7c8cca65",
+        "agentQueueStore.js": "36a561e094533fe3.b7a8637fbccd3ff1",
         "agentQueueStore.js:getInFlightRuns": "dfb9c0d2a7b9b2a0.1aa49b14e289c65f",
         "agentQueueStore.js:getQueueRowForTodo": "fb45fdbceade31e6.406518e33608f843",
         "agentQueueStore.js:onQueueChange": "32385b81d3433f28.69eb1c753012c49c",
@@ -102,7 +102,7 @@
         "inject.js:mintEntryId": "05d62a790bad5969.8ea237c0943aec1a",
         "inject.js:showInjectToast": "dc3d7457dc9cd688.77559dfe3d78f824",
         "listLogic.js": "3da570150344d322.e216ae59e1cc673c",
-        "listLogic.js:listLogic": "043869b2fb6b36cb.e216ae59e1cc673c",
+        "listLogic.js:listLogic": "c6d759a6f0beb747.e216ae59e1cc673c",
         "listLogic.js:sortItemsByDueForRender": "f9a073f9ed76ce3f.97cee0727a66f7ef",
         "listLogic.js:sortItemsByStatusForRender": "c9543c65468d1449.97cee0727a66f7ef",
         "modalDismiss.js": "72f8ba6b02de976f.2a06ba95bd728d82",
@@ -110,7 +110,7 @@
         "modals.js": "38447b1f68929796.d9534d63f30176de",
         "modals.js:applyPendingUpdate": "895775e1a371e73d.496eaf50e99c72fc",
         "modals.js:hasPendingUpdate": "b39e677d47799785.496eaf50e99c72fc",
-        "modals.js:showConfirmModal": "e7529a05702e4815.432c16793ff7381e",
+        "modals.js:showConfirmModal": "e7529a05702e4815.4526eff50044b111",
         "modelsPanel.js": "753b51ca9a3a447d.e2b5fbae3af17409",
         "modelsPanel.js:openModelsPanel": "1cc9f26080c8504c.4cba82907f447dd3",
         "modelsPanel.js:providerForModel": "3f1072b8ba41e083.504147a3a4fc6f99",
@@ -149,13 +149,13 @@
         "toDoRow.js": "ed5e5d25a01db63c.b521de31e988487e",
         "toDoRow.js:addAllToDo_DOM": "59fc001758bbac7d.1b27a12e636af36b",
         "toDoRow.js:addToDos_restore": "90986aa1cf1a335a.2a418fc6e11775ee",
-        "toDoRow.js:reorderToDoDOM": "5acced8b04ec039d.d3f51f381de8cb62",
+        "toDoRow.js:reorderToDoDOM": "b4eff64af34183ca.d3f51f381de8cb62",
         "viewport.js": "4612870115b3adaa.688b540729d5d6f1",
         "viewport.js:isMobileViewport": "2c2932546fb02173.04d4f49dd124a802",
         "viewport.js:readSafeAreaInsets": "92e3ed7f65dda708.ca6a1c095da2b90e",
-        "voiceInput.js": "a20656abbbf6d60b.417848c2d1003f4d",
+        "voiceInput.js": "a20656abbbf6d60b.bac745fbd5c6a997",
         "voiceInput.js:isDictating": "d3145afa7f54cd40.540de3fc74634dd1",
-        "voiceInput.js:mountMicButton": "acf6201773bf1e5e.417848c2d1003f4d",
+        "voiceInput.js:mountMicButton": "acf6201773bf1e5e.bac745fbd5c6a997",
         "voiceInput.js:stopDictation": "dbe024a941e41f00.eda4fab1408a7fae"
       }
     },
@@ -184,9 +184,9 @@
         "index.js:markAppBooted": "7537375a33ab718c.da39a3ee5e6b4b0d",
         "index.js:reportBootFailure": "32d9cc2c148ba040.da39a3ee5e6b4b0d",
         "index.js:warmTargetsForBoot": "4bdda93796cba42c.da39a3ee5e6b4b0d",
-        "listLogic.js:listLogic.hydrateFromSupabase": "560bb997d30b4212.e216ae59e1cc673c",
+        "listLogic.js:listLogic.hydrateFromSupabase": "b6a649d117b734fc.e216ae59e1cc673c",
         "main.js": "a1aacda74687c942.6eae4807b0f1ccfc",
-        "main.js:component": "aa78a15c76880f32.a77b15c0d64cf611",
+        "main.js:component": "f9e95e2669d406c8.a77b15c0d64cf611",
         "main.js:restoreFromStorage": "d5bfd1c7f5d0082e.a77b15c0d64cf611",
         "migration.js": "1c1c61e53a447d0e.b316fbac44ec067b",
         "migration.js:maybeMigrateLocalToSupabase": "6f1e10efa2d06321.a77b15c0d64cf611",
@@ -259,9 +259,9 @@
         "index.js:rehydrateUnlessEditing": "f6578c2b500f22bb.da39a3ee5e6b4b0d",
         "listLogic.js": "3da570150344d322.e216ae59e1cc673c",
         "listLogic.js:listLogic.applyUnsentTodos": "33b2f38dbe1a5918.e216ae59e1cc673c",
-        "listLogic.js:listLogic.handleProjectsRealtime": "b1218b297195177b.e216ae59e1cc673c",
-        "listLogic.js:listLogic.handleTodosRealtime": "842b3d72b6664ab5.e216ae59e1cc673c",
-        "listLogic.js:listLogic.hydrateFromSupabase": "560bb997d30b4212.e216ae59e1cc673c",
+        "listLogic.js:listLogic.handleProjectsRealtime": "f25f16ebf4e36f92.e216ae59e1cc673c",
+        "listLogic.js:listLogic.handleTodosRealtime": "edb26efb61d10f90.e216ae59e1cc673c",
+        "listLogic.js:listLogic.hydrateFromSupabase": "b6a649d117b734fc.e216ae59e1cc673c",
         "listLogic.js:listLogic.persistMutation": "1b8431fe18da3cbc.e216ae59e1cc673c",
         "listLogic.js:listLogic.recordTodoWrite": "fd5500eae2c1e78c.e216ae59e1cc673c",
         "listLogic.js:listLogic.resendUnsentTodos": "14efdf30dbc0af7b.e216ae59e1cc673c",
@@ -290,7 +290,7 @@
         "Every row in the task list is built by `buildToDoRow` in `toDoRow.js`. It is a large function, presumably because a row does a lot: the title input, the description panel, the due-date pill, the status badge, the checkbox and the delete button are all wired there. The rows only ever ask `listLogic.js` to change data; they never change it themselves.",
         "Each project keeps one blank row at the bottom, ready for the next task. It is a real item in memory but is never saved to the database. When you type a title and press Enter, the first commit inserts the task and every later edit updates it; `commitBlankPlaceholder` refuses an empty title so the blank row can never slip through, and `appendNewToDoRow` moves the cursor into a fresh blank row so you can keep typing.",
         "Editing is local until you leave. Each keystroke sets the item's title and asks for a batched local save. Leaving a changed title, by Enter or by clicking away, or a changed description, calls `editToDoItem`, which sends the whole row to the server, every column, not only the one you touched.",
-        "Status and done are separate ideas. The status badge sets Active or In Progress through `showStatusPopover` and `setToDoStatus`, choosing Idea there takes the task out of the list and into Ideas through `moveToIdeas`, and the checkbox sets completed. `sortCompletedToBottom` keeps finished tasks under open ones, and `refreshTodoStatusUI` repaints only the badge and the row's class, so anything else in progress on the row is left alone.",
+        "Status and done are separate ideas. The status badge sets Active or In Progress through `showStatusPopover` and `setToDoStatus`, and the checkbox sets completed. `sortCompletedToBottom` keeps finished tasks under open ones, and `refreshTodoStatusUI` repaints only the badge and the row's class, so anything else in progress on the row is left alone.",
         "Due dates are stored as m-d-y text. `showDueDatePopover` offers Today, Tomorrow, a week ahead, a calendar grid and a Repeat section. Picking a day calls `setItemDue`, which saves locally and recolors the row, while urgency is never stored: `applyDueUrgency` works out overdue and due-soon from today's date every time it paints.",
         "There are two ways to delete. The × button asks first, in a confirm modal that names the task. A left swipe deletes straight away and offers an undo instead, through `showUndoToast`. Deleting matches the item itself in `removeToDoByItem`, never its title, so two tasks with the same name can't be confused, and undo is a fresh insert at the remembered slot through `insertToDoAt`.",
         "Ticking a task that repeats takes a different path. `advanceRecurringTodo` adds a completed copy for the occurrence you just finished and moves the original on to its next due date; with no next date, or one past the end date, the task simply completes. When a short month cuts the next date down, the day that was meant is stored with it, so a monthly task on the 31st goes back to the 31st. A right swipe fires the same change as a tap, unless the task is waiting for review. Clear all, built by `buildClearCompletedPill`, confirms the count through `confirmClearCompleted`, and `removeCompletedToDos` deletes every completed task in one save and one batched delete, with no undo."
@@ -308,17 +308,16 @@
         "listLogic.js:listLogic.commitBlankPlaceholder": "5e701e879be2df7e.e216ae59e1cc673c",
         "listLogic.js:listLogic.editToDoItem": "98c8283921ecacd6.e216ae59e1cc673c",
         "listLogic.js:listLogic.insertToDoAt": "d27b66cea81b781d.e216ae59e1cc673c",
-        "listLogic.js:listLogic.removeCompletedToDos": "4c9f8b8b848eb1d7.e216ae59e1cc673c",
+        "listLogic.js:listLogic.removeCompletedToDos": "dba5f2099e0e27ba.e216ae59e1cc673c",
         "listLogic.js:listLogic.removeToDoByItem": "bb1d49c066a81635.e216ae59e1cc673c",
-        "listLogic.js:listLogic.setToDoStatus": "1e48d60d32f73e74.e216ae59e1cc673c",
-        "listLogic.js:listLogic.sortCompletedToBottom": "9e231c391b923567.e216ae59e1cc673c",
+        "listLogic.js:listLogic.setToDoStatus": "7a1fd1845f8c2f26.e216ae59e1cc673c",
+        "listLogic.js:listLogic.sortCompletedToBottom": "835722644b0203e8.e216ae59e1cc673c",
         "toDoRow.js": "ed5e5d25a01db63c.b521de31e988487e",
         "toDoRow.js:appendNewToDoRow": "52a79c2b8f4fd3c9.da39a3ee5e6b4b0d",
         "toDoRow.js:buildToDoRow": "70a3e55e86e9321d.da39a3ee5e6b4b0d",
-        "todoStatus.js:moveToIdeas": "b123992005594310.da39a3ee5e6b4b0d",
         "todoStatus.js:refreshTodoStatusUI": "28c92420dcc01b6d.97cee0727a66f7ef",
-        "todoStatus.js:showStatusPopover": "c8f8f3c83d6320f9.da39a3ee5e6b4b0d",
-        "undoToast.js:showUndoToast": "781537e5a4773e94.b469fe6c58d6563b"
+        "todoStatus.js:showStatusPopover": "a2068bbf6496955d.da39a3ee5e6b4b0d",
+        "undoToast.js:showUndoToast": "781537e5a4773e94.44a9fe6512423c8e"
       }
     },
     {
@@ -351,7 +350,7 @@
         "projectRow.js:deleteProjectFlow": "18a55c9c5938dff0.55ee126a14505b91",
         "taskFilter.js:applyTaskFilter": "87c5cbbc02eca5d6.32ca9191eedf53bc",
         "taskSort.js:createTaskSort.showTaskSortMenu": "ee7396722ff20b66.c4a4248f7568c9e4",
-        "toDoRow.js:renderOrderForSort": "f9e80e64453ac502.da39a3ee5e6b4b0d"
+        "toDoRow.js:renderOrderForSort": "2dcdbcb861d2b874.da39a3ee5e6b4b0d"
       }
     },
     {
@@ -434,7 +433,7 @@
         "The tours go deeper on each ending of a dispatched run: following it to a merged PR, a run that fails, a run that lands while the app is closed, and accepting or reverting what shipped."
       ],
       "fingerprint": {
-        "agentQueueStore.js": "36a561e094533fe3.d02ae34b7c8cca65",
+        "agentQueueStore.js": "36a561e094533fe3.b7a8637fbccd3ff1",
         "agentQueueStore.js:kickDispatchReconciler": "f3a155ba750c0b8d.6c45b14599e73e74",
         "agentQueueStore.js:recheckSettledRows": "8771682360798fad.b062c97a7fa16b77",
         "agentQueueStore.js:reconcileDispatchRow": "1c488cad11f15109.da39a3ee5e6b4b0d",

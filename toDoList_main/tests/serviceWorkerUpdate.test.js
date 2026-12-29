@@ -722,19 +722,6 @@ describe('supabase re-hydrate triggers — src/index.js', () => {
             expect(isEditing()).toBe(true);
         });
 
-        it('treats the empty box of the Ideas list the same way', () => {
-            const box = document.createElement('input');
-            box.id = 'ideaInput';
-            document.body.appendChild(box);
-            box.focus();
-            expect(isEditing()).toBe(false);
-            box.value = 'half an idea';
-            expect(isEditing()).toBe(true);
-            box.value = '';
-            coarse = true;
-            expect(isEditing()).toBe(true);
-        });
-
         it('takes #emptyStateInput over the row beneath it, and only while empty', () => {
             const es = document.createElement('input');
             es.id = 'emptyStateInput';

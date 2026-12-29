@@ -36,8 +36,6 @@ function buildApplyActiveView(hooks) {
     const factory = new Function(
         'getActiveView', 'setActiveView', ...HOOKS,
         'let lastAppliedView = null;\nlet lastAppliedProject = null;\n' +
-        // Stream's Ideas list, which none of these views show.
-        'const ideasView = null;\nfunction isIdeasShown() { return false; }\nfunction syncStreamSwitch() {}\n' +
         extractFunction('selectedProjectForView') + '\n' +
         extractFunction('applyActiveView') + '\nreturn applyActiveView;'
     );

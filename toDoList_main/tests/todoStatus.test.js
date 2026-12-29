@@ -25,9 +25,8 @@ import {
 import { wireToDoRowClick } from '../src/toDoRow.js';
 import { listLogic } from '../src/listLogic.js';
 import { setTaskSort } from '../src/prefs.js';
-import { buildManualStatusControl, syncIdeaSegments } from '../src/todoStatus.js';
+import { buildManualStatusControl } from '../src/todoStatus.js';
 import { addAllToDo_DOM } from '../src/toDoRow.js';
-import { setQueueRows } from '../src/agentQueueStore.js';
 
 
 // buildToDoRow itself is too heavily wired to instantiate end-to-end here (see
@@ -106,7 +105,7 @@ describe('(a) each status renders with its label and CSS class', () => {
 
 
 describe('(b) tapping the label opens the popover', () => {
-    it('a delegated click on the label opens a single popover with three options', () => {
+    it('a delegated click on the label opens a single popover with two options', () => {
         const container = document.createElement('div');
         container.id = 'mainList';
         document.body.appendChild(container);
@@ -120,7 +119,7 @@ describe('(b) tapping the label opens the popover', () => {
 
         const popover = document.getElementById('todoStatusPopover');
         expect(popover).not.toBeNull();
-        expect(popover.querySelectorAll('.todoStatusOption').length).toBe(3);
+        expect(popover.querySelectorAll('.todoStatusOption').length).toBe(2);
         expect(row.querySelector('.todoStatusLabel').getAttribute('aria-expanded')).toBe('true');
     });
 
@@ -658,7 +657,7 @@ describe('(e) cross-label popover swap in a single click', () => {
         wireStatusLabelDelegation(container);
 
         const itemA = { status: 'active', tit: 'Row A' };
-        const itemB = { status: 'idea', tit: 'Row B' };
+        const itemB = { status: 'in_progress', tit: 'Row B' };
         const rowA = makeRow(itemA, 'Inbox');
         const rowB = makeRow(itemB, 'Inbox');
         container.appendChild(rowA);
@@ -690,11 +689,11 @@ describe('(e) cross-label popover swap in a single click', () => {
 
         labelA.click();
         labelB.click();
-        // B's item is an idea, so the idea option is the selected one — proves
+        // B's item is in progress, so that option is the selected one — proves
         // the popover was rebuilt for B's item, not left as A's.
         const popover = document.getElementById('todoStatusPopover');
         const selected = popover.querySelector('.todoStatusOption.selected');
-        expect(selected.getAttribute('data-status')).toBe('idea');
+        expect(selected.getAttribute('data-status')).toBe('in_progress');
     });
 
     it('clicking the same label twice still toggles closed (not a swap)', () => {
@@ -757,7 +756,7 @@ describe('(h) derived REVIEW badge — shipped-but-unacknowledged overlay', () =
     it('REVIEW is a display-only state — absent from STATUS_META, STATUS_ORDER, and the popover', () => {
         expect(REVIEW_LABEL).toBe('⌁ REVIEW');
         expect(STATUS_META.review).toBeUndefined();
-        expect(STATUS_ORDER).toEqual(['active', 'in_progress', 'idea']);
+        expect(STATUS_ORDER).toEqual(['active', 'in_progress']);
         expect(STATUS_ORDER).not.toContain('review');
     });
 
@@ -1182,91 +1181,56 @@ describe('status label click is excluded from the row activate/focus path', () =
 });
 
 
-describe('choosing Idea', () => {
+// Nothing in the app sets 'idea' any more, but another device or an import can.
+describe('a task that has the status Idea', () => {
     let list;
-    const tasks = () => Array.from(list.querySelectorAll('#toDoChild')).map((r) => r.__item.tit).filter(Boolean);
+    const row = (title) => Array.from(list.querySelectorAll('#toDoChild')).find((r) => r.__item.tit === title);
+    const drawn = () => Array.from(list.querySelectorAll('#toDoChild')).map((r) => r.__item.tit).filter(Boolean);
     const get = (title) => listLogic.listItems('Work').find((i) => i.tit === title);
-    const segment = (control) => control.querySelector('[data-status="idea"]');
-    const undo = () => document.querySelector('.undoToastButton').click();
+    const optionsOf = (root, selector) => Array.from(root.querySelectorAll(selector));
 
     beforeEach(() => {
         ['log', 'warn', 'error'].forEach((m) => vi.spyOn(console, m).mockImplementation(() => {}));
         listLogic._reset();
         listLogic.addProject('Work');
         ['one', 'two', 'three'].forEach((t) => listLogic.addToDo('Work', t));
-        listLogic.addIdea('Work', 'an idea');
+        get('two').status = 'idea';
         list = document.createElement('div');
         list.id = 'mainList';
         document.body.appendChild(list);
         addAllToDo_DOM(listLogic.listItems('Work'), 'Work');
     });
-    afterEach(() => { setQueueRows([]); });
 
-    // Both ways to choose it.
+    it('is in the list in its own place, and its label says Idea', () => {
+        expect(drawn()).toEqual(['one', 'two', 'three']);
+        expect(row('two').querySelector('.todoStatusLabel').textContent).toBe('○ IDEA');
+        expect(get('two').status).toBe('idea');
+    });
+
+    // Both places to change it.
     const ways = [
-        ['the popover', (item, row) => {
-            showStatusPopover(row.querySelector('.todoStatusLabel'), item, 'Work', row);
-            document.querySelector('.todoStatusOption[data-status="idea"]').click();
+        ['the menu', (item) => {
+            showStatusPopover(row(item.tit).querySelector('.todoStatusLabel'), item, 'Work', row(item.tit));
+            return optionsOf(document, '.todoStatusOption');
         }],
         ['the status control', (item) => {
             const control = buildManualStatusControl(item, 'Work');
             document.body.appendChild(control);
-            segment(control).click();
+            return optionsOf(control, '.descEditorModalStatusSeg');
         }],
     ];
 
-    it.each(ways)('%s takes the task out of the list, and undo puts it back in its place', (_name, choose) => {
-        expect(tasks()).toEqual(['one', 'two', 'three']);
-        const item = get('two');
-        item.status = 'in_progress';
-        choose(item, Array.from(list.querySelectorAll('#toDoChild')).find((r) => r.__item === item));
-        expect(listLogic.isIdea(item)).toBe(true);
-        expect(tasks()).toEqual(['one', 'three']);
-        expect(document.getElementById('undoToast').textContent).toContain('Moved to Ideas');
-        undo();
-        expect(item.status).toBe('in_progress');
-        expect(tasks()).toEqual(['one', 'two', 'three']);
-    });
-
-    it('undo leaves the list of another project alone', () => {
-        listLogic.addProject('Home');
-        listLogic.addToDo('Home', 'h1');
-        ways[1][1](get('two'));
-        list.replaceChildren();
-        addAllToDo_DOM(listLogic.listItems('Home'), 'Home');
-        undo();
-        expect(get('two').status).toBe('active');
-        expect(tasks()).toEqual(['h1']);
-    });
-
-    it('tells the phone\'s editor, so it can close', () => {
-        const onMovedToIdeas = vi.fn();
-        const control = buildManualStatusControl(get('one'), 'Work', { onMovedToIdeas });
-        control.querySelector('[data-status="in_progress"]').click();
-        expect(onMovedToIdeas).not.toHaveBeenCalled();
-        segment(control).click();
-        expect(onMovedToIdeas).toHaveBeenCalledTimes(1);
-    });
-
-    it('is not offered for a task with an entry id or a queue row', () => {
-        const one = get('one');
-        const control = buildManualStatusControl(one, 'Work');
-        document.body.appendChild(control);
-        expect(segment(control).hidden).toBe(false);
-
-        // Handed to Claude while the panel is open.
-        setQueueRows([{ id: 'q1', todo_id: one.id, state: 'triaging' }]);
-        syncIdeaSegments();
-        expect(segment(control).hidden).toBe(true);
-        segment(control).click();
-        expect(one.status).toBe('active');
-
-        const two = get('two');
-        two.entryId = 'e-1';
-        expect(segment(buildManualStatusControl(two, 'Work')).hidden).toBe(true);
-        const row = list.querySelector('#toDoChild');
-        showStatusPopover(row, two, 'Work', row);
-        expect(Array.from(document.querySelectorAll('.todoStatusOption')).map((o) => o.getAttribute('data-status')))
-            .toEqual(['active', 'in_progress']);
+    it.each(ways)('%s offers Active and In progress, with neither chosen, and sets them', (_name, open) => {
+        ['in_progress', 'active'].forEach((status) => {
+            get('two').status = 'idea';
+            const options = open(get('two'));
+            expect(options.map((o) => o.getAttribute('data-status'))).toEqual(['active', 'in_progress']);
+            expect(options.map((o) => o.getAttribute('aria-checked'))).toEqual(['false', 'false']);
+            options.find((o) => o.getAttribute('data-status') === status).click();
+            expect(get('two').status).toBe(status);
+            expect(row('two').classList.contains('todo-row--' + status)).toBe(true);
+            expect(row('two').classList.contains('todo-row--idea')).toBe(false);
+        });
+        expect(drawn()).toEqual(['one', 'two', 'three']);
     });
 });

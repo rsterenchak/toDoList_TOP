@@ -1799,7 +1799,7 @@
       "recap": [
         {
           "title": "Status and done are separate",
-          "body": "The badge sets Active, In Progress or Idea. The checkbox sets completed."
+          "body": "The badge sets Active or In Progress. The checkbox sets completed."
         },
         {
           "title": "One write path each",
@@ -1834,7 +1834,7 @@
             "opt.textContent = STATUS_META[status].label;",
             "document.addEventListener('keydown',     onStatusPopoverKeydown,      true);"
           ],
-          "title": "The menu offers Active, In Progress, Idea.",
+          "title": "The menu offers Active and In Progress.",
           "why": "It closes on a choice, an outside click, Escape, resize or scroll."
         },
         {
@@ -2409,7 +2409,7 @@
           "symbol": "removeCompletedToDos",
           "parent": "listLogic",
           "match": [
-            "const removed = arr.filter(function(i) { return i.tit !== '' && !!i.completed && !isIdea(i); });",
+            "const removed = arr.filter(function(i) { return i.tit !== '' && !!i.completed; });",
             "saveToStorage();",
             "payload: { ids: ids },"
           ],

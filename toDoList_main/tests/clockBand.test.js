@@ -45,12 +45,22 @@ describe('the button for the project drawer', () => {
         document.body.replaceChildren();
     });
 
-    it('is a real button with a name, right after the switch', () => {
+    it('is a real button with a name', () => {
         expect(button.tagName).toBe('BUTTON');
         expect(button.type).toBe('button');
         expect(button.getAttribute('aria-label')).toBe('Switch project');
         expect(button.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
-        expect(button.previousElementSibling.id).toBe('streamSwitch');
+    });
+
+    it('is there only while there is a project', async () => {
+        const { listLogic } = await import('../src/listLogic.js');
+        const { restoreFromStorage } = await import('../src/main.js');
+        const settle = () => new Promise((r) => setTimeout(r, 0));
+        await vi.waitFor(() => expect(button.hidden).toBe(true));
+        listLogic.addProject('Work');
+        restoreFromStorage();
+        await settle();
+        expect(button.hidden).toBe(false);
     });
 
     it('opens the project drawer, and the name still does', () => {
@@ -71,38 +81,34 @@ describe('the clock band in style.css', () => {
         expect(css.replace(bandCss, '')).not.toMatch(/clockBand [^{]*#/);
     });
 
-    it('hides the button for the project drawer everywhere else, in Ideas and with no project', () => {
+    it('hides the button for the project drawer everywhere else, and with no project', () => {
         const hidden = rulesOf(css).find((r) => r.selectors.includes('#streamProjectsBtn'));
         expect(hidden.body.trim()).toBe('display: none;');
         const shown = rulesOf(css).filter((r) => r.selectors.some((s) => s.includes('#streamProjectsBtn'))
             && /display:\s*inline-flex/.test(r.body));
         expect(shown.map((r) => r.selectors)).toEqual([[
-            `${STREAM}:not([data-stream="ideas"]) > #streamSwitch:not([hidden]) ~ #streamProjectsBtn`,
+            `${STREAM} > #streamProjectsBtn:not([hidden])`,
         ]]);
         expect(shown[0].body).toContain('min-width: 44px;');
         expect(shown[0].body).toContain('height: 44px;');
     });
 
-    it('puts the name, or the title of Ideas, in the band and left of the status items', () => {
-        ['#mobileProjHeader', '#ideasTitle'].forEach((id) => {
-            const rule = body(`${STREAM} > ${id}`);
-            expect(rule).toContain('height: var(--clock-band-h);');
-            expect(rule).toContain('padding: 26px 216px calc(var(--clock-band-h) - 70px) 16px;');
-        });
+    it('puts the name in the band and left of the status items', () => {
+        const rule = body(`${STREAM} > #mobileProjHeader`);
+        expect(rule).toContain('height: var(--clock-band-h);');
+        expect(rule).toContain('padding: 26px 216px calc(var(--clock-band-h) - 70px) 16px;');
         expect(body(`${STREAM} .mobileProjDropdownChev`)).toContain('display: none;');
     });
 
-    it('puts the switch, the button and the filter bar on one line under it', () => {
-        expect(body(STREAM)).toContain('grid-template-columns: auto auto minmax(0, 1fr);');
-        expect(body(`${STREAM} > #streamSwitch`)).toMatch(/grid-row: 2;\s*grid-column: 1;/);
-        expect(body(`${STREAM} > #taskFilterBar`)).toContain('grid-column: 3;');
-        expect(body('html.clockBand #mainBar[data-stream="ideas"] > #ideasView')).toContain('grid-row: 3 / -1;');
+    it('puts the button and the filter bar on one line under it', () => {
+        expect(body(STREAM)).toContain('grid-template-columns: auto minmax(0, 1fr);');
+        expect(body(`${STREAM} > *`)).toContain('grid-column: 1 / -1;');
+        expect(body(`${STREAM} > #streamProjectsBtn:not([hidden])`)).toMatch(/grid-row: 2;\s*grid-column: 1;/);
+        expect(body(`${STREAM} > #taskFilterBar`)).toContain('grid-column: 2;');
     });
 
-    it('keeps the room of the number on Tasks, so the Ideas button stays where it is', () => {
-        const count = body('html.clockBand .streamSwitchBtn:first-child[aria-pressed="true"] .streamSwitchCount');
-        expect(count).toContain('display: inline;');
-        expect(count).toContain('visibility: hidden;');
+    it('keeps the filter bar under the band on the page for the first project', () => {
+        expect(body(`${STREAM} > #streamProjectsBtn[hidden] ~ #taskFilterBar`)).toContain('margin-top: var(--clock-band-h);');
     });
 
     it('shortens Accept all and drops the dots of the filter pill', () => {

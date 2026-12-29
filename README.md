@@ -14,7 +14,7 @@ Built and maintained solo. It's a daily-driver tool first and a sandbox for full
 ## Contents
 
 - [Signed in vs offline](#signed-in-vs-offline)
-- [The five tabs](#the-five-tabs)
+- [The tabs](#the-tabs)
 - [The agent pipeline](#the-agent-pipeline)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
@@ -34,7 +34,7 @@ The sign-in gate has two doors, and which one you take decides how much of the a
 |---|---|---|
 | How you get in | Passwordless magic link to an e-mail on the allowlist — sign-up is restricted | **Use offline on this device**, the outlined button under the sign-in form |
 | Where your data lives | Supabase, with a localStorage cache; edits sync across devices in realtime | This browser's localStorage only — nothing leaves the device, nothing syncs |
-| What you see | All five tabs, the assistant, the agent pipeline, Models, the TODO.md viewer, the ghost | The **Stream** tab only: projects, tasks, filters and sort, Today and Calendar, plain quick capture, and the focus tools (Pomodoro, focus mode, music, the footer companion) |
+| What you see | All the tabs and Stream, the assistant, the agent pipeline, Models, the TODO.md viewer, the ghost | The **Stream** tab only: projects, tasks, filters and sort, Today and Calendar, plain quick capture, and the focus tools (Pomodoro, focus mode, music, the footer companion) |
 | Backup | The cloud is the copy | **Settings → Export to JSON** (the top bar's **Menu** on desktop); a one-line reminder appears above the list after 7 days without an export |
 | Remembered? | Yes — the device boots signed in until you sign out | Yes — the device skips the gate and boots straight into offline mode |
 
@@ -46,9 +46,9 @@ The sign-in gate has two doors, and which one you take decides how much of the a
 
 ---
 
-## The five tabs
+## The tabs
 
-The tabs sit along the bottom edge: centered in the footer line on desktop, in the tab bar on phones. The app opens on Pipeline (offline, or before there is a project, it opens on Stream), and a reload comes back to the view you were on.
+The tabs are Pipeline, Results, Understanding and Structure. They sit along the bottom edge: centered in the footer line on desktop, in the tab bar on phones. **Stream** opens from **Menu** on the desktop and from the project drawer on phones; without an account it is the only tab. The app opens on Pipeline (offline, or before there is a project, it opens on Stream), and a reload comes back to the view you were on.
 
 ### Pipeline — what is ready, running and finished
 

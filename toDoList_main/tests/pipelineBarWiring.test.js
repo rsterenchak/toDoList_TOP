@@ -70,12 +70,16 @@ function press(key) {
     document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 }
 
+let keysAfterStart;
+
 beforeAll(async () => {
     window.innerWidth = 1300;
+    ['todoapp_streamMode', 'todoapp_ideaProject'].forEach((key) => localStorage.setItem(key, 'ideas'));
     ({ listLogic } = await import('../src/listLogic.js'));
     inject = await import('../src/inject.js');
     runState = await import('../src/runState.js');
     main = await import('../src/main.js');
+    keysAfterStart = Object.keys(localStorage);
     document.body.appendChild(main.component());
 });
 
@@ -149,6 +153,11 @@ describe('the ready count on the Pipeline tab', () => {
     });
 });
 
+it('removes what the Ideas list stored when the app starts', () => {
+    expect(keysAfterStart).not.toContain('todoapp_streamMode');
+    expect(keysAfterStart).not.toContain('todoapp_ideaProject');
+});
+
 describe('Stream, opened from the drawer', () => {
     it('closes the drawer, shows Stream, marks no tab, and is the current page in the drawer', () => {
         open('Pipeline');
@@ -168,10 +177,8 @@ describe('Stream, opened from the drawer', () => {
 
     it('is where the Seed tasks dialog ends, with the task list in front', () => {
         open('Pipeline');
-        localStorage.setItem('todoapp_streamMode', 'ideas');
         seed.showStream();
         expect(view()).toBe('projects');
-        expect($('mainBar').hasAttribute('data-stream')).toBe(false);
     });
 });
 

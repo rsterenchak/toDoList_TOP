@@ -99,14 +99,14 @@ describe('Clear all — mobile completed sheet', () => {
         expect(document.getElementById('injectToast').textContent).toBe('3 completed tasks deleted');
     });
 
-    it('neither counts nor deletes a dropped idea', () => {
-        seed(['A', 'B'], ['C']);
-        listLogic.setToDoCompleted('Work', listLogic.addIdea('Work', 'Dropped idea'), true);
+    it('counts and deletes a completed task that has the status Idea, and keeps an open one', () => {
+        seed(['A', 'B'], ['C', 'D']);
+        ['A', 'D'].forEach((t) => { listLogic.listItems('Work').find(i => i.tit === t).status = 'idea'; });
         expect(countCompletedToDos('Work')).toBe(2);
         confirmClearCompleted('Work');
         expect(document.getElementById('confirmModalConfirm').textContent).toBe('Delete 2');
         document.getElementById('confirmModalConfirm').click();
-        expect(listLogic.listItems('Work').map(i => i.tit)).toEqual(['', 'C', 'Dropped idea']);
+        expect(listLogic.listItems('Work').map(i => i.tit).sort()).toEqual(['', 'C', 'D']);
     });
 
     it('cancelling the confirm changes nothing', () => {

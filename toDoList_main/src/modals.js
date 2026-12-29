@@ -1258,15 +1258,13 @@ export function showDescEditorModal(item, options) {
     // ── STATUS SEGMENTED CONTROL ──
     // On mobile the on-row status badge (`.todoStatusLabel` → showStatusPopover)
     // is hidden in favor of the left-edge color tab, so status is visible but
-    // not settable from the row. Surface the shared three-segment selector here.
+    // not settable from the row. Surface the shared segmented selector here.
     // It is built by buildManualStatusControl (todoStatus.js) so the desktop
     // detail pane, which mounts the very same control, can never drift from it.
     // It sits BELOW the actions (last in the dialog) under its own label; the
     // rail above renders the DERIVED pipeline phase, this control is the user's
     // OWN annotation, so the label reads "Manual status".
-    const statusRow = buildManualStatusControl(item, opts.projectName || '', {
-        onMovedToIdeas: function() { closeDescEditor(); },
-    });
+    const statusRow = buildManualStatusControl(item, opts.projectName || '');
 
     // ── SCREENSHOT ROW ──
     // The mobile host of entryScreenshot.js's row, directly after the actions: one
