@@ -1863,7 +1863,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 3a420cc7-993b-4726-967c-67e8ea319314 -->
 
-- [ ] **[MEDIUM]** Move the box for a new idea into a card at the bottom of Ideas on the phone
+- [x] **[MEDIUM]** Move the box for a new idea into a card at the bottom of Ideas on the phone — Completed: 2026-12-28
   - Type: feature
   - Description: Below 1024px, Ideas starts with the box for a new idea and a line of project chips, so the list begins far down and, in Split View on a foldable iPhone, the box sits beside the status strip. Put the box in a card right above the tab bar, near the thumb, and start the list at the top. From 1024px up nothing changes. Today nothing in the app lifts a field over the iPhone's keyboard: iOS only shifts the page until the focused field shows, and what stands under the field stays behind the keyboard. The card's second line would, so the card lifts itself.
     - Needs: "Put the project name and the Tasks and Ideas switch on one line in Stream on the phone" and "Move the project name beside the clock in Stream on an opened foldable iPhone" merged first.
