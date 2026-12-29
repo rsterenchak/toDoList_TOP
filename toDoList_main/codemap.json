@@ -52,6 +52,7 @@
         "dueDate.js",
         "taskFilter.js",
         "taskSort.js",
+        "streamSearch.js",
         "dragDrop.js",
         "projectRow.js",
         "projectMenu.js",

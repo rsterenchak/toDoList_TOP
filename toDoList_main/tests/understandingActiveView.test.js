@@ -35,7 +35,7 @@ const HOOKS = ['captureStructureSnapshot', 'renderStructureView', 'exitStructure
 function buildApplyActiveView(hooks) {
     const factory = new Function(
         'getActiveView', 'setActiveView', ...HOOKS,
-        'let lastAppliedView = null;\nlet lastAppliedProject = null;\n' +
+        'let lastAppliedView = null;\nlet lastAppliedProject = null;\nlet streamSearch = null;\n' +
         extractFunction('selectedProjectForView') + '\n' +
         extractFunction('applyActiveView') + '\nreturn applyActiveView;'
     );

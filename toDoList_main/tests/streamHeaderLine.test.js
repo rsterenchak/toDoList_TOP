@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Pins Stream's first line on the phone: the project's name and counts, with the line to
-// themselves. Source inspection only: jsdom does no layout, so the line itself is
+// Pins Stream's first line on the phone: the project's name and counts, with the button for
+// the search at the end, and the field over them while it is open. Source inspection only: jsdom does no layout, so the line itself is
 // measured by rendering the app.
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -34,10 +34,30 @@ function body(source, selector) {
 }
 
 describe('Stream on the phone: a line for the project', () => {
-    it('leaves the columns to the rules every view has, so the name has the full width', () => {
+    it('ends the name 8px before the button for the search', () => {
         expect(body(phoneCss, STREAM)).toBe('');
-        expect(body(css, `${STREAM} > #mobileProjHeader`)).toBe('');
+        const header = body(phoneCss, `${STREAM} > #mobileProjHeader`);
+        expect(header).toContain('padding-right: calc(68px + var(--corner-guard-w));');
+        // In the cell of the search, which lies over its end. Left to place itself it
+        // would go under the list.
+        expect(header).toMatch(/grid-row: 1;\s*grid-column: 1;/);
+        expect(body(css, '#streamSearch')).toMatch(/grid-row: 1;\s*grid-column: 1;/);
         expect(css).not.toMatch(/streamSwitch|ideasTitle|ideasView|data-stream/);
+    });
+
+    it('has a 44px button for the search at its end', () => {
+        expect(body(phoneCss, '#streamSearch')).toMatch(/align-self: end;\s*justify-self: end;/);
+        expect(body(phoneCss, '#streamSearch')).toContain('margin: 0 calc(16px + var(--corner-guard-w)) 6px 16px;');
+        expect(body(phoneCss, '#streamSearchBtn')).toMatch(/width: 44px;\s*height: 44px;/);
+        expect(body(phoneCss, '#streamSearchField')).toContain('display: none;');
+        expect(body(outsidePhoneCss, '#streamSearchBtn')).toContain('display: none;');
+    });
+
+    it('puts the open field over the whole line, with text iOS does not zoom in on', () => {
+        expect(body(phoneCss, '#mainBar[data-search-open] > #streamSearch')).toContain('justify-self: stretch;');
+        expect(body(phoneCss, '#mainBar[data-search-open] #streamSearchBtn')).toContain('display: none;');
+        expect(body(phoneCss, '#mainBar[data-search-open] #streamSearchField')).toContain('display: flex;');
+        expect(body(phoneCss, '#streamSearchInput')).toContain('font-size: 16px;');
     });
 
     it('makes the line 44px tall under the status bar', () => {

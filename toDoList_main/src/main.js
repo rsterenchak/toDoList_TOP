@@ -102,6 +102,7 @@ import { createPipelineView } from './pipelineView.js';
 import { enabledTargets } from './pipelineBar.js';
 import { createResultsView } from './resultsView.js';
 import { readRunHistory } from './runHistory.js';
+import { createStreamSearch } from './streamSearch.js';
 import { countReadyItems, derivePhase, listReviewItems, listWaitingItems } from './phase.js';
 import { activeProjectNameForViewer, readActiveRun } from './runState.js';
 import { isEntryRunBlocked, isProjectRunLocked } from './runLock.js';
@@ -1355,6 +1356,34 @@ function component() {
     main2.appendChild(structureView);
     main2.appendChild(understandingView);
 
+    // Stream's search over every project. A result opens its task as a tap on the
+    // task's row does, once its project is the selected one.
+    streamSearch = createStreamSearch({
+        host: main2,
+        getTasks: function() {
+            return listLogic.listProjectsArray().flatMap(function(name) {
+                return listLogic.listItems(name).map(function(item) { return { item: item, project: name }; });
+            });
+        },
+        openTask: function(item, project) {
+            if (project !== selectedProjectForView()) navigateToProjectByName(project);
+            if (isMobileViewport()) openDescEditorForTodoId(item.id);
+            else reopenDetailForTodoId(item.id);
+        },
+        getOpenTaskId: function() { return isMobileViewport() ? null : getOpenDetailTodoId(); },
+        // With the clock band there is room for the field itself (style.css).
+        isCompact: function() {
+            const hasBand = document.documentElement.classList.contains('clockBand') && window.innerWidth >= 600;
+            return isMobileViewport() && !hasBand;
+        },
+        onListBack: applyTaskFilter,
+    });
+    main2.appendChild(streamSearch.el);
+    // Notes typed in the detail pane can bring or take a result. These are the events
+    // the task takes them over on.
+    descDetailPane.addEventListener('keyup', streamSearch.refresh);
+    descDetailPane.addEventListener('focusout', streamSearch.refresh);
+
     const streamProjectsBtn = buildStreamProjectsBtn(activateProjectPicker);
     main2.appendChild(streamProjectsBtn);
     main2.appendChild(mobileProjHeader);
@@ -1364,6 +1393,7 @@ function component() {
     // toDoRow.js call applyTaskFilter() after each rebuild to refresh counts and
     // row visibility.
     main2.appendChild(taskFilterBar);
+    main2.appendChild(streamSearch.resultsEl);
     main2.appendChild(mainList);
     applyTaskFilter();
     // Offline devices keep tasks in this browser only — a quiet reminder row
@@ -2018,6 +2048,7 @@ function component() {
         if (!(e.ctrlKey || e.metaKey)) return;
         if (e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
+        if (streamSearch.isShowing()) return;
         toggleBulkDescriptions();
         e.preventDefault();
     });
@@ -2072,6 +2103,7 @@ function component() {
         if (!(e.ctrlKey || e.metaKey)) return;
         if (e.altKey || e.shiftKey) return;
         if (isAnyModalOrPopoverOpen()) return;
+        if (streamSearch.isShowing()) return;
         const ae = document.activeElement;
         let row = (ae && ae.closest) ? ae.closest('#toDoChild') : null;
         if (!row) {
@@ -2109,6 +2141,7 @@ function component() {
         // either way, but the right side has no new-task input to receive
         // ArrowRight.
         if (getActiveView() !== 'projects') return;
+        if (streamSearch.isShowing()) return;
         const ae = document.activeElement;
         const isInputLike = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable));
 
@@ -2247,6 +2280,9 @@ function component() {
         if (!mainList) return;
 
         const ae = document.activeElement;
+        // The rows are hidden behind the search's results. Delete still works on a
+        // project's row in the sidebar.
+        if (streamSearch.isShowing() && !(ae && ae.closest('#projChild'))) return;
         const isToDoInput = !!(ae && ae.id === 'toDoInput' && mainList.contains(ae));
         const isEmptyStateInput = !!(ae && ae.id === 'emptyStateInput' && mainList.contains(ae));
         const isInputLike = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable));
@@ -2435,8 +2471,9 @@ function component() {
 
         // Creating a project implies the user wants the project view —
         // switch back from TODAY so the new row's todo list lands in
-        // front of the user instead of behind the dashboard shell.
+        // front of the user instead of behind the dashboard shell or a search.
         applyActiveView('projects');
+        streamSearch.clear();
 
         // on click should temporarily disable ability to continue clicking
         projButton.style.pointerEvents = "none";
@@ -2978,6 +3015,7 @@ function component() {
     function updateMobileProjHeader(activeName, open, done) {
         // style.css also reads it: with no project the filter bar is alone on top.
         streamProjectsBtn.hidden = listLogic.listProjectsArray().length === 0;
+        streamSearch.sync(!streamProjectsBtn.hidden);
         const nav = projectNavHeaderState(visibleNavProjects(activeName), activeName);
 
         if (nav.label) {
@@ -4097,6 +4135,8 @@ export function firstFocusableInActiveMainView() {
     if (getActiveView() === 'results') {
         return document.querySelector('#resultsView :not([hidden]) > button');
     }
+    // The search's results stand in place of the list.
+    if (streamSearch && streamSearch.isShowing()) return streamSearch.input;
     // PROJECTS view (default) — prefer the empty-state input when the
     // project has no todos, then the blank-placeholder row's #toDoInput,
     // then the first committed row's tabindex="-1" focus target.
@@ -4385,6 +4425,9 @@ let lastAppliedProject = null;
 let renderPipelineView = function() {};
 let renderResultsView = function() {};
 
+// Stream's search, set once component() has built it.
+let streamSearch = null;
+
 // Refits the bars' tabs to the access mode, set once component() has built them.
 let syncViewBarsToAccess = function() {};
 
@@ -4511,6 +4554,8 @@ function applyActiveView(view) {
     const detailPane = document.getElementById('descDetailPane');
     // Understanding, Pipeline and Results fill the full pane the same way.
     if (detailPane) detailPane.hidden = (safe === 'structure') || (safe === 'understanding') || (safe === 'pipeline') || (safe === 'results');
+
+    if (streamSearch && safe !== 'projects') streamSearch.clear();
 
     // The writes above are idempotent and run every call; the renders below skip
     // a re-apply.
