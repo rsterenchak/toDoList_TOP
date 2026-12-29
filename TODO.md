@@ -1946,7 +1946,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: b9d1d8c7-c905-4143-8515-cf6bda087337 -->
 
-- [ ] **[MEDIUM]** Move Stream off the main bar into Menu on the desktop and into the project drawer on the phone
+- [x] **[MEDIUM]** Move Stream off the main bar into Menu on the desktop and into the project drawer on the phone — Completed: 2026-12-29
   - Type: feature
   - Description: Pipeline does the daily work now and Stream is a backup, so it doesn't need a place on the main bar. With an account, take it off the bar and open it from Menu on the desktop and from the project drawer on the phone. Everything on Stream itself stays as it is, and so do its tasks and notes. Without an account Stream is the only view, so there nothing changes.
     - Behavior, with an account:
