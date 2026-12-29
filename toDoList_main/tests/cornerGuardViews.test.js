@@ -48,9 +48,11 @@ describe('corner guard: main header, Stream, Structure and Understanding', () =>
         expect(guardBody(selector)).toContain(`padding-right: ${value};`);
     });
 
-    // Their parent, #ideasView, already pads the right side by 16px.
-    it.each(['.ideaBox', '.ideaFor'])('ends %s in Ideas left of the box', (selector) => {
-        expect(guardBody(selector)).toContain(`margin-right: ${W};`);
+    it('ends the rows of Ideas left of the box, and the card for a new one only while it is lifted', () => {
+        const rule = (selector) => phoneCss.match(new RegExp(`\\n  ${selector} \\{([^}]*)\\}`))[1];
+        expect(rule('\\.ideasLists')).toContain(`padding: 6px calc(16px + ${W}) 4px 16px;`);
+        expect(rule('\\.ideaBox')).toContain(`margin: 8px calc(16px + min(${W}, 3 * var(--idea-lift, 0px))) 0 16px;`);
+        expect(css).not.toMatch(/cornerGuard[^{}]*\.idea/);
     });
 
     it('starts what is under the project header in Pipeline below the box', () => {

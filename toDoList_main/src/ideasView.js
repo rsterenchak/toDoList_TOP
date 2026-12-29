@@ -12,6 +12,10 @@
 export const IDEAS_PROJECT = 'Ideas';
 const NO_APP_TEXT = 'No app yet';
 
+// How much of the window must be covered to count as a keyboard. iOS can report about
+// 24px for as long as the app is open once a keyboard has closed.
+const MIN_KEYBOARD_PX = 40;
+
 const STAGE_LABELS = { new: 'New', talking: 'Talking', entry_ready: 'Entry ready', dropped: 'Dropped' };
 
 const MINUTE_MS = 60 * 1000;
@@ -133,7 +137,8 @@ function createRow(onOpen) {
 //   setMode('tasks' | 'ideas')       — the switch was used
 //   isActive()                       — true while Ideas is on screen
 //   isTouch()                        — true where a focused field opens a keyboard
-//   isWide()                         — true where an open idea has its own column
+//   isWide()                         — true where an open idea has its own column, and
+//                                      the box stands above the list instead of below
 //   mountMic(field, opts)            — mountMicButton in voiceInput.js
 //   showUndoToast, showConfirmModal
 export function createIdeasView(deps) {
@@ -168,6 +173,8 @@ export function createIdeasView(deps) {
     }
 
     // ── the box ──
+    // On top of the list where there is room beside it. On the phone it is a card under
+    // the list, near the thumb, with the chips behind a button.
 
     const input = el('input', 'ideaInput');
     input.id = 'ideaInput';
@@ -177,14 +184,12 @@ export function createIdeasView(deps) {
     input.setAttribute('aria-label', 'New idea');
     input.setAttribute('enterkeyhint', 'done');
     const box = el('div', 'ideaBox');
-    box.append(input);
     const mic = deps.mountMic(input, {
         className: 'micButton ideaMic',
         ariaLabel: 'Add an idea by voice',
         overlay: true,
         onFinal: addTyped,
     });
-    if (mic) box.append(mic);
 
     // The project the next idea goes to, and the one that stays first in the line
     // while Ideas is open.
@@ -193,12 +198,34 @@ export function createIdeasView(deps) {
     const boxChips = createChips(function(name) {
         boxProject = name;
         paintBoxChips();
+        setPicking(false);
     });
     boxChips.el.setAttribute('aria-label', 'For');
     const boxFor = el('div', 'ideaFor');
     const boxForLabel = el('span', 'ideaForLabel', 'For');
     boxForLabel.setAttribute('aria-hidden', 'true'); // the group is named the same
+    boxFor.id = 'ideaFor';
     boxFor.append(boxForLabel, boxChips.el);
+
+    // The phone's button for the chips. True while they are open there.
+    let isPicking = false;
+    const projectName = el('span', 'ideaProjectName');
+    const projectBtn = buildButton('ideaProjectBtn', null, function() { setPicking(!isPicking); });
+    projectBtn.setAttribute('aria-controls', 'ideaFor');
+    projectBtn.append(projectName, ' ▾');
+
+    function setPicking(on) {
+        const hadFocus = boxFor.contains(document.activeElement);
+        isPicking = on;
+        paintPicking();
+        if (on) boxChips.reveal();
+        if (boxFor.hidden && hadFocus) projectBtn.focus({ preventScroll: true });
+    }
+
+    function paintPicking() {
+        boxFor.hidden = !isPicking && !deps.isWide();
+        projectBtn.setAttribute('aria-expanded', String(isPicking));
+    }
 
     function linkedProjects() {
         return deps.getProjects().filter(function(name) { return name !== IDEAS_PROJECT; });
@@ -210,6 +237,8 @@ export function createIdeasView(deps) {
         names.push(IDEAS_PROJECT);
         if (!names.includes(boxProject)) boxProject = names[0];
         boxChips.paint(names, boxProject);
+        projectName.textContent = projectLabel(boxProject);
+        projectBtn.setAttribute('aria-label', 'For ' + projectLabel(boxProject));
     }
 
     function addTyped() {
@@ -220,6 +249,7 @@ export function createIdeasView(deps) {
         deps.setLastProject(boxProject);
         input.value = '';
         paint();
+        if (!deps.isWide()) lists.scrollTop = 0; // where the new idea is
     }
 
     input.addEventListener('keydown', function(event) {
@@ -227,12 +257,47 @@ export function createIdeasView(deps) {
         event.preventDefault();
         addTyped();
     });
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && isPicking && deps.isActive()) setPicking(false);
+    });
+    // A tap beside the field would take its focus, and with it the keyboard, and the card
+    // would drop away under the finger.
+    box.addEventListener('mousedown', function(event) {
+        if (event.target !== input && document.activeElement === input && !deps.isWide()) event.preventDefault();
+    });
+
+    // ── the lift over the keyboard ──
+    // iOS lays its keyboard over the page and only shifts the page until the field shows.
+    // --idea-lift is how much of the window the keyboard covers; style.css puts the card
+    // above that.
+
+    function setLift(px) {
+        const style = document.documentElement.style;
+        if (px) style.setProperty('--idea-lift', px + 'px');
+        else style.removeProperty('--idea-lift');
+    }
+
+    function measureLift() {
+        const seen = window.visualViewport;
+        const isLifted = seen && deps.isActive() && !deps.isWide() && box.contains(document.activeElement);
+        const covered = isLifted ? Math.round(window.innerHeight - seen.offsetTop - seen.height) : 0;
+        setLift(covered >= MIN_KEYBOARD_PX ? covered : 0);
+    }
+
+    box.addEventListener('focusin', measureLift);
+    box.addEventListener('focusout', function(event) {
+        if (!box.contains(event.relatedTarget)) setLift(0);
+    });
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', measureLift);
+        window.visualViewport.addEventListener('scroll', measureLift);
+    }
 
     // ── the lists ──
 
     const list = el('ul', 'ideaRows');
     list.setAttribute('aria-label', 'Ideas');
-    const emptyLine = el('p', 'ideasEmpty', 'No ideas yet. Write one down above, and talk it over with Claude later.');
+    const emptyLine = el('p', 'ideasEmpty');
 
     let showsDropped = false;
     const droppedBtn = buildButton('ideasDroppedBtn', null, function() {
@@ -299,16 +364,29 @@ export function createIdeasView(deps) {
     const sideEmpty = el('p', 'ideasSideEmpty', 'Open an idea to read and edit it here.');
     side.append(sideEmpty);
 
+    // Scrolls on the phone, with the box standing still under it.
+    const lists = el('div', 'ideasLists');
+    lists.append(list, emptyLine, droppedBtn, droppedList);
     const main = el('div', 'ideasMain');
-    main.append(box, boxFor, list, emptyLine, droppedBtn, droppedList);
     const root = el('div', 'ideasView');
     root.id = 'ideasView';
     root.append(main, side);
 
+    // Puts the box where it goes at this width, in the DOM too, so Tab follows the screen.
+    function placeBox() {
+        const wide = deps.isWide();
+        if (wide) isPicking = false;
+        place(main, wide ? [box, lists] : [lists, box]);
+        place(box, (wide ? [input, mic, boxFor] : [input, boxFor, projectBtn, mic]).filter(Boolean));
+        paintPicking();
+        emptyLine.textContent = 'No ideas yet. Write one down ' + (wide ? 'above' : 'below')
+            + ', and talk it over with Claude later.';
+    }
+
     // As tall as its text, so only the view scrolls. Measuring it makes the view
     // shorter for a moment, which would move the scroll.
     function fitField(field) {
-        const scroller = deps.isWide() ? side : root;
+        const scroller = deps.isWide() ? side : lists;
         const top = scroller.scrollTop;
         field.style.height = 'auto';
         const border = field.offsetHeight - field.clientHeight;
@@ -533,6 +611,8 @@ export function createIdeasView(deps) {
     function show() {
         firstProject = deps.getLastProject();
         boxProject = firstProject;
+        isPicking = false;
+        placeBox();
         paint();
         boxChips.el.scrollLeft = 0;
         if (boxProject === IDEAS_PROJECT) boxChips.reveal();
@@ -543,6 +623,7 @@ export function createIdeasView(deps) {
     function hide() {
         saveEdits();
         paintSwitch();
+        setLift(0);
     }
 
     function setTaskCount(count) {
@@ -556,8 +637,14 @@ export function createIdeasView(deps) {
     document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'hidden') saveEdits();
     });
-    // An open idea stands under its row or in its own column, by width.
+    // An open idea stands under its row or in its own column, by width, and the box below
+    // or above the list.
     window.addEventListener('resize', function() {
+        fitOpen();
+        placeBox();
+        measureLift();
+    });
+    function fitOpen() {
         if (!open || !deps.isActive()) return;
         if (side.contains(detail) === deps.isWide()) {
             fitField(title.field);
@@ -567,7 +654,8 @@ export function createIdeasView(deps) {
         saveEdits();
         detail.remove(); // takes the focus out of a field, so the paint runs
         paint();
-    });
+    }
+    placeBox();
     paint();
 
     return { el: root, titleEl: titleEl, switchEl: switchEl, show: show, hide: hide, paint: paint, setTaskCount: setTaskCount };
