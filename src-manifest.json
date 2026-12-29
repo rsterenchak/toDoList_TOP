@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29T09:47:54.043Z",
-  "sha": "5ba8cd3d99a9f273a931a58c19c8f590cde405f2",
+  "generatedAt": "2026-12-29T10:39:08.127Z",
+  "sha": "6eae943c74195e258ca0405217d2448508079543",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -107,6 +107,7 @@
     "sw.js",
     "taskFilter.js",
     "taskSort.js",
+    "testChecks.js",
     "theme.js",
     "toDo.js",
     "toDoRow.js",
@@ -33918,7 +33919,7 @@
     },
     {
       "path": "entryParse.js",
-      "lines": 190,
+      "lines": 214,
       "imports": [
         "listLogic.js",
         "runState.js"
@@ -34328,7 +34329,7 @@
     },
     {
       "path": "prefs.js",
-      "lines": 1003,
+      "lines": 1016,
       "imports": [
         "accessMode.js",
         "storage.js"
@@ -34682,6 +34683,17 @@
       "purpose": "Task-sort surface controller extracted from main.js (a behaviour-preserving move)."
     },
     {
+      "path": "testChecks.js",
+      "lines": 261,
+      "imports": [
+        "accessMode.js",
+        "entryParse.js",
+        "prefs.js",
+        "supabaseClient.js"
+      ],
+      "purpose": "The checks only a person can try in a merged change: which changes have some, and the marks set on them."
+    },
+    {
       "path": "theme.js",
       "lines": 130,
       "imports": [],
@@ -34878,6 +34890,7 @@
         "runDeck.js",
         "runBanner.js",
         "runHistory.js",
+        "testChecks.js",
         "pipelineBar.js",
         "pipelineView.js",
         "resultsView.js",
