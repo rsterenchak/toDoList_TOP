@@ -193,6 +193,9 @@ afterEach(function() {
     realListen.forEach(function(real, target) { target.addEventListener = real; });
     vi.restoreAllMocks();
     document.body.innerHTML = '';
+    // A keystroke's save waits 200ms and outlives the module reset. Left pending,
+    // it writes this test's titles over the next test's.
+    listLogic.flushPendingSave();
     localStorage.clear();
 });
 
