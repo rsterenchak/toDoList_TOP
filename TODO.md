@@ -1999,7 +1999,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 06719e63-e691-4de2-8c4f-aeb8ce1b1f15 -->
 
-- [ ] **[MEDIUM]** Add a search over every project's tasks and notes to Stream
+- [x] **[MEDIUM]** Add a search over every project's tasks and notes to Stream — Completed: 2026-12-29
   - Type: feature
   - Description: Stream is the backup of every task, and today the only way to find one is to pick its project and scroll. Add a search field at the top of Stream that looks in the titles and notes of all projects, done tasks included. A result opens the task as a tap on its row does. With the field empty Stream is as it is now.
     - Needs: "Take the Ideas list out of Stream, with its switch and the Idea status" merged first, because the search stands where the switch was. If `ideasView.js` is still in `src/`, stop without a change and say so.
