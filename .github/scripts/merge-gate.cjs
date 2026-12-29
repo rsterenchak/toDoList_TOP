@@ -69,9 +69,10 @@ function matchesAny(path, globs) {
 
 // The rules with every list and number present, so the checks below never
 // read an undefined. What a rules file leaves out falls on the side that
-// holds: no allowed folder, a limit of zero, the first five runs held. (A
-// never list left out forbids nothing by itself, but a file must still be in
-// an allowed folder and named by the entry.)
+// holds: no allowed folder, a limit of zero, the first five runs held, every
+// deleted file held, no file outside the folders. (A never list left out
+// forbids nothing by itself, but a file must still be in an allowed folder and
+// named by the entry.)
 function normalizeRules(raw) {
     const r = raw && typeof raw === 'object' ? raw : {};
     const visual = r.visual && typeof r.visual === 'object' ? r.visual : {};
@@ -95,6 +96,8 @@ function normalizeRules(raw) {
         visualSkipsLimits: visual.skip_limits === true,
         visualFiles: list(visual.files),
         allowedRoots: list(r.allowed_roots),
+        allowedFiles: list(r.allowed_files),
+        namedDeletions: r.allow_named_deletions === true,
         tests: list(r.tests),
         bookkeeping: list(r.bookkeeping),
         never: list(r.never),
@@ -222,7 +225,16 @@ function judgeChange(entryBlock, files, rawRules) {
             reasons.push(tick + ' is on the never list');
             return;
         }
-        if (f.status === 'removed') { reasons.push(tick + ' is deleted'); return; }
+        const inRoot = rules.allowedRoots.some(function (root) { return path.indexOf(root) === 0; });
+        const allowedFile = !inRoot && matchesAny(path, rules.allowedFiles);
+        // A deleted file goes on to the rules below only when the rules file allows
+        // it and the entry named it. The backlog file never does, nor a file on the
+        // allowed_files list, which is there to be edited.
+        if (f.status === 'removed' && (!rules.namedDeletions || named.indexOf(path) === -1
+            || path === rules.backlog || allowedFile)) {
+            reasons.push(tick + ' is deleted');
+            return;
+        }
         if (f.status === 'renamed' || f.status === 'copied' || was) {
             reasons.push(tick + ' is moved or copied');
             return;
@@ -239,8 +251,7 @@ function judgeChange(entryBlock, files, rawRules) {
             return;
         }
         if (kind === 'test' || kind === 'bookkeeping') return;
-        const inRoot = rules.allowedRoots.some(function (root) { return path.indexOf(root) === 0; });
-        if (!inRoot) { reasons.push(tick + ' is outside the folders a run may change alone'); return; }
+        if (!inRoot && !allowedFile) { reasons.push(tick + ' is outside the folders a run may change alone'); return; }
         if (named.indexOf(path) === -1) { reasons.push(tick + ' is not a file the entry named'); return; }
         sourceFiles += 1;
         changedLines += (Number(f.additions) || 0) + (Number(f.deletions) || 0);

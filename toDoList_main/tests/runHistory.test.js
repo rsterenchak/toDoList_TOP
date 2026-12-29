@@ -173,8 +173,8 @@ describe('the gate\'s own sentences', () => {
         expect(judge([file('toDoList_main/src/style.css'), TICK])).toEqual(['Changes something you look at']);
         expect(judge([file('CLAUDE.md'), TICK])).toEqual(['A file on the never list']);
         expect(judge([file('toDoList_main/src/other.js'), TICK])).toEqual(["A file the entry didn't name"]);
-        expect(judge([file('README.md'), TICK])).toEqual(['A file outside the allowed folders']);
-        expect(judge([file(SRC, { status: 'removed' }), TICK])).toEqual(['Deletes or moves a file']);
+        expect(judge([file('onboarding.md'), TICK])).toEqual(['A file outside the allowed folders']);
+        expect(judge([file('toDoList_main/src/other.js', { status: 'removed' }), TICK])).toEqual(['Deletes or moves a file']);
         expect(judge([file(SRC, { status: 'renamed', previous_filename: 'toDoList_main/src/old.js' }), TICK])).toEqual(['Deletes or moves a file']);
         expect(judge([file(SRC, { additions: 301 }), TICK])).toEqual(['Over the size limit']);
         const seven = times(7, (_, i) => 'toDoList_main/src/f' + i + '.js');

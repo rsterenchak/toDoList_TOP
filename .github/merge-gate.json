@@ -22,6 +22,10 @@
     "toDoList_main/src/",
     "toDoList_main/tests/"
   ],
+  "allowed_files": [
+    "README.md"
+  ],
+  "allow_named_deletions": true,
   "tests": [
     "toDoList_main/tests/**"
   ],

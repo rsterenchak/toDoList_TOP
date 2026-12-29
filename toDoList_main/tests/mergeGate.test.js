@@ -39,6 +39,8 @@ const ENTRY = [
 const STYLE = 'toDoList_main/src/style.css';
 const VERIFY_ENTRY = ENTRY + '\n  - Verify: 390x844 → /';
 const STYLE_ENTRY = ENTRY.replace('`toDoList_main/src/footerCounts.js`', '`' + STYLE + '`');
+// The same entry with more files on its File line.
+const naming = (...paths) => ENTRY.replace(/(- File: .*)/, '$1' + paths.map((p) => ', `' + p + '`').join(''));
 const BACKLOG = ['# TODO LIST', '', ENTRY, ''].join('\n');
 
 const TICK_PATCH = [
@@ -204,19 +206,94 @@ describe('judgeChange with this repo\'s rules', () => {
         const moved = file('toDoList_main/src/drawerRows.js', { status: 'renamed', previous_filename: 'toDoList_main/src/auth.js' });
         expect(judgeChange(ENTRY, [moved, TICK], RULES).reasons).toEqual(['`toDoList_main/src/drawerRows.js` is on the never list']);
     });
-    it('holds a deleted file and a moved one', () => {
-        const gone = file('toDoList_main/src/drawerRows.js', { status: 'removed' });
+    it('holds a moved file, named by the entry or not', () => {
         const moved = file('toDoList_main/src/footerCounts.js', { status: 'renamed', previous_filename: 'toDoList_main/src/old.js' });
-        expect(judgeChange(ENTRY, [gone, moved, TICK], RULES).reasons).toEqual([
-            '`toDoList_main/src/drawerRows.js` is deleted',
-            '`toDoList_main/src/footerCounts.js` is moved or copied',
-        ]);
+        expect(judgeChange(ENTRY, [moved, TICK], RULES).reasons).toEqual(['`toDoList_main/src/footerCounts.js` is moved or copied']);
+        const both = naming('toDoList_main/src/old.js');
+        const away = file('toDoList_main/src/drawerRows.js', { status: 'renamed', previous_filename: 'toDoList_main/src/old.js' });
+        expect(judgeChange(both, [away, TICK], RULES).reasons).toEqual(['`toDoList_main/src/drawerRows.js` is moved or copied']);
     });
     it('holds a file outside the app\'s folders', () => {
-        const entry = ENTRY.replace('`toDoList_main/src/footerCounts.js`', '`README.md`');
-        expect(judgeChange(entry, [file('README.md'), TICK], RULES).reasons).toEqual([
-            '`README.md` is outside the folders a run may change alone',
-        ]);
+        ['onboarding.md', 'docs/README.md', 'toDoList_main/README.md'].forEach((p) => {
+            expect(judgeChange(naming(p), [file(p), TICK], RULES).reasons).toEqual([
+                '`' + p + '` is outside the folders a run may change alone',
+            ]);
+        });
+    });
+
+    describe('a deleted file', () => {
+        const SRC_GONE = 'toDoList_main/src/ideasView.js';
+        const TEST_GONE = 'toDoList_main/tests/ideasView.test.js';
+        const gone = (p, extra) => file(p, Object.assign({ status: 'removed', additions: 0, deletions: 40 }, extra || {}));
+
+        it('passes when the entry named it, source or test', () => {
+            const out = judgeChange(naming(SRC_GONE, TEST_GONE), [gone(SRC_GONE), gone(TEST_GONE), TICK], RULES);
+            expect(out.reasons).toEqual([]);
+            expect(out.facts).toEqual({ sourceFiles: 1, changedLines: 40, files: 3, limitsLifted: false });
+        });
+        it('holds when the entry did not name it, a test or a bookkeeping file too', () => {
+            [SRC_GONE, TEST_GONE, 'toDoList_main/codemap.json'].forEach((p) => {
+                expect(judgeChange(ENTRY, [SRC, gone(p), TICK], RULES).reasons).toEqual([
+                    '`' + p + '` is deleted',
+                ]);
+            });
+        });
+        it('is not named by its folder or by a glob', () => {
+            ['toDoList_main/tests/', 'toDoList_main/tests/**'].forEach((p) => {
+                expect(judgeChange(naming(p), [gone(TEST_GONE), TICK], RULES).reasons).toEqual([
+                    '`' + TEST_GONE + '` is deleted',
+                ]);
+            });
+        });
+        it('still holds on the never list, named or not', () => {
+            const p = 'toDoList_main/src/auth.js';
+            [ENTRY, naming(p)].forEach((entry) => {
+                expect(judgeChange(entry, [gone(p), TICK], RULES).reasons).toEqual(['`' + p + '` is on the never list']);
+            });
+        });
+        it('still holds outside the app\'s folders, and as the backlog file', () => {
+            expect(judgeChange(naming('onboarding.md'), [gone('onboarding.md'), TICK], RULES).reasons).toEqual([
+                '`onboarding.md` is outside the folders a run may change alone',
+            ]);
+            expect(judgeChange(naming('TODO.md'), [SRC, gone('TODO.md', { patch: TICK_PATCH })], RULES).reasons).toContain('`TODO.md` is deleted');
+        });
+        it('counts toward the size limits', () => {
+            expect(judgeChange(naming(SRC_GONE), [gone(SRC_GONE, { deletions: 301 }), TICK], RULES).reasons).toEqual([
+                '301 lines change outside tests, and the limit is 300',
+            ]);
+        });
+        it('holds, named or not, where a rules file does not let one through', () => {
+            [undefined, 'yes', false].forEach((value) => {
+                const raw = JSON.parse(RULES_TEXT);
+                raw.allow_named_deletions = value;
+                expect(judgeChange(naming(SRC_GONE), [gone(SRC_GONE), TICK], raw).reasons).toEqual(['`' + SRC_GONE + '` is deleted']);
+            });
+        });
+    });
+
+    describe('the README', () => {
+        it('may be edited when the entry named it', () => {
+            expect(judgeChange(naming('README.md'), [SRC, file('README.md'), TICK], RULES).reasons).toEqual([]);
+        });
+        it('holds when the entry did not name it', () => {
+            expect(judgeChange(ENTRY, [SRC, file('README.md'), TICK], RULES).reasons).toEqual([
+                '`README.md` is not a file the entry named',
+            ]);
+        });
+        it('holds when it is deleted or moved, named or not', () => {
+            [ENTRY, naming('README.md')].forEach((entry) => {
+                expect(judgeChange(entry, [SRC, file('README.md', { status: 'removed' }), TICK], RULES).reasons).toEqual(['`README.md` is deleted']);
+            });
+            const moved = file('README.md', { status: 'renamed', previous_filename: 'toDoList_main/src/old.js' });
+            expect(judgeChange(naming('README.md'), [moved, TICK], RULES).reasons).toEqual(['`README.md` is moved or copied']);
+        });
+        it('holds, named or not, where a rules file does not list it', () => {
+            const raw = JSON.parse(RULES_TEXT);
+            delete raw.allowed_files;
+            expect(judgeChange(naming('README.md'), [file('README.md'), TICK], raw).reasons).toEqual([
+                '`README.md` is outside the folders a run may change alone',
+            ]);
+        });
     });
     it('lets a visual change through: a Verify line, a stylesheet the entry named', () => {
         expect(judgeChange(VERIFY_ENTRY, [SRC, TICK], RULES).reasons).toEqual([]);
