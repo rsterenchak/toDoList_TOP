@@ -1919,7 +1919,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 97c412b0-dfeb-4d54-8e68-a49293eb5965 -->
 
-- [ ] **[MEDIUM]** Read the checks to try by hand from merged entries and keep Robert's marks on them
+- [x] **[MEDIUM]** Read the checks to try by hand from merged entries and keep Robert's marks on them — Completed: 2026-12-29
   - Type: feature
   - Description: A coming Testing tab lists what only a person can try in a merged change. This task adds the reading and the storing behind it, with nothing on screen yet: a new module `testChecks.js` that turns merged tasks into changes with checks, and keeps each mark on the device and in Supabase, so it shows on every device and can be read outside the app.
     - An entry carries its checks in its own text, which every task keeps in `desc`. The two lines look like this, among the entry's other lines, and neither is asked of this task:
