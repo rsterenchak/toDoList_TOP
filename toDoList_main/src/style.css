@@ -32959,15 +32959,7 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
   min-height: 0;
 }
 #ideasView [hidden] { display: none; }
-/* The field and the mic, and the chips on a line of their own. */
-.ideaBox {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
 .ideaInput {
-  flex: 1 1 0;
   min-width: 0;
   height: 48px;
   box-sizing: border-box;
@@ -32979,7 +32971,8 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
   border: 1px solid var(--border-bright);
   border-radius: var(--radius-md);
 }
-.ideaInput::placeholder { color: var(--text-secondary); }
+.ideaInput::placeholder,
+.ideaField::placeholder { color: var(--text-secondary); }
 .ideaInput:focus,
 .ideaField:focus {
   outline: none;
@@ -32997,22 +32990,16 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
   gap: 8px;
   flex: 0 0 100%;
   min-width: 0;
-  margin-bottom: 16px;
 }
 .ideaForLabel {
-  flex: 0 0 auto;
   font-size: 12px;
   color: var(--text-secondary);
 }
-/* One line that scrolls sideways. Its padding leaves room for a focus ring. */
 .ideaChips {
-  position: relative;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   gap: 8px;
-  padding: 4px;
-  overflow-x: auto;
 }
 .ideaChip {
   flex: 0 0 auto;
@@ -33126,8 +33113,7 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
   background: color-mix(in srgb, var(--stage) 18%, transparent);
   border-radius: 4px;
 }
-.ideasEmpty,
-.ideasSideEmpty {
+.ideasEmpty {
   margin: 0;
   padding: 14px;
   font-size: 14px;
@@ -33206,7 +33192,8 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
   border: 1px solid var(--border-bright);
   border-radius: var(--radius-md);
 }
-#ideaNotes { min-height: 104px; }
+#ideaNotes,
+#ideaNewNotes { min-height: 104px; }
 .ideaDetailActions {
   display: flex;
   flex-wrap: wrap;
@@ -33340,6 +33327,9 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
     -webkit-overflow-scrolling: touch;
   }
   .ideaBox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     flex: 0 0 auto;
     position: relative;
     z-index: 3; /* the switch is at 2 */
@@ -33360,7 +33350,6 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
     height: 44px;
     padding: 0 12px;
   }
-  .ideaFor { margin: 0; }
   .ideaForLabel { display: none; } /* the button says it */
   .ideaProjectBtn {
     flex: 0 1 auto;
@@ -33392,7 +33381,13 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
     text-overflow: ellipsis;
   }
   .ideaMic { margin-left: auto; }
-  .ideaChips { scrollbar-width: none; }
+  /* One line that scrolls sideways. Its padding leaves room for a focus ring. */
+  .ideaChips {
+    position: relative;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
   .ideaChips::-webkit-scrollbar { display: none; }
   /* Everything here ends left of the status strip, which can reach lower than the box,
      so nothing has to start below it. */
@@ -33502,35 +33497,109 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
   #mainBar[data-view="projects"] > #todoMdViewerStrip { grid-row: 3; }
   /* Absolutely placed, so this row is what its offset counts from. */
   #mainBar[data-view="projects"] > #bulkDescActions { grid-row: 2 / -1; }
-  body[data-stream="ideas"] #mainSec { grid-template-columns: minmax(0, 1fr); }
-  body[data-stream="ideas"] #queueResizeHandle { display: none; }
-  /* As wide as the task rail, so the switch stays where it is when it is used. */
-  #mainBar[data-stream="ideas"] > #streamSwitch {
-    width: var(--queue-width, 308px);
-    max-width: 100%;
+  /* Ideas is laid out like Tasks: a rail with the list, the handle that sets its width,
+     and a page. #mainBar holds both columns, so it lies over all three of #mainSec's
+     tracks and shares them. The handle is on top of it. */
+  #mainBar[data-stream="ideas"] {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
-  /* The list on the left and the open idea on the right, each with its own scroll. */
-  #mainBar[data-stream="ideas"] > #ideasView {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: 16px;
-    max-width: 1440px;
-    padding: 12px 8px 0;
-    overflow: hidden;
+  body[data-stream="ideas"] #queueResizeHandle {
+    grid-row: 1;
+    position: relative;
+    z-index: 1;
   }
-  .ideasMain,
-  .ideasSide {
-    display: block;
+  #mainBar[data-stream="ideas"] > #ideasView { display: contents; }
+  .ideasMain {
+    grid-row: 2 / -1;
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     min-height: 0;
-    padding: 1px 1px 24px; /* or a focus ring is cut off */
+  }
+  .ideaNewBtn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    margin: 12px 8px 8px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .ideaNewBtn:hover { background: var(--bg-hover); }
+  .ideaNewBtn[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border-color: var(--accent);
+  }
+  .ideaNewBtn:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+  .ideasLists {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 4px 8px 24px;
     overflow-x: hidden;
     overflow-y: auto;
   }
-  .ideasSide > .ideaDetail {
-    padding: 16px;
-    background: var(--bg-row);
-    border: 1px solid var(--border-mid);
-    border-radius: var(--radius-md);
+  .ideasEmpty {
+    padding: 8px 4px;
+    border: none;
+  }
+  .ideasSide {
+    grid-row: 1 / -1;
+    grid-column: 3;
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    padding: 4px 16px 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable; /* or a field's text wraps once more when the bar comes */
+    border-left: 0.5px solid var(--border-mid);
+  }
+  .ideaBox,
+  .ideaDetail { max-width: 800px; }
+  .ideaDetail { padding: 0; }
+  /* The mic is in the end of the words field. */
+  .ideaBox {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 0;
+  }
+  .ideaBox > * { grid-column: 1 / -1; }
+  .ideaFormTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 32px;
+    color: var(--text-primary);
+  }
+  .ideaBox > .ideaInput { grid-row: 2; }
+  .ideaInput:has(+ .ideaMic) { padding-right: 52px; }
+  .ideaBox > .ideaMic {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: center;
+    width: 36px;
+    height: 36px;
+    margin-right: 6px;
+  }
+  .ideaFor {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ideaChips { flex-wrap: wrap; }
+  .ideaChip { max-width: min(220px, 100%); } /* the page can be narrower */
+  .ideaBox > .ideaBtn {
+    justify-self: start;
+    margin-top: 4px;
   }
 }

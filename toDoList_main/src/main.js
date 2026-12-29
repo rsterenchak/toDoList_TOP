@@ -4192,7 +4192,10 @@ export function firstFocusableInActiveMainView() {
     if (getActiveView() === 'results') {
         return document.querySelector('#resultsView :not([hidden]) > button');
     }
-    if (isIdeasShown()) return document.getElementById('ideaInput');
+    if (isIdeasShown()) {
+        // An open idea stands in place of the form.
+        return document.getElementById('ideaInput') || document.getElementById('ideaTitle');
+    }
     // PROJECTS view (default) — prefer the empty-state input when the
     // project has no todos, then the blank-placeholder row's #toDoInput,
     // then the first committed row's tabindex="-1" focus target.
@@ -4626,7 +4629,7 @@ function applyActiveView(view) {
     // beats the pane's own display:flex); #descSibling stays mounted inside so
     // returning to Stream restores the open task without re-opening it.
     const detailPane = document.getElementById('descDetailPane');
-    // Understanding, Pipeline, Results and Ideas fill the full pane the same way.
+    // The other views fill the full pane too, and Ideas has its own page there.
     if (detailPane) detailPane.hidden = (safe === 'structure') || (safe === 'understanding') || (safe === 'pipeline') || (safe === 'results') || showsIdeas;
 
     // The writes above are idempotent and run every call; the renders below skip
