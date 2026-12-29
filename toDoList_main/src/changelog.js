@@ -5,10 +5,14 @@
 export const changelog = [
     {
         version: '1.1',
-        date: '2026-12-28',
+        date: '2026-12-29',
         changed: [
-            'On phones and foldables, the box for a new idea sits in a card at the bottom of Ideas, near your thumb and above the keyboard while you type, and the list starts at the top.',
+            'On the desktop, Ideas is laid out like Tasks: the list on the left at the width you give it, and on the right a form for a new idea with notes and every project in view, or the idea you open.',
         ],
+    },
+    {
+        version: '1.1',
+        date: '2026-12-28',
         fixed: [
             'Closing a task\'s notes without typing no longer puts old notes back or unticks the task when it was changed on another device, and notes you do type are kept when a sync arrives meanwhile.',
             'A run that finished while the phone was locked leaves Running and shows how it ended as soon as you come back, and a run that waited its turn stays listed for as long as it is going.',

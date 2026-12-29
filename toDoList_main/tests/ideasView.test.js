@@ -64,6 +64,10 @@ describe('the Ideas view against the data model', () => {
     const action = (label) => all('.ideaBtn').find((b) => b.textContent === label);
     const box = () => $('#ideaInput');
     const type = (text) => { box().value = text; key(box(), 'Enter'); };
+    const notesField = () => $('#ideaNewNotes');
+    const newBtn = () => $('.ideaNewBtn');
+    const order = (sel) => Array.from($(sel).children).map((n) => n.className);
+    const resize = (toWide) => { wide = toWide; window.dispatchEvent(new Event('resize')); };
     const counts = () => Array.from(view.switchEl.querySelectorAll('button')).map((b) => b.textContent);
     // Types in a field of the open idea and leaves it.
     function edit(id, text) {
@@ -292,10 +296,8 @@ describe('the Ideas view against the data model', () => {
     });
 
     describe('the card on the phone', () => {
-        const order = (sel) => Array.from($(sel).children).map((n) => n.className);
         const button = () => $('.ideaProjectBtn');
         const chipLine = () => $('.ideaFor');
-        const resize = (toWide) => { wide = toWide; window.dispatchEvent(new Event('resize')); };
         const press = (node) => {
             const e = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
             node.dispatchEvent(e);
@@ -308,17 +310,21 @@ describe('the Ideas view against the data model', () => {
             mic = { button: Object.assign(document.createElement('button'), { className: 'ideaMic' }) };
         });
 
-        it('stands after the list, and before it from 1024px, with its parts in the order they are seen', () => {
+        it('stands after the list, and on the page from 1024px, with its parts in the order they are seen', () => {
             mount();
             expect(order('.ideasMain')).toEqual(['ideasLists', 'ideaBox']);
+            expect(order('.ideasSide')).toEqual([]);
             expect(order('.ideaBox')).toEqual(['ideaInput', 'ideaFor', 'ideaProjectBtn', 'ideaMic']);
-            expect($('.ideasEmpty').textContent).toContain('Write one down below,');
+            expect($('.ideasEmpty').textContent)
+                .toBe('No ideas yet. Write one down below, and talk it over with Claude later.');
             expect(document.activeElement).not.toBe(box());
             resize(true);
-            expect(order('.ideasMain')).toEqual(['ideaBox', 'ideasLists']);
-            expect(order('.ideaBox')).toEqual(['ideaInput', 'ideaMic', 'ideaFor']);
+            expect(order('.ideasMain')).toEqual(['ideaNewBtn', 'ideasLists']);
+            expect(order('.ideasSide')).toEqual(['ideaBox']);
+            expect(order('.ideaBox')).toEqual(
+                ['ideaFormTitle', 'ideaInput', 'ideaMic', 'ideaField', 'ideaFor', 'ideaBtn ideaBtn--main']);
             expect(chipLine().hidden).toBe(false);
-            expect($('.ideasEmpty').textContent).toContain('Write one down above,');
+            expect($('.ideasEmpty').textContent).toBe('Your ideas will be listed here.');
         });
 
         it('keeps its text and focus when a resize moves it', () => {
@@ -465,6 +471,129 @@ describe('the Ideas view against the data model', () => {
         });
     });
 
+    describe('the form on the page', () => {
+        const saved = () => listLogic.listIdeas().map(({ item }) => [item.tit, item.desc]);
+        const fill = (words, text) => { box().value = words; notesField().value = text; };
+
+        it.each([
+            ['Enter in the words field', () => key(box(), 'Enter')],
+            ['Add idea', () => action('Add idea').click()],
+            ['Ctrl and Enter in the notes', () => key(notesField(), 'Enter', { ctrlKey: true })],
+            ['Cmd and Enter in the notes', () => key(notesField(), 'Enter', { metaKey: true })],
+        ])('%s adds the idea with its notes and is ready for the next', (_, add) => {
+            idea('Alpha', 'old', { created_at: '2026-01-01T00:00:00Z' });
+            mount();
+            $('.ideasLists').scrollTop = 300;
+            fill('Dark icons', 'one\ntwo');
+            box().blur();
+            add();
+            expect(saved()).toEqual([['Dark icons', 'one\ntwo'], ['old', '']]);
+            expect(deps.saveIdea).toHaveBeenCalledTimes(1);
+            expect(deps.saveIdea).toHaveBeenCalledWith('Alpha', listLogic.listIdeas()[0].item);
+            expect([box().value, notesField().value]).toEqual(['', '']);
+            expect(document.activeElement).toBe(box());
+            expect($('.ideasLists').scrollTop).toBe(0);
+        });
+
+        it('sends no notes when there are none', () => {
+            mount();
+            fill('Dark icons', ' \n');
+            action('Add idea').click();
+            expect(saved()).toEqual([['Dark icons', '']]);
+            expect(deps.saveIdea).not.toHaveBeenCalled();
+        });
+
+        it('leaves Enter in the notes a new line', () => {
+            mount();
+            fill('Dark icons', 'one');
+            const e = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+            notesField().dispatchEvent(e);
+            key(notesField(), 'Enter', { ctrlKey: true, isComposing: true });
+            expect(e.defaultPrevented).toBe(false);
+            expect(saved()).toEqual([]);
+        });
+
+        it('adds nothing without words, and goes to their field', () => {
+            mount();
+            fill('  ', 'only notes');
+            notesField().focus();
+            key(notesField(), 'Enter', { ctrlKey: true });
+            expect(document.activeElement).toBe(box());
+            box().blur();
+            action('Add idea').click();
+            expect(document.activeElement).toBe(box());
+            expect(saved()).toEqual([]);
+            expect(notesField().value).toBe('only notes');
+        });
+
+        it('gives way to an open idea, and comes back as it was', () => {
+            idea('Alpha', 'words');
+            mount();
+            fill('half', 'some notes');
+            expect(newBtn().getAttribute('aria-pressed')).toBe('true');
+            openRow('words');
+            expect(order('.ideasSide')).toEqual(['ideaDetail']);
+            expect(newBtn().getAttribute('aria-pressed')).toBe('false');
+
+            newBtn().click();
+            expect(order('.ideasSide')).toEqual(['ideaBox']);
+            expect(newBtn().getAttribute('aria-pressed')).toBe('true');
+            expect([box().value, notesField().value]).toEqual(['half', 'some notes']);
+            expect(document.activeElement).toBe(box());
+
+            openRow('words');
+            openRow('words');
+            expect(order('.ideasSide')).toEqual(['ideaBox']);
+            expect(newBtn().getAttribute('aria-pressed')).toBe('true');
+            expect([box().value, notesField().value]).toEqual(['half', 'some notes']);
+        });
+
+        it('saves the open idea when + New idea closes it', () => {
+            const item = idea('Alpha', 'words');
+            mount();
+            openRow('words');
+            $('#ideaNotes').focus();
+            $('#ideaNotes').value = 'typed';
+            newBtn().click();
+            expect(item.desc).toBe('typed');
+            expect(document.activeElement).toBe(box());
+        });
+
+        it('keeps words, notes and focus through a narrow window, and saves the notes from there', () => {
+            mount();
+            fill('half', 'some notes');
+            box().focus();
+            resize(false);
+            expect(notesField()).toBeNull();
+            expect(newBtn()).toBeNull();
+            expect(document.activeElement).toBe(box());
+            resize(true);
+            expect([box().value, notesField().value]).toEqual(['half', 'some notes']);
+            expect(document.activeElement).toBe(box());
+            resize(false);
+            key(box(), 'Enter');
+            expect(saved()).toEqual([['half', 'some notes']]);
+            type('next');
+            expect(saved().find(([words]) => words === 'next')).toEqual(['next', '']);
+        });
+
+        it('is on the page again when the window gets wider with no idea open', () => {
+            idea('Alpha', 'words');
+            wide = false;
+            mount();
+            openRow('words');
+            resize(true);
+            expect(order('.ideasSide')).toEqual(['ideaDetail']);
+            expect(order('.ideasMain')).toEqual(['ideaNewBtn', 'ideasLists']);
+            resize(false);
+            expect(order('.ideasMain')).toEqual(['ideasLists', 'ideaBox']);
+            expect(row('words').contains($('.ideaDetail'))).toBe(true);
+            openRow('words');
+            resize(true);
+            expect(order('.ideasSide')).toEqual(['ideaBox']);
+        });
+    });
+
     it('says so when there are no ideas', () => {
         mount();
         expect($('.ideasEmpty').hidden).toBe(false);
@@ -569,6 +698,7 @@ describe('the Ideas view against the data model', () => {
             expect(live()).toEqual(['next']);
             expect($('.ideaDetail')).toBeNull();
             expect(document.activeElement).toBe(row('next').querySelector('button'));
+            expect(order('.ideasSide')).toEqual(['ideaBox']);
             const toast = deps.showUndoToast.mock.calls[0][0];
             expect(toast.label).toBe('Idea dropped');
             toast.onUndo();
@@ -664,7 +794,7 @@ describe('the Ideas view against the data model', () => {
             announce();
             expect(live()).toEqual([]);
             expect($('.ideaDetail')).toBeNull();
-            expect($('.ideasSideEmpty').hidden).toBe(false);
+            expect(order('.ideasSide')).toEqual(['ideaBox']);
         });
     });
 });
@@ -748,6 +878,18 @@ describe('Ideas in the app', () => {
         expect($('ideasTitle').hidden).toBe(true);
         $('viewPillProjects').click();
         expect(shown()).toBe('ideas');
+    });
+
+    it('is reached from the view pills, with an idea open too', () => {
+        side('Ideas').click();
+        const up = () => {
+            $('viewPillProjects').focus();
+            key($('viewPillProjects'), 'ArrowUp');
+            return document.activeElement.id;
+        };
+        expect(up()).toBe('ideaInput');
+        document.querySelector('.ideaRowBtn').click();
+        expect(up()).toBe('ideaTitle');
     });
 
     it('creating a project by hand goes to Tasks', () => {
