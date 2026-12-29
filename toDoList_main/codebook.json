@@ -73,9 +73,9 @@
         "ghostOpeningLine": "What the ghost says first: its last reply if you spoke recently, otherwise a fresh greeting."
       },
       "fingerprint": {
-        "accessMode.js": "5eb563f735ce4ca8.5a188bece7d05e1d",
+        "accessMode.js": "5eb563f735ce4ca8.7659c31f2889dba4",
         "accessMode.js:chooseAccountMode": "5a0d40c9ad7a39d8.a77b15c0d64cf611",
-        "accessMode.js:hasAccount": "f9e6f30ba440a8ff.2878bd0f17cdb2f1",
+        "accessMode.js:hasAccount": "f9e6f30ba440a8ff.5a334c5e36d7622a",
         "accessMode.js:switchToAccountAndReload": "e00d4629a03d0f3e.a77b15c0d64cf611",
         "agentQueueStore.js": "36a561e094533fe3.d02ae34b7c8cca65",
         "agentQueueStore.js:getInFlightRuns": "dfb9c0d2a7b9b2a0.1aa49b14e289c65f",
@@ -127,7 +127,7 @@
         "popoverNav.js:focusMenuAfterOutsideClick": "1b964051492bc073.3b3977da69a06f96",
         "popoverNav.js:isFocusInTextInput": "fb789cb6c740f78f.6e0988b3c0d5cc69",
         "popoverNav.js:popoverArrowNav": "064991d29e5b52ae.ab614371e0b98dcd",
-        "prefs.js": "ba8487c8e88f87d5.938bbd72c876eb4a",
+        "prefs.js": "ba8487c8e88f87d5.9c7b79a3508d1b97",
         "prefs.js:isCompletedSectionOpen": "c159e0b2d2be67ac.08cc79734469357d",
         "prefs.js:isOnboardingComplete": "cfee36f937e9c9ba.dec65494922aaef0",
         "prefs.js:setCompletedSectionOpen": "797cc1539a3b9602.08cc79734469357d",
@@ -145,7 +145,7 @@
         "runState.js:readActiveRun": "744f3b06041c2dab.8010881576b60ac2",
         "srcPath.js": "7c4f198ee3f2bc12.496d6ce5f849c3c4",
         "srcPath.js:joinSrcRootPath": "f862bb1489a95f26.496d6ce5f849c3c4",
-        "supabaseClient.js": "c64ac68133da9301.5eedc7a533bf54dd",
+        "supabaseClient.js": "c64ac68133da9301.ffe6605c41c21d61",
         "toDoRow.js": "ed5e5d25a01db63c.b521de31e988487e",
         "toDoRow.js:addAllToDo_DOM": "59fc001758bbac7d.1b27a12e636af36b",
         "toDoRow.js:addToDos_restore": "90986aa1cf1a335a.2a418fc6e11775ee",
@@ -211,11 +211,11 @@
         "After sign-in the session keeps working quietly. Every Worker call in `inject.js` carries it: `readSessionToken` reads the current access token, or sends nothing when there is no session, and the Worker decides who may use each route. When it refuses, `describeError` turns its two answers into Sign in to use this and Your account isn't an admin. Four tours walk the outcomes: signing in with a code, being refused, using the app offline, and signing out."
       ],
       "fingerprint": {
-        "accessMode.js": "5eb563f735ce4ca8.5a188bece7d05e1d",
+        "accessMode.js": "5eb563f735ce4ca8.7659c31f2889dba4",
         "accessMode.js:applyAccessMode": "866b4a83486f6dc6.a77b15c0d64cf611",
         "accessMode.js:bootLocalMode": "82d5b8fd6f5721cc.36a76196f995205c",
         "accessMode.js:chooseLocalMode": "68f9135984978932.36a76196f995205c",
-        "accessMode.js:hasAccount": "f9e6f30ba440a8ff.2878bd0f17cdb2f1",
+        "accessMode.js:hasAccount": "f9e6f30ba440a8ff.5a334c5e36d7622a",
         "accessMode.js:switchToAccountAndReload": "e00d4629a03d0f3e.a77b15c0d64cf611",
         "auth.js": "909eaf5d3254ec25.b316fbac44ec067b",
         "auth.js:hideAuthModal": "5658810d222507c1.a77b15c0d64cf611",
@@ -275,7 +275,7 @@
         "migration.js:maybeMigrateLocalToSupabase": "6f1e10efa2d06321.a77b15c0d64cf611",
         "migration.js:maybeSkipFirstRunForCloudUser": "d4678780a3abd4ad.a77b15c0d64cf611",
         "migration.js:wipeLocalUserDataOnSignOut": "b1106bc33ebc79b0.4cba82907f447dd3",
-        "supabaseClient.js": "c64ac68133da9301.5eedc7a533bf54dd",
+        "supabaseClient.js": "c64ac68133da9301.ffe6605c41c21d61",
         "supabaseClient.js:buildStubClient": "7af20a7023514378.da39a3ee5e6b4b0d"
       }
     },
