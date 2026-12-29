@@ -1945,3 +1945,83 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/testChecks.js`, `toDoList_main/src/entryParse.js`, `toDoList_main/src/prefs.js`, `toDoList_main/codemap.json`, `toDoList_main/tests/testChecks.test.js`, `toDoList_main/tests/testChecksParse.test.js`
   - Unattended: yes
   <!-- id: b9d1d8c7-c905-4143-8515-cf6bda087337 -->
+
+- [ ] **[MEDIUM]** Move Stream off the main bar into Menu on the desktop and into the project drawer on the phone
+  - Type: feature
+  - Description: Pipeline does the daily work now and Stream is a backup, so it doesn't need a place on the main bar. With an account, take it off the bar and open it from Menu on the desktop and from the project drawer on the phone. Everything on Stream itself stays as it is, and so do its tasks and notes. Without an account Stream is the only view, so there nothing changes.
+    - Behavior, with an account:
+      1. The footer's switcher holds PIPELINE, RESULTS, UNDERSTANDING and STRUCTURE, and the phone's tab bar the same four, spread over the full width. Neither depends on how many tabs it holds, so another one can be added later.
+      2. Desktop: "Stream" is the first row of Menu, with a divider under it, above Tools. It opens Stream and reads "Open" while Stream is on screen, as the Assistant row does. The menu opens with its focus on this row.
+      3. Below 1024px: a "Stream" button stands right above Settings in the project drawer, in the same look. It closes the drawer and opens Stream, and has `aria-current` while Stream is on screen. It isn't shown from 1024px up or without an account. In a short drawer both buttons stay in reach.
+      4. While Stream is on screen no tab is marked as chosen. The first pill then has the tabindex of 0, and ArrowRight from the version label goes to it. The order of the arrow keys is otherwise as now.
+      5. Picking another project keeps the view that is on screen, whichever it is, and Understanding and Structure then show that project's repo. Today a project row built by `restoreFromStorage` jumps from those two to Stream, while a row made in the same session doesn't. `switchProjectInPlace` puts the view back after that jump and is no longer needed for it.
+      6. Making a project, the welcome tour and "Locate" in Structure still open Stream. The "Seed tasks" dialog, which nothing opens today, ends by pressing `#viewPillProjects` by its id: give it another way to Stream that keeps `seedTasksModal.js` free of an import of `main.js`.
+      7. The app still starts on Pipeline, a reload on Stream comes back to Stream, and with no project the page for the first one shows as now.
+      8. The "agent working" dot of the Stream tab goes with it, with its rules in `style.css`. Pipeline keeps its own dot.
+    - Pipeline's Ready list, its count and the run deck read the rows of the task list while it is hidden (`openItemsInPhase` in `taskFilter.js`). Keep the list, the filter bar and their render passes in the page as they are.
+    - Acceptance criteria:
+      - At 1260x1240 and 1024x768 the footer has four pills, centered as before, and Menu fits the window with "Stream" on top.
+      - At 390x844, 469x669 with `?cornerGuard=show` and 669x951 with `?cornerGuard=clock` the tab bar has four tabs of equal width with no label cut off, and the drawer shows "Stream" above "Settings" without covering the projects.
+      - Without an account the bar and the drawer look as before.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: opening Stream from both places, what is marked meanwhile, the keyboard with four pills, a project picked on each of the views from a restored row and from a new one, the end of the "Seed tasks" dialog, and the bars without an account. Tests that press or list the Stream tab with an account change with this.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did: on Pipeline, on Stream with Menu open, and on the phone with the drawer open.
+    - Out of scope: Ideas, a search, the look of the task list, a new tab, the background check behind the dot, the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/main.js`, `toDoList_main/src/settingsMenu.js`, `toDoList_main/src/mobileUtilitySheet.js`, `toDoList_main/src/viewSwitcher.js`, `toDoList_main/src/viewFocusNav.js`, `toDoList_main/src/seedTasksModal.js`, `toDoList_main/src/prefs.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/settingsMenuTools.test.js`, `toDoList_main/tests/mobileUtilitySheet.test.js`, `toDoList_main/tests/mobileTabBarSync.test.js`, `toDoList_main/tests/viewSwitcherRovingArrowNav.test.js`, `toDoList_main/tests/viewPillArrowKeyNav.test.js`, `toDoList_main/tests/footerViewDock.test.js`, `toDoList_main/tests/agentWorkingDotStreamMarker.test.js`, `toDoList_main/tests/understandingActiveView.test.js`, `toDoList_main/tests/pipelineBarWiring.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/resultsView.test.js`, `toDoList_main/tests/runBannerWiring.test.js`, `toDoList_main/tests/todayDashboardView.test.js`, `toDoList_main/tests/mobileGhostPerchRetired.test.js`, `toDoList_main/tests/ideasView.test.js`, `toDoList_main/tests/seedTasksModal.test.js`, `toDoList_main/tests/stackDrawerSections.test.js`, `toDoList_main/tests/drawerSettingsBtnNudge.test.js`, `toDoList_main/tests/accessMode.test.js`
+  - Verify: 1260x1240, 1024x768, 390x844, 469x669, 669x951 → /, /?cornerGuard=show, /?cornerGuard=clock
+  - Unattended: yes
+  <!-- id: 06ca8f6f-9236-4115-a417-84848cb66323 -->
+
+- [ ] **[MEDIUM]** Take the Ideas list out of Stream, with its switch and the Idea status
+  - Type: feature
+  - Description: Ideas are written down and talked through outside the app now, so the Ideas list beside the tasks isn't used and holds none. Remove it at every width. Stream is then the selected project's task list alone. No task and no note is lost, and nothing changes in the database: the columns `idea_stage` and `idea_note` stay there, unread.
+    - Behavior:
+      1. `#streamSwitch`, `#ideasTitle`, `#ideasView`, `data-stream` and every rule and handler that asks for them are gone, and so is `ideasView.js`. The task list, its filter bar and the TODO.md card move up into the room of the switch from 1024px up.
+      2. Below 1024px the project's name and counts have their line to themselves, still clear of the status strip with the corner guard on. With the clock band the line under it holds `#streamProjectsBtn` and the filter bar. That button's rule hangs on the switch today: from now on it shows whenever there is a project, and the page for the first project looks as now.
+      3. The status badge's menu and the "Manual status" control offer Active and In progress. The toast "Moved to Ideas" and its Undo are gone.
+      4. An item that still has the status `idea`, from another device or an import, is an ordinary task: it is in the list, the filters, the counts, the project badge and Clear all, it sorts after Active, its label says Idea, and it can be set to Active or In progress. No write changes its status by itself.
+      5. In `listLogic.js` go `isIdea`, `listIdeas`, `addIdea`, `renameIdea`, `moveIdea`, the event `listLogicIdeasChange`, the reading of `idea_stage` and `idea_note`, and the third group in both sorts, so a project is again its open tasks and then its completed ones. A project whose order is right already is not written again.
+      6. The keys `todoapp_streamMode` and `todoapp_ideaProject` are removed when the app starts, as `todoapp_sidebarRail` is.
+      7. A project named "Ideas" stays, as any other project.
+    - Keep what the task rows use too: `findLiveTask` and `trackNotesEdit` in `toDoRow.js`, `mountMicButton`, `showUndoToast`. Remove what nothing calls any more.
+    - The README describes five tabs. Say that the tabs are Pipeline, Results, Understanding and Structure, that Stream opens from Menu on the desktop and from the project drawer on the phone, and that without an account it is the only one.
+    - Acceptance criteria:
+      - At 1260x1240 the filter pills are at the top of the rail, and the rail's handle and the detail pane work as before.
+      - At 390x844 a name of 19 letters is not cut, and at 469x669 with `?cornerGuard=show` and 669x951 with `?cornerGuard=clock` nothing is under the clock and no empty line is left where the switch was.
+      - A search of `src/` for "ideasView", "streamSwitch" and "data-stream" finds nothing.
+      - Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: `ideasView.test.js` and `listLogicIdeas.test.js` go. `inboxIdeasQuery.test.js` goes too, but its test that a new todo gets a `created_at` moves to `listLogic.test.js`. Add the item with the status `idea` from step 4, in the list, the counts and Clear all, and the order from step 5. The chapter text in `codebook.json` that names `moveToIdeas`, and `ideasView.js` in `codemap.json`, change with this.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Stream with twelve tasks and one open, then with no project.
+    - Needs: "Move Stream off the main bar into Menu on the desktop and into the project drawer on the phone" merged first, for the README.
+    - Out of scope: a search, the database, the look of the task rows, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/ideasView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/src/todoStatus.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/src/modals.js`, `toDoList_main/src/prefs.js`, `toDoList_main/src/index.js`, `toDoList_main/src/completedClearAll.js`, `toDoList_main/src/footerCounts.js`, `toDoList_main/src/cornerGuard.js`, `toDoList_main/src/style.css`, `toDoList_main/codemap.json`, `toDoList_main/codebook.json`, `README.md`, `toDoList_main/tests/ideasView.test.js`, `toDoList_main/tests/listLogicIdeas.test.js`, `toDoList_main/tests/inboxIdeasQuery.test.js`, `toDoList_main/tests/listLogic.test.js`, `toDoList_main/tests/remoteChangeRedraw.test.js`, `toDoList_main/tests/completedClearAll.test.js`, `toDoList_main/tests/footerCounts.test.js`, `toDoList_main/tests/todoStatus.test.js`, `toDoList_main/tests/mobileDescEditorStatusSelector.test.js`, `toDoList_main/tests/serviceWorkerUpdate.test.js`, `toDoList_main/tests/understandingActiveView.test.js`, `toDoList_main/tests/queueRailResizeHandle.test.js`, `toDoList_main/tests/clockBand.test.js`, `toDoList_main/tests/streamHeaderLine.test.js`, `toDoList_main/tests/cornerGuardViews.test.js`
+  - Verify: 1260x1240, 1024x768, 390x844, 469x669, 669x951 → /, /?cornerGuard=show, /?cornerGuard=clock
+  - Unattended: yes
+  <!-- id: 06719e63-e691-4de2-8c4f-aeb8ce1b1f15 -->
+
+- [ ] **[MEDIUM]** Add a search over every project's tasks and notes to Stream
+  - Type: feature
+  - Description: Stream is the backup of every task, and today the only way to find one is to pick its project and scroll. Add a search field at the top of Stream that looks in the titles and notes of all projects, done tasks included. A result opens the task as a tap on its row does. With the field empty Stream is as it is now.
+    - Needs: "Take the Ideas list out of Stream, with its switch and the Idea status" merged first, because the search stands where the switch was. If `ideasView.js` is still in `src/`, stop without a change and say so.
+    - Behavior:
+      1. A new module `streamSearch.js` builds the field and the results from what `main.js` hands it, and reads the items without changing them.
+      2. From 1024px up the field "Search every project" is the first row of the rail, as wide as the rail, above the filter pills. With the clock band it is on the line under the band, before `#streamProjectsBtn` and the filter bar, and takes the room they leave, at least 150px. On every other phone width it is a magnifier button of 44px at the right end of the line with the project's name, left of the status strip with the corner guard on. A tap puts the field over that line and focuses it.
+      3. With two or more letters the results stand where the filter pills, Sort, the TODO.md card and the tasks are, which are hidden but stay in the page: Pipeline counts from those rows. The detail pane stays.
+      4. A task is found when each typed word is in its title or its notes, in any order, without regard to capitals or accents. Open tasks come before done ones, and in each group those found by title before those found only in the notes, then the newest first.
+      5. A line on top says how many were found, in an `aria-live` region. Each result is a button with the title, and under it the project, "in the notes" when only they match, and "done" when it is ticked. The first fifty show, with "Show all N" under them. Without a match it says "Nothing found for" and the words. Titles and typed words go in as text, never as HTML.
+      6. Opening a result selects its project and opens the task: in the detail pane from 1024px up, with the result marked and the results still there, and in the task editor below that, where closing it leads back to the results at the same place. The result keeps the focus. It works for a done task, for one that the current filter hides, and for a project in a closed folder.
+      7. The × in the field, or Escape, empties it and brings back the list of the project selected now, with the filter it had. On the phone the field closes too, and the button has the focus. Leaving Stream empties it as well.
+      8. ArrowDown goes from the field to the first result, Up and Down walk the results, and Up from the first goes back to the field. The keys for the task rows (`main.js`, the handlers for arrows, Enter, Delete, Ctrl+Enter and Ctrl+Delete) do nothing while results show.
+      9. A sync, a tick or an edit updates the results and leaves the focus, the scroll and the typed words alone. The field has 16px text below 1024px. With no project there is no search. It works without an account too.
+    - Acceptance criteria:
+      - At 1260x1240 with the words of a task in another project, its result is in the rail and, once opened, its notes are in the pane and the project's name is in the top bar.
+      - At 469x669 with `?cornerGuard=show` neither the button nor the open field is under the status strip, and at 669x951 with `?cornerGuard=clock` the field, the button for the projects and the filter bar are on one line with nothing cut off.
+      - With 600 tasks typing doesn't stutter: the results are painted at most once per 120ms.
+      - The page never scrolls sideways, and Void, Light, Phosphor and Onyx all read correctly.
+    - Tests: a new `streamSearch.test.js` for the match, the order, the count, the limit, markup in a title, opening a result of another project at both widths, a done one and one the filter hides, Escape, the arrow keys, and a sync while results show. `clockBand.test.js`, `streamHeaderLine.test.js` and `cornerGuardViews.test.js` for the place of the field and the button. `streamSearch.js` is added to an area in `codemap.json`.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Stream with three projects: empty field, results showing, a result open, and no match.
+    - Out of scope: marking the words in a result, saved searches, a search in Pipeline or Results, the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/streamSearch.js`, `toDoList_main/src/main.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/src/index.js`, `toDoList_main/src/viewFocusNav.js`, `toDoList_main/src/style.css`, `toDoList_main/codemap.json`, `toDoList_main/tests/streamSearch.test.js`, `toDoList_main/tests/clockBand.test.js`, `toDoList_main/tests/streamHeaderLine.test.js`, `toDoList_main/tests/cornerGuardViews.test.js`
+  - Verify: 1260x1240, 1024x768, 390x844, 469x669, 669x951 → /, /?cornerGuard=show, /?cornerGuard=clock
+  - Unattended: yes
+  <!-- id: 571f10a5-b3ce-4fa2-a3b3-6f0c55202e19 -->
