@@ -71,7 +71,7 @@ describe('mobile tab bar / #mainBar[data-view] sync', () => {
         it('toggles .active on both mobile tabs in the same function', () => {
             // Mobile tab .active class is owned by applyActiveView so it
             // cannot be toggled out of band from the data-view write. The
-            // AGENT tab was retired, so the bar is STREAM + STRUCTURE.
+            // STREAM tab is only in the bar without an account.
             expect(body).toMatch(
                 /mobileTabProjects[\s\S]{0,400}classList\.toggle\(\s*['"]active['"]/
             );
@@ -119,13 +119,10 @@ describe('mobile tab bar / #mainBar[data-view] sync', () => {
     });
 
     describe('tab order', () => {
-        it('puts Pipeline first and Results second, and only with an account', () => {
-            const order = ['Pipeline', 'Results', 'Projects', 'Understanding', 'Structure']
-                .map((name) => sheet.indexOf('mobileTabBar.appendChild(mobileTab' + name + ')'));
-            expect(order.every((i) => i > -1)).toBe(true);
-            expect(order).toEqual([...order].sort((a, b) => a - b));
-            expect(sheet).toMatch(/if \(hasAccount\(\)\) mobileTabBar\.appendChild\(mobileTabPipeline\)/);
-            expect(sheet).toMatch(/if \(hasAccount\(\)\) mobileTabBar\.appendChild\(mobileTabResults\)/);
+        it('puts Pipeline first and Results second with an account, and Stream alone without one', () => {
+            expect(sheet).toMatch(
+                /hasAccount\(\)\s*\? \[mobileTabPipeline, mobileTabResults, mobileTabUnderstanding, mobileTabStructure\]\s*: \[mobileTabProjects\]/
+            );
         });
     });
 

@@ -177,9 +177,9 @@ describe('mobile ghost perch — retired', () => {
 
         it('routes a plain tap on each tab through applyActiveView', () => {
             mountBar();
-            document.getElementById('mobileTabProjects').click();
+            document.getElementById('mobileTabPipeline').click();
             document.getElementById('mobileTabStructure').click();
-            expect(routedViews).toEqual(['projects', 'structure']);
+            expect(routedViews).toEqual(['pipeline', 'structure']);
         });
 
         it('summons nothing on an upward swipe and still navigates on the tap after it', () => {
@@ -190,8 +190,8 @@ describe('mobile ghost perch — retired', () => {
             expect(document.querySelector('[aria-label="Talk to the ghost"]')).toBeNull();
             // The perch swallowed the click that followed a committed swipe, in
             // the capture phase. With the layer gone the tap must land.
-            document.getElementById('mobileTabProjects').click();
-            expect(routedViews).toEqual(['projects']);
+            document.getElementById('mobileTabPipeline').click();
+            expect(routedViews).toEqual(['pipeline']);
         });
 
         it('navigates on the tap after a downward swipe too', () => {

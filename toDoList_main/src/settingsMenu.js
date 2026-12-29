@@ -13,7 +13,7 @@
 // welcomeCarousel.js. The shared `isFocusInTextInput` popover-keyboard helper
 // is imported from popoverNav.js. Only what is built or defined inside main.js's
 // component() — the Menu button, the four view/render helpers, and the Tools
-// section's five actions and two state readers — is injected.
+// section's five actions and the three state readers — is injected.
 import { listLogic } from './listLogic.js';
 import { hasAccount } from './accessMode.js';
 import { showAuthModal } from './auth.js';
@@ -47,6 +47,7 @@ export function createSettingsMenu(deps) {
     const {
         settingsToggle,
         applyActiveView,
+        isStreamShown,
         applyCompanionGhostPreference,
         rebuildAfterImport,
         seedSampleTodosIntoActiveProjectIfEmpty,
@@ -193,6 +194,7 @@ export function createSettingsMenu(deps) {
         menu.id = 'settingsMenu';
         menu.setAttribute('role', 'menu');
 
+        if (hasAccount()) appendStreamRow(menu);
         appendToolsSection(menu);
 
         // Theme — cycles Dark → Light → Phosphor → Onyx and persists,
@@ -468,6 +470,15 @@ export function createSettingsMenu(deps) {
         const timer = getTimerState();
         if (timer.status !== 'RUNNING' && timer.status !== 'PAUSED') return '';
         return formatMMSS(timer.remainingMs / 1000).replace(/^0(?=\d)/, '');
+    }
+
+    // Stream has no pill in the footer with an account, so this row is the desktop
+    // way to it.
+    function appendStreamRow(menu) {
+        menu.appendChild(buildSettingsMenuItem('Stream', isStreamShown() ? 'Open' : '', function() {
+            applyActiveView('projects');
+        }));
+        menu.appendChild(buildSettingsMenuDivider());
     }
 
     // Tools section: the desktop way in to the timer, music, focus mode, API

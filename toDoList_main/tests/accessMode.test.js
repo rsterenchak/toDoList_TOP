@@ -105,6 +105,12 @@ async function flush(n = 8) {
     for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0));
 }
 
+// Whether STREAM is the one item of both bars.
+const onlyStream = () => ['viewSwitcher viewPillProjects', 'mobileTabBar mobileTabProjects'].every((pair) => {
+    const [bar, tab] = pair.split(' ');
+    return Array.from(document.getElementById(bar).children).map((n) => n.id).join() === tab;
+});
+
 let accessMode;
 let reload;
 
@@ -151,6 +157,9 @@ describe('sign-in gate — offline door', () => {
         await import('../src/index.js');
         await flush();
         expect(h.carousel).not.toHaveBeenCalled();
+        // The shell behind the gate is built for an account.
+        expect(document.getElementById('viewSwitcher').children).toHaveLength(4);
+        expect(document.getElementById('drawerStreamBtn').hidden).toBe(false);
 
         document.getElementById('authModalOffline').click();
         await flush();
@@ -160,6 +169,11 @@ describe('sign-in gate — offline door', () => {
         expect(document.getElementById('authModalBackdrop')).toBeNull();
         expect(h.carousel).toHaveBeenCalledTimes(1);
         expect(accessMode.hasAccount()).toBe(false);
+        // Its tabs gave way to STREAM alone, and the drawer's button is gone.
+        expect(onlyStream()).toBe(true);
+        expect(document.getElementById('drawerStreamBtn').hidden).toBe(true);
+        expect(document.getElementById('viewPillProjects').classList.contains('active')).toBe(true);
+        expect(document.getElementById('mobileTabProjects').classList.contains('active')).toBe(true);
     });
 });
 
@@ -190,13 +204,15 @@ describe('offline boot', () => {
     it('mounts STREAM alone in the view switcher and the mobile tab bar', async () => {
         await import('../src/index.js');
         await flush();
-        expect(document.getElementById('viewPillProjects')).not.toBeNull();
+        expect(onlyStream()).toBe(true);
+        expect(document.getElementById('drawerStreamBtn').hidden).toBe(true);
+        expect(document.getElementById('viewPillProjects').classList.contains('active')).toBe(true);
+        expect(document.getElementById('viewPillProjects').getAttribute('tabindex')).toBe('0');
         expect(document.getElementById('viewPillPipeline')).toBeNull();
         expect(document.getElementById('mobileTabPipeline')).toBeNull();
         expect(document.getElementById('pipelineView')).toBeNull();
         expect(document.getElementById('viewPillUnderstanding')).toBeNull();
         expect(document.getElementById('viewPillStructure')).toBeNull();
-        expect(document.getElementById('mobileTabProjects')).not.toBeNull();
         expect(document.getElementById('mobileTabUnderstanding')).toBeNull();
         expect(document.getElementById('mobileTabStructure')).toBeNull();
         expect(document.getElementById('pipelineAssistantBtn')).toBeNull();
@@ -229,6 +245,9 @@ describe('signed-in boot is unchanged', () => {
         expect(document.getElementById('mobileTabBar').firstElementChild.id).toBe('mobileTabPipeline');
         expect(document.getElementById('pipelineView').parentNode.id).toBe('mainBar');
         expect(document.getElementById('viewPillStructure')).not.toBeNull();
+        expect(document.getElementById('viewPillProjects')).toBeNull();
+        expect(document.getElementById('mobileTabProjects')).toBeNull();
+        expect(document.getElementById('drawerStreamBtn').hidden).toBe(false);
         expect(document.getElementById('pipelineAssistantBtn')).not.toBeNull();
         expect(document.getElementById('viewSwitcher').nextElementSibling.id).toBe('footCounts');
     });

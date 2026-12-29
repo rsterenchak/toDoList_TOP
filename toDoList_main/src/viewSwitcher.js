@@ -1,4 +1,4 @@
-// Roving-tabindex ArrowLeft/ArrowRight navigation across the five view pills.
+// Roving-tabindex ArrowLeft/ArrowRight navigation across the view pills.
 // The switcher is an ARIA tablist, so exactly one pill is in the Tab order at a
 // time (tabindex 0) while the others are tabindex -1; ArrowLeft / ArrowRight
 // move focus among them and hand the roving 0 to the newly-focused pill.
@@ -13,7 +13,7 @@
 // Projects view) never also fire. Enter/Space activation is left to native <button>
 // behaviour, so the click handlers in main.js keep switching views on those keys.
 //
-// The factory closes over the `viewSwitcherPills` array (the five pill
+// The factory closes over the `viewSwitcherPills` array (the pill
 // elements, in order) passed in from main.js, so focus movement stays anchored
 // to the same ordered set main.js seeds and applyActiveView keeps in sync.
 //
@@ -46,7 +46,8 @@ export function createViewSwitcher({ viewSwitcherPills, footVersion }) {
     }
     // The rest of the footer line. A Left or Right key only gets here from a pill
     // at the end it is leaving by: Left goes on to the version label, and Right
-    // from the label comes back to the active pill. There is nothing to the right
+    // from the label comes back to the active pill, or to the first one while
+    // Stream, which has no pill with an account, is on screen. There is nothing to the right
     // of the last pill and nothing below any of them, so those keys do nothing.
     function footBarArrowNav(e) {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowDown') return;
@@ -58,7 +59,7 @@ export function createViewSwitcher({ viewSwitcherPills, footVersion }) {
         e.preventDefault();
         e.stopPropagation();
         if (intoPills) {
-            focusViewPillAt(viewSwitcherPills.findIndex(function(p) { return p.classList.contains('active'); }));
+            focusViewPillAt(Math.max(0, viewSwitcherPills.findIndex(function(p) { return p.classList.contains('active'); })));
         } else if (e.key === 'ArrowLeft') {
             footVersion.focus();
         }

@@ -161,6 +161,7 @@ import './agentWiring.js';
 import { renderStructureView, captureStructureSnapshot, syncStructureCanvasForViewport, exitStructureLiveView, openStructureRef } from './structureView.js';
 import { renderUnderstandingView, exitUnderstandingView, openBookRefInReader } from './understandingView.js';
 import { setLocateTabSwitch } from './structureCanvas.js';
+import { setSeedTasksStreamSwitch } from './seedTasksModal.js';
 import { setAppReloader } from './aboutVersionCue.js';
 import { attachDragDropImport } from './exportImport.js';
 import { maybeStartFirstRunTour } from './coachmark.js';
@@ -210,6 +211,9 @@ setRunDeckHandler(openRunDeck);
 // Give the Structure canvas's "Locate" action a way back to Tasks View without
 // making that leaf module import this heavy entry (which would form a cycle).
 setLocateTabSwitch(function () { showStreamTasks(); });
+
+// The "Seed tasks" dialog ends on the new tasks, and gets there the same way.
+setSeedTasksStreamSwitch(function () { showStreamTasks(); });
 
 // Same shape for the About → Version row's "Reload to finish" pill, which
 // appears when another tab applied a service-worker update: aboutVersionCue.js
@@ -549,6 +553,7 @@ function component() {
     const settingsMenu = createSettingsMenu({
         settingsToggle,
         applyActiveView,
+        isStreamShown: function() { return getActiveView() === 'projects'; },
         applyCompanionGhostPreference,
         rebuildAfterImport,
         seedSampleTodosIntoActiveProjectIfEmpty,
@@ -684,7 +689,7 @@ function component() {
     // only while its gate is on) into `base` itself and installs
     // window.bottomSheetRefreshVisibility / window.mobileTabBarRefreshVisibility,
     // so the call site stays a pure wire-up.
-    const { setPipelineReady, setPipelineRunning } = createMobileUtilitySheet({
+    const { setPipelineReady, setPipelineRunning, fillTabBar } = createMobileUtilitySheet({
         base,
         main1,
         mainList,
@@ -703,7 +708,7 @@ function component() {
             resolveRunTitle,
             readActiveRun,
             getSelectedProjectName: activeProjectNameForViewer,
-            switchProject: switchProjectInPlace,
+            switchProject: navigateToProjectByName,
             openPipeline: function() { applyActiveView('pipeline'); },
         });
         refreshRunBanner = runBanner.refresh;
@@ -1089,12 +1094,12 @@ function component() {
 
     // ── top-level view switcher ──
     // Pill bar centered in the footer line, between the version label
-    // and the open/done counts, toggles between the Pipeline, Results, Stream,
-    // Understanding and Structure views. The active view is persisted in
+    // and the open/done counts, toggles between the Pipeline, Results,
+    // Understanding and Structure views. Stream, the backup, opens from Menu and
+    // has a pill only without an account. The active view is persisted in
     // localStorage under `todoapp_active_view` and restored on load;
     // the pill click handlers below route through applyActiveView so
-    // the same code path runs for user clicks, initial restore, and
-    // the auto-switch fired when a project row is clicked. The actual
+    // the same code path runs for user clicks and the initial restore. The actual
     // show/hide is driven by a `data-view` attribute on #mainBar so
     // CSS can swap surfaces without per-element style writes. The
     // footer is this bar's one home: below 1024px both are hidden and
@@ -1131,24 +1136,13 @@ function component() {
     viewPillProjects.setAttribute('role', 'tab');
     viewPillProjects.setAttribute('aria-pressed', 'false');
     viewPillProjects.textContent = 'STREAM';
-    // "Agent working" dot — a live agent (a triage sweep or a ship run in flight)
-    // still reads as alive at a glance now that the AGENT pill that used to paint
-    // it is gone. A real <span> appended to the STREAM pill, hidden by default and
-    // revealed only while the persistent working watch sets `body.agentWorking`
-    // (startAgentWorkingWatch keeps toggling that flag). It breathes via the
-    // shared agentDotBreathe keyframes.
-    const viewPillProjectsWorkingDot = document.createElement('span');
-    viewPillProjectsWorkingDot.className = 'agentWorkingMarker';
-    viewPillProjectsWorkingDot.setAttribute('aria-hidden', 'true');
-    viewPillProjects.appendChild(viewPillProjectsWorkingDot);
 
     // The AGENT pill was retired: the blocked-on-you states (ASKING / DRAFTED /
     // STUCK / MOCKUP / REVIEW) now surface on the task row's phase badge and its
     // controls mount in the row's description panel (desktop) or the description-
-    // editor modal (touch), so there is no AGENT tab to navigate to. The bar
-    // is PIPELINE + RESULTS + STREAM + UNDERSTANDING + STRUCTURE. The Agent view is no longer reachable —
-    // main.js mounts no container for it and the view switch no longer accepts
-    // 'agent'.
+    // editor modal (touch), so there is no AGENT tab to navigate to. The Agent
+    // view is no longer reachable — main.js mounts no container for it and the
+    // view switch no longer accepts 'agent'.
 
     const viewPillStructure = document.createElement('button');
     viewPillStructure.id = 'viewPillStructure';
@@ -1179,19 +1173,20 @@ function component() {
     viewPillUnderstandingMarker.setAttribute('aria-hidden', 'true');
     viewPillUnderstanding.appendChild(viewPillUnderstandingMarker);
 
-    viewSwitcher.appendChild(viewPillPipeline);
-    viewSwitcher.appendChild(viewPillResults);
-    viewSwitcher.appendChild(viewPillProjects);
-    viewSwitcher.appendChild(viewPillUnderstanding);
-    viewSwitcher.appendChild(viewPillStructure);
-    // PIPELINE, RESULTS, UNDERSTANDING and STRUCTURE need a routed repo and the Worker, so
-    // an offline (no-account) shell keeps STREAM alone.
-    if (!hasAccount()) {
-        viewSwitcher.removeChild(viewPillPipeline);
-        viewSwitcher.removeChild(viewPillResults);
-        viewSwitcher.removeChild(viewPillUnderstanding);
-        viewSwitcher.removeChild(viewPillStructure);
+    // The bar's pills in order, the list the arrow keys walk. PIPELINE, RESULTS,
+    // UNDERSTANDING and STRUCTURE need a routed repo and the Worker, so an offline
+    // (no-account) shell has STREAM alone. The first pill is the tab stop until
+    // applyActiveView marks the one on screen.
+    const viewSwitcherPills = [];
+    function fillViewSwitcher() {
+        const pills = hasAccount()
+            ? [viewPillPipeline, viewPillResults, viewPillUnderstanding, viewPillStructure]
+            : [viewPillProjects];
+        viewSwitcherPills.splice(0, viewSwitcherPills.length, ...pills);
+        viewSwitcher.replaceChildren(...pills);
+        pills.forEach(function(pill, i) { pill.setAttribute('tabindex', i === 0 ? '0' : '-1'); });
     }
+    fillViewSwitcher();
 
     viewPillPipeline.addEventListener('click', function() {
         applyActiveView('pipeline');
@@ -1215,23 +1210,15 @@ function component() {
     viewPillResults.addEventListener('keydown', dropFocusIntoMainView);
     viewPillProjects.addEventListener('keydown', dropFocusIntoMainView);
 
-    // Roving-tabindex ArrowLeft/ArrowRight navigation across the five view
+    // Roving-tabindex ArrowLeft/ArrowRight navigation across the view
     // pills. The switcher is an ARIA tablist, so exactly one pill is in the Tab
     // order at a time (tabindex 0) while the others are tabindex -1; ArrowLeft /
     // ArrowRight move focus among them and hand the roving 0 to the newly-focused
     // pill. At either end the key is left to the footer's own handler, which
     // walks between the pills and the version label. The active pill's tabindex is
-    // kept in sync by applyActiveView; the baseline below just seeds the
-    // pre-restore state (PROJECTS is the default view). Enter/Space activation is
+    // kept in sync by applyActiveView. Enter/Space activation is
     // left to native <button> behaviour, so the click handlers above keep
     // switching views on those keys.
-    const viewSwitcherPills = [viewPillPipeline, viewPillResults, viewPillProjects, viewPillUnderstanding, viewPillStructure]
-        .filter(function(pill) { return pill.parentNode === viewSwitcher; });
-    viewPillPipeline.setAttribute('tabindex', '-1');
-    viewPillResults.setAttribute('tabindex', '-1');
-    viewPillProjects.setAttribute('tabindex', '0');
-    viewPillUnderstanding.setAttribute('tabindex', '-1');
-    viewPillStructure.setAttribute('tabindex', '-1');
     const { viewSwitcherArrowNav, footBarArrowNav } = createViewSwitcher({ viewSwitcherPills, footVersion });
     foot.addEventListener('keydown', footBarArrowNav);
     viewPillPipeline.addEventListener('keydown', viewSwitcherArrowNav);
@@ -1313,7 +1300,7 @@ function component() {
             resolveRunTitle,
             readActiveRun,
             getSelectedProjectName: activeProjectNameForViewer,
-            switchProject: switchProjectInPlace,
+            switchProject: navigateToProjectByName,
             isActive: function() { return getActiveView() === 'pipeline'; },
             onRunningChange: function(running) {
                 pipelinePillStatus.setRunning(running);
@@ -1859,6 +1846,26 @@ function component() {
         return buildCompanionToggleRow(applyCompanionGhostPreference);
     }
 
+    // The phone's way to Stream, which has no tab with an account.
+    const drawerStreamBtn = document.createElement('button');
+    drawerStreamBtn.id = 'drawerStreamBtn';
+    drawerStreamBtn.type = 'button';
+    drawerStreamBtn.textContent = 'Stream';
+    drawerStreamBtn.addEventListener('click', function() {
+        closeSidebar();
+        applyActiveView('projects');
+    });
+
+    // The tabs and the Stream button for the access mode as it is now. Set here for
+    // the launch to run again: the shell is built behind the sign-in gate, before
+    // the visitor picks offline.
+    syncViewBarsToAccess = function() {
+        fillViewSwitcher();
+        fillTabBar();
+        drawerStreamBtn.hidden = !hasAccount();
+    };
+    drawerStreamBtn.hidden = !hasAccount();
+
     const drawerSettingsBtn = document.createElement('button');
     drawerSettingsBtn.id = 'drawerSettingsBtn';
     drawerSettingsBtn.type = 'button';
@@ -1918,6 +1925,7 @@ function component() {
     // without rearranging the footer sibling inside #sidebarBottom.
     const drawerSettingsBtnWrap = document.createElement('div');
     drawerSettingsBtnWrap.id = 'drawerSettingsBtnWrap';
+    drawerSettingsBtnWrap.appendChild(drawerStreamBtn);
     drawerSettingsBtnWrap.appendChild(drawerSettingsBtn);
 
     const drawerFooter = document.createElement('div');
@@ -2724,25 +2732,8 @@ function component() {
 
                     console.log("called project selection");
 
-                    // Clicking a project normally means the user wants the
-                    // project view active — switch back before resolving the
-                    // selection. The one exception is STRUCTURE: it's a second
-                    // lens on the SAME selected project, so a click there keeps
-                    // it active and just re-renders the tab against the newly
-                    // selected project's repo (handled below once the selection
-                    // resolves).
-                    const stayOnStructure = getActiveView() === 'structure';
-                    // UNDERSTANDING is the same kind of lens — the selected
-                    // project's code book — so it stays put the same way.
-                    const stayOnUnderstanding = getActiveView() === 'understanding';
-                    // PIPELINE lists the selected project's entries, so it stays too.
-                    const stayOnPipeline = getActiveView() === 'pipeline';
-                    // RESULTS is about every repo, so another project changes nothing there.
-                    const stayOnResults = getActiveView() === 'results';
-                    if (!stayOnStructure && !stayOnUnderstanding && !stayOnPipeline && !stayOnResults) {
-                        applyActiveView('projects');
-                    }
-
+                    // The view on screen stays, whichever it is, and is painted
+                    // again below for the newly selected project.
                     const alreadySelected = projChild.classList.contains('selectedProject');
 
                     if (!alreadySelected) {
@@ -2780,21 +2771,7 @@ function component() {
                         // same repo test, one shared body flag as the Claude gate.
                         syncAgentAvailabilityForProject(innerValue);
 
-                        if (stayOnPipeline) {
-                            renderPipelineView();
-                        }
-                        // When Structure is the active view, the click didn't
-                        // switch away from it — re-render it so it reflects the
-                        // newly selected project (its resolved repo + map).
-                        if (stayOnStructure) {
-                            renderStructureView();
-                        }
-                        if (stayOnUnderstanding) {
-                            renderUnderstandingView({ force: true });
-                        }
-                        // The views now show this project, so a later re-apply
-                        // (sync, wake) for it is a no-op.
-                        lastAppliedProject = selectedProjectForView();
+                        repaintViewForSelection();
 
                         return;
                     }
@@ -3820,6 +3797,7 @@ function restoreFromStorage(opts) {
     const savedProjects = listLogic.listProjectsArray();
 
     if (opts && opts.launch) {
+        syncViewBarsToAccess();
         setActiveView(getStartView({
             navigationType: readNavigationType(),
             onboardingComplete: isOnboardingComplete(),
@@ -4010,14 +3988,8 @@ function restoreFromStorage(opts) {
         // select this project and show its todos
         projChild.addEventListener("click", function(event) {
 
-            // Clicking a project switches the top-level view back to PROJECTS.
-            // PIPELINE is the exception: it lists the selected project's own
-            // entries, so it stays and is painted again for the new project. RESULTS
-            // stays too, and has nothing to repaint: it is about every repo.
-            const stayOnPipeline = getActiveView() === 'pipeline';
-            const stayOnResults = getActiveView() === 'results';
-            if (!stayOnPipeline && !stayOnResults) applyActiveView('projects');
-
+            // The view on screen stays, whichever it is, and is painted again below
+            // for the newly selected project.
             const alreadySelected = projChild.classList.contains('selectedProject');
 
             // first click — select the project
@@ -4060,13 +4032,9 @@ function restoreFromStorage(opts) {
                 // Re-point the assistant at this project; one with no repo
                 // configured shows its pane closed.
                 syncClaudeSheetForProject(name);
-                // Gate the AGENT tab off in lockstep (this handler already
-                // switched to PROJECTS above, so no dead-board fallback needed).
+                // Recompute the shared repo-availability flag in lockstep.
                 syncAgentAvailabilityForProject(name);
-                if (stayOnPipeline) {
-                    renderPipelineView();
-                    lastAppliedProject = selectedProjectForView();
-                }
+                repaintViewForSelection();
 
                 return;
             }
@@ -4484,6 +4452,9 @@ let lastAppliedProject = null;
 let renderPipelineView = function() {};
 let renderResultsView = function() {};
 
+// Refits the bars' tabs to the access mode, set once component() has built them.
+let syncViewBarsToAccess = function() {};
+
 // The selected project's name from the sidebar, '' when none is selected.
 function selectedProjectForView() {
     const selected = document.querySelector('.selectedProject');
@@ -4516,13 +4487,15 @@ function syncStreamSwitch() {
     if (isIdeasShown() !== wereIdeasShown) applyActiveView(getActiveView());
 }
 
-// Select a project through its row without leaving the current view: a restored
-// row's click takes Structure and Understanding to Stream, so put the view back afterwards.
-function switchProjectInPlace(name) {
+// Paint the view on screen again after a click on a project's row. Stream's list is
+// redrawn by the click itself, and Results is about every repo. A later re-apply (sync,
+// wake) for this project is then a no-op.
+function repaintViewForSelection() {
     const view = getActiveView();
-    const switched = navigateToProjectByName(name);
-    if (getActiveView() !== view) applyActiveView(view);
-    return switched;
+    if (view === 'pipeline') renderPipelineView();
+    if (view === 'structure') renderStructureView();
+    if (view === 'understanding') renderUnderstandingView({ force: true });
+    lastAppliedProject = selectedProjectForView();
 }
 
 // Apply the top-level Pipeline / Results / Projects / Understanding / Structure view. Module-scope so both the
@@ -4584,6 +4557,9 @@ function applyActiveView(view) {
         pillResults.setAttribute('aria-pressed', safe === 'results' ? 'true' : 'false');
         pillResults.setAttribute('tabindex', safe === 'results' ? '0' : '-1');
     }
+    // Stream has no pill with an account, so the first one is the tab stop then.
+    const firstPill = document.querySelector('#viewSwitcher .viewPill');
+    if (firstPill && !document.querySelector('#viewSwitcher .viewPill.active')) firstPill.setAttribute('tabindex', '0');
 
     // Mirror the active state on the mobile bottom tab bar so the same
     // applyActiveView call keeps both navigators in sync — desktop pills
@@ -4612,6 +4588,11 @@ function applyActiveView(view) {
     if (tabStructure) {
         tabStructure.classList.toggle('active', safe === 'structure');
         tabStructure.setAttribute('aria-pressed', safe === 'structure' ? 'true' : 'false');
+    }
+    const drawerStreamBtn = document.getElementById('drawerStreamBtn');
+    if (drawerStreamBtn) {
+        if (safe === 'projects') drawerStreamBtn.setAttribute('aria-current', 'page');
+        else drawerStreamBtn.removeAttribute('aria-current');
     }
 
     // Stream's second list has its own hook beside data-view, on the same two nodes.

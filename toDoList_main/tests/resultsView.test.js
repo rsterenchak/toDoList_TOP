@@ -568,7 +568,7 @@ describe('the Results view in the app', () => {
     });
 
     it.each(['viewPillResults', 'mobileTabResults'])('%s opens it, and marks both navigators', (id) => {
-        $('viewPillProjects').click();
+        $('drawerStreamBtn').click();
         $(id).click();
         expect(shown()).toBe('results');
         expect(document.body.dataset.view).toBe('results');
@@ -578,7 +578,7 @@ describe('the Results view in the app', () => {
             expect($(other).getAttribute('aria-pressed')).toBe('true');
         });
         expect($('descDetailPane').hidden).toBe(true);
-        $('viewPillProjects').click();
+        $('drawerStreamBtn').click();
         expect($('viewPillResults').classList.contains('active')).toBe(false);
         expect($('descDetailPane').hidden).toBe(false);
     });
