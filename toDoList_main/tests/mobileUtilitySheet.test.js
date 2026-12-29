@@ -135,7 +135,7 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
     });
 
     describe('#mobileTabBar is unaffected', () => {
-        it('mounts the bar into base with its four destinations, Pipeline first', async () => {
+        it('mounts the bar into base with its five destinations, Pipeline first', async () => {
             const api = mount();
             await flushTimers();
             const bar = base.querySelector('#mobileTabBar');
@@ -143,12 +143,13 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             expect(bar).toBe(api.mobileTabBar);
             expect(bar.getAttribute('role')).toBe('tablist');
             const tabs = Array.from(bar.querySelectorAll('.mobileTab[role="tab"]'));
-            expect(tabs.map((t) => t.dataset.view)).toEqual(['pipeline', 'results', 'understanding', 'structure']);
+            expect(tabs.map((t) => t.dataset.view)).toEqual(['pipeline', 'testing', 'results', 'understanding', 'structure']);
             expect(tabs.map((t) => t.getAttribute('aria-label')))
-                .toEqual(['Pipeline', 'Results', 'Understanding', 'Structure']);
+                .toEqual(['Pipeline', 'Testing', 'Results', 'Understanding', 'Structure']);
             expect(tabs[0].id).toBe('mobileTabPipeline');
-            expect(tabs[1].id).toBe('mobileTabResults');
-            expect(tabs[2].id).toBe('mobileTabUnderstanding');
+            expect(tabs[1].id).toBe('mobileTabTesting');
+            expect(tabs[2].id).toBe('mobileTabResults');
+            expect(tabs[3].id).toBe('mobileTabUnderstanding');
         });
 
         it('keeps the STRUCTURE no-repo marker', async () => {
@@ -198,10 +199,10 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
     });
 
     describe('what the bar holds', () => {
-        it('is four tabs and nothing else', () => {
+        it('is five tabs and nothing else', () => {
             const items = Array.from(mount().mobileTabBar.children);
             expect(items.map((el) => el.querySelector('.mobileTabLabel').textContent))
-                .toEqual(['Pipeline', 'Results', 'Understanding', 'Structure']);
+                .toEqual(['Pipeline', 'Testing', 'Results', 'Understanding', 'Structure']);
             expect(items.every((el) => el.getAttribute('role') === 'tab')).toBe(true);
         });
 
@@ -242,6 +243,19 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             localStorage.setItem('todoapp_accessMode', 'local');
             api.fillTabBar();
             expect(Array.from(api.mobileTabBar.children).map((el) => el.id)).toEqual(['mobileTabProjects']);
+        });
+
+        it('shows on the Testing tab how many checks there are to test, and nothing at none', () => {
+            const api = mount();
+            const tab = document.querySelector('#mobileTabTesting');
+            const count = tab.querySelector('.viewTabCount');
+            expect(count.hidden).toBe(true);
+            expect(count.getAttribute('aria-hidden')).toBe('true');
+            api.setToTest(4);
+            expect([count.hidden, count.textContent, tab.getAttribute('aria-label')]).toEqual([false, '4', 'Testing, 4 to test']);
+            api.setToTest(0);
+            expect([count.hidden, tab.getAttribute('aria-label')]).toEqual([true, 'Testing']);
+            expect(read('style.css')).toMatch(/\n  \.mobileTab \.viewTabCount \{\s*position: absolute;/);
         });
 
         it('shows the running dot on the Pipeline tab when told of a run', () => {

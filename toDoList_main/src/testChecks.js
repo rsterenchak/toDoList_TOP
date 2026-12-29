@@ -61,7 +61,7 @@ function currentRows() {
 function toCheck(row) {
     return {
         key: keyOf(row), id: row.id || null, body: row.body, result: row.result || null,
-        note: row.note || '', build: row.build || null, handledAt: row.handled_at || null,
+        note: row.note || '', build: row.build || null, handledAt: row.handled_at || null, markedAt: row.marked_at || null,
     };
 }
 
@@ -137,7 +137,7 @@ export function listHistory(changes) {
     changes.forEach(function (change) { change.checks.forEach(function (check) { rows.delete(check.key); }); });
     return Array.from(rows.values()).filter(function (row) { return row.result; })
         .sort(oldestFirst('marked_at')).reverse()
-        .map(function (row) { return Object.assign(toCheck(row), { title: row.title, repo: row.repo, markedAt: row.marked_at }); });
+        .map(function (row) { return Object.assign(toCheck(row), { title: row.title, repo: row.repo }); });
 }
 
 // Whether a mark on this device still has to reach Supabase.
@@ -188,6 +188,15 @@ function queueSend(key) {
     return chains.get(key);
 }
 
+// Write what is set on `check` of `change`, as `values`, on the device and then to Supabase.
+function writeMark(change, check, values) {
+    const mark = Object.assign(change.entryId ? { entry_id: change.entryId } : { id: check.id }, {
+        repo: change.repo, title: change.title, body: check.body,
+    }, values);
+    update({ waiting: Object.assign({}, getTestChecks().waiting, { [check.key]: mark }) });
+    return queueSend(check.key);
+}
+
 // Mark `check` of `change`, both from listChanges. `fields` is `{ result, note }`: one left
 // out stays as it is, and a null result takes the mark back. Written on the device at once;
 // resolves once Supabase has been tried, and never rejects.
@@ -197,14 +206,17 @@ export function saveMark(change, check, fields) {
     const { result, note } = Object.assign({ result: now.result || null, note: now.note || '' }, fields);
     const isNewResult = result !== (now.result || null);
     const made = isNewResult ? { build: result && change.build, marked_at: result && new Date().toISOString() } : now;
-    const mark = Object.assign(change.entryId ? { entry_id: change.entryId } : { id: check.id }, {
-        repo: change.repo, title: change.title, body: check.body,
-        result: result, note: note, build: made.build || null, marked_at: made.marked_at || null,
-    });
+    const values = { result: result, note: note, build: made.build || null, marked_at: made.marked_at || null };
     // Also when the new result before this note was not sent yet.
-    if (isNewResult || 'handled_at' in (waiting[check.key] || {})) mark.handled_at = null;
-    update({ waiting: Object.assign({}, waiting, { [check.key]: mark }) });
-    return queueSend(check.key);
+    if (isNewResult || 'handled_at' in (waiting[check.key] || {})) values.handled_at = null;
+    return writeMark(change, check, values);
+}
+
+// Set everything on a check back to what it was in `check`, as listChanges gave it before a mark.
+export function restoreMark(change, check) {
+    return writeMark(change, check, {
+        result: check.result, note: check.note, build: check.build, marked_at: check.markedAt, handled_at: check.handledAt,
+    });
 }
 
 // ── reading ──

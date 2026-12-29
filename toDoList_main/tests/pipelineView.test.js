@@ -38,6 +38,7 @@ let queueListener;
 let runsListener;
 let records;
 let targets;
+let inTesting;
 let storedTargets;
 let routes;
 let documentListeners;
@@ -80,6 +81,7 @@ beforeEach(() => {
     held = [];
     waiting = [];
     merged = [];
+    inTesting = 0;
     linked = true;
     deps = {
         getReadyItems: () => ready.slice(),
@@ -89,6 +91,8 @@ beforeEach(() => {
         heldInfo: (item) => ({ prUrl: 'https://github.com/me/r/pull/76', prNumber: 76, reason: reasons[item.tit] }),
         getWaitingItems: () => waiting.filter((e) => e.project !== selected),
         getReviewItems: () => merged.slice(),
+        countInTesting: () => inTesting,
+        openTesting: vi.fn(),
         acceptItems: vi.fn(),
         onReadyCount: (fn) => { countListener = fn; },
         openRunDeck: vi.fn(),
@@ -1319,6 +1323,28 @@ describe('the merged, not reviewed section', () => {
         show([]);
         expect(section().hidden).toBe(true);
         expect(section().querySelector('button')).toBeNull();
+    });
+
+    it('says under it how many changes are in Testing instead, and opens that view', () => {
+        const testing = () => $('.pipelineTestingLine');
+        expect(testing()).toBeNull();
+        inTesting = 3;
+        show([mergedIn('Alpha', 'a1', 1)]);
+        expect(section().nextElementSibling).toBe(testing());
+        expect(testing().textContent).toBe('3 more in Testing');
+        expect(line().textContent).toBe('1 merged, not reviewed');
+        const before = testing();
+        before.focus();
+        inTesting = 2;
+        show([]);
+        expect(section().hidden).toBe(true);
+        expect(testing().textContent).toBe('2 more in Testing');
+        expect(document.activeElement).toBe(before);
+        testing().click();
+        expect(deps.openTesting).toHaveBeenCalledTimes(1);
+        inTesting = 0;
+        show([]);
+        expect(testing()).toBeNull();
     });
 
     it('opens and closes on a tap, and is closed again on the next visit but not on another project', () => {

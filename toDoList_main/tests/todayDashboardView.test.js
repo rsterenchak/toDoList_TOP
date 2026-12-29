@@ -100,9 +100,9 @@ describe('Stream / Structure view switcher', () => {
             expect(main).toMatch(/viewPillStructure\.addEventListener\('click'[\s\S]{0,200}applyActiveView\(\s*['"]structure['"]/);
         });
 
-        it('fills the bar with four pills in order, or with STREAM alone without an account', () => {
+        it('fills the bar with five pills in order, or with STREAM alone without an account', () => {
             expect(main).toMatch(
-                /hasAccount\(\)\s*\? \[viewPillPipeline, viewPillResults, viewPillUnderstanding, viewPillStructure\]\s*: \[viewPillProjects\]/
+                /hasAccount\(\)\s*\? \[viewPillPipeline, viewPillTesting, viewPillResults, viewPillUnderstanding, viewPillStructure\]\s*: \[viewPillProjects\]/
             );
         });
     });

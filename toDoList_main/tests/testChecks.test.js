@@ -290,6 +290,18 @@ describe('saving a mark', () => {
         expect(check().handledAt).toBe(null);
     });
 
+    test('restoreMark puts back everything a check had before a mark', async () => {
+        const before = { result: 'fails', note: 'jumps', build: '2', marked_at: day(2), handled_at: day(3) };
+        db.test_checks = [{ id: '1', repo: REPO, entry_id: 'entry-A', title: 'A', body: 'one', ...before }];
+        await mod.loadTestChecks();
+        const change = mod.listChanges(tasks)[0];
+        await mod.saveMark(change, change.checks[0], { result: 'works', note: '' });
+        expect(db.test_checks[0]).toMatchObject({ result: 'works', note: '', handled_at: null });
+        await mod.restoreMark(change, change.checks[0]);
+        expect(db.test_checks[0]).toMatchObject(before);
+        expect(check()).toEqual(change.checks[0]);
+    });
+
     test('a note after a new result that was not sent yet still clears handled_at', async () => {
         db.test_checks = [{ id: '1', repo: REPO, entry_id: 'entry-A', title: 'A', body: 'one', result: 'fails', handled_at: day(3) }];
         await mod.loadTestChecks();

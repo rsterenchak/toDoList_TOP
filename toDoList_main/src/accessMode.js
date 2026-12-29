@@ -23,6 +23,10 @@ export const LOCAL_HIDDEN_SELECTORS = [
     '#viewPillPipeline',
     '#mobileTabPipeline',
     '#pipelineView',
+    // TESTING — the same three.
+    '#viewPillTesting',
+    '#mobileTabTesting',
+    '#testingView',
     // RESULTS — the same three.
     '#viewPillResults',
     '#mobileTabResults',

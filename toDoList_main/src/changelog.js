@@ -8,18 +8,12 @@ export const changelog = [
         date: '2026-12-29',
         added: [
             'Stream has a search over every project: type a word or two to find tasks by their titles and notes, done ones included, and open one straight from the results.',
+            'A Testing tab shows what only you can try in merged changes, one check at a time: mark it as working or not, leave a note, or put it off, and a change is accepted once all its checks are done.',
         ],
         changed: [
             'On the desktop, Ideas is laid out like Tasks: the list on the left at the width you give it, and on the right a form for a new idea with notes and every project in view, or the idea you open.',
             'Stream moved off the main bar: open it from the top of Menu on the desktop, or from the project drawer on the phone. Picking another project now always keeps the view you are in.',
             'Stream is the task list alone: the Ideas list and its switch are gone, a task\'s status is Active or In progress, and what was an idea stands among its project\'s tasks with its notes.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-12-28',
-        fixed: [
-            'On an opened foldable iPhone, in Split View and on tablets, a long task title in Stream takes two lines and ends in "…" instead of stopping in the middle of a word.',
         ],
     },
 ];

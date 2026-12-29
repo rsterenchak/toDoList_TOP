@@ -5629,7 +5629,7 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
 }
 
 /* PIPELINE tab ready count — the selected project's entries waiting to run, in the
-   filter bar's "▶ N" amber. The number stays in the text colour, which amber would
+   filter bar's "▶ N" amber — and TESTING's count of the checks to try. The number stays in the text colour, which amber would
    wash out in Light. The width holds two digits, and the negative margins keep the
    pill at its height. The phone tab places it in the mobile block. */
 .viewTabCount {
@@ -5766,6 +5766,7 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
    finished runs, and the linked repos (pipelineView.js). It hides the same Stream chrome as Structure,
    except the phone's project header, which stays on top. With no project at all, the list's own "create a project" state
    shows in its place, since the phone hides every other way out there. */
+#testingView,
 #resultsView,
 #pipelineView {
   grid-row: 1 / -1;
@@ -5779,10 +5780,15 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
   min-width: 0;
   min-height: 0;
 }
+#mainBar[data-view="testing"]:not(:has(.emptyStateNoProjects)) #testingView,
 #mainBar[data-view="results"]:not(:has(.emptyStateNoProjects)) #resultsView,
 #mainBar[data-view="pipeline"]:not(:has(.emptyStateNoProjects)) #pipelineView {
   display: block;
 }
+#mainBar[data-view="testing"]:not(:has(.emptyStateNoProjects)) #mainList,
+#mainBar[data-view="testing"] #taskFilterBar,
+#mainBar[data-view="testing"] #bulkDescActions,
+#mainBar[data-view="testing"] #todoMdViewerStrip,
 #mainBar[data-view="results"]:not(:has(.emptyStateNoProjects)) #mainList,
 #mainBar[data-view="results"] #taskFilterBar,
 #mainBar[data-view="results"] #bulkDescActions,
@@ -5940,6 +5946,30 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 .pipelineReviewLine[aria-expanded="true"]::after { transform: rotate(45deg); }
 #pipelineReviewBody { padding-top: 8px; }
+/* The merged changes that are in the Testing view instead. */
+.pipelineTestingLine {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 24px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pipelineReview:not([hidden]) + .pipelineTestingLine { margin-top: -20px; }
+.pipelineTestingLine:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+.pipelineTestingLine:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .pipelineReviewActions {
   display: flex;
   gap: 8px;
@@ -6259,6 +6289,332 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 .targetsReadLine { margin: 0; }
 .pipelineRepos .targetsReadLine:not(:empty) { margin-top: 12px; }
 .targetsReadLine:last-child { margin-bottom: 0; }
+
+/* ── TESTING VIEW ──
+   The checks of merged changes to try by hand (testingView.js): one on a card, and a list
+   of all of them. It shows, scrolls and hides the Stream chrome by the Pipeline view's
+   rules above. Below 1024px the list takes the card's place, and from there the desktop
+   rules after #assistantToggle set it at the card's left. */
+#testingView [hidden] { display: none; }
+.testingColumn {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.testingListPane,
+.testingView--list .testingCardPane { display: none; }
+.testingView--list .testingListPane { display: block; }
+.testingBar,
+.testingListHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 12px;
+}
+.testingProgress,
+.testingListTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.testingListTitle { color: var(--text-primary); }
+.testingListBtn { margin-left: auto; }
+.testingListTitle:focus,
+.testingCheck:focus,
+.testingEmpty > p:focus { outline: none; }
+.testingListTitle:focus-visible,
+.testingCheck:focus-visible,
+.testingEmpty > p:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.testingCard {
+  padding: 16px;
+  background: var(--bg-row);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+}
+.testingPlace,
+.testingTitle {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.testingTitle {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.testingCheck {
+  margin: 12px 0 16px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+/* A failing check that Claude has picked up. */
+.testingClaude {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--accent-text) 60%, var(--text-primary));
+}
+.testingNote {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.testingEditNote { margin-bottom: 16px; }
+.testingMarks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.testingMark {
+  --mark: var(--accent);
+  min-height: 56px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--mark) 18%, var(--bg-row));
+  border: 1px solid var(--mark);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  touch-action: manipulation; /* a double tap must not zoom */
+}
+.testingMark--works { --mark: var(--type-feature); }
+.testingMark--fails { --mark: var(--text-danger); }
+.testingMark:hover { background: color-mix(in srgb, var(--mark) 30%, var(--bg-row)); }
+.testingMark[aria-pressed="true"] {
+  color: var(--bg-base);
+  background: var(--mark);
+}
+.testingMark:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+/* Quieter than the two marks above, in every theme. */
+.testingMarks > .pipelineBtn {
+  color: var(--text-secondary);
+  border-color: color-mix(in srgb, var(--text-secondary) 50%, transparent);
+}
+.testingMarks > .pipelineBtn[aria-pressed="true"] {
+  color: var(--bg-base);
+  background: var(--text-secondary);
+  border-color: var(--text-secondary);
+}
+.testingNoteLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.testingNoteRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.testingNoteField {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 16px; /* or iOS zooms in on it */
+  line-height: 1.35;
+  color: var(--text-primary);
+  background: var(--bg-base);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
+  resize: none;
+}
+.testingNoteField:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.testingNext {
+  width: 100%;
+  min-height: 48px;
+  scroll-margin-bottom: calc(var(--testing-keyboard, 0px) + 12px);
+}
+.testingEmpty > p { margin: 0; }
+.testingEmpty > .pipelineEmptyHint { margin-top: 4px; }
+/* A mark is on its way for a moment each time, so the line only shows when that takes long. */
+.testingUnsent {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  animation: testingUnsentAppear 0s 1.5s both;
+}
+@keyframes testingUnsentAppear {
+  from { visibility: hidden; }
+}
+.testingProject,
+.testingOlder {
+  margin: 16px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.testingListBody > .testingProject:first-child { margin-top: 0; }
+.testingOlder {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.testingRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.testingChange {
+  background: var(--bg-row);
+  border-radius: var(--radius-md);
+}
+.testingChangeLine,
+.testingLine {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.testingLine {
+  margin-top: 16px;
+  justify-content: space-between;
+  border: 1px solid var(--border-mid);
+}
+.testingLine + .testingLine { margin-top: 8px; }
+.testingChangeLine:hover,
+.testingLine:hover,
+button.testingRow:hover { background: var(--bg-hover); }
+.testingChangeLine:focus-visible,
+.testingLine:focus-visible,
+button.testingRow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.testingChangeLine::after,
+.testingLine::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px;
+  border: solid var(--text-secondary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.testingChangeLine[aria-expanded="true"]::after,
+.testingLine[aria-expanded="true"]::after { transform: rotate(45deg); }
+.testingChangeTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.testingChangeState {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.testingState {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.testingState--works { color: var(--type-feature); }
+.testingState--fails { color: var(--text-danger); }
+.testingChangePane { padding: 0 8px 8px; }
+.testingChangePane > .testingRows { gap: 4px; }
+.testingLinePane { padding-top: 8px; }
+.testingLinePane > .testingProject:first-child { margin-top: 0; }
+/* What became of a check, under its text. */
+.testingRow {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+button.testingRow { cursor: pointer; }
+.testingRow[aria-current="true"] { box-shadow: inset 3px 0 0 var(--accent); }
+.testingRowBody,
+.testingRow > .testingNote {
+  flex: 1 0 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.testingRow > .testingNote,
+.testingRow > .testingClaude { margin: 0; }
+.testingRow > .testingNote,
+.testingRowTitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.testingRowTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.testingChangeActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.testingChangeActions:empty { display: none; }
+.testingNone {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
 
 /* ── RESULTS VIEW ──
    How the runs of every linked repo went (resultsView.js): four totals, the merge gate's
@@ -20059,6 +20415,7 @@ body.row-dragging * { cursor: grabbing !important; }
      attribute (set in applyActiveView) plus this display:none guard beats the
      pane's own display:flex above; #descSibling stays mounted inside it. */
   body[data-view="pipeline"] #mainSec,
+  body[data-view="testing"] #mainSec,
   body[data-view="results"] #mainSec,
   body[data-view="understanding"] #mainSec,
   body[data-view="structure"] #mainSec {
@@ -21093,7 +21450,8 @@ body.row-dragging * { cursor: grabbing !important; }
   .understandingShelf {
     padding-bottom: calc(96px + var(--run-banner-h, 0px));
   }
-  /* Pipeline and Results sit under the project header (row 1), which clears the top itself. */
+  /* Pipeline, Testing and Results sit under the project header (row 1), which clears the top itself. */
+  #testingView,
   #resultsView,
   #pipelineView {
     grid-row: 2 / -1;
@@ -21122,6 +21480,22 @@ body.row-dragging * { cursor: grabbing !important; }
     overflow: hidden;
     clip-path: inset(50%);
   }
+  .pipelineTestingLine { min-height: 44px; }
+  #testingView { padding-bottom: max(96px + var(--run-banner-h, 0px), var(--testing-keyboard, 0px) + 12px); }
+  /* With the keyboard open, the check, the field and Next have to fit above it. */
+  .testingView--noting .testingBar,
+  .testingView--noting .testingPlace,
+  .testingView--noting .testingTitle { display: none; }
+  .testingView--noting .testingCard { padding: 12px; }
+  .testingView--noting .testingCheck {
+    margin: 0 0 8px;
+    font-size: 16px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .testingView--noting .testingNoteLabel { margin-bottom: 4px; }
   .resultsRangeBtn { min-height: 44px; }
   .resultsRun { align-items: center; }
   .resultsRunLink {
@@ -24401,6 +24775,9 @@ body.row-dragging * { cursor: grabbing !important; }
 html[data-access="local"] #viewPillPipeline,
 html[data-access="local"] #mobileTabPipeline,
 html[data-access="local"] #pipelineView,
+html[data-access="local"] #viewPillTesting,
+html[data-access="local"] #mobileTabTesting,
+html[data-access="local"] #testingView,
 html[data-access="local"] #viewPillResults,
 html[data-access="local"] #mobileTabResults,
 html[data-access="local"] #resultsView,
@@ -25120,8 +25497,51 @@ body.claudeUnavailable #assistantToggle:hover {
   /* The Pipeline view fills the window: Ready on the left and Finished on the
      right are panels that stretch down to the Repos chips and scroll inside. In a
      window too short for 320px panels the whole view scrolls. */
+  #testingView,
   #resultsView,
   #pipelineView { padding: 24px; }
+  /* Testing: the list at the left, scrolling by itself, and the card beside it. */
+  .testingColumn {
+    box-sizing: border-box;
+    height: 100%;
+    max-width: 1440px;
+    display: grid;
+    grid-template-columns: clamp(320px, 34%, 400px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 24px;
+  }
+  .testingListPane,
+  .testingView--list .testingListPane {
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 16px 0 0 16px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-md);
+  }
+  .testingListHead { flex: 0 0 auto; }
+  .testingListBody {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 16px 16px 0;
+    overflow-y: auto;
+  }
+  .testingCardPane,
+  .testingView--list .testingCardPane {
+    grid-row: 1;
+    grid-column: 2;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 560px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .testingUnsent { grid-column: 1 / -1; }
+  .testingListBtn,
+  .testingBackBtn { display: none; }
   #mainBar[data-view="pipeline"]:not(:has(.emptyStateNoProjects)) #pipelineView {
     display: flex;
     flex-direction: column;
@@ -26900,9 +27320,10 @@ body.claudeUnavailable #assistantToggle:hover {
     background: #2ea043;
   }
 
-  /* The PIPELINE tab's ready count, on the other side of the icon from the dot so
-     the two never meet, and out of the stack so nothing moves when it appears. */
-  #mobileTabPipeline .viewTabCount {
+  /* The PIPELINE and the TESTING tab's count, on the other side of the icon from the
+     running dot so the two never meet, and out of the stack so nothing moves when it
+     appears. */
+  .mobileTab .viewTabCount {
     position: absolute;
     top: 4px;
     right: calc(50% + 13px);
@@ -32879,6 +33300,10 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
   html.cornerGuard .structureCodeSheetPanel .codeViewerPath { flex-basis: 100%; }
   html.cornerGuard .structureCodeSheetPanel .codeViewerMeta { flex: 1 0 calc(100% - 72px); }
   html.cornerGuard .structureCodeSheetPanel .claudeReaderHead { padding-right: calc(12px + var(--corner-guard-w)); }
+}
+@media (max-width: 1023px) {
+  /* The status strip reaches lower than the header, and past the box. */
+  html.cornerGuard #testingView { padding-right: calc(8px + var(--corner-guard-w)); }
 }
 /* The reader's five buttons barely fit beside the box at phone widths, so the
    repo name (cut to a letter or two there anyway) gives up its place. */

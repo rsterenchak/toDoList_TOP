@@ -117,9 +117,23 @@ describe("getActiveView — the 'results' view", () => {
     });
 });
 
+describe("getActiveView — the 'testing' view", () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+
+    it("persists and restores 'testing', and still gives 'projects' in offline mode", () => {
+        setActiveView('testing');
+        expect(localStorage.getItem(ACTIVE_VIEW_KEY)).toBe('testing');
+        expect(getActiveView()).toBe('testing');
+        localStorage.setItem('todoapp_accessMode', 'local');
+        expect(getActiveView()).toBe('projects');
+    });
+});
+
 describe('getStartView — the view a launch opens on', () => {
     const launch = { navigationType: 'navigate', onboardingComplete: true, hasProjects: true };
-    const VIEWS = ['projects', 'structure', 'understanding', 'pipeline', 'results'];
+    const VIEWS = ['projects', 'structure', 'understanding', 'pipeline', 'testing', 'results'];
 
     beforeEach(() => {
         localStorage.clear();

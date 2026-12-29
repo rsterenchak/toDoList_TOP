@@ -88,7 +88,7 @@ import { createProjectByName, selectProjectRow, routeCreatedRepoProject } from '
 import { createProjRunSpinner } from './projRunSpinner.js';
 import { syncSidebarFolders, isRowFolderCollapsed, setFolderToggleHook } from './sidebarFolders.js';
 import { visibleProjectNames, projectNavHeaderState } from './projectNav.js';
-import { createPipelineTabStatus, createViewSwitcher } from './viewSwitcher.js';
+import { createPipelineTabStatus, createTestingTabStatus, createViewSwitcher } from './viewSwitcher.js';
 import { createTaskSort } from './taskSort.js';
 import { createDesktopHeaderPlacement } from './desktopHeaderPlacement.js';
 import { createFooterCounts } from './footerCounts.js';
@@ -101,6 +101,8 @@ import { createRunBanner } from './runBanner.js';
 import { createPipelineView } from './pipelineView.js';
 import { enabledTargets } from './pipelineBar.js';
 import { createResultsView } from './resultsView.js';
+import { createTestingView } from './testingView.js';
+import { listChanges, startTestChecks } from './testChecks.js';
 import { readRunHistory } from './runHistory.js';
 import { createStreamSearch } from './streamSearch.js';
 import { countReadyItems, derivePhase, listReviewItems, listWaitingItems } from './phase.js';
@@ -174,6 +176,7 @@ import {
     showInjectSettingsModal,
     showInjectToast,
     setOnboardCreatedHook,
+    TODO_RUN_STATUS_EVENT,
 } from './inject.js';
 import { appStorageSizes, formatBytes } from './storage.js';
 import { placeViewerCard, setViewerCardTapHandler, setOverflowSheetController, openViewerAnchoredToEntry } from './todoMdViewer.js';
@@ -681,7 +684,7 @@ function component() {
     // only while its gate is on) into `base` itself and installs
     // window.bottomSheetRefreshVisibility / window.mobileTabBarRefreshVisibility,
     // so the call site stays a pure wire-up.
-    const { setPipelineReady, setPipelineRunning, fillTabBar } = createMobileUtilitySheet({
+    const { setPipelineReady, setPipelineRunning, setToTest, fillTabBar } = createMobileUtilitySheet({
         base,
         main1,
         mainList,
@@ -1086,7 +1089,7 @@ function component() {
 
     // ── top-level view switcher ──
     // Pill bar centered in the footer line, between the version label
-    // and the open/done counts, toggles between the Pipeline, Results,
+    // and the open/done counts, toggles between the Pipeline, Testing, Results,
     // Understanding and Structure views. Stream, the backup, opens from Menu and
     // has a pill only without an account. The active view is persisted in
     // localStorage under `todoapp_active_view` and restored on load;
@@ -1111,6 +1114,16 @@ function component() {
     viewPillPipeline.setAttribute('aria-pressed', 'false');
     viewPillPipeline.textContent = 'PIPELINE';
     const pipelinePillStatus = createPipelineTabStatus(viewPillPipeline, 'viewPill--running');
+
+    // TESTING — the checks of merged changes to try by hand.
+    const viewPillTesting = document.createElement('button');
+    viewPillTesting.id = 'viewPillTesting';
+    viewPillTesting.type = 'button';
+    viewPillTesting.className = 'viewPill';
+    viewPillTesting.setAttribute('role', 'tab');
+    viewPillTesting.setAttribute('aria-pressed', 'false');
+    viewPillTesting.textContent = 'TESTING';
+    const setPillToTest = createTestingTabStatus(viewPillTesting);
 
     // RESULTS — how the runs of every linked repo went.
     const viewPillResults = document.createElement('button');
@@ -1165,14 +1178,14 @@ function component() {
     viewPillUnderstandingMarker.setAttribute('aria-hidden', 'true');
     viewPillUnderstanding.appendChild(viewPillUnderstandingMarker);
 
-    // The bar's pills in order, the list the arrow keys walk. PIPELINE, RESULTS,
+    // The bar's pills in order, the list the arrow keys walk. PIPELINE, TESTING, RESULTS,
     // UNDERSTANDING and STRUCTURE need a routed repo and the Worker, so an offline
     // (no-account) shell has STREAM alone. The first pill is the tab stop until
     // applyActiveView marks the one on screen.
     const viewSwitcherPills = [];
     function fillViewSwitcher() {
         const pills = hasAccount()
-            ? [viewPillPipeline, viewPillResults, viewPillUnderstanding, viewPillStructure]
+            ? [viewPillPipeline, viewPillTesting, viewPillResults, viewPillUnderstanding, viewPillStructure]
             : [viewPillProjects];
         viewSwitcherPills.splice(0, viewSwitcherPills.length, ...pills);
         viewSwitcher.replaceChildren(...pills);
@@ -1182,6 +1195,9 @@ function component() {
 
     viewPillPipeline.addEventListener('click', function() {
         applyActiveView('pipeline');
+    });
+    viewPillTesting.addEventListener('click', function() {
+        applyActiveView('testing');
     });
     viewPillResults.addEventListener('click', function() {
         applyActiveView('results');
@@ -1199,6 +1215,7 @@ function component() {
     // ArrowUp drop-in from the view pills into the visible main pane above them
     // lives in viewFocusNav.js (dropFocusIntoMainView).
     viewPillPipeline.addEventListener('keydown', dropFocusIntoMainView);
+    viewPillTesting.addEventListener('keydown', dropFocusIntoMainView);
     viewPillResults.addEventListener('keydown', dropFocusIntoMainView);
     viewPillProjects.addEventListener('keydown', dropFocusIntoMainView);
 
@@ -1214,6 +1231,7 @@ function component() {
     const { viewSwitcherArrowNav, footBarArrowNav } = createViewSwitcher({ viewSwitcherPills, footVersion });
     foot.addEventListener('keydown', footBarArrowNav);
     viewPillPipeline.addEventListener('keydown', viewSwitcherArrowNav);
+    viewPillTesting.addEventListener('keydown', viewSwitcherArrowNav);
     viewPillResults.addEventListener('keydown', viewSwitcherArrowNav);
     viewPillProjects.addEventListener('keydown', viewSwitcherArrowNav);
     viewPillUnderstanding.addEventListener('keydown', viewSwitcherArrowNav);
@@ -1254,6 +1272,18 @@ function component() {
                 return list(listLogic.listItems(name)).map(function(item) { return { item: item, project: name }; });
             });
         };
+        // The merged tasks waiting for Accept, with the pull request where one is known: an
+        // entry run with the whole backlog has no queue row.
+        const listReviewTasks = function() {
+            return listInLinkedProjects(listReviewItems).map(function(entry) {
+                const row = getQueueRowForTodoAnywhere(entry.item.id) || {};
+                return Object.assign(entry, {
+                    repo: findTargetById(listLogic.getProjectTargetId(entry.project)).repo,
+                    prUrl: row.pr_url,
+                    prNumber: row.pr_number,
+                });
+            });
+        };
         const pipelineView = createPipelineView({
             getReadyItems: getDraftItems,
             getStuckItems,
@@ -1270,13 +1300,18 @@ function component() {
                     }, describeLastRun(getQueueRowForTodoAnywhere(entry.item.id)));
                 });
             },
+            // What Testing lists is accepted there, together with what it replaces.
             getReviewItems: function() {
-                return listInLinkedProjects(listReviewItems).map(function(entry) {
-                    // An entry run with the whole backlog has no queue row.
-                    const row = getQueueRowForTodoAnywhere(entry.item.id) || {};
-                    return Object.assign(entry, { prUrl: row.pr_url, prNumber: row.pr_number });
+                const tasks = listReviewTasks();
+                const inTesting = listChanges(tasks).flatMap(function(change) {
+                    return change.replaces.map(function(task) { return task.item.entryId; }).concat(change.entryId);
                 });
+                return tasks.filter(function(entry) { return !inTesting.includes(entry.item.entryId); });
             },
+            countInTesting: function() {
+                return listChanges(listReviewTasks()).filter(function(change) { return change.entryId; }).length;
+            },
+            openTesting: function() { applyActiveView('testing'); },
             acceptItems,
             onReadyCount: addDraftCountListener,
             openRunDeck: triggerRunDeck,
@@ -1341,6 +1376,30 @@ function component() {
         });
         renderPipelineView = pipelineView.render;
         main2.appendChild(pipelineView.el);
+
+        const testingView = createTestingView({
+            getTasks: listReviewTasks,
+            onTasksChange: function(fn) {
+                addDraftCountListener(fn);
+                onQueueChange(fn);
+            },
+            acceptTasks: function(ids) {
+                const accepted = listLogic.markEntriesReviewed(ids);
+                document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
+                return accepted;
+            },
+            undoAccept: function(ids) {
+                listLogic.clearEntriesReviewed(ids);
+                document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
+            },
+            onCount: function(n) {
+                setPillToTest(n);
+                setToTest(n);
+            },
+            isActive: function() { return getActiveView() === 'testing'; },
+        });
+        renderTestingView = testingView.render;
+        main2.appendChild(testingView.el);
 
         const resultsView = createResultsView({
             getTargets: getCachedTargets,
@@ -3380,6 +3439,8 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
         } catch (e) {
             console.warn('[listLogicHydrated] initInjectTargets failed:', e);
         }
+        // The checks to try by hand need the session too. Only the first call does anything.
+        startTestChecks();
     });
 }
 
@@ -4135,6 +4196,9 @@ export function firstFocusableInActiveMainView() {
     if (getActiveView() === 'results') {
         return document.querySelector('#resultsView :not([hidden]) > button');
     }
+    if (getActiveView() === 'testing') {
+        return document.querySelector('#testingView .testingCard:not([hidden]) .testingCheck, #testingView .testingEmpty:not([hidden]) > p');
+    }
     // The search's results stand in place of the list.
     if (streamSearch && streamSearch.isShowing()) return streamSearch.input;
     // PROJECTS view (default) — prefer the empty-state input when the
@@ -4420,9 +4484,10 @@ function setupQueueResizeHandle(handle) {
 let lastAppliedView = null;
 let lastAppliedProject = null;
 
-// The Pipeline and Results views' renders, set once component() has built the views.
-// Offline mode builds neither.
+// The Pipeline, Testing and Results views' renders, set once component() has built the views.
+// Offline mode builds none of them.
 let renderPipelineView = function() {};
+let renderTestingView = function() {};
 let renderResultsView = function() {};
 
 // Stream's search, set once component() has built it.
@@ -4439,7 +4504,7 @@ function selectedProjectForView() {
 }
 
 // Paint the view on screen again after a click on a project's row. Stream's list is
-// redrawn by the click itself, and Results is about every repo. A later re-apply (sync,
+// redrawn by the click itself, and Testing and Results are about every repo. A later re-apply (sync,
 // wake) for this project is then a no-op.
 function repaintViewForSelection() {
     const view = getActiveView();
@@ -4449,7 +4514,7 @@ function repaintViewForSelection() {
     lastAppliedProject = selectedProjectForView();
 }
 
-// Apply the top-level Pipeline / Results / Projects / Understanding / Structure view. Module-scope so both the
+// Apply the top-level Pipeline / Testing / Results / Projects / Understanding / Structure view. Module-scope so both the
 // in-component pill click handlers and the restoreFromStorage auto-init
 // path can route through one entry point. Writes the chosen view to
 // localStorage, flips #mainBar's data-view attribute (the CSS show/hide
@@ -4468,6 +4533,7 @@ function applyActiveView(view) {
     if (view === 'understanding') safe = 'understanding';
     if (view === 'pipeline') safe = 'pipeline';
     if (view === 'results') safe = 'results';
+    if (view === 'testing') safe = 'testing';
     setActiveView(safe);
 
     const mainBar = document.getElementById('mainBar');
@@ -4501,6 +4567,12 @@ function applyActiveView(view) {
         pillPipeline.setAttribute('aria-pressed', safe === 'pipeline' ? 'true' : 'false');
         pillPipeline.setAttribute('tabindex', safe === 'pipeline' ? '0' : '-1');
     }
+    const pillTesting = document.getElementById('viewPillTesting');
+    if (pillTesting) {
+        pillTesting.classList.toggle('active', safe === 'testing');
+        pillTesting.setAttribute('aria-pressed', safe === 'testing' ? 'true' : 'false');
+        pillTesting.setAttribute('tabindex', safe === 'testing' ? '0' : '-1');
+    }
     const pillResults = document.getElementById('viewPillResults');
     if (pillResults) {
         pillResults.classList.toggle('active', safe === 'results');
@@ -4521,6 +4593,11 @@ function applyActiveView(view) {
     if (tabPipeline) {
         tabPipeline.classList.toggle('active', safe === 'pipeline');
         tabPipeline.setAttribute('aria-pressed', safe === 'pipeline' ? 'true' : 'false');
+    }
+    const tabTesting = document.getElementById('mobileTabTesting');
+    if (tabTesting) {
+        tabTesting.classList.toggle('active', safe === 'testing');
+        tabTesting.setAttribute('aria-pressed', safe === 'testing' ? 'true' : 'false');
     }
     const tabResults = document.getElementById('mobileTabResults');
     if (tabResults) {
@@ -4552,8 +4629,8 @@ function applyActiveView(view) {
     // beats the pane's own display:flex); #descSibling stays mounted inside so
     // returning to Stream restores the open task without re-opening it.
     const detailPane = document.getElementById('descDetailPane');
-    // Understanding, Pipeline and Results fill the full pane the same way.
-    if (detailPane) detailPane.hidden = (safe === 'structure') || (safe === 'understanding') || (safe === 'pipeline') || (safe === 'results');
+    // Understanding, Pipeline, Testing and Results fill the full pane the same way.
+    if (detailPane) detailPane.hidden = (safe === 'structure') || (safe === 'understanding') || (safe === 'pipeline') || (safe === 'testing') || (safe === 'results');
 
     if (streamSearch && safe !== 'projects') streamSearch.clear();
 
@@ -4562,7 +4639,8 @@ function applyActiveView(view) {
     const project = selectedProjectForView();
     const reapplied = safe === lastAppliedView && project === lastAppliedProject;
     const leavingPipeline = lastAppliedView === 'pipeline' && safe !== 'pipeline';
-    // Another project changes nothing in Results, so only the view counts there.
+    // Another project changes nothing in Testing and Results, so only the view counts there.
+    const crossingTesting = safe !== lastAppliedView && (safe === 'testing' || lastAppliedView === 'testing');
     const crossingResults = safe !== lastAppliedView && (safe === 'results' || lastAppliedView === 'results');
     lastAppliedView = safe;
     lastAppliedProject = project;
@@ -4591,6 +4669,8 @@ function applyActiveView(view) {
 
     // On leaving it too, which stops the clock of its Running strip.
     if (!reapplied && (safe === 'pipeline' || leavingPipeline)) renderPipelineView();
+    // On leaving it too, which keeps a note that was being typed.
+    if (crossingTesting) renderTestingView();
     // On leaving it too, which drops the answers still on their way.
     if (crossingResults) renderResultsView();
 }

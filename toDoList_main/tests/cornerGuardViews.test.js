@@ -53,6 +53,11 @@ describe('corner guard: main header, Stream, Structure and Understanding', () =>
             'min-height: calc(var(--corner-guard-h) + 4px);');
     });
 
+    // The status strip can reach lower than the box, so the whole view ends left of it.
+    it('ends the Testing view left of the box', () => {
+        expect(guardBody('#testingView')).toContain(`padding-right: calc(8px + ${W});`);
+    });
+
     // In Stream every row beside the status strip ends left of it, so none has to
     // start below it.
     it('takes the extra height off the first line of Stream', () => {

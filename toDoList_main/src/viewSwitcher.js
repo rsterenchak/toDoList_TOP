@@ -17,8 +17,9 @@
 // elements, in order) passed in from main.js, so focus movement stays anchored
 // to the same ordered set main.js seeds and applyActiveView keeps in sync.
 //
-// createPipelineTabStatus is separate from the walk: it keeps the ready count and
-// the running dot on the Pipeline tab, for the desktop pill and the phone tab alike.
+// createPipelineTabStatus and createTestingTabStatus are separate from the walk: they
+// keep the count on the Pipeline and the Testing tab, and Pipeline's running dot, for
+// the desktop pill and the phone tab alike.
 
 import { isAnyModalOrPopoverOpen } from './modals.js';
 
@@ -67,23 +68,32 @@ export function createViewSwitcher({ viewSwitcherPills, footVersion }) {
     return { focusViewPillAt, viewSwitcherArrowNav, footBarArrowNav };
 }
 
-// Appends the count and the dot to `tab`, after its label, and keeps its accessible
-// name saying the same. `runningClass` is what style.css shows the dot by.
-export function createPipelineTabStatus(tab, runningClass) {
+// Appends a count to `tab`, after its label. Returns what sets it; 0 hides it.
+function addTabCount(tab) {
     const count = document.createElement('span');
     count.className = 'viewTabCount';
     count.setAttribute('aria-hidden', 'true');
+    tab.append(count);
+    return function(n) {
+        count.textContent = String(n);
+        count.hidden = n === 0;
+    };
+}
+
+// Adds the count and the dot to `tab`, and keeps its accessible name saying the same.
+// `runningClass` is what style.css shows the dot by.
+export function createPipelineTabStatus(tab, runningClass) {
+    const showCount = addTabCount(tab);
     const dot = document.createElement('span');
     dot.className = 'agentWorkingMarker';
     dot.setAttribute('aria-hidden', 'true');
-    tab.append(count, dot);
+    tab.append(dot);
 
     let ready = 0;
     let running = false;
 
     function paint() {
-        count.textContent = String(ready);
-        count.hidden = ready === 0;
+        showCount(ready);
         tab.classList.toggle(runningClass, running);
         const parts = ['Pipeline'];
         if (ready) parts.push(ready + ' ready');
@@ -96,4 +106,15 @@ export function createPipelineTabStatus(tab, runningClass) {
         setReady: function(n) { ready = n; paint(); },
         setRunning: function(on) { running = on; paint(); },
     };
+}
+
+// The same count on the Testing tab: how many checks can be tried now. Returns what sets it.
+export function createTestingTabStatus(tab) {
+    const showCount = addTabCount(tab);
+    function setToTest(n) {
+        showCount(n);
+        tab.setAttribute('aria-label', n ? 'Testing, ' + n + ' to test' : 'Testing');
+    }
+    setToTest(0);
+    return setToTest;
 }

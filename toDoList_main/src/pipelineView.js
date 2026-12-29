@@ -6,7 +6,8 @@
 // when there are none. Each has the link or the Retry button it would have in Ready, and
 // a tap on its text selects its project. The merged section is one line that counts the
 // shipped entries nobody has accepted yet, in every linked project, and opens into a list
-// of them with Accept on each. The Ready section
+// of them with Accept on each. The merged changes that have checks to try by hand are
+// left out of it, and a line under it says how many and opens the Testing view. The Ready section
 // repaints on every pass of the task filter, which is the one place that knows the
 // unrun entries. Each has a Run button that starts its run after the run deck's own
 // five-second countdown, and a tap on its text opens the deck on it. Entries whose
@@ -131,6 +132,10 @@ function rowKey(record) {
 //   getReviewItems()     — the shipped entries not accepted yet, of every project routed to an
 //                          enabled target, as { item, project, prUrl, prNumber }, the last
 //                          two only when known. None when this dep is left out
+//   countInTesting()     — how many merged changes have checks to try by hand. Those are in
+//                          the Testing view and not among the review items. None when this
+//                          dep is left out
+//   openTesting()        — open that view
 //   acceptItems(items)   — accept them, with the undo toast of Stream's Accept all
 //   onReadyCount(fn)     — register for every pass of the filter that counts them
 //   openRunDeck(item)    — open the run deck, with `item` on top when one is given
@@ -784,6 +789,16 @@ export function createPipelineView(deps) {
     reviewActions.append(reviewMoreBtn, acceptAllBtn);
     reviewBody.append(reviewList, reviewActions);
 
+    // In the page only while a change is in Testing, right under the merged section.
+    const testingLine = buildButton('pipelineTestingLine', null, function() { deps.openTesting(); });
+
+    function renderTestingLine() {
+        const count = deps.countInTesting ? deps.countInTesting() : 0;
+        if (!count) testingLine.remove();
+        else if (!testingLine.parentElement) review.after(testingLine);
+        testingLine.textContent = count + ' more in Testing';
+    }
+
     // Every counted entry, newest first, and the rows on screen as { key, el, item,
     // project, acceptBtn }. `item` is the latest object of the entry, which a sync can
     // replace.
@@ -865,6 +880,7 @@ export function createPipelineView(deps) {
         reviewMoreBtn.textContent = reviewExpanded ? 'Show fewer' : 'Show all ' + count;
         reviewMoreBtn.setAttribute('aria-expanded', String(reviewExpanded));
         acceptAllBtn.textContent = 'Accept all ' + count;
+        renderTestingLine();
     }
 
     function renderEntries() {
