@@ -9,12 +9,12 @@ function read(relative) {
     return readFileSync(resolve(srcDir, relative), 'utf8');
 }
 
-// Pins the sibling-span title rendering used at ≤420px so long titles can
+// Pins the sibling-span title rendering used at ≤1023px so long titles can
 // wrap into multi-line text when a row is active. The previous CSS-only
 // attempt unclamped #toDoInput, which has no visual effect because an
 // <input type="text"> is single-line by HTML spec. The fix introduces a
 // <span id="toDoTitleDisplay"> that takes over the visible title slot on
-// phones and swaps back to the input on focus for editing.
+// phones and tablets and swaps back to the input on focus for editing.
 
 describe('Mobile tap-to-expand uses a wrappable span for the title', () => {
 
@@ -118,37 +118,70 @@ describe('span textContent stays in sync with item.tit', () => {
 });
 
 
-describe('CSS surfaces the span on phones and hides it elsewhere', () => {
+describe('CSS surfaces the span on phones and tablets', () => {
 
     const css = read('style.css');
 
+    // Every top-level media block whose rules show the span on committed rows,
+    // with the widths it covers.
+    function spanBlocks() {
+        const re = /^@media ([^{]+?) \{\n[\s\S]*?^\}/gm;
+        const shown = /#toDoChild:not\(\[data-original-blank="true"\]\)\s+\.toDoTitleDisplay\s*\{[^}]*display:/;
+        return Array.from(css.matchAll(re))
+            .filter((m) => shown.test(m[0]))
+            .map((m) => {
+                const min = m[1].match(/min-width:\s*(\d+)px/);
+                const max = m[1].match(/max-width:\s*(\d+)px/);
+                return {
+                    text: m[0],
+                    min: min ? Number(min[1]) : 0,
+                    max: max ? Number(max[1]) : Infinity,
+                };
+            });
+    }
+
+    // The block that shows the span on two lines, up to 1023px.
+    function titleBlock() {
+        const block = spanBlocks().find((b) => b.min === 0 && b.max === 1023);
+        expect(block).toBeTruthy();
+        return block.text;
+    }
+
     it('the span is hidden by default at the top-level cascade', () => {
-        // Default display:none keeps desktop and 421–1023px tablet
-        // rendering unchanged — the input remains the visible title slot
-        // at those breakpoints. The ≤420px media block flips it on.
+        // Default display:none; the ≤1023px title block and the ≥1024px
+        // rail block flip it on for committed rows, each in its own way.
         expect(css).toMatch(/\.toDoTitleDisplay\s*\{[\s\S]{0,80}display:\s*none/);
     });
 
-    it('phone media block (≤420px) shows the span on committed rows', () => {
-        const phoneIdx = css.indexOf('@media (max-width: 420px)');
-        expect(phoneIdx).toBeGreaterThan(-1);
-        const phoneBlock = css.slice(phoneIdx);
+    it('no width is left without a rule for the span', () => {
+        // From 421 to 1023px nothing used to show the span, so those rows
+        // showed the raw input, which cuts a long title off with no ellipsis.
+        const blocks = spanBlocks();
+        const bare = [];
+        for (let width = 320; width <= 1400; width++) {
+            const covering = blocks.filter((b) => b.min <= width && width <= b.max);
+            if (covering.length !== 1) bare.push(width);
+        }
+        expect(bare).toEqual([]);
+    });
+
+    it('the ≤1023px title block shows the span on committed rows', () => {
+        const block = titleBlock();
         // The span is surfaced as a -webkit-box (line-clamp needs that
         // display value); it's still a shown, laid-out element on the row.
-        expect(phoneBlock).toMatch(
+        expect(block).toMatch(
             /#toDoChild:not\(\[data-original-blank="true"\]\)\s+\.toDoTitleDisplay\s*\{[\s\S]{0,400}display:\s*-webkit-box/
         );
     });
 
-    it('collapsed phone span clamps the title to two lines', () => {
+    it('collapsed span clamps the title to two lines', () => {
         // Superseded criterion: the collapsed row used to truncate to a
         // single ellipsis line; it now clamps to two lines so a long task
         // reads without a tap-to-expand. -webkit-box + line-clamp:2 +
         // overflow:hidden paints the ellipsis on the 2nd line, and the
         // ~1.45 line-height keeps both lines inside the fixed row height.
-        const phoneIdx = css.indexOf('@media (max-width: 420px)');
-        const phoneBlock = css.slice(phoneIdx);
-        const spanRule = phoneBlock.match(
+        const block = titleBlock();
+        const spanRule = block.match(
             /#toDoChild:not\(\[data-original-blank="true"\]\)\s+\.toDoTitleDisplay\s*\{([\s\S]{0,600}?)\}/
         );
         expect(spanRule).toBeTruthy();
@@ -164,9 +197,8 @@ describe('CSS surfaces the span on phones and hides it elsewhere', () => {
         // The four properties together (white-space:normal, overflow:visible,
         // text-overflow:clip, line-height:1.4) are what take the span from
         // single-line ellipsis to wrapped paragraph rendering.
-        const phoneIdx = css.indexOf('@media (max-width: 420px)');
-        const phoneBlock = css.slice(phoneIdx);
-        const activeRule = phoneBlock.match(
+        const block = titleBlock();
+        const activeRule = block.match(
             /#toDoChild\[data-mobile-read="true"\][^{]*\.toDoTitleDisplay\s*\{([\s\S]{0,400}?)\}/
         );
         expect(activeRule).toBeTruthy();
@@ -177,14 +209,13 @@ describe('CSS surfaces the span on phones and hides it elsewhere', () => {
         expect(body).toMatch(/line-height:\s*1\.4/);
     });
 
-    it('phone input is opacity-hidden and pulled out of normal flow on committed rows', () => {
+    it('the input is opacity-hidden and pulled out of normal flow on committed rows', () => {
         // Hide-via-opacity keeps the input in the layout flow so the
         // existing focus management (focus(), setSelectionRange, blur
         // listeners) still works. Position:absolute lifts it off the
         // span so clicks fall through to the row click handler.
-        const phoneIdx = css.indexOf('@media (max-width: 420px)');
-        const phoneBlock = css.slice(phoneIdx);
-        const inputRule = phoneBlock.match(
+        const block = titleBlock();
+        const inputRule = block.match(
             /#toDoChild:not\(\[data-original-blank="true"\]\)\s+#toDoInput\s*\{([\s\S]{0,400}?)\}/
         );
         expect(inputRule).toBeTruthy();
@@ -194,7 +225,7 @@ describe('CSS surfaces the span on phones and hides it elsewhere', () => {
         expect(body).toMatch(/pointer-events:\s*none/);
     });
 
-    it('phone input becomes visible when the row carries data-title-edit', () => {
+    it('the input becomes visible when the row carries data-title-edit', () => {
         // Second tap on the active row sets data-title-edit="true" on
         // #toDoChild before calling toDoInput.focus() — at that moment
         // the span hides and the input takes over the visual slot for
@@ -204,9 +235,8 @@ describe('CSS surfaces the span on phones and hides it elsewhere', () => {
         // synthetic button and so spuriously matched :focus-within,
         // hiding the title behind an empty band before the input had
         // received focus. The attribute-keyed swap eliminates that race.
-        const phoneIdx = css.indexOf('@media (max-width: 420px)');
-        const phoneBlock = css.slice(phoneIdx);
-        const inputEditRule = phoneBlock.match(
+        const block = titleBlock();
+        const inputEditRule = block.match(
             /#toDoChild\[data-title-edit="true"\]:not\(\[data-original-blank="true"\]\)\s+#toDoInput\s*\{([\s\S]{0,400}?)\}/
         );
         expect(inputEditRule).toBeTruthy();
@@ -215,27 +245,34 @@ describe('CSS surfaces the span on phones and hides it elsewhere', () => {
         expect(body).toMatch(/position:\s*static/);
         expect(body).toMatch(/pointer-events:\s*auto/);
         // Sibling cascade hides the span when the row is in edit mode.
-        expect(phoneBlock).toMatch(
+        expect(block).toMatch(
             /#toDoChild\[data-title-edit="true"\]:not\(\[data-original-blank="true"\]\)\s+\.toDoTitleDisplay\s*\{[\s\S]{0,120}display:\s*none/
         );
         // The buggy :focus-within rule on .toDoTitleDisplay must be gone
         // — its presence was the root cause of the read-mode title vanish.
-        expect(phoneBlock).not.toMatch(
+        expect(block).not.toMatch(
             /#toDoChild:not\(\[data-original-blank="true"\]\):focus-within\s+\.toDoTitleDisplay/
         );
         // The companion :focus rule that un-hid the input is also gone
         // — replaced by the attribute-keyed rule above.
-        expect(phoneBlock).not.toMatch(
+        expect(block).not.toMatch(
             /#toDoChild:not\(\[data-original-blank="true"\]\)\s+#toDoInput:focus\s*\{/
         );
     });
 
+    it('a row in read mode does not show the span while its title is edited', () => {
+        // A mouse click on a row in read mode opens the input with
+        // data-mobile-read still set. The read rule comes after the edit
+        // rule, so without the exclusion it showed the title twice.
+        const block = titleBlock();
+        const readRules = block.match(/#toDoChild\[data-mobile-read="true"\][^{,]*\.toDoTitleDisplay\s*\{/g);
+        expect(readRules).toHaveLength(1);
+        expect(readRules[0]).toContain(':not([data-title-edit="true"])');
+    });
+
     it('the global ≤420px ellipsis rule on #toDoInput is preserved', () => {
-        // Per the task: "leave it in place (it's still the source of
-        // truth for desktop column widths between 421–1023px)". Even
-        // though the input is opacity-hidden on phones, the rule must
-        // stay so the tablet range (421–1023px) renders the input with
-        // the existing ellipsis chrome.
+        // The title rules moved to the ≤1023px block; this one stayed at
+        // 420px, where the blank row's input still uses it.
         const phoneIdx = css.indexOf('@media (max-width: 420px)');
         const phoneBlock = css.slice(phoneIdx);
         expect(phoneBlock).toMatch(

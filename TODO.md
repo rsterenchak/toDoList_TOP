@@ -1843,7 +1843,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: cdcb71aa-48a0-4c8c-9b11-4e32d790a58d -->
 
-- [ ] **[MEDIUM]** Show long task titles on two lines between 421 and 1023px instead of cutting them off
+- [x] **[MEDIUM]** Show long task titles on two lines between 421 and 1023px instead of cutting them off — Completed: 2026-12-28
   - Type: bug
   - Description: On an opened foldable iPhone (669px wide) and in its Split View (469px), a long task title in Stream stops in the middle of a word with no "…". At 420px and below the title is the `.toDoTitleDisplay` span, which wraps to two lines and ends in "…", and from 1024px the same span takes one line. Between the two no rule shows the span, so the row shows the raw one-line `#toDoInput`, which can't draw "…". Give 421 to 1023px what phones have at 420px.
     - Behavior:

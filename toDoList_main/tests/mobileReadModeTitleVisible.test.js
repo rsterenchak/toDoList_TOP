@@ -118,18 +118,17 @@ describe('mobile read-mode CSS no longer hides the title on :focus-within', () =
         );
     });
 
-    it('the phone attribute-keyed swap rules live inside the ≤420px media block', () => {
-        // The phone half of the swap stays scoped to the ≤420px block (the
-        // desktop half lives in its own ≥1024px block). At 421–1023px the
-        // span is hidden by the default cascade and the input is the visible
-        // title slot, so the data-title-edit attribute is inert there.
-        const phoneIdx = css.indexOf('@media (max-width: 420px)');
-        expect(phoneIdx).toBeGreaterThan(-1);
-        const phoneBlock = css.slice(phoneIdx);
-        expect(phoneBlock).toMatch(
+    it('the attribute-keyed swap rules live inside the ≤1023px title block', () => {
+        // Phones and tablets share one half of the swap (the desktop half
+        // lives in its own ≥1024px block), so data-title-edit swaps the span
+        // for the input at every width.
+        const block = (css.match(/^@media \(max-width: 1023px\) \{\n[\s\S]*?^\}/gm) || [])
+            .find((b) => b.includes('#toDoChild[data-title-edit="true"]'));
+        expect(block).toBeTruthy();
+        expect(block).toMatch(
             /#toDoChild\[data-title-edit="true"\]:not\(\[data-original-blank="true"\]\)\s+\.toDoTitleDisplay/
         );
-        expect(phoneBlock).toMatch(
+        expect(block).toMatch(
             /#toDoChild\[data-title-edit="true"\]:not\(\[data-original-blank="true"\]\)\s+#toDoInput/
         );
     });

@@ -6,14 +6,12 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-28',
-        added: [
-            'On an opened foldable iPhone held upright, Stream shows the project\'s name and counts beside the clock and has a button of its own for switching projects, so the task list starts higher up.',
-        ],
         fixed: [
             'Ticking or dragging a task no longer undoes what you changed in the project\'s other tasks on another device.',
             'Closing a task\'s notes without typing no longer puts old notes back or unticks the task when it was changed on another device, and notes you do type are kept when a sync arrives meanwhile.',
             'A run that finished while the phone was locked leaves Running and shows how it ended as soon as you come back, and a run that waited its turn stays listed for as long as it is going.',
             'In Split View on a foldable iPhone, the buttons at the top of Stream stay clear of the clock and wifi strip, also right after the app was full screen and while a video plays.',
+            'On an opened foldable iPhone, in Split View and on tablets, a long task title in Stream takes two lines and ends in "…" instead of stopping in the middle of a word.',
         ],
     },
 ];
