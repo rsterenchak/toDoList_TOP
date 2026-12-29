@@ -140,26 +140,6 @@ describe('resize handle appearance + gating', () => {
     });
 });
 
-describe('the handle in Ideas', () => {
-    it('stands between the list and the page, over the bar that holds both', () => {
-        const bar = nestedRuleBody('#mainBar[data-stream="ideas"]');
-        expect(bar).toMatch(/grid-column:\s*1 \/ -1/);
-        expect(bar).toMatch(/grid-template-columns:\s*subgrid/);
-        const handle = nestedRuleBody('body[data-stream="ideas"] #queueResizeHandle');
-        expect(handle).not.toMatch(/display/);
-        expect(handle).toMatch(/z-index:\s*1/);
-        // Both share the row, or the handle would go to one of its own.
-        [bar, handle].forEach((body) => expect(body).toMatch(/grid-row:\s*1;/));
-    });
-
-    it('sets the one width both lists have', () => {
-        expect(css).not.toMatch(/\[data-stream="ideas"\] #mainSec/);
-        expect(css).toMatch(/\.ideasMain \{\s*grid-row: 2 \/ -1;\s*grid-column: 1;/);
-        expect(css).toMatch(/\.ideasSide \{\s*grid-row: 1 \/ -1;\s*grid-column: 3;/);
-        expect(css.match(/var\(--queue-width/g)).toHaveLength(1);
-    });
-});
-
 describe('resize handle drag wiring (main.js)', () => {
     it('clamps the queue width to 260–480px', () => {
         expect(mainJs).toMatch(/QUEUE_WIDTH_MIN\s*=\s*260/);

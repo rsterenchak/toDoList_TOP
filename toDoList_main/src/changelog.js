@@ -9,13 +9,13 @@ export const changelog = [
         changed: [
             'On the desktop, Ideas is laid out like Tasks: the list on the left at the width you give it, and on the right a form for a new idea with notes and every project in view, or the idea you open.',
             'Stream moved off the main bar: open it from the top of Menu on the desktop, or from the project drawer on the phone. Picking another project now always keeps the view you are in.',
+            'Stream is the task list alone: the Ideas list and its switch are gone, a task\'s status is Active or In progress, and what was an idea stands among its project\'s tasks with its notes.',
         ],
     },
     {
         version: '1.1',
         date: '2026-12-28',
         fixed: [
-            'A run that finished while the phone was locked leaves Running and shows how it ended as soon as you come back, and a run that waited its turn stays listed for as long as it is going.',
             'In Split View on a foldable iPhone, the buttons at the top of Stream stay clear of the clock and wifi strip, also right after the app was full screen and while a video plays.',
             'On an opened foldable iPhone, in Split View and on tablets, a long task title in Stream takes two lines and ends in "…" instead of stopping in the middle of a word.',
         ],

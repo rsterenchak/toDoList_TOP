@@ -4,8 +4,7 @@
 //
 // Two halves are pinned, because either alone is a silent no-op:
 //   • listLogic's realtime handlers announce a row that appears or disappears
-//     with `listLogicRemoteChange`, and stay quiet about everything else
-//     (a change to an idea is announced apart, with `listLogicIdeasChange`);
+//     with `listLogicRemoteChange`, and stay quiet about everything else;
 //   • index.js hears it and redraws from memory once per burst, holding the
 //     redraw back while something is being edited.
 //
@@ -55,8 +54,6 @@ const { createPasteChipTrigger } = await import('../src/mobileTaskCreate.js');
 
 let changes = 0;
 document.addEventListener('listLogicRemoteChange', () => { changes++; });
-let ideaChanges = 0;
-document.addEventListener('listLogicIdeasChange', () => { ideaChanges++; });
 
 function todoRow(id, extra) {
     return Object.assign({
@@ -163,14 +160,12 @@ describe('listLogic — realtime handlers announce a row that appears or disappe
     });
 });
 
-describe('listLogic — a pushed change moves a row between projects, or is about an idea', () => {
+describe('listLogic — a pushed change moves a row between projects', () => {
     const inSecond = () => listLogic.listItems('Second').filter((i) => i.id === 'todo-held');
 
     beforeEach(() => {
         project('INSERT', 'proj-2', 'Second');
-        insertTodo('idea-held', { status: 'idea' });
         changes = 0;
-        ideaChanges = 0;
     });
 
     it('a todo moved to another project leaves the old one and dispatches once', () => {
@@ -183,7 +178,6 @@ describe('listLogic — a pushed change moves a row between projects, or is abou
         // What only this device knows about the task moves along with it.
         expect(item.injectedAt).toBe(123);
         expect(changes).toBe(1);
-        expect(ideaChanges).toBe(0);
     });
 
     it('a todo moved to a project this tab does not hold leaves the old one', () => {
@@ -200,41 +194,13 @@ describe('listLogic — a pushed change moves a row between projects, or is abou
         expect(changes).toBe(1);
     });
 
-    it('a pushed answer to an idea dispatches listLogicIdeasChange once and nothing else', () => {
-        updateTodo('idea-held', { status: 'idea', idea_stage: 'talking', idea_note: 'Which app?' });
-        expect(ideaChanges).toBe(1);
+    it('a pushed status is a quiet field edit, to and from Idea too', () => {
+        const item = listLogic.listItems('Held').find((i) => i.id === 'todo-held');
+        ['idea', 'active'].forEach((status) => {
+            updateTodo('todo-held', { status });
+            expect(item.status).toBe(status);
+        });
         expect(changes).toBe(0);
-        expect(listLogic.listIdeas()[0].stage).toBe('talking');
-        expect(listLogic.listIdeas()[0].item.ideaNote).toBe('Which app?');
-    });
-
-    it('an idea turned into a task dispatches both, by status or by entry id', () => {
-        updateTodo('idea-held', { status: 'active' });
-        expect([changes, ideaChanges]).toEqual([1, 1]);
-        updateTodo('idea-held', { status: 'idea' });
-        expect([changes, ideaChanges]).toEqual([2, 2]);
-        updateTodo('idea-held', { status: 'idea', entry_id: 'entry-1' });
-        expect([changes, ideaChanges]).toEqual([3, 3]);
-        // A task from here on: its edits are quiet again.
-        updateTodo('idea-held', { status: 'idea', entry_id: 'entry-1', title: 'Retitled' });
-        expect([changes, ideaChanges]).toEqual([3, 3]);
-    });
-
-    it('an idea added, moved or deleted elsewhere dispatches both, once each', () => {
-        insertTodo('idea-new', { status: 'idea' });
-        expect([changes, ideaChanges]).toEqual([1, 1]);
-        updateTodo('idea-new', { status: 'idea', project_id: 'proj-2' });
-        expect([changes, ideaChanges]).toEqual([2, 2]);
-        expect(listLogic.listIdeas().find((i) => i.item.id === 'idea-new').project).toBe('Second');
-        deleteTodo('idea-new');
-        expect([changes, ideaChanges]).toEqual([3, 3]);
-    });
-
-    it('a pushed change to an ordinary task never dispatches listLogicIdeasChange', () => {
-        insertTodo('todo-new');
-        updateTodo('todo-new', { title: 'Retitled' });
-        deleteTodo('todo-new');
-        expect(ideaChanges).toBe(0);
     });
 });
 

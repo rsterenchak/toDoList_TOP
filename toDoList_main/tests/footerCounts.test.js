@@ -65,18 +65,22 @@ describe('footerCounts — createFooterCounts factory', () => {
         expect(updateMobileProjHeader).toHaveBeenCalledWith('Work', 2, 1);
     });
 
-    it('leaves ideas out of both counts', () => {
+    it('counts a task that has the status Idea, open or done', () => {
+        listLogic._reset();
         listLogic.addProject('Work');
-        listLogic.addToDo('Work', 'A');
-        listLogic.addIdea('Work', 'An idea');
-        listLogic.setToDoCompleted('Work', listLogic.addIdea('Work', 'A dropped one'), true);
-        const footOpen = document.createElement('span');
-        const footDone = document.createElement('span');
+        ['A', 'An idea', 'A done one'].forEach((t) => listLogic.addToDo('Work', t));
+        const get = (title) => listLogic.listItems('Work').find(i => i.tit === title);
+        get('An idea').status = 'idea';
+        get('A done one').status = 'idea';
+        listLogic.setToDoCompleted('Work', get('A done one'), true);
         const updateMobileProjHeader = vi.fn();
         createFooterCounts({
-            sideMain: selectedSidebar('Work'), footOpen, footDone, updateMobileProjHeader,
+            sideMain: selectedSidebar('Work'),
+            footOpen: document.createElement('span'),
+            footDone: document.createElement('span'),
+            updateMobileProjHeader,
         }).updateFooterCounts();
-        expect(updateMobileProjHeader).toHaveBeenCalledWith('Work', 1, 0);
+        expect(updateMobileProjHeader).toHaveBeenCalledWith('Work', 2, 1);
     });
 
     it('reports zeros with no selected project and still calls the header writer', () => {

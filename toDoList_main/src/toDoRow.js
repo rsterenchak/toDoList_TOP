@@ -47,7 +47,7 @@ import {
     revertEntry,
     fetchRunResult,
 } from './inject.js';
-import { buildStatusLabel, applyTodoStatusClass, refreshTodoStatusUI, buildManualStatusControl, syncIdeaSegments, invokeReviewBadgeTap } from './todoStatus.js';
+import { buildStatusLabel, applyTodoStatusClass, refreshTodoStatusUI, buildManualStatusControl, invokeReviewBadgeTap } from './todoStatus.js';
 import { derivePhase, PHASE, isBlockedPhase } from './phase.js';
 import {
     getQueueRowForTodo,
@@ -3079,7 +3079,6 @@ export function refreshDescStatusDots() {
     // a triaging → drafted / failed transition lands / clears live. Covers the
     // desktop panels and, when open, the mobile modal's button.
     syncAllGenerateControls();
-    syncIdeaSegments();
     // The blocked-on-you chip counts derived phases, so the same marker/queue
     // sweep that flips a row's badge must refresh the chip's count and (when the
     // blocked filter is engaged) the visible membership. This sweep runs on both
@@ -3281,7 +3280,7 @@ function wireCheckbox(toDoChild, toDoInput, item) {
                 const projectForCount = toDoChild.dataset.value;
                 const items = projectForCount ? (listLogic.listItems(projectForCount) || []) : [];
                 const remainingOpen = items.filter(function(i) {
-                    return i && i.tit && !i.completed && !listLogic.isIdea(i);
+                    return i && i.tit && !i.completed;
                 }).length;
                 companionInstance.cheer(remainingOpen === 0);
             }
@@ -4134,7 +4133,6 @@ function wireDescToggle(descToggle, toDoChild, descSibling, descInput, injectBtn
             let manualStatusRow = descSibling.querySelector('#descEditorModalStatusRow');
             if (!manualStatusRow) manualStatusRow = buildManualStatusControl(item, projectName);
             footer.appendChild(manualStatusRow);
-            syncIdeaSegments(descSibling);
         }
     }
 
@@ -4236,9 +4234,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
 // Where a drawn row's task is now, as `{ item, project }`. A sync replaces the
 // item objects and another device can rename the project, both while the row is
-// still on screen. `project` is '' for a task that is gone. The Ideas list asks
-// the same about an open idea.
-export function findLiveTask(item, projectName) {
+// still on screen. `project` is '' for a task that is gone.
+function findLiveTask(item, projectName) {
     const names = [projectName].concat(listLogic.listProjectsArray());
     for (let i = 0; i < names.length; i++) {
         const live = (listLogic.listItems(names[i]) || []).find(function(it) {
@@ -5251,13 +5248,12 @@ export function buildToDoRow(item, toDoName) {
 // here; the deps bags are gone.
 
 
-// Map the global task-sort preference to a render order. Returns a NEW array,
-// without the project's ideas, which the Ideas list shows. The helpers never
-// mutate the input or the underlying `pos` field, so switching the sort back to
-// None restores the user's manual order. The sort is a pure render concern — the
-// data model is never reordered.
+// Map the global task-sort preference to a render order. Returns a NEW array
+// for the 'due' / 'status' modes (the helpers never mutate the input or the
+// underlying `pos` field) and the original array untouched for 'none', so
+// switching the sort back to None restores the user's manual order. The sort
+// is a pure render concern — the data model is never reordered.
 function renderOrderForSort(items) {
-    items = items.filter(function(item) { return !listLogic.isIdea(item); });
     const mode = getTaskSort();
     if (mode === 'due') return sortItemsByDueForRender(items);
     if (mode === 'status') return sortItemsByStatusForRender(items);
@@ -5473,11 +5469,6 @@ export function reorderToDoDOM(projectName) {
     const rows = mainDiv.querySelectorAll('#toDoChild');
     for (let i = 0; i < rows.length; i++) {
         if (rows[i].__item) rowsByItem.set(rows[i].__item, rows[i]);
-        // A task that was just made an idea leaves the list.
-        if (listLogic.isIdea(rows[i].__item)) {
-            rowPanels(rows[i]).forEach(function(node) { node.remove(); });
-            rows[i].remove();
-        }
     }
 
     const renderOrder = renderOrderForSort(items);
@@ -5501,14 +5492,6 @@ export function reorderToDoDOM(projectName) {
     // that had to be rebuilt — or the selected task being removed — leaves the
     // detail pane pointing at a detached row; reconcile clears it in that case.
     reconcileDetailPane();
-}
-
-
-// Redraw the task list for a change made outside it, when it is this project's
-// list that is drawn. reorderToDoDOM would put its rows into another project's.
-export function refreshDrawnTasks(projectName) {
-    const row = document.querySelector('#mainList #toDoChild');
-    if (row && row.getAttribute('data-value') === projectName) reorderToDoDOM(projectName);
 }
 
 

@@ -48,13 +48,6 @@ describe('corner guard: main header, Stream, Structure and Understanding', () =>
         expect(guardBody(selector)).toContain(`padding-right: ${value};`);
     });
 
-    it('ends the rows of Ideas left of the box, and the card for a new one only while it is lifted', () => {
-        const rule = (selector) => phoneCss.match(new RegExp(`\\n  ${selector} \\{([^}]*)\\}`))[1];
-        expect(rule('\\.ideasLists')).toContain(`padding: 6px calc(16px + ${W}) 4px 16px;`);
-        expect(rule('\\.ideaBox')).toContain(`margin: 8px calc(16px + min(${W}, 3 * var(--idea-lift, 0px))) 0 16px;`);
-        expect(css).not.toMatch(/cornerGuard[^{}]*\.idea/);
-    });
-
     it('starts what is under the project header in Pipeline below the box', () => {
         expect(guardBody('#mobileProjHeader')).toContain(
             'min-height: calc(var(--corner-guard-h) + 4px);');
@@ -64,12 +57,6 @@ describe('corner guard: main header, Stream, Structure and Understanding', () =>
     // start below it.
     it('takes the extra height off the first line of Stream', () => {
         expect(guardBody('#mainBar[data-view="projects"] > #mobileProjHeader')).toContain('min-height: 0;');
-        expect(css).not.toMatch(/cornerGuard[^{}]*#streamSwitch/);
-    });
-
-    it('ends the switch left of the box', () => {
-        const rule = phoneCss.match(/#mainBar\[data-view="projects"\] > #streamSwitch \{([^}]*)\}/)[1];
-        expect(rule).toContain(`margin: 0 calc(16px + ${W}) 6px 8px;`);
     });
 
     it('ends the Add a task row and the backup reminder left of the box', () => {

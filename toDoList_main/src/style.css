@@ -2570,7 +2570,6 @@ body {
 .descEditorModalStatusSeg.selected { color: #fff; }
 .descEditorModalStatusSeg.selected[data-status="active"]      { background: var(--accent); }
 .descEditorModalStatusSeg.selected[data-status="in_progress"] { background: var(--text-warning); }
-.descEditorModalStatusSeg.selected[data-status="idea"]        { background: var(--text-muted); }
 
 /* ── ASSIGNMENT EDITOR MODAL ──
    Full editor for a routed repo's assignment.md, opened from the AGENT board's
@@ -32891,508 +32890,17 @@ html.cornerGuard #todoMdViewerOverflowMobileSheet { max-height: min(85vh, var(--
   html.cornerGuard .understandingReaderTop .understandingRepoChip { display: none; }
 }
 
-/* ── STREAM: TASKS OR IDEAS ──
-   A switch on top of Stream picks its list: the selected project's tasks, or the ideas
-   of every project (ideasView.js). data-stream="ideas" is on #mainBar and <body> while
-   Ideas is up, and everything that belongs to the task list steps aside for it. The
-   switch is in a row above the ones the task list already has: its own on the desktop,
-   and one it shares with the project's name on the phone. */
-#streamSwitch,
-#streamProjectsBtn,
-#ideasTitle,
-#ideasView { display: none; }
-#mainBar[data-view="projects"] { grid-template-rows: auto auto auto 1fr; }
-#mainBar[data-view="projects"] > #streamSwitch:not([hidden]) { display: flex; }
-#mainBar[data-view="projects"] > #taskFilterBar { grid-row: 2; }
-#mainBar[data-view="projects"] > #mainList { grid-row: 4; }
-#mainBar[data-stream="ideas"] > #mobileProjHeader,
-#mainBar[data-stream="ideas"] > #taskFilterBar,
-#mainBar[data-stream="ideas"] > #bulkDescActions,
-#mainBar[data-stream="ideas"] > #todoMdViewerStrip,
-#mainBar[data-stream="ideas"] > #mainList,
-body[data-stream="ideas"] #navBar > #mobileProjHeader,
-body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
-
-#streamSwitch {
-  grid-row: 1;
-  grid-column: 1;
-  box-sizing: border-box;
-  padding: 0 8px;
-}
-.streamSwitchBtn {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 36px;
-  padding: 0 12px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid var(--border-bright);
-  cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
-}
-.streamSwitchBtn:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
-.streamSwitchBtn:last-child {
-  border-left: none;
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-}
-.streamSwitchBtn:hover { background: var(--bg-hover); }
-.streamSwitchBtn[aria-pressed="true"] {
-  color: var(--text-primary);
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  box-shadow: inset 0 -2px 0 var(--accent);
-}
-.streamSwitchBtn:focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 2px;
-  z-index: 1;
-}
-.streamSwitchCount {
-  margin-left: 4px;
-  font-variant-numeric: tabular-nums;
-}
-
-#mainBar[data-stream="ideas"] > #ideasView {
-  grid-row: 2 / -1;
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-#ideasView [hidden] { display: none; }
-.ideaInput {
-  min-width: 0;
-  height: 48px;
-  box-sizing: border-box;
-  padding: 0 14px;
-  font-family: inherit;
-  font-size: 16px;
-  color: var(--text-primary);
-  background: var(--bg-row);
-  border: 1px solid var(--border-bright);
-  border-radius: var(--radius-md);
-}
-.ideaInput::placeholder,
-.ideaField::placeholder { color: var(--text-secondary); }
-.ideaInput:focus,
-.ideaField:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-.ideaMic {
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-}
-.ideaFor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 100%;
-  min-width: 0;
-}
-.ideaForLabel {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-.ideaChips {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  gap: 8px;
-}
-.ideaChip {
-  flex: 0 0 auto;
-  max-width: 220px;
-  min-height: 32px;
-  padding: 0 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: inherit;
-  font-size: 13px;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid var(--border-bright);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.ideaChip:hover { background: var(--bg-hover); }
-.ideaChip[aria-pressed="true"] {
-  color: var(--text-primary);
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  border-color: var(--accent);
-}
-.ideaChip:focus-visible,
-.ideaBtn:focus-visible,
-.ideasDroppedBtn:focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 1px;
-}
-
-.ideaRows {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ideaRow,
-.ideaDetail { --stage: var(--text-secondary); }
-.ideaRow[data-stage="talking"],
-.ideaDetail[data-stage="talking"] { --stage: var(--accent); }
-.ideaRow[data-stage="entry_ready"],
-.ideaDetail[data-stage="entry_ready"] { --stage: var(--type-feature); }
-.ideaRow {
-  background: var(--bg-row);
-  border: 1px solid var(--border-mid);
-  border-radius: var(--radius-md);
-}
-.ideaRow:has(> [aria-expanded="true"]) { border-color: var(--accent); }
-.ideaRowBtn {
-  width: 100%;
-  min-height: 56px;
-  margin: 0;
-  padding: 10px 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: none;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-primary);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.ideaRowBtn:hover { background: var(--bg-hover); }
-.ideaRowBtn:focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: -2px;
-}
-.ideaRowWords {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.ideaRowTitle {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.ideaRow[data-stage="dropped"] .ideaRowTitle { color: var(--text-secondary); }
-.ideaRowMeta {
-  display: flex;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--text-secondary);
-}
-.ideaRowMeta > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: pre; /* the note starts with a space and a dot */
-}
-/* A long project name leaves the note half the line. */
-.ideaRowProject { flex: 0 0 auto; max-width: 50%; }
-.ideaRowNote { min-width: 0; }
-/* The plain colour is too faint on its own tint in some themes. */
-.ideaStage {
-  flex: 0 0 auto;
-  padding: 3px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-  color: color-mix(in srgb, var(--stage) 55%, var(--text-primary));
-  background: color-mix(in srgb, var(--stage) 18%, transparent);
-  border-radius: 4px;
-}
-.ideasEmpty {
-  margin: 0;
-  padding: 14px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--text-secondary);
-  border: 1px dashed var(--border-bright);
-  border-radius: var(--radius-md);
-}
-.ideasDroppedBtn {
-  min-height: 36px;
-  margin: 16px 0 8px;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: inherit;
-  font-size: 13px;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
-.ideasDroppedBtn:hover { color: var(--text-primary); }
-/* The arrow: right when closed, down when open. */
-.ideasDroppedBtn::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(-45deg);
-}
-.ideasDroppedBtn[aria-expanded="true"]::before { transform: rotate(45deg); }
-
-.ideasSide { display: none; }
-.ideaDetail {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 4px 12px 12px;
-}
-.ideaDetailAnswer {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-.ideaDetailNote {
-  min-width: 0;
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  color: var(--text-primary);
-}
-.ideaFieldLabel {
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-.ideaField {
-  width: 100%;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 10px 12px;
-  overflow: hidden; /* ideasView.js keeps it as tall as its text */
-  resize: none;
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  color: var(--text-primary);
-  background: var(--bg-base);
-  border: 1px solid var(--border-bright);
-  border-radius: var(--radius-md);
-}
-#ideaNotes,
-#ideaNewNotes { min-height: 104px; }
-.ideaDetailActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-.ideaBtn {
-  min-height: 36px;
-  padding: 0 16px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--text-primary);
-  background: transparent;
-  border: 1px solid var(--border-bright);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
-.ideaBtn:hover { background: var(--bg-hover); }
-.ideaBtn--main { border-color: var(--accent); }
-.ideaBtn--main:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.ideaBtn--danger {
-  color: var(--text-danger);
-  border-color: var(--text-danger);
-}
-.descEditorModalStatusSeg[hidden] { display: none; }
+/* ── STREAM: ITS FIRST LINE ON THE PHONE ──
+   The project's name and counts, on a line of their own. A tap anywhere on it opens the
+   project drawer. */
+#streamProjectsBtn { display: none; }
 
 @media (max-width: 1023px) {
-  /* One line: the project's name and counts on the left, or the title of Ideas, and
-     the switch on the right. What is on the left runs on under the switch, so a tap
-     anywhere beside the buttons still opens the project drawer. The name has the first
-     column only, so a long one is cut and never pushes the switch. */
-  #mainBar[data-view="projects"] { grid-template-columns: minmax(0, 1fr) auto; }
-  #mainBar[data-view="projects"] > * { grid-column: 1 / -1; }
-  #mainBar[data-view="projects"] > #streamSwitch {
-    grid-column: 2;
-    align-self: end;
-    position: relative;
-    z-index: 2; /* the project header is at 1 */
-    margin: 0 calc(16px + var(--corner-guard-w)) 6px 8px;
-    padding: 0;
-    background: var(--bg-elevated); /* a swiped name slides behind it */
-    border-radius: var(--radius-md);
-  }
-  .streamSwitchBtn {
-    flex: 0 0 auto;
-    padding: 0 10px;
-    white-space: nowrap;
-  }
-  /* The counts line has this number while Tasks is on. */
-  .streamSwitchBtn:first-child[aria-pressed="true"] .streamSwitchCount { display: none; }
-  /* :where() leaves hiding it to the rules for no project and for Ideas. */
-  :where(#mainBar[data-view="projects"]) > #mobileProjHeader { display: grid; }
-  #mainBar[data-view="projects"] > #mobileProjHeader {
-    grid-row: 1;
-    grid-template-columns: subgrid;
-    gap: 0;
-  }
   #mainBar[data-view="projects"] #mobileProjMain {
     justify-content: center;
     min-height: 44px;
   }
   #mainBar[data-view="projects"] #mobileProjLabel { display: none; }
-  /* So that a name of 19 letters fits beside the switch at 390px, a run's spinner too. */
-  #mainBar[data-view="projects"] #mobileProjName { font-size: 15px; }
-  #mainBar[data-view="projects"] .mobileProjDropdownChev { padding: 4px 0; }
-  /* Laid out like the project header, so the switch stays where it is when it is used. */
-  #ideasTitle:not([hidden]) {
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    box-sizing: content-box;
-    min-height: 44px;
-    padding: calc(max(env(safe-area-inset-top, 0px), 12px) + 28px) 16px 6px;
-    font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-weight: 700;
-    background: var(--bg-elevated);
-    border-bottom: 0.5px solid var(--border-dim);
-  }
-  .ideasTitleName {
-    font-size: 15px;
-    line-height: 1.2;
-    color: var(--accent-soft);
-  }
-  .ideasTitleScope {
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-  .streamSwitchBtn,
-  .ideaChip,
-  .ideasDroppedBtn,
-  .ideaBtn { min-height: 44px; }
-  .ideaField { font-size: 16px; } /* or iOS zooms in on focus */
-
-  /* The list, and under it the card for a new idea, which stands on the tab bar and the
-     running banner or, while its field is typed in, over the keyboard: --idea-lift is how
-     much of the window that covers (ideasView.js). The lengths are on <body> because the
-     undo toast and the update pill stand on the card. */
-  body[data-stream="ideas"] {
-    --idea-card-h: 106px;
-    --idea-card-bottom: calc(8px + max(
-      var(--idea-lift, 0px),
-      var(--mobile-tab-h, 56px) + var(--mobile-bottom-inset, 0px) + var(--run-banner-h, 0px)));
-  }
-  body[data-stream="ideas"]:has(#ideaFor:not([hidden])) { --idea-card-h: 162px; }
-  body[data-stream="ideas"] #undoToast,
-  body[data-stream="ideas"] #mobileUpdatePill {
-    bottom: calc(var(--idea-card-bottom) + var(--idea-card-h) + 8px);
-  }
-  #ideasView { padding-bottom: var(--idea-card-bottom); }
-  /* In a low window the card can be taller than what the keyboard leaves of the view. It
-     then goes over the title above. */
-  .ideasMain {
-    flex: 1 1 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-  }
-  .ideasLists {
-    flex: 1 1 0;
-    min-height: 0;
-    padding: 6px calc(16px + var(--corner-guard-w)) 4px 16px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .ideaBox {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    flex: 0 0 auto;
-    position: relative;
-    z-index: 3; /* the switch is at 2 */
-    box-sizing: border-box;
-    height: var(--idea-card-h);
-    align-content: flex-start;
-    gap: 4px 8px;
-    /* It is below the status strip, except when it is lifted. A lift is never less than
-       40px, so three times that is all of the guard's width. */
-    margin: 8px calc(16px + min(var(--corner-guard-w), 3 * var(--idea-lift, 0px))) 0 16px;
-    padding: 6px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-bright);
-    border-radius: 10px;
-  }
-  .ideaInput {
-    flex: 0 0 100%;
-    height: 44px;
-    padding: 0 12px;
-  }
-  .ideaForLabel { display: none; } /* the button says it */
-  .ideaProjectBtn {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: calc(100% - 52px); /* or a long name puts the mic on a third line */
-    height: 44px;
-    padding: 0 12px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--text-primary);
-    background: transparent;
-    border: none;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-  .ideaProjectBtn:hover { background: var(--bg-hover); }
-  .ideaProjectBtn:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: -2px;
-  }
-  .ideaProjectName {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .ideaMic { margin-left: auto; }
-  /* One line that scrolls sideways. Its padding leaves room for a focus ring. */
-  .ideaChips {
-    position: relative;
-    padding: 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .ideaChips::-webkit-scrollbar { display: none; }
   /* Everything here ends left of the status strip, which can reach lower than the box,
      so nothing has to start below it. */
   html.cornerGuard #mainBar[data-view="projects"] > #mobileProjHeader { min-height: 0; }
@@ -33414,13 +32922,14 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
     margin-right: calc(10px + env(safe-area-inset-right, 0px) + var(--corner-guard-w));
   }
 }
-/* With the clock band, the project's name and counts, or the title of Ideas, stand in the
-   band left of the status items. iOS keeps the taps there for itself, so the switch, a
-   button for the project drawer and the filter bar share one line under it. */
+/* With the clock band, the project's name and counts stand in the band left of the status
+   items. iOS keeps the taps there for itself, so a button for the project drawer shares
+   the line under it with the filter bar. */
 @media (min-width: 600px) and (max-width: 1023px) {
-  html.clockBand #mainBar[data-view="projects"] { grid-template-columns: auto auto minmax(0, 1fr); }
-  html.clockBand #mainBar[data-view="projects"] > #mobileProjHeader,
-  html.clockBand #mainBar[data-view="projects"] > #ideasTitle {
+  html.clockBand #mainBar[data-view="projects"] { grid-template-columns: auto minmax(0, 1fr); }
+  html.clockBand #mainBar[data-view="projects"] > * { grid-column: 1 / -1; }
+  html.clockBand #mainBar[data-view="projects"] > #mobileProjHeader {
+    grid-row: 1;
     box-sizing: border-box;
     height: var(--clock-band-h);
     min-height: 0;
@@ -33429,23 +32938,11 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
     padding: 26px 216px calc(var(--clock-band-h) - 70px) 16px;
     border-bottom: none;
   }
-  html.clockBand #mainBar[data-view="projects"] #mobileProjMain { grid-column: 1 / -1; }
   html.clockBand #mainBar[data-view="projects"] .mobileProjDropdownChev { display: none; }
-  html.clockBand #mainBar[data-view="projects"] > #streamSwitch {
+  /* main.js hides it while there is no project. */
+  html.clockBand #mainBar[data-view="projects"] > #streamProjectsBtn:not([hidden]) {
     grid-row: 2;
     grid-column: 1;
-    align-self: start;
-    margin: 6px 0 0 calc(10px + env(safe-area-inset-left, 0px));
-  }
-  /* Its room stays while it is hidden, so the Ideas button doesn't move. */
-  html.clockBand .streamSwitchBtn:first-child[aria-pressed="true"] .streamSwitchCount {
-    display: inline;
-    visibility: hidden;
-  }
-  /* Hidden with the switch while there is no project. */
-  html.clockBand #mainBar[data-view="projects"]:not([data-stream="ideas"]) > #streamSwitch:not([hidden]) ~ #streamProjectsBtn {
-    grid-row: 2;
-    grid-column: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -33455,7 +32952,7 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
     z-index: 2; /* or the filter bar covers part of its focus ring */
     min-width: 44px;
     height: 44px;
-    margin: 6px 0 0 8px;
+    margin: 6px 0 0 calc(10px + env(safe-area-inset-left, 0px));
     padding: 0 8px;
     color: var(--text-secondary);
     background: var(--bg-elevated);
@@ -33470,7 +32967,7 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
     outline-offset: 2px;
   }
   html.clockBand #mainBar[data-view="projects"] > #taskFilterBar {
-    grid-column: 3;
+    grid-column: 2;
     gap: 6px;
     padding: 6px calc(10px + env(safe-area-inset-right, 0px)) 0 8px;
   }
@@ -33492,118 +32989,5 @@ body[data-stream="ideas"] #navBar > #mobileProjStats { display: none; }
     text-overflow: ellipsis;
   }
   /* The page that makes the first project has the filter bar alone on top. */
-  html.clockBand #mainBar[data-view="projects"] > #streamSwitch[hidden] ~ #taskFilterBar { margin-top: var(--clock-band-h); }
-  html.clockBand #mainBar[data-stream="ideas"] > #ideasView { grid-row: 3 / -1; }
-  html.clockBand .ideasLists { padding-top: 12px; } /* nothing parts it from the switch here */
-}
-
-@media (min-width: 1024px) {
-  #mainBar[data-view="projects"] > #todoMdViewerStrip { grid-row: 3; }
-  /* Absolutely placed, so this row is what its offset counts from. */
-  #mainBar[data-view="projects"] > #bulkDescActions { grid-row: 2 / -1; }
-  /* Ideas is laid out like Tasks: a rail with the list, the handle that sets its width,
-     and a page. #mainBar holds both columns, so it lies over all three of #mainSec's
-     tracks and shares them. The handle is on top of it. */
-  #mainBar[data-stream="ideas"] {
-    grid-row: 1;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-  }
-  body[data-stream="ideas"] #queueResizeHandle {
-    grid-row: 1;
-    position: relative;
-    z-index: 1;
-  }
-  #mainBar[data-stream="ideas"] > #ideasView { display: contents; }
-  .ideasMain {
-    grid-row: 2 / -1;
-    grid-column: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-  }
-  .ideaNewBtn {
-    flex: 0 0 auto;
-    min-height: 40px;
-    margin: 12px 8px 8px;
-    padding: 0 12px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-primary);
-    background: transparent;
-    border: 1px solid var(--border-bright);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-  .ideaNewBtn:hover { background: var(--bg-hover); }
-  .ideaNewBtn[aria-pressed="true"] {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
-    border-color: var(--accent);
-  }
-  .ideaNewBtn:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
-  }
-  .ideasLists {
-    flex: 1 1 0;
-    min-height: 0;
-    padding: 4px 8px 24px;
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-  .ideasEmpty {
-    padding: 8px 4px;
-    border: none;
-  }
-  .ideasSide {
-    grid-row: 1 / -1;
-    grid-column: 3;
-    display: block;
-    min-width: 0;
-    min-height: 0;
-    padding: 4px 16px 24px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-gutter: stable; /* or a field's text wraps once more when the bar comes */
-    border-left: 0.5px solid var(--border-mid);
-  }
-  .ideaBox,
-  .ideaDetail { max-width: 800px; }
-  .ideaDetail { padding: 0; }
-  /* The mic is in the end of the words field. */
-  .ideaBox {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px 0;
-  }
-  .ideaBox > * { grid-column: 1 / -1; }
-  .ideaFormTitle {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 32px;
-    color: var(--text-primary);
-  }
-  .ideaBox > .ideaInput { grid-row: 2; }
-  .ideaInput:has(+ .ideaMic) { padding-right: 52px; }
-  .ideaBox > .ideaMic {
-    grid-row: 2;
-    grid-column: 2;
-    align-self: center;
-    width: 36px;
-    height: 36px;
-    margin-right: 6px;
-  }
-  .ideaFor {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .ideaChips { flex-wrap: wrap; }
-  .ideaChip { max-width: min(220px, 100%); } /* the page can be narrower */
-  .ideaBox > .ideaBtn {
-    justify-self: start;
-    margin-top: 4px;
-  }
+  html.clockBand #mainBar[data-view="projects"] > #streamProjectsBtn[hidden] ~ #taskFilterBar { margin-top: var(--clock-band-h); }
 }

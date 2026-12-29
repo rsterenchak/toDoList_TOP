@@ -3,7 +3,7 @@
 // Each committed row carries a small status badge (`.todoStatusLabel`) that
 // both DISPLAYS the task's workflow status and ACTS as the tap target to
 // change it — there is no separate icon or button, the label is the control.
-// Tapping it opens an anchored popover with the three status choices; the
+// Tapping it opens an anchored popover with the two status choices; the
 // selection routes through `listLogic.setToDoStatus`, the same CRUD path every
 // other todo mutation uses, so persistence and the Supabase mirror come for
 // free.
@@ -21,24 +21,22 @@
 
 import { listLogic } from './listLogic.js';
 import { reorderToDoDOM } from './toDoRow.js';
-import { findLiveTask, refreshDrawnTasks } from './toDoRow.js';
-import { getQueueRowForTodoAnywhere } from './agentQueueStore.js';
-import { showUndoToast } from './undoToast.js';
 
 
 // Display metadata per status. The glyph + uppercase label match the Option C
 // mockups; `rowClass` is the modifier that style.css keys the stripe /
-// background / muting off of.
+// background / muting off of. 'idea' is a status an item can still arrive with,
+// from another device or an import. It is shown, but nothing sets it.
 export const STATUS_META = {
     active:      { label: '○ ACTIVE',      rowClass: 'todo-row--active' },
     in_progress: { label: '⏵ IN PROGRESS', rowClass: 'todo-row--in_progress' },
     idea:        { label: '○ IDEA',        rowClass: 'todo-row--idea' },
 };
 
-// Render order for the popover options and the class-clearing sweep. Exported
-// so other surfaces (e.g. the mobile description editor's status selector)
-// render the same vocabulary in the same order rather than re-hardcoding it.
-export const STATUS_ORDER = ['active', 'in_progress', 'idea'];
+// The statuses the user can set, in the order the popover and the "Manual status"
+// control offer them. Exported so other surfaces render the same vocabulary in the
+// same order rather than re-hardcoding it.
+export const STATUS_ORDER = ['active', 'in_progress'];
 
 // Derived, non-settable display state. A committed row whose entry has shipped
 // but hasn't been acknowledged renders this label instead of its manual status.
@@ -101,7 +99,7 @@ export const MOCKUP_LABEL = '⌁ MOCKUP';
 // pull request open. Amber like MOCKUP, since it waits on the user to merge, and its
 // tap opens what a tap on STUCK opens, where the link to the pull request is.
 export const HELD_LABEL = '⌁ HELD';
-const ALL_ROW_CLASSES = STATUS_ORDER.map(function (s) { return STATUS_META[s].rowClass; });
+const ALL_ROW_CLASSES = Object.keys(STATUS_META).map(function (s) { return STATUS_META[s].rowClass; });
 
 
 // Handler that opens the project's TODO.md viewer anchored to a shipped entry
@@ -276,53 +274,9 @@ export function refreshTodoStatusUI(toDoChild, item, overlay) {
 }
 
 
-// ── CHOOSING IDEA ──
-
-// Whether a task may still be made an idea. One with an entry id is in TODO.md, and
-// one with an `agent_queue` row has been handed to Claude, so both stay tasks.
-function canBecomeIdea(item, projectName) {
-    if (!item) return false;
-    return !findLiveTask(item, projectName).item.entryId && !getQueueRowForTodoAnywhere(item.id);
-}
-
-// Make a task an idea, which takes it out of the task list and into Ideas. Undo
-// puts it back in the place it had.
-function moveToIdeas(item, projectName) {
-    const task = findLiveTask(item, projectName);
-    if (!task.project) return;
-    const status = task.item.status;
-    // reorderToDo counts the project's items without the blank one.
-    const placeOf = function (live) {
-        return listLogic.listItems(live.project).filter(function (i) { return i.tit !== ''; }).indexOf(live.item);
-    };
-    const place = placeOf(task);
-    listLogic.setToDoStatus(task.project, task.item, 'idea');
-    refreshDrawnTasks(task.project);
-    showUndoToast({
-        label: 'Moved to Ideas',
-        onUndo: function () {
-            const live = findLiveTask(task.item, task.project);
-            if (!live.project) return;
-            listLogic.setToDoStatus(live.project, live.item, status);
-            if (live.project === task.project) listLogic.reorderToDo(live.project, placeOf(live), place);
-            refreshDrawnTasks(live.project);
-        },
-    });
-}
-
-// Show the Idea segment of every open status control only while its task may be
-// made an idea. Runs again on each change to the queue or to an entry id, and for a
-// panel that is opened again.
-export function syncIdeaSegments(root) {
-    (root || document).querySelectorAll('.descEditorModalStatusSeg[data-status="idea"]').forEach(function (seg) {
-        if (seg.__canBecomeIdea) seg.hidden = !seg.__canBecomeIdea();
-    });
-}
-
-
 // ── SHARED MANUAL-STATUS SEGMENTED CONTROL ──
-// A labeled "Manual status" row with three connected segments (Active / In
-// Progress / Idea), single-sourced from STATUS_META / STATUS_ORDER. It is the
+// A labeled "Manual status" row with two connected segments (Active / In
+// Progress), single-sourced from STATUS_META / STATUS_ORDER. It is the
 // user's OWN annotation, distinct from the derived pipeline phase the rail
 // renders — hence the "Manual status" label. Built here (not in a UI file) so
 // the two surfaces that expose it stay in lockstep, the same extraction the
@@ -336,9 +290,7 @@ export function syncIdeaSegments(root) {
 // and the status-filter counts stay correct. The markup + class names match the
 // stylesheet block (#descEditorModalStatusRow / -Label / -Control /
 // .descEditorModalStatusSeg) so one set of CSS styles both hosts.
-// Idea is the exception: it moves the task to the Ideas list. `opts.onMovedToIdeas`
-// runs after that, so the phone's editor can close.
-export function buildManualStatusControl(item, projectName, opts) {
+export function buildManualStatusControl(item, projectName) {
     const statusRow = document.createElement('div');
     statusRow.id = 'descEditorModalStatusRow';
 
@@ -364,12 +316,6 @@ export function buildManualStatusControl(item, projectName, opts) {
 
     function selectStatus(status) {
         const name = projectName || '';
-        if (status === 'idea') {
-            if (!canBecomeIdea(item, name)) return;
-            moveToIdeas(item, name);
-            if (opts && opts.onMovedToIdeas) opts.onMovedToIdeas();
-            return;
-        }
         // Single mutation channel — same path the on-row popover uses. A no-op
         // (already this status) is harmless: setToDoStatus early-returns.
         listLogic.setToDoStatus(name, item, status);
@@ -400,10 +346,6 @@ export function buildManualStatusControl(item, projectName, opts) {
         seg.setAttribute('aria-checked', status === currentStatus ? 'true' : 'false');
         seg.textContent = STATUS_META[status].label;
         seg.addEventListener('click', function () { selectStatus(status); });
-        if (status === 'idea') {
-            seg.__canBecomeIdea = function () { return canBecomeIdea(item, projectName || ''); };
-            seg.hidden = !seg.__canBecomeIdea();
-        }
         statusControl.appendChild(seg);
     });
 
@@ -459,7 +401,6 @@ export function showStatusPopover(anchor, item, projectName, toDoChild) {
 
     const current = normalizeStatus(item && item.status);
     STATUS_ORDER.forEach(function (status) {
-        if (status === 'idea' && !canBecomeIdea(item, projectName)) return;
         const opt = document.createElement('button');
         opt.type = 'button';
         opt.className = 'todoStatusOption' + (status === current ? ' selected' : '');
@@ -469,11 +410,6 @@ export function showStatusPopover(anchor, item, projectName, toDoChild) {
         opt.textContent = STATUS_META[status].label;
         opt.addEventListener('click', function (event) {
             event.stopPropagation();
-            if (status === 'idea') {
-                hideStatusPopover();
-                moveToIdeas(item, projectName);
-                return;
-            }
             // Single update channel — same path as any other todo mutation.
             listLogic.setToDoStatus(projectName, item, status);
             refreshTodoStatusUI(toDoChild, item);

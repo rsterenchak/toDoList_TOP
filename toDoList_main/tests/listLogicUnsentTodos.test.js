@@ -425,6 +425,24 @@ describe('rule 2: several changes to one task become one entry', () => {
 
 
 describe('rule 3: at a sync', () => {
+    // An earlier version could move a todo offline; the device may not have synced since.
+    it('a todo moved into a project the server does not have yet ends up in that one only', async () => {
+        server.online = false;
+        listLogic.addProject('Fresh');
+        const moved = item('b');
+        const items = listLogic.listItems('Synced');
+        items.splice(items.indexOf(moved), 1);
+        listLogic.listItems('Fresh').push(moved);
+        listLogic.saveToStorage();
+        await settle();
+        server.online = true;
+        await sync();
+        await settle();
+        expect(titles()).toEqual(['Alpha', 'Gamma']);
+        expect(listLogic.listItems('Fresh').map(function(i) { return i.id; })).toContain('b');
+        expect(find('b').project_id).toBe(listLogic.getProjectId('Fresh'));
+    });
+
     it('sorts by position again once the record is applied', async () => {
         server.online = false;
         listLogic.reorderToDo('Synced', 2, 0);

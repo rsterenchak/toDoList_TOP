@@ -488,15 +488,13 @@ if ('serviceWorker' in navigator) {
 // counting it would switch every trigger off for as long as the app is at rest.
 // The lookup below picks the same field focusBlankToDoInput does. It is spelled
 // out rather than imported because tests lift this body and run it on its own.
-// The Ideas list's own empty field (ideasView.js) rests with the caret in it too.
 function isEditableElementFocused() {
     const el = document.activeElement;
     if (!el || typeof el.matches !== 'function') return false;
     const tag = el.tagName;
     if (tag !== 'INPUT') return tag === 'TEXTAREA' || el.matches('[contenteditable]');
-    if (el.value !== '' || (el.id !== 'emptyStateInput' && el.id !== 'toDoInput' && el.id !== 'ideaInput')) return true;
+    if (el.value !== '' || (el.id !== 'emptyStateInput' && el.id !== 'toDoInput')) return true;
     if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
-    if (el.id === 'ideaInput') return false;
     const mainList = document.getElementById('mainList');
     if (!mainList) return true;
     const newTaskField = mainList.querySelector('#emptyStateInput')

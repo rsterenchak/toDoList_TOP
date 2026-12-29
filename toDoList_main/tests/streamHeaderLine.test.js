@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Pins Stream's first line on the phone: the project's name and counts, or the title of
-// Ideas, beside the Tasks and Ideas switch. Source inspection only: jsdom does no
-// layout, so the line itself is measured by rendering the app.
+// Pins Stream's first line on the phone: the project's name and counts, with the line to
+// themselves. Source inspection only: jsdom does no layout, so the line itself is
+// measured by rendering the app.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(resolve(here, '../src/style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -33,31 +33,15 @@ function body(source, selector) {
         .join('\n');
 }
 
-describe('Stream on the phone: one line for the project and the switch', () => {
-    it('gives the switch its own column, as wide as its words', () => {
-        expect(body(phoneCss, STREAM)).toContain('grid-template-columns: minmax(0, 1fr) auto;');
-        expect(body(phoneCss, `${STREAM} > *`)).toContain('grid-column: 1 / -1;');
-        expect(body(phoneCss, `${STREAM} > #streamSwitch`)).toContain('grid-column: 2;');
-        expect(body(phoneCss, '.streamSwitchBtn')).toContain('flex: 0 0 auto;');
+describe('Stream on the phone: a line for the project', () => {
+    it('leaves the columns to the rules every view has, so the name has the full width', () => {
+        expect(body(phoneCss, STREAM)).toBe('');
+        expect(body(css, `${STREAM} > #mobileProjHeader`)).toBe('');
+        expect(css).not.toMatch(/streamSwitch|ideasTitle|ideasView|data-stream/);
     });
 
-    it('runs the project header on under the switch, with its name in the first column', () => {
-        const header = body(phoneCss, `${STREAM} > #mobileProjHeader`);
-        expect(header).toContain('grid-row: 1;');
-        expect(header).toContain('grid-template-columns: subgrid;');
-        // The switch has to be above it to be tapped.
-        expect(body(phoneCss, `${STREAM} > #streamSwitch`)).toContain('z-index: 2;');
-    });
-
-    it('leaves hiding the project header to the rules for no project and for Ideas', () => {
-        expect(body(phoneCss, `:where(${STREAM}) > #mobileProjHeader`)).toContain('display: grid;');
-        expect(body(phoneCss, `${STREAM} > #mobileProjHeader`)).not.toContain('display:');
-    });
-
-    it('makes the line 44px tall under the status bar in Tasks and in Ideas', () => {
+    it('makes the line 44px tall under the status bar', () => {
         expect(body(phoneCss, `${STREAM} #mobileProjMain`)).toContain('min-height: 44px;');
-        expect(body(phoneCss, '#ideasTitle:not([hidden])')).toContain('min-height: 44px;');
-        expect(body(phoneCss, '#ideasTitle:not([hidden])')).toContain(`padding: ${TOP} 16px 6px;`);
         expect(body(phoneCss, '#mobileProjHeader')).toContain(`padding: ${TOP} 16px 6px 16px;`);
     });
 
@@ -65,17 +49,6 @@ describe('Stream on the phone: one line for the project and the switch', () => {
         expect(body(phoneCss, `${STREAM} #mobileProjLabel`)).toContain('display: none;');
         expect(body(phoneCss, '#mobileProjLabel')).not.toContain('display: none;');
         expect(body(outsidePhoneCss, `${STREAM} #mobileProjLabel`)).toBe('');
-    });
-
-    it('hides the number on Tasks only while Tasks is on', () => {
-        const count = '.streamSwitchBtn:first-child[aria-pressed="true"] .streamSwitchCount';
-        expect(body(phoneCss, count)).toContain('display: none;');
-        expect(body(outsidePhoneCss, count)).toBe('');
-    });
-
-    it('shows the title of Ideas on the phone only', () => {
-        expect(body(outsidePhoneCss, '#ideasTitle')).toContain('display: none;');
-        expect(body(outsidePhoneCss, '#ideasTitle:not([hidden])')).toBe('');
     });
 
     it('pads the filter bar like the task rows from 481px', () => {

@@ -17,8 +17,8 @@ function read(relative) {
 // modal. On `(pointer: coarse)` the on-row status badge (`.todoStatusLabel`
 // → showStatusPopover) is hidden in favor of the left-edge color tab, so
 // status is visible but not settable from the row. The modal grows a labeled
-// "Manual status" row with three connected segments (Active / In Progress /
-// Idea) that write through listLogic.setToDoStatus and reflect live on the row.
+// "Manual status" row with two connected segments (Active / In Progress)
+// that write through listLogic.setToDoStatus and reflect live on the row.
 //
 // The control itself is built by the SHARED buildManualStatusControl helper in
 // todoStatus.js (the same extraction the phase rail and file picker needed), so
@@ -64,7 +64,7 @@ describe('shared manual-status control — markup + a11y', () => {
         const control = row.querySelector('#descEditorModalStatusControl');
         expect(control.getAttribute('role')).toBe('radiogroup');
         const segs = row.querySelectorAll('.descEditorModalStatusSeg');
-        expect(segs).toHaveLength(3);
+        expect(segs).toHaveLength(2);
         segs.forEach((seg) => expect(seg.getAttribute('role')).toBe('radio'));
     });
 
@@ -161,17 +161,13 @@ describe('shared manual-status control — styling', () => {
     const css = read('style.css');
 
     it('the selected segment fills with its status color, matched to the row edge tab', () => {
-        // active → accent purple, in_progress → amber (--text-warning),
-        // idea → muted (--text-muted) — the same colors the mobile left-edge
-        // status tab uses.
+        // active → accent purple, in_progress → amber (--text-warning) — the same
+        // colors the mobile left-edge status tab uses.
         expect(css).toMatch(
             /\.descEditorModalStatusSeg\.selected\[data-status="active"\][\s\S]{0,80}background:\s*var\(--accent\)/
         );
         expect(css).toMatch(
             /\.descEditorModalStatusSeg\.selected\[data-status="in_progress"\][\s\S]{0,80}background:\s*var\(--text-warning\)/
-        );
-        expect(css).toMatch(
-            /\.descEditorModalStatusSeg\.selected\[data-status="idea"\][\s\S]{0,80}background:\s*var\(--text-muted\)/
         );
     });
 
