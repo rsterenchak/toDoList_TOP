@@ -97,7 +97,7 @@
         "ghostTalk.js:fetchGhostHistory": "d05207bfc6a03e84.504147a3a4fc6f99",
         "ghostTalk.js:ghostOpeningLine": "b84dea5659cb20f8.504147a3a4fc6f99",
         "ghostTalk.js:renderGhostPending": "88dde0c550dd7335.504147a3a4fc6f99",
-        "inject.js": "eba14f2e2366013a.57172ffb33f177b3",
+        "inject.js": "eba14f2e2366013a.10d2fa07f5608cf0",
         "inject.js:findTargetById": "7249fc1e17d96744.2507378043d9ba0b",
         "inject.js:mintEntryId": "05d62a790bad5969.8ea237c0943aec1a",
         "inject.js:showInjectToast": "dc3d7457dc9cd688.77559dfe3d78f824",
@@ -153,10 +153,10 @@
         "viewport.js": "4612870115b3adaa.688b540729d5d6f1",
         "viewport.js:isMobileViewport": "2c2932546fb02173.04d4f49dd124a802",
         "viewport.js:readSafeAreaInsets": "92e3ed7f65dda708.ca6a1c095da2b90e",
-        "voiceInput.js": "a20656abbbf6d60b.bac745fbd5c6a997",
-        "voiceInput.js:isDictating": "d3145afa7f54cd40.540de3fc74634dd1",
-        "voiceInput.js:mountMicButton": "acf6201773bf1e5e.bac745fbd5c6a997",
-        "voiceInput.js:stopDictation": "dbe024a941e41f00.eda4fab1408a7fae"
+        "voiceInput.js": "a20656abbbf6d60b.7ed3902cb41897b7",
+        "voiceInput.js:isDictating": "d3145afa7f54cd40.582e424a59edb2f3",
+        "voiceInput.js:mountMicButton": "acf6201773bf1e5e.7ed3902cb41897b7",
+        "voiceInput.js:stopDictation": "dbe024a941e41f00.c126bed25887b499"
       }
     },
     {
@@ -186,7 +186,7 @@
         "index.js:warmTargetsForBoot": "4bdda93796cba42c.da39a3ee5e6b4b0d",
         "listLogic.js:listLogic.hydrateFromSupabase": "b6a649d117b734fc.e216ae59e1cc673c",
         "main.js": "a1aacda74687c942.6eae4807b0f1ccfc",
-        "main.js:component": "df4fdd4e901ec4ce.a77b15c0d64cf611",
+        "main.js:component": "6850f8ff34c18c5a.a77b15c0d64cf611",
         "main.js:restoreFromStorage": "d5bfd1c7f5d0082e.a77b15c0d64cf611",
         "migration.js": "1c1c61e53a447d0e.b316fbac44ec067b",
         "migration.js:maybeMigrateLocalToSupabase": "6f1e10efa2d06321.a77b15c0d64cf611",
@@ -206,7 +206,7 @@
         "The gate has two screens. `renderSignInScreen` asks for an email, and submitting it calls `sendCode`, which asks Supabase for a one-time code without ever creating an account. On success `renderConfirmationScreen` swaps in a code field, and `verifyCode` exchanges the code for a session. A code is used instead of a magic link because a link opens in the system browser, a separate storage jar on iOS, which would leave the installed app signed out [src: auth.js:11].",
         "Neither screen boots the app. Once `verifyCode` succeeds, the auth listener in `index.js` fires with the new session: `adoptSession` records that a session is live and that this device now uses its account, the gate is hidden, and `bootApp` runs. The initial session probe and the listener can both call `bootApp` safely because the `booted` latch turns every call after the first into a no-op [src: index.js:74].",
         "Below the email form sits the offline door. Its button calls `chooseLocalMode`, which stores the choice and stamps it on the page through `applyAccessMode`, then `bootLocalMode` runs the boot `index.js` registered: `bootApp` with no user, which paints from localStorage and returns before `bootSyncPipeline`. From then on `hasAccount` is false, so mount sites skip every Worker- or pipeline-backed surface and the stylesheet hides the rest. On the next load `bootWithoutSession` sees the stored choice and skips the gate.",
-        "An offline device can still sign in later. Its Settings menu shows Sign in where Sign out would be, and that simply reopens the gate. When the session arrives, `adoptSession` sees a shell built offline and calls `switchToAccountAndReload` instead of booting in place. A reload is needed because `bootApp` is latched and cannot remount every surface on the running page; the signed-in boot after it then migrates the offline data up [src: accessMode.js:149].",
+        "An offline device can still sign in later. Its Settings menu shows Sign in where Sign out would be, and that simply reopens the gate. When the session arrives, `adoptSession` sees a shell built offline and calls `switchToAccountAndReload` instead of booting in place. A reload is needed because `bootApp` is latched and cannot remount every surface on the running page; the signed-in boot after it then migrates the offline data up [src: accessMode.js:153].",
         "Signing out starts from the Account row in Settings. `wipeLocalUserDataOnSignOut` removes this device's cached projects and the user's migration marker while the session can still be read, then Supabase signs out. The auth listener's no-session branch does the rest: `listLogic.handleSignOut` closes the realtime channels and empties the in-memory model, `releaseGhostForSignOut` unmounts the ghost, and `showAuthModal` raises the gate again. A device in offline mode has no session to lose, and the branch returns early for it.",
         "After sign-in the session keeps working quietly. Every Worker call in `inject.js` carries it: `readSessionToken` reads the current access token, or sends nothing when there is no session, and the Worker decides who may use each route. When it refuses, `describeError` turns its two answers into Sign in to use this and Your account isn't an admin. Four tours walk the outcomes: signing in with a code, being refused, using the app offline, and signing out."
       ],
@@ -229,7 +229,7 @@
         "index.js:bootApp": "cd20145b15d12c7c.da39a3ee5e6b4b0d",
         "index.js:bootSyncPipeline": "adf66a4968a12cc9.da39a3ee5e6b4b0d",
         "index.js:bootWithoutSession": "933ff6cfbc779311.da39a3ee5e6b4b0d",
-        "inject.js": "eba14f2e2366013a.57172ffb33f177b3",
+        "inject.js": "eba14f2e2366013a.10d2fa07f5608cf0",
         "inject.js:describeError": "569fd375db963570.da39a3ee5e6b4b0d",
         "inject.js:readSessionToken": "bff84af49d81d35a.da39a3ee5e6b4b0d",
         "listLogic.js:listLogic.handleSignOut": "2e71b76519b9b120.e216ae59e1cc673c",
@@ -271,7 +271,7 @@
         "listLogic.js:listLogic.settleTodoWrite": "71eccfcba76cbebd.e216ae59e1cc673c",
         "listLogic.js:listLogic.subscribeToRealtime": "a37414493fba4260.e216ae59e1cc673c",
         "listLogic.js:toTodoRowPayload": "b58d6849cb984d58.da39a3ee5e6b4b0d",
-        "main.js:onHydrate": "c98216c004c5c098.da39a3ee5e6b4b0d",
+        "main.js:onHydrate": "8aa4cbb20117b49b.da39a3ee5e6b4b0d",
         "migration.js:maybeMigrateLocalToSupabase": "6f1e10efa2d06321.a77b15c0d64cf611",
         "migration.js:maybeSkipFirstRunForCloudUser": "d4678780a3abd4ad.a77b15c0d64cf611",
         "migration.js:wipeLocalUserDataOnSignOut": "b1106bc33ebc79b0.4cba82907f447dd3",
@@ -317,7 +317,7 @@
         "toDoRow.js:buildToDoRow": "70a3e55e86e9321d.da39a3ee5e6b4b0d",
         "todoStatus.js:refreshTodoStatusUI": "28c92420dcc01b6d.97cee0727a66f7ef",
         "todoStatus.js:showStatusPopover": "a2068bbf6496955d.da39a3ee5e6b4b0d",
-        "undoToast.js:showUndoToast": "781537e5a4773e94.44a9fe6512423c8e"
+        "undoToast.js:showUndoToast": "781537e5a4773e94.96de0e1222cdc59c"
       }
     },
     {
@@ -405,7 +405,7 @@
       "fingerprint": {
         "agentQueueStore.js:startAgentQueueSubscription": "886402eb1acdefb2.4d1f988ecd123e57",
         "dispatchDraft.js:dispatchDraft": "710720d7d87bcba9.62c88aa457ee1fcf",
-        "inject.js": "eba14f2e2366013a.57172ffb33f177b3",
+        "inject.js": "eba14f2e2366013a.10d2fa07f5608cf0",
         "inject.js:dispatchRun": "cdb0bcd2d4340242.059b16c03f090744",
         "inject.js:injectDescription": "2ee26c79c3e1fd2b.da39a3ee5e6b4b0d",
         "inject.js:makeInjectButton": "cf89b4ba111093a0.529989ddedef22c1",

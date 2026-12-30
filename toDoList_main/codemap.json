@@ -26,6 +26,7 @@
         "runBanner.js",
         "runHistory.js",
         "testChecks.js",
+        "testingView.js",
         "pipelineBar.js",
         "pipelineView.js",
         "resultsView.js",

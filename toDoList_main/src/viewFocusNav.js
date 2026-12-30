@@ -10,6 +10,7 @@ import { firstFocusableInActiveMainView } from './main.js';
 // above them. The destination depends on the currently active view so the
 // keystroke lands on rendered items rather than a hidden node:
 //   • PIPELINE and RESULTS — the view's first control.
+//   • TESTING — the check on its card, or the line that says there is none.
 //   • STREAM — the status/sort filter bar at the top of the pane; a second key
 //     (handled on the bar's controls) moves on from there. The bar is
 //     display:none in the other views, so firstFocusableInTaskFilterBar returns

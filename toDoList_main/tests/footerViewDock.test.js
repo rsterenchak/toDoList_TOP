@@ -9,7 +9,7 @@ let main;
 let listLogic;
 const realInnerWidth = window.innerWidth;
 const realClientRects = Element.prototype.getClientRects;
-const PILLS = ['viewPillPipeline', 'viewPillResults', 'viewPillUnderstanding', 'viewPillStructure'];
+const PILLS = ['viewPillPipeline', 'viewPillTesting', 'viewPillResults', 'viewPillUnderstanding', 'viewPillStructure'];
 
 const $ = (id) => document.getElementById(id);
 const focused = () => document.activeElement.id;
@@ -84,7 +84,7 @@ describe('arrow keys along the footer line', () => {
         expect(focused()).toBe('footVersion');
         expect(press('ArrowRight')).toBe(false);
         expect(focused()).toBe('viewPillUnderstanding');
-        expect(tabStops()).toEqual(['-1', '-1', '0', '-1']);
+        expect(tabStops()).toEqual(['-1', '-1', '-1', '0', '-1']);
     });
 
     it('with Stream on screen no pill is active, the first is the tab stop, and ArrowRight from the version label lands on it', () => {
@@ -95,7 +95,7 @@ describe('arrow keys along the footer line', () => {
             expect($(id).classList.contains('active')).toBe(false);
             expect($(id).getAttribute('aria-pressed')).toBe('false');
         });
-        expect(tabStops()).toEqual(['0', '-1', '-1', '-1']);
+        expect(tabStops()).toEqual(['0', '-1', '-1', '-1', '-1']);
 
         expect(press('ArrowRight', 'footVersion')).toBe(false);
         expect(focused()).toBe('viewPillPipeline');

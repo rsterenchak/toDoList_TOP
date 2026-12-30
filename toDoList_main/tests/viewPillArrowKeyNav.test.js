@@ -11,7 +11,7 @@ function read(relative) {
 
 // Pins the contract for the ArrowUp boundaries around the visible main pane,
 // which sits between the top bar and the view pills in the footer line:
-//   • ArrowUp from the PIPELINE or RESULTS pill, or the STREAM one without an
+//   • ArrowUp from the PIPELINE, TESTING or RESULTS pill, or the STREAM one without an
 //     account, moves focus into the visible main pane (the filter bar in STREAM).
 //   • ArrowUp from the blank-placeholder #toDoInput or #emptyStateInput in
 //     #mainList escapes up to the filter bar, then to the top bar.
@@ -83,13 +83,13 @@ describe('view-pill arrow-key navigation into and out of the main pane', () => {
         throw new Error('todo arrow-nav handler not found in main.js');
     }
 
-    it('wires the drop-in handler on the PIPELINE, RESULTS and STREAM pills', () => {
+    it('wires the drop-in handler on the PIPELINE, TESTING, RESULTS and STREAM pills', () => {
         // Without a dedicated handler, the document-level todo arrow-nav
         // handler at best lands focus on a stale .todo-active row and at
         // worst silently no-ops — leaving the rendered items unreachable
         // from the view pills. PIPELINE's is also the way into Stream's pane,
         // which has no pill of its own with an account.
-        ['Pipeline', 'Results', 'Projects'].forEach((name) => {
+        ['Pipeline', 'Testing', 'Results', 'Projects'].forEach((name) => {
             expect(main).toContain("viewPill" + name + ".addEventListener('keydown', dropFocusIntoMainView)");
         });
         expect(main).not.toMatch(/viewPillAgent\.addEventListener\(\s*['"]keydown['"]/);

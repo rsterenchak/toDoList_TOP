@@ -73,8 +73,8 @@ export function hasQueueWidthPref() {
     }
 }
 
-// ── active top-level view (pipeline / results / projects / understanding / structure) ──
-// The main panel hosts five top-level views: the Pipeline view, the Results view, the project view,
+// ── active top-level view (pipeline / testing / results / projects / understanding / structure) ──
+// The main panel hosts six top-level views: the Pipeline view, the Testing view, the Results view, the project view,
 // the Understanding tab and the Structure tab. The pill bar in the footer line and the phone's tab bar switch
 // between them, except the project view, Stream: it opens from Menu and the project
 // drawer, or has the one tab without an account.
@@ -98,6 +98,7 @@ export function getActiveView() {
         if (v === 'understanding') return 'understanding';
         if (v === 'pipeline') return 'pipeline';
         if (v === 'results') return 'results';
+        if (v === 'testing') return 'testing';
         return 'projects';
     } catch (e) {
         return 'projects';
@@ -111,6 +112,7 @@ export function setActiveView(view) {
         if (view === 'understanding') stored = 'understanding';
         if (view === 'pipeline') stored = 'pipeline';
         if (view === 'results') stored = 'results';
+        if (view === 'testing') stored = 'testing';
         localStorage.setItem(ACTIVE_VIEW_KEY, stored);
     } catch (e) { /* ignore quota/private-mode */ }
 }

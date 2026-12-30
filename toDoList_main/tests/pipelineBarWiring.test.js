@@ -185,7 +185,7 @@ describe('Stream, opened from the drawer', () => {
 describe('picking another project', () => {
     const selected = () => document.querySelector('.selectedProject').querySelector('#projInput').value;
 
-    it.each(['Pipeline', 'Results', 'Stream', 'Understanding', 'Structure'])(
+    it.each(['Pipeline', 'Testing', 'Results', 'Stream', 'Understanding', 'Structure'])(
         'keeps %s on screen, from a restored row and from one made in this session', async (name) => {
             const { createProjectByName } = await import('../src/projectCreate.js');
             open(name);
@@ -274,7 +274,7 @@ describe('top bar arrow keys', () => {
         const spy = (e) => reached.push(e.target.id + ' ' + e.key);
         document.addEventListener('keydown', spy);
         try {
-            ['viewPillPipeline', 'viewPillResults', 'viewPillUnderstanding', 'viewPillStructure'].forEach((id) => {
+            ['viewPillPipeline', 'viewPillTesting', 'viewPillResults', 'viewPillUnderstanding', 'viewPillStructure'].forEach((id) => {
                 ['ArrowLeft', 'ArrowRight'].forEach((key) => {
                     $(id).focus();
                     press(key);

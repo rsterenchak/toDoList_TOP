@@ -418,6 +418,35 @@ describe('the Pipeline view in the app', () => {
             expect(['Alpha', 'Beta', 'Gamma'].some((p) => listLogic.listItems(p).some((i) => i.entryReviewedAt))).toBe(false);
         });
 
+        it('leaves what has checks to try by hand to Testing, with what that replaces, and Accept all as well', () => {
+            itemOf('Beta', 'b1').desc = '- [x] b1\n  - Try by hand:\n    - Tap it\n  - Replaces checks of: b0';
+            listLogic.addToDo('Beta', 'b0');
+            injectEntry('Beta', 'b0');
+            ship('Beta', 'b0', 0);
+            itemOf('Beta', 'b0').desc = '- [x] b0\n  - Try by hand:\n    - Tap it once';
+            store.notifyQueueChange();
+            expect(line().textContent).toBe('2 merged, not reviewed');
+            expect(document.querySelector('.pipelineTestingLine').textContent).toBe('1 more in Testing');
+            line().click();
+            expect(rows().map((r) => r[1])).toEqual(['g1', 'a1']);
+            document.querySelector('.pipelineReviewActions > :last-child').click();
+            expect(['b0', 'b1'].map((t) => !!itemOf('Beta', t).entryReviewedAt)).toEqual([false, false]);
+            expect(document.querySelector('.pipelineReview').hidden).toBe(true);
+            document.querySelector('.pipelineTestingLine').click();
+            expect(view()).toBe('testing');
+        });
+
+        it('keeps a change whose checks were replaced by one without any', () => {
+            itemOf('Beta', 'b1').desc = '- [x] b1\n  - Try by hand:\n    - Tap it';
+            listLogic.addToDo('Beta', 'b9');
+            injectEntry('Beta', 'b9');
+            ship('Beta', 'b9', 9);
+            itemOf('Beta', 'b9').desc = '- [x] b9\n  - Replaces checks of: b1';
+            store.notifyQueueChange();
+            expect(line().textContent).toBe('4 merged, not reviewed');
+            expect(document.querySelector('.pipelineTestingLine')).toBe(null);
+        });
+
         it('accepts one in its own project and then the rest, and UNDO brings back exactly those', () => {
             const reviewed = () => [['Alpha', 'a1'], ['Beta', 'b1'], ['Gamma', 'g1'], ['Off', 'o1']]
                 .map(([project, title]) => !!itemOf(project, title).entryReviewedAt);

@@ -21,7 +21,7 @@
 import { nextSuggestedMode } from './pomodoro.js';
 import { parseYouTubeUrl } from './music.js';
 import { hasAccount } from './accessMode.js';
-import { createPipelineTabStatus } from './viewSwitcher.js';
+import { createPipelineTabStatus, createTestingTabStatus } from './viewSwitcher.js';
 
 // ── Bottom-sheet gate ──
 // The pomodoro/music bottom sheet is not mounted. Pomodoro and music are used
@@ -45,7 +45,7 @@ export function createMobileUtilitySheet(deps) {
     } = deps;
 
     // ── Persistent bottom tab bar (mobile only) ──
-    // Pipeline, Results, Understanding and Structure, pinned to the bottom of the
+    // Pipeline, Testing, Results, Understanding and Structure, pinned to the bottom of the
     // viewport at ≤1023px. Stream, the backup, opens from the project drawer and is
     // the one tab without an account. Tapping a tab routes through
     // applyActiveView() so the same code path drives mobile tabs and the
@@ -128,6 +128,15 @@ export function createMobileUtilitySheet(deps) {
         '<rect x="3" y="16" width="8" height="4" rx="1.5"/>' +
         '</svg>';
 
+    // Testing — a check list: two ticked lines over one still open.
+    const ICON_TESTING =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M3 6 L4.8 7.8 L8 4.2"/>' +
+        '<path d="M3 12 L4.8 13.8 L8 10.2"/>' +
+        '<rect x="3.5" y="16.5" width="4" height="4" rx="1"/>' +
+        '<path d="M12 6 L21 6 M12 12 L21 12 M12 18.5 L21 18.5"/>' +
+        '</svg>';
+
     // Results — a bar chart of three upright bars.
     const ICON_RESULTS =
         '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
@@ -144,11 +153,13 @@ export function createMobileUtilitySheet(deps) {
     // aria-label / selectors keyed off it) stay put; only the visible label
     // changes to "Stream".
     const mobileTabPipeline = buildMobileTab('pipeline', 'Pipeline', ICON_PIPELINE);
+    const mobileTabTesting = buildMobileTab('testing', 'Testing', ICON_TESTING);
     const mobileTabResults = buildMobileTab('results', 'Results', ICON_RESULTS);
     const mobileTabProjects = buildMobileTab('projects', 'Projects', ICON_LIST, 'Stream');
     const mobileTabUnderstanding = buildMobileTab('understanding', 'Understanding', ICON_BOOK);
     const mobileTabStructure = buildMobileTab('structure', 'Structure', ICON_STRUCTURE);
     mobileTabPipeline.id = 'mobileTabPipeline';
+    mobileTabTesting.id = 'mobileTabTesting';
     mobileTabResults.id = 'mobileTabResults';
     mobileTabProjects.id = 'mobileTabProjects';
     mobileTabUnderstanding.id = 'mobileTabUnderstanding';
@@ -174,11 +185,13 @@ export function createMobileUtilitySheet(deps) {
     // pipelineView.js), so the dot and that view's Running strip always agree.
     const pipelineStatus = createPipelineTabStatus(mobileTabPipeline, 'mobileTab--running');
 
+    const setToTest = createTestingTabStatus(mobileTabTesting);
+
     // Offline (no-account) mode has no repo to read, so Stream is the only item. Runs
     // again at launch, since offline can be picked after the bar was built.
     function fillTabBar() {
         const tabs = hasAccount()
-            ? [mobileTabPipeline, mobileTabResults, mobileTabUnderstanding, mobileTabStructure]
+            ? [mobileTabPipeline, mobileTabTesting, mobileTabResults, mobileTabUnderstanding, mobileTabStructure]
             : [mobileTabProjects];
         mobileTabBar.replaceChildren(...tabs);
     }
@@ -244,6 +257,7 @@ export function createMobileUtilitySheet(deps) {
         fillTabBar,
         setPipelineReady: pipelineStatus.setReady,
         setPipelineRunning: pipelineStatus.setRunning,
+        setToTest,
         setSheetState,
     };
 }

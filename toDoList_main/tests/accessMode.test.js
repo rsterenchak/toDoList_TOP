@@ -158,7 +158,7 @@ describe('sign-in gate — offline door', () => {
         await flush();
         expect(h.carousel).not.toHaveBeenCalled();
         // The shell behind the gate is built for an account.
-        expect(document.getElementById('viewSwitcher').children).toHaveLength(4);
+        expect(document.getElementById('viewSwitcher').children).toHaveLength(5);
         expect(document.getElementById('drawerStreamBtn').hidden).toBe(false);
 
         document.getElementById('authModalOffline').click();
