@@ -5,9 +5,15 @@
 export const changelog = [
     {
         version: '1.1',
+        date: '2026-12-31',
+        added: [
+            'Focus mode has a Pipeline chip in its top-left corner that says what is running and what needs you, with a short list to look at and a way straight into Pipeline.',
+        ],
+    },
+    {
+        version: '1.1',
         date: '2026-12-29',
         added: [
-            'Stream has a search over every project: type a word or two to find tasks by their titles and notes, done ones included, and open one straight from the results.',
             'A Testing tab shows what only you can try in merged changes, one check at a time: mark it as working or not, leave a note, or put it off, and a change is accepted once all its checks are done.',
         ],
         changed: [

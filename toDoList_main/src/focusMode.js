@@ -47,6 +47,11 @@
 // overlay, so it would never be seen. Notices stay until dismissed: each
 // leaves only via its ×, or when focus mode exits. The newest three show; any
 // older ones wait behind a "+N more waiting" row with a "Dismiss all" button.
+//
+// A chip in the top-left corner sums up the Pipeline: runs in flight, and held or
+// stuck entries. A read-only list opens from it. main.js hands the data over through
+// setFocusPipelineSource, and with no source there is no chip. Neither shows how long
+// a run has been going, since focus mode shows no clock.
 
 import { ensureMusic, getMusicPlayerFrame } from './music.js';
 import { ensurePomodoro, DEFAULT_DURATIONS, MODE_LABEL, POMODORO_MODES } from './pomodoro.js';
@@ -54,11 +59,34 @@ import { getFocusTheme, setFocusTheme, FOCUS_THEMES } from './prefs.js';
 import { TODO_RUN_STATUS_EVENT } from './inject.js';
 import { derivePhase, PHASE } from './phase.js';
 import { listLogic } from './listLogic.js';
+import { describeRun, selectShownRuns } from './runBanner.js';
+import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
 
 // Review notice: the dismiss fade, and how many notices show at once before
 // older ones collapse into the "+N more waiting" row.
 const REVIEW_NOTICE_FADE_MS = 250;
 const REVIEW_NOTICE_MAX = 3;
+
+// Pipeline chip: how many rows its list shows, and how often it repaints by itself, so
+// that a run selectShownRuns has given up on drops off.
+const PIPE_MAX_ROWS = 6;
+const PIPE_REPAINT_MS = 30 * 1000;
+
+let pipelineSource = null;
+
+// source:
+//   getInFlightRuns()      — agentQueueStore's plain in-flight run objects
+//   onQueueChange(fn)      — the store's change listener; returns its own remover
+//   resolveRunTitle(run)   — the run's title, '' when it has none
+//   readActiveRun(project) — runState's record of the run this device started
+//   getWaitingItems()      — every project's held and stuck entries, as
+//                            { item, project, phase } with phase 'held' or 'stuck'
+//   countReview()          — how many shipped entries wait for Accept
+//   countReady()           — how many entries are ready to run
+//   openPipeline()         — show the Pipeline view
+export function setFocusPipelineSource(source) {
+    pipelineSource = source;
+}
 
 // Ids of every todo currently in the Review phase, mapped to the item.
 function collectReviewItems() {
@@ -204,6 +232,20 @@ export function createFocusMode(doc) {
     let reviewIds    = null;   // Set of todo ids already in Review (baseline)
     let onRunStatus  = null;   // TODO_RUN_STATUS_EVENT listener, bound while active
     let reviewTimers = [];     // pending dismiss-fade timers
+    let pipeWrap     = null;   // hover area around the Pipeline chip + its list
+    let pipeChip     = null;   // top-left Pipeline summary chip
+    let pipeDot      = null;
+    let pipeRunText  = null;   // "N running" / "N queued" / "Nothing running"
+    let pipeNeedText = null;   // amber " · N need you"
+    let pipePanel    = null;   // read-only list under the chip
+    let pipeRows     = null;
+    let pipeCounts   = null;   // "N to accept · N ready"
+    let pipeOpen     = false;
+    let pipePinned   = false;  // opened by a click, so mouse leave keeps it open
+    let onPipeOutside = null;  // outside-press closer, bound only while open
+    let onActiveRunChange = null;
+    let unsubPipe    = null;
+    let pipeTimerId  = null;
 
     function build() {
         if (overlay) return;
@@ -460,7 +502,179 @@ export function createFocusMode(doc) {
         });
         overlay.appendChild(exitPill);
 
+        if (pipelineSource) buildPipelineChip();
+
         doc.body.appendChild(overlay);
+    }
+
+    // ── Pipeline chip — runs in flight and what waits on the user, top-left ──
+    function buildPipelineChip() {
+        pipeWrap = doc.createElement('div');
+        pipeWrap.className = 'focusPipeWrap';
+
+        pipeChip = doc.createElement('button');
+        pipeChip.type = 'button';
+        pipeChip.className = 'focusPipeChip';
+        pipeChip.setAttribute('aria-haspopup', 'true');
+        pipeChip.setAttribute('aria-expanded', 'false');
+        pipeDot = doc.createElement('span');
+        pipeDot.className = 'focusPipeDot';
+        pipeDot.setAttribute('aria-hidden', 'true');
+        pipeRunText = doc.createElement('span');
+        pipeNeedText = doc.createElement('span');
+        pipeNeedText.className = 'focusPipeNeed';
+        const words = doc.createElement('span');
+        words.append(pipeRunText, pipeNeedText);
+        pipeChip.append(pipeDot, words);
+
+        pipePanel = doc.createElement('div');
+        pipePanel.className = 'focusPipePanel';
+        pipePanel.setAttribute('role', 'group');
+        pipePanel.setAttribute('aria-label', 'Pipeline');
+        pipeRows = doc.createElement('div');
+        pipeRows.className = 'focusPipeRows';
+        const foot = doc.createElement('div');
+        foot.className = 'focusPipeFoot';
+        pipeCounts = doc.createElement('span');
+        pipeCounts.className = 'focusPipeCounts';
+        const openBtn = doc.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'focusPipeOpen';
+        openBtn.textContent = 'Open Pipeline';
+        openBtn.addEventListener('click', function() {
+            deactivate();
+            pipelineSource.openPipeline();
+        });
+        foot.append(pipeCounts, openBtn);
+        pipePanel.append(pipeRows, foot);
+
+        pipeWrap.append(pipeChip, pipePanel);
+        overlay.appendChild(pipeWrap);
+
+        // A mouse is always over the chip when it clicks, so the first click pins the
+        // list that hover opened, and the next one closes it.
+        pipeChip.addEventListener('click', function() {
+            if (pipeOpen && pipePinned) { closePipeline(); return; }
+            openPipelineList();
+            pipePinned = true;
+        });
+        pipeWrap.addEventListener('mouseenter', openPipelineList);
+        pipeWrap.addEventListener('mouseleave', function() {
+            if (!pipePinned) closePipeline();
+        });
+    }
+
+    function openPipelineList() {
+        if (pipeOpen) return;
+        pipeOpen = true;
+        paintPipeline();
+        pipePanel.classList.add('focusPipePanel--open');
+        pipeChip.setAttribute('aria-expanded', 'true');
+        onPipeOutside = function(e) {
+            if (!pipeWrap.contains(e.target)) closePipeline();
+        };
+        doc.addEventListener('mousedown', onPipeOutside, true);
+        doc.addEventListener('touchstart', onPipeOutside, true);
+    }
+
+    function closePipeline() {
+        if (!pipeOpen) return;
+        pipeOpen = false;
+        pipePinned = false;
+        // Hiding the list would drop the focus of the button inside it.
+        if (pipePanel.contains(doc.activeElement)) pipeChip.focus();
+        pipePanel.classList.remove('focusPipePanel--open');
+        pipeChip.setAttribute('aria-expanded', 'false');
+        doc.removeEventListener('mousedown', onPipeOutside, true);
+        doc.removeEventListener('touchstart', onPipeOutside, true);
+        onPipeOutside = null;
+    }
+
+    function paintPipeline() {
+        if (!active || !pipeChip) return;
+        const now = Date.now();
+        const runs = selectShownRuns(pipelineSource.getInFlightRuns(), pipelineSource.readActiveRun, now)
+            .map(function(entry) {
+                const line = describeRun(entry, pipelineSource.resolveRunTitle(entry.run), now);
+                return { state: line.running ? 'running' : 'queued', text: line.text };
+            });
+        const waiting = pipelineSource.getWaitingItems();
+
+        const running = runs.filter(function(row) { return row.state === 'running'; }).length;
+        let runText = 'Nothing running';
+        if (running) runText = running + ' running';
+        else if (runs.length) runText = runs.length + ' queued';
+        const needText = waiting.length ? ' \u00b7 ' + waiting.length + ' need you' : '';
+        pipeRunText.textContent = runText;
+        pipeNeedText.textContent = needText;
+        pipeDot.classList.toggle('focusPipeDot--running', running > 0);
+        pipeChip.classList.toggle('focusPipeChip--needsYou', waiting.length > 0);
+        pipeChip.setAttribute('aria-label', runText + needText + ', open Pipeline summary');
+
+        if (pipeOpen) paintPipelineList(runs, waiting);
+    }
+
+    function paintPipelineList(runs, waiting) {
+        const waitingRows = function(phase) {
+            return waiting.filter(function(entry) { return entry.phase === phase; })
+                .map(function(entry) {
+                    return { state: phase, text: entry.project + ' \u00b7 ' + entry.item.tit };
+                });
+        };
+        const rows = runs.concat(waitingRows('held'), waitingRows('stuck'));
+
+        const lines = rows.slice(0, PIPE_MAX_ROWS).map(buildPipelineRow);
+        if (!rows.length) lines.push(buildPipelineNote('Nothing running, nothing waiting on you'));
+        const hidden = rows.length - PIPE_MAX_ROWS;
+        if (hidden > 0) lines.push(buildPipelineNote('+' + hidden + ' more in Pipeline'));
+        pipeRows.replaceChildren(...lines);
+
+        const review = pipelineSource.countReview();
+        const ready = pipelineSource.countReady();
+        pipeCounts.textContent = [
+            review ? review + ' to accept' : '',
+            ready ? ready + ' ready' : '',
+        ].filter(Boolean).join(' \u00b7 ');
+    }
+
+    function buildPipelineRow(row) {
+        const el = doc.createElement('div');
+        el.className = 'focusPipeRow';
+        el.title = row.text;
+        const label = doc.createElement('span');
+        label.className = 'focusPipeState focusPipeState--' + row.state;
+        label.textContent = { running: 'Running', queued: 'Queued', held: 'Held', stuck: 'Stuck' }[row.state];
+        const text = doc.createElement('span');
+        text.className = 'focusPipeText';
+        text.textContent = row.text;
+        el.append(label, text);
+        return el;
+    }
+
+    function buildPipelineNote(text) {
+        const el = doc.createElement('div');
+        el.className = 'focusPipeNote';
+        el.textContent = text;
+        return el;
+    }
+
+    function startPipeline() {
+        if (!pipeChip) return;
+        paintPipeline();
+        unsubPipe = pipelineSource.onQueueChange(paintPipeline);
+        onActiveRunChange = function() { paintPipeline(); };
+        doc.addEventListener(ACTIVE_RUN_CHANGE_EVENT, onActiveRunChange);
+        pipeTimerId = setInterval(paintPipeline, PIPE_REPAINT_MS);
+    }
+
+    function stopPipeline() {
+        closePipeline();
+        if (unsubPipe) { unsubPipe(); unsubPipe = null; }
+        if (onActiveRunChange) {
+            doc.removeEventListener(ACTIVE_RUN_CHANGE_EVENT, onActiveRunChange);
+            onActiveRunChange = null;
+        }
+        if (pipeTimerId) { clearInterval(pipeTimerId); pipeTimerId = null; }
     }
 
     // ── Volume popover — hover-revealed above the now-playing chip ──
@@ -1097,12 +1311,13 @@ export function createFocusMode(doc) {
         }
 
         // Esc exits. Bound on the document so it works regardless of focus.
-        // With the scene picker or volume popover open, Esc closes just that first.
+        // With the scene picker, volume popover or Pipeline list open, Esc closes just that first.
         onKeydown = function(e) {
             if (e.key === 'Escape' || e.key === 'Esc') {
                 e.preventDefault();
                 if (themeOpen) { closeThemePicker(); return; }
                 if (volumeOpen) { closeVolume(); return; }
+                if (pipeOpen) { closePipeline(); return; }
                 deactivate();
             }
         };
@@ -1110,8 +1325,9 @@ export function createFocusMode(doc) {
 
         // Baseline the todos already in Review so only fresh flips notify.
         reviewIds = new Set(collectReviewItems().keys());
-        onRunStatus = function() { checkForNewReviews(); };
+        onRunStatus = function() { checkForNewReviews(); paintPipeline(); };
         doc.addEventListener(TODO_RUN_STATUS_EVENT, onRunStatus);
+        startPipeline();
     }
 
     function deactivate() {
@@ -1122,6 +1338,7 @@ export function createFocusMode(doc) {
         closeThemePicker();
         closeVolume();
         closePomoDetails();
+        stopPipeline();
         clearLongPress();
         clearPlayGlyph();
         if (overlay) {
@@ -1167,6 +1384,14 @@ export function createFocusMode(doc) {
         volumePct = null;
         muteBtn = null;
         playGlyph = null;
+        pipeWrap = null;
+        pipeChip = null;
+        pipeDot = null;
+        pipeRunText = null;
+        pipeNeedText = null;
+        pipePanel = null;
+        pipeRows = null;
+        pipeCounts = null;
         lastPomStatus = null;
     }
 

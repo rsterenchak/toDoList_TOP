@@ -28,6 +28,7 @@ import {
 } from './music.js';
 import {
     ensureFocusMode,
+    setFocusPipelineSource,
 } from './focusMode.js';
 import {
     isCompletedSectionOpen,
@@ -1262,13 +1263,16 @@ function component() {
         const describeLastRun = function(row) {
             return { prUrl: row.pr_url, prNumber: row.pr_number, reason: stuckReasonText(row) };
         };
-        // What `list` picks from every project routed to an enabled inject target, in
-        // sidebar order.
-        const listInLinkedProjects = function(list) {
+        // The projects routed to an enabled inject target, in sidebar order.
+        const linkedProjects = function() {
             const targetIds = enabledTargets({ getTargets: getCachedTargets }).map(function(t) { return t.id; });
             return listLogic.listProjectsArray().filter(function(name) {
                 return targetIds.includes(listLogic.getProjectTargetId(name));
-            }).flatMap(function(name) {
+            });
+        };
+        // What `list` picks from every one of them.
+        const listInLinkedProjects = function(list) {
+            return linkedProjects().flatMap(function(name) {
                 return list(listLogic.listItems(name)).map(function(item) { return { item: item, project: name }; });
             });
         };
@@ -1376,6 +1380,29 @@ function component() {
         });
         renderPipelineView = pipelineView.render;
         main2.appendChild(pipelineView.el);
+
+        // Focus mode's Pipeline chip. It counts the selected project's held and stuck
+        // entries too, since that project is out of sight behind the overlay.
+        setFocusPipelineSource({
+            getInFlightRuns,
+            onQueueChange,
+            resolveRunTitle,
+            readActiveRun,
+            getWaitingItems: function() {
+                return listInLinkedProjects(listWaitingItems).map(function(entry) {
+                    return Object.assign(entry, {
+                        phase: derivePhase(entry.item, getQueueRowForTodoAnywhere),
+                    });
+                });
+            },
+            countReview: function() { return listReviewTasks().length; },
+            countReady: function() {
+                return linkedProjects().reduce(function(sum, name) {
+                    return sum + countReadyItems(listLogic.listItems(name));
+                }, 0);
+            },
+            openPipeline: function() { applyActiveView('pipeline'); },
+        });
 
         const testingView = createTestingView({
             getTasks: listReviewTasks,

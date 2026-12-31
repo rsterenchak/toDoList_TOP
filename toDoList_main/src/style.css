@@ -31494,6 +31494,131 @@ body.focusVideoOn .musicViz {
   color: rgba(255,255,255,0.85);
 }
 
+/* ── Pipeline chip — runs in flight and what waits on you, top-left ──
+   Fixed colours rather than theme tokens, since the scene is dark in both themes.
+   The wrapper only holds the hover: the chip and its list are placed on the overlay. */
+.focusPipeChip {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 0.5px solid rgba(255,255,255,0.14);
+  color: rgba(255,255,255,0.85);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.focusPipeChip:hover,
+.focusPipeChip[aria-expanded="true"] { border-color: rgba(255,255,255,0.4); }
+.focusPipeChip.focusPipeChip--needsYou { border-color: #f0b95a; }
+/* A video frame can be bright, and amber on it could not be read. */
+.focusModeOverlay--video .focusPipeChip { background: rgba(12,12,12,0.7); }
+.focusPipeChip:focus { outline: none; }
+.focusPipeChip:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,0.7); }
+.focusPipeNeed {
+  color: #f0b95a;
+  white-space: pre;
+}
+.focusPipeDot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.35);
+}
+.focusPipeDot--running { background: #2ea043; }
+@media (prefers-reduced-motion: no-preference) {
+  .focusModeOverlay--active .focusPipeDot--running { animation: agentDotBreathe 1.8s ease-in-out infinite; }
+}
+.focusPipePanel {
+  position: absolute;
+  top: 66px;
+  left: 24px;
+  z-index: 3;
+  display: none;
+  width: min(320px, calc(100vw - 48px));
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(12,12,12,0.92);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  color: rgba(255,255,255,0.85);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.focusPipePanel--open { display: block; }
+/* Invisible bridge over the 8px gap, so the pointer can move from the chip down
+   into the list without dropping the hover. */
+.focusPipePanel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 10px;
+}
+.focusPipeRow {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+}
+.focusPipeState {
+  flex: 0 0 58px;
+  color: rgba(255,255,255,0.55);
+}
+.focusPipeState--running { color: #3fb950; }
+.focusPipeState--held { color: #f0b95a; }
+.focusPipeState--stuck { color: #f08791; }
+.focusPipeText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focusPipeNote {
+  padding: 4px 0;
+  color: rgba(255,255,255,0.55);
+}
+.focusPipeFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 0.5px solid rgba(255,255,255,0.14);
+}
+.focusPipeCounts {
+  color: rgba(255,255,255,0.55);
+  white-space: nowrap;
+}
+.focusPipeOpen {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: transparent;
+  border: 0.5px solid rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.85);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.focusPipeOpen:hover { border-color: rgba(255,255,255,0.7); }
+.focusPipeOpen:focus { outline: none; }
+.focusPipeOpen:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,0.7); }
+
 /* ── Review notice — a todo's run shipped and it moved to Review ──
    Modeled on #injectToast but mounted inside the overlay, lower-right, so it
    shows above the full-screen scene (#injectToast's z-index 250 sits beneath
