@@ -2137,3 +2137,15 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/testingView.js`, `toDoList_main/tests/testingView.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 8f01342e-f6b8-4ec8-bbb7-254d21d357b4 -->
+
+- [ ] **[LOW]** Say "1 needs you" on focus mode's Pipeline chip
+  - Type: bug
+  - Description: With one held or stuck entry, the Pipeline chip in focus mode reads "1 need you". `paintPipeline` in `focusMode.js` always writes "need you". The words feed the chip's text and its `aria-label`.
+  - Behavior:
+    1. With one entry waiting the chip reads " · 1 needs you", and with two or more " · N need you" as now.
+    2. The `aria-label` says the same words.
+  - Tests: in `focusPipelineChip.test.js`, one waiting entry, for the text and the `aria-label`. The existing tests use two waiting entries and pass unchanged.
+  - Out of scope: every other word, colour and size of the chip and its list.
+  - File: `toDoList_main/src/focusMode.js`, `toDoList_main/tests/focusPipelineChip.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 0f01c4e5-6d2f-464e-8fd1-1dc40ff567ac -->
