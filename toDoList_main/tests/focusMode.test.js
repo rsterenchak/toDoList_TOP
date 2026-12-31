@@ -519,11 +519,11 @@ describe('focus mode — video scene CSS hooks', () => {
         expect(css).not.toMatch(/\.focusVideoScrim/);
     });
 
-    it('gives the swap control a purple active state and a disabled state', () => {
+    it('gives the swap control a scene-colored active state and a disabled state', () => {
         const active = css.match(/\.focusVideoBtn\[aria-pressed="true"\]\s*\{([^}]*)\}/);
         expect(active).not.toBeNull();
-        expect(active[1]).toMatch(/color-mix\(in srgb, var\(--accent-strong\) 28%, transparent\)/);
-        expect(active[1]).toMatch(/var\(--accent-soft\)/i);
+        expect(active[1]).toMatch(/color-mix\(in srgb, var\(--focus-accent-strong\) 28%, transparent\)/);
+        expect(active[1]).toMatch(/var\(--focus-accent-soft\)/i);
         expect(css).toMatch(/\.focusVideoBtn:disabled\s*\{/);
     });
 });
@@ -937,7 +937,7 @@ describe('focus mode — pomodoro mode selector', () => {
         expect(css).toMatch(/\.focusPomoWrap\s*\{[^}]*padding:\s*0 14px 0 0/);
         expect(css).toMatch(/\.focusPomoSep\s*\{[^}]*width:\s*1px[^}]*height:\s*26px/);
         expect(css).toMatch(/\.focusPomoLabel\s*\{[^}]*width:\s*72px/);
-        expect(css).toMatch(/\.focusPomoWrap \.focusSessionBtn\[data-pomo-status="RUNNING"\]\s*\{[^}]*background:\s*var\(--accent\)/);
-        expect(css).toMatch(/\.focusPomoDot--active\s*\{[^}]*var\(--accent\)/);
+        expect(css).toMatch(/\.focusPomoWrap \.focusSessionBtn\[data-pomo-status="RUNNING"\]\s*\{[^}]*background:\s*var\(--focus-accent\)/);
+        expect(css).toMatch(/\.focusPomoDot--active\s*\{[^}]*var\(--focus-accent\)/);
     });
 });

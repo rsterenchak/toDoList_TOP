@@ -145,6 +145,6 @@ describe('focus mode — volume popover on the now-playing chip', () => {
         expect(rule).toMatch(/var\(--bg-elevated\)/);
         expect(rule).toMatch(/var\(--border-mid\)/);
         expect(rule).toMatch(/border-radius:\s*999px/);
-        expect(css).toMatch(/\.focusVolumeFill \{[^}]*var\(--accent\)/);
+        expect(css).toMatch(/\.focusVolumeFill \{[^}]*var\(--focus-accent\)/);
     });
 });

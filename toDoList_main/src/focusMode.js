@@ -37,7 +37,8 @@
 // (drifting light bands over layered ridges). All variants
 // live in `.focusScene` and a modifier class shows one; the choice is the one
 // piece of focus mode that IS persisted (`todoapp_focusTheme`, via prefs.js),
-// read when the overlay is built.
+// read when the overlay is built. The overlay carries the scene's name too, as
+// `data-focus-scene`, and style.css gives the lit parts of the controls its color.
 //
 // While active, focus mode also watches for runs shipping: on every
 // TODO_RUN_STATUS_EVENT it re-derives each todo's pipeline phase (the same
@@ -948,6 +949,7 @@ export function createFocusMode(doc) {
     // ── Scene theme — stars / matrix / rainforest / aurora ──
     function applyFocusTheme(name) {
         theme = FOCUS_THEMES.indexOf(name) !== -1 ? name : 'stars';
+        if (overlay) overlay.setAttribute('data-focus-scene', theme);
         if (sceneEl) {
             FOCUS_THEMES.forEach(function(t) {
                 sceneEl.classList.toggle('focusScene--' + t, t === theme);

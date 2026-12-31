@@ -9,13 +9,13 @@ export const changelog = [
         added: [
             'Focus mode has a Pipeline chip in its top-left corner that says what is running and what needs you, with a short list to look at and a way straight into Pipeline.',
         ],
+        changed: [
+            'Focus mode\'s buttons light up in the color of the scene showing: green in Matrix, fern green in Rainforest, teal in Aurora, your theme\'s color in Stars, and white over the video.',
+        ],
     },
     {
         version: '1.1',
         date: '2026-12-29',
-        added: [
-            'A Testing tab shows what only you can try in merged changes, one check at a time: mark it as working or not, leave a note, or put it off, and a change is accepted once all its checks are done.',
-        ],
         changed: [
             'On the desktop, Ideas is laid out like Tasks: the list on the left at the width you give it, and on the right a form for a new idea with notes and every project in view, or the idea you open.',
             'Stream moved off the main bar: open it from the top of Menu on the desktop, or from the project drawer on the phone. Picking another project now always keeps the view you are in.',
