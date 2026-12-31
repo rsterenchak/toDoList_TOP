@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T13:52:37.850Z",
-  "sha": "a0752e8c782eec9e40f98557bca725a3a601e2dd",
+  "generatedAt": "2026-12-31T14:10:29.416Z",
+  "sha": "3719d456646619f90c1124661b4cee310f18a104",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -7284,11 +7284,11 @@
       "selector": "#testingNoteField",
       "label": "Testing Note Field",
       "file": "testingView.js",
-      "line": 311,
+      "line": 326,
       "files": [
         {
           "file": "testingView.js",
-          "line": 311
+          "line": 326
         }
       ]
     },
@@ -10820,11 +10820,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 74,
+      "line": 76,
       "files": [
         {
           "file": "changelog.js",
-          "line": 74
+          "line": 76
         },
         {
           "file": "style.css",
@@ -10836,11 +10836,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 43,
+      "line": 45,
       "files": [
         {
           "file": "changelog.js",
-          "line": 43
+          "line": 45
         },
         {
           "file": "style.css",
@@ -10852,11 +10852,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 53,
+      "line": 55,
       "files": [
         {
           "file": "changelog.js",
-          "line": 53
+          "line": 55
         },
         {
           "file": "style.css",
@@ -10868,11 +10868,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 46,
+      "line": 48,
       "files": [
         {
           "file": "changelog.js",
-          "line": 46
+          "line": 48
         },
         {
           "file": "style.css",
@@ -10884,11 +10884,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 49,
+      "line": 51,
       "files": [
         {
           "file": "changelog.js",
-          "line": 49
+          "line": 51
         },
         {
           "file": "style.css",
@@ -10900,11 +10900,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 70,
+      "line": 72,
       "files": [
         {
           "file": "changelog.js",
-          "line": 70
+          "line": 72
         },
         {
           "file": "style.css",
@@ -33961,7 +33961,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 88,
+      "lines": 90,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -34939,7 +34939,7 @@
     },
     {
       "path": "testingView.js",
-      "lines": 599,
+      "lines": 619,
       "imports": [
         "inject.js",
         "testChecks.js",
