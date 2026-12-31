@@ -6,9 +6,6 @@ export const changelog = [
     {
         version: '1.1',
         date: '2026-12-31',
-        added: [
-            'Focus mode has a Pipeline chip in its top-left corner that says what is running and what needs you, with a short list to look at and a way straight into Pipeline.',
-        ],
         changed: [
             'Focus mode\'s buttons light up in the color of the scene showing: green in Matrix, fern green in Rainforest, teal in Aurora, your theme\'s color in Stars, and white over the video.',
         ],
@@ -16,6 +13,7 @@ export const changelog = [
             'A change in Testing is now accepted when its last checks were marked on another device or outside the app, and ones already stuck clear when you open Testing.',
             'Focus mode\'s Pipeline chip says "1 needs you" when a single task is waiting on you.',
             'Focus mode\'s buttons keep answering the keyboard when the task list behind it refreshes, and typing there no longer adds a task you can\'t see.',
+            'Undoing an accept now reaches your other devices, so the change goes back to waiting for your review there too.',
         ],
     },
 ];

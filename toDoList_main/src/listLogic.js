@@ -4857,11 +4857,14 @@ export const listLogic = (function () {
                         entryId: t.entry_id
                             || (localTodosById[t.id] && localTodosById[t.id].entryId)
                             || undefined,
-                        // Round-trip the acknowledgement timestamp so the derived
-                        // REVIEW badge stays cleared cross-device. Falls back to a
-                        // locally-known value when the server column is null.
-                        entryReviewedAt: t.entry_reviewed_at
-                            || (localTodosById[t.id] && localTodosById[t.id].entryReviewedAt)
+                        // Round-trip the acknowledgement timestamp. Unlike the
+                        // stamps around it, a null here is an accept undone on
+                        // another device, so it clears the local value; that is
+                        // kept only when the row has no such column. An unsent
+                        // accept or undo is already laid over `t`.
+                        entryReviewedAt: (t.entry_reviewed_at === undefined
+                            ? localTodosById[t.id] && localTodosById[t.id].entryReviewedAt
+                            : t.entry_reviewed_at)
                             || undefined,
                         // Round-trip the draft first-look timestamp so the derived
                         // DRAFTED badge stays cleared cross-device. Falls back to a
@@ -5206,10 +5209,13 @@ export const listLogic = (function () {
             // unrelated UPDATE (which returns entry_id: null) never clobbers a
             // good local id via the Object.assign below.
             if (evt.new.entry_id) mapped.entryId = evt.new.entry_id;
-            // Same guard for the acknowledgement timestamp: carry it only when
-            // present so an unrelated UPDATE never clears a local acknowledgement.
-            if (evt.new.entry_reviewed_at) mapped.entryReviewedAt = evt.new.entry_reviewed_at;
-            // Same guard for the draft first-look timestamp.
+            // The acknowledgement timestamp counts whenever the row has the column:
+            // a null is an accept undone on another device. An unsent change made
+            // here still wins; only a late INSERT gets this far with one.
+            if (evt.new.entry_reviewed_at !== undefined && !unsentTodosOf(_lastUserId)[row.id]) {
+                mapped.entryReviewedAt = evt.new.entry_reviewed_at;
+            }
+            // Same guard as the entry id for the draft first-look timestamp.
             if (evt.new.draft_seen_at) mapped.draftSeenAt = evt.new.draft_seen_at;
             // Same guard for the ship timestamp: carry it only when present so an
             // unrelated UPDATE never clears a local ship stamp.
