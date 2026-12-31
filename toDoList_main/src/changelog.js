@@ -15,13 +15,7 @@ export const changelog = [
         fixed: [
             'A change in Testing is now accepted when its last checks were marked on another device or outside the app, and ones already stuck clear when you open Testing.',
             'Focus mode\'s Pipeline chip says "1 needs you" when a single task is waiting on you.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2026-12-29',
-        changed: [
-            'Stream is the task list alone: the Ideas list and its switch are gone, a task\'s status is Active or In progress, and what was an idea stands among its project\'s tasks with its notes.',
+            'Focus mode\'s buttons keep answering the keyboard when the task list behind it refreshes, and typing there no longer adds a task you can\'t see.',
         ],
     },
 ];
