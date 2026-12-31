@@ -5691,6 +5691,8 @@ export function focusBlankToDoInputIfDesktop() {
     // before we place our focus. Rendering a list synchronously can cause
     // race conditions where an immediately-following blur wins.
     setTimeout(function() {
+        // Focus mode covers the list, so the field would take the keys unseen.
+        if (document.body.classList.contains('focusModeOpen')) return;
         // Stream's search redraws the list behind it and keeps the focus itself.
         const focused = document.activeElement;
         if (focused && focused.closest('#streamSearch, #streamSearchResults')) return;

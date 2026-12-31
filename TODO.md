@@ -2150,7 +2150,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 0f01c4e5-6d2f-464e-8fd1-1dc40ff567ac -->
 
-- [ ] **[LOW]** Keep the keyboard in focus mode when the list behind it redraws
+- [x] **[LOW]** Keep the keyboard in focus mode when the list behind it redraws — Completed: 2026-12-31
   - Type: bug
   - Description: On the desktop, with Stream open and focus mode on, coming back to the window or the regular sync redraws the task list behind the overlay. Every redraw ends in `focusBlankToDoInputIfDesktop` in `toDoRow.js`, which puts the caret in the new-task field, hidden under focus mode. Enter and Space then no longer work the Pipeline chip or the other controls, and typed letters followed by Enter add a task that can't be seen. The function already spares Stream's search for the same reason.
   - Behavior:
