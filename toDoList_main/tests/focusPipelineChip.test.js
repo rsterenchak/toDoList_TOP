@@ -156,6 +156,14 @@ describe('focus mode Pipeline chip', () => {
             expect(chip().classList.contains('focusPipeChip--needsYou')).toBe(true);
             expect(chip().getAttribute('aria-label')).toBe('1 running · 2 need you, open Pipeline summary');
         });
+
+        it('says "needs" when a single entry waits', () => {
+            source.waiting = [waiting('Alpha', 'Open PR', 'held')];
+            fm.activate();
+            expect(chip().textContent).toBe('Nothing running · 1 needs you');
+            expect(one('.focusPipeNeed').textContent).toBe(' · 1 needs you');
+            expect(chip().getAttribute('aria-label')).toBe('Nothing running · 1 needs you, open Pipeline summary');
+        });
     });
 
     describe('opening and closing the list', () => {

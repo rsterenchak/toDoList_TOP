@@ -605,7 +605,8 @@ export function createFocusMode(doc) {
         let runText = 'Nothing running';
         if (running) runText = running + ' running';
         else if (runs.length) runText = runs.length + ' queued';
-        const needText = waiting.length ? ' \u00b7 ' + waiting.length + ' need you' : '';
+        const needWord = waiting.length === 1 ? ' needs you' : ' need you';
+        const needText = waiting.length ? ' \u00b7 ' + waiting.length + needWord : '';
         pipeRunText.textContent = runText;
         pipeNeedText.textContent = needText;
         pipeDot.classList.toggle('focusPipeDot--running', running > 0);

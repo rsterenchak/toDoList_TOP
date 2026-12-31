@@ -2138,7 +2138,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 8f01342e-f6b8-4ec8-bbb7-254d21d357b4 -->
 
-- [ ] **[LOW]** Say "1 needs you" on focus mode's Pipeline chip
+- [x] **[LOW]** Say "1 needs you" on focus mode's Pipeline chip — Completed: 2026-12-31
   - Type: bug
   - Description: With one held or stuck entry, the Pipeline chip in focus mode reads "1 need you". `paintPipeline` in `focusMode.js` always writes "need you". The words feed the chip's text and its `aria-label`.
   - Behavior:
