@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T10:42:37.123Z",
-  "sha": "cf9ad90c56efe5809435566a70c31357f2da274d",
+  "generatedAt": "2026-12-31T13:52:37.850Z",
+  "sha": "a0752e8c782eec9e40f98557bca725a3a601e2dd",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -3116,11 +3116,11 @@
       "selector": "#focusModeOverlay",
       "label": "Focus Mode Overlay",
       "file": "focusMode.js",
-      "line": 253,
+      "line": 254,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 253
+          "line": 254
         }
       ]
     },
@@ -5268,7 +5268,7 @@
         },
         {
           "file": "style.css",
-          "line": 32467
+          "line": 32505
         }
       ]
     },
@@ -5284,7 +5284,7 @@
         },
         {
           "file": "style.css",
-          "line": 32370
+          "line": 32408
         }
       ]
     },
@@ -5300,7 +5300,7 @@
         },
         {
           "file": "style.css",
-          "line": 32421
+          "line": 32459
         }
       ]
     },
@@ -5328,7 +5328,7 @@
         },
         {
           "file": "style.css",
-          "line": 32407
+          "line": 32445
         }
       ]
     },
@@ -5356,7 +5356,7 @@
         },
         {
           "file": "style.css",
-          "line": 32395
+          "line": 32433
         }
       ]
     },
@@ -5372,7 +5372,7 @@
         },
         {
           "file": "style.css",
-          "line": 32329
+          "line": 32367
         }
       ]
     },
@@ -5412,7 +5412,7 @@
         },
         {
           "file": "style.css",
-          "line": 32403
+          "line": 32441
         }
       ]
     },
@@ -5972,7 +5972,7 @@
         },
         {
           "file": "style.css",
-          "line": 31915
+          "line": 31953
         }
       ]
     },
@@ -5988,7 +5988,7 @@
         },
         {
           "file": "style.css",
-          "line": 31959
+          "line": 31997
         }
       ]
     },
@@ -6004,7 +6004,7 @@
         },
         {
           "file": "style.css",
-          "line": 31946
+          "line": 31984
         }
       ]
     },
@@ -6020,7 +6020,7 @@
         },
         {
           "file": "style.css",
-          "line": 32012
+          "line": 32050
         }
       ]
     },
@@ -6036,7 +6036,7 @@
         },
         {
           "file": "style.css",
-          "line": 31966
+          "line": 32004
         }
       ]
     },
@@ -6052,7 +6052,7 @@
         },
         {
           "file": "style.css",
-          "line": 32226
+          "line": 32264
         }
       ]
     },
@@ -6080,7 +6080,7 @@
         },
         {
           "file": "style.css",
-          "line": 31935
+          "line": 31973
         }
       ]
     },
@@ -6096,7 +6096,7 @@
         },
         {
           "file": "style.css",
-          "line": 32024
+          "line": 32062
         }
       ]
     },
@@ -6112,7 +6112,7 @@
         },
         {
           "file": "style.css",
-          "line": 31924
+          "line": 31962
         }
       ]
     },
@@ -6140,7 +6140,7 @@
         },
         {
           "file": "style.css",
-          "line": 32006
+          "line": 32044
         }
       ]
     },
@@ -6156,7 +6156,7 @@
         },
         {
           "file": "style.css",
-          "line": 31942
+          "line": 31980
         }
       ]
     },
@@ -6252,7 +6252,7 @@
         },
         {
           "file": "style.css",
-          "line": 32970
+          "line": 33008
         }
       ]
     },
@@ -6268,7 +6268,7 @@
         },
         {
           "file": "style.css",
-          "line": 32958
+          "line": 32996
         }
       ]
     },
@@ -7016,7 +7016,7 @@
         },
         {
           "file": "style.css",
-          "line": 33446
+          "line": 33484
         }
       ]
     },
@@ -7032,7 +7032,7 @@
         },
         {
           "file": "style.css",
-          "line": 33494
+          "line": 33532
         }
       ]
     },
@@ -7048,7 +7048,7 @@
         },
         {
           "file": "style.css",
-          "line": 33501
+          "line": 33539
         }
       ]
     },
@@ -7064,7 +7064,7 @@
         },
         {
           "file": "style.css",
-          "line": 33503
+          "line": 33541
         }
       ]
     },
@@ -7080,7 +7080,7 @@
         },
         {
           "file": "style.css",
-          "line": 33502
+          "line": 33540
         }
       ]
     },
@@ -7096,7 +7096,7 @@
         },
         {
           "file": "style.css",
-          "line": 33503
+          "line": 33541
         }
       ]
     },
@@ -7112,7 +7112,7 @@
         },
         {
           "file": "style.css",
-          "line": 33504
+          "line": 33542
         }
       ]
     },
@@ -9764,7 +9764,7 @@
         },
         {
           "file": "style.css",
-          "line": 32525
+          "line": 32563
         }
       ]
     },
@@ -9780,7 +9780,7 @@
         },
         {
           "file": "style.css",
-          "line": 32552
+          "line": 32590
         }
       ]
     },
@@ -9796,7 +9796,7 @@
         },
         {
           "file": "style.css",
-          "line": 32547
+          "line": 32585
         }
       ]
     },
@@ -9812,7 +9812,7 @@
         },
         {
           "file": "style.css",
-          "line": 32539
+          "line": 32577
         }
       ]
     },
@@ -9828,7 +9828,7 @@
         },
         {
           "file": "style.css",
-          "line": 32543
+          "line": 32581
         }
       ]
     },
@@ -12120,7 +12120,7 @@
         },
         {
           "file": "style.css",
-          "line": 32736
+          "line": 32774
         }
       ]
     },
@@ -12136,7 +12136,7 @@
         },
         {
           "file": "style.css",
-          "line": 32796
+          "line": 32834
         }
       ]
     },
@@ -12152,7 +12152,7 @@
         },
         {
           "file": "style.css",
-          "line": 32784
+          "line": 32822
         }
       ]
     },
@@ -12168,7 +12168,7 @@
         },
         {
           "file": "style.css",
-          "line": 32791
+          "line": 32829
         }
       ]
     },
@@ -12392,7 +12392,7 @@
         },
         {
           "file": "style.css",
-          "line": 32851
+          "line": 32889
         }
       ]
     },
@@ -12408,7 +12408,7 @@
         },
         {
           "file": "style.css",
-          "line": 32825
+          "line": 32863
         }
       ]
     },
@@ -12440,7 +12440,7 @@
         },
         {
           "file": "style.css",
-          "line": 32883
+          "line": 32921
         }
       ]
     },
@@ -12456,7 +12456,7 @@
         },
         {
           "file": "style.css",
-          "line": 32930
+          "line": 32968
         }
       ]
     },
@@ -12472,7 +12472,7 @@
         },
         {
           "file": "style.css",
-          "line": 32910
+          "line": 32948
         }
       ]
     },
@@ -12488,7 +12488,7 @@
         },
         {
           "file": "style.css",
-          "line": 32909
+          "line": 32947
         }
       ]
     },
@@ -12504,7 +12504,7 @@
         },
         {
           "file": "style.css",
-          "line": 32890
+          "line": 32928
         }
       ]
     },
@@ -12520,7 +12520,7 @@
         },
         {
           "file": "style.css",
-          "line": 32889
+          "line": 32927
         }
       ]
     },
@@ -12536,7 +12536,7 @@
         },
         {
           "file": "style.css",
-          "line": 32912
+          "line": 32950
         }
       ]
     },
@@ -12552,7 +12552,7 @@
         },
         {
           "file": "style.css",
-          "line": 32911
+          "line": 32949
         }
       ]
     },
@@ -12568,7 +12568,7 @@
         },
         {
           "file": "style.css",
-          "line": 32902
+          "line": 32940
         }
       ]
     },
@@ -18272,21 +18272,37 @@
       "selector": ".focusAurora",
       "label": "Focus Aurora",
       "file": "focusMode.js",
-      "line": 160,
+      "line": 161,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 160
+          "line": 161
         },
         {
           "file": "style.css",
-          "line": 30781
+          "line": 30810
         }
       ]
     },
     {
       "selector": ".focusAuroraBand",
       "label": "Focus Aurora Band",
+      "file": "focusMode.js",
+      "line": 163,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 163
+        },
+        {
+          "file": "style.css",
+          "line": 30833
+        }
+      ]
+    },
+    {
+      "selector": ".focusAuroraBase",
+      "label": "Focus Aurora Base",
       "file": "focusMode.js",
       "line": 162,
       "files": [
@@ -18296,23 +18312,7 @@
         },
         {
           "file": "style.css",
-          "line": 30804
-        }
-      ]
-    },
-    {
-      "selector": ".focusAuroraBase",
-      "label": "Focus Aurora Base",
-      "file": "focusMode.js",
-      "line": 161,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 161
-        },
-        {
-          "file": "style.css",
-          "line": 30795
+          "line": 30824
         }
       ]
     },
@@ -18320,15 +18320,15 @@
       "selector": ".focusAuroraRidge",
       "label": "Focus Aurora Ridge",
       "file": "focusMode.js",
-      "line": 164,
+      "line": 165,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 164
+          "line": 165
         },
         {
           "file": "style.css",
-          "line": 30833
+          "line": 30862
         }
       ]
     },
@@ -18336,15 +18336,15 @@
       "selector": ".focusCorner",
       "label": "Focus Corner",
       "file": "focusMode.js",
-      "line": 297,
+      "line": 298,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 297
+          "line": 298
         },
         {
           "file": "style.css",
-          "line": 30915
+          "line": 30953
         }
       ]
     },
@@ -18352,15 +18352,15 @@
       "selector": ".focusEqBars",
       "label": "Focus Eq Bars",
       "file": "focusMode.js",
-      "line": 313,
+      "line": 314,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 313
+          "line": 314
         },
         {
           "file": "style.css",
-          "line": 30944
+          "line": 30982
         }
       ]
     },
@@ -18368,15 +18368,15 @@
       "selector": ".focusExitDot",
       "label": "Focus Exit Dot",
       "file": "focusMode.js",
-      "line": 498,
+      "line": 499,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 498
+          "line": 499
         },
         {
           "file": "style.css",
-          "line": 31485
+          "line": 31523
         }
       ]
     },
@@ -18384,15 +18384,15 @@
       "selector": ".focusExitPill",
       "label": "Focus Exit Pill",
       "file": "focusMode.js",
-      "line": 496,
+      "line": 497,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 496
+          "line": 497
         },
         {
           "file": "style.css",
-          "line": 31466
+          "line": 31504
         }
       ]
     },
@@ -18400,15 +18400,15 @@
       "selector": ".focusMatrix",
       "label": "Focus Matrix",
       "file": "focusMode.js",
-      "line": 275,
+      "line": 276,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 275
+          "line": 276
         },
         {
           "file": "style.css",
-          "line": 30614
+          "line": 30643
         }
       ]
     },
@@ -18416,15 +18416,15 @@
       "selector": ".focusMatrixCol",
       "label": "Focus Matrix Col",
       "file": "focusMode.js",
-      "line": 285,
+      "line": 286,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 285
+          "line": 286
         },
         {
           "file": "style.css",
-          "line": 30627
+          "line": 30656
         }
       ]
     },
@@ -18444,11 +18444,11 @@
       "selector": ".focusModeOverlay",
       "label": "Focus Mode Overlay",
       "file": "focusMode.js",
-      "line": 254,
+      "line": 255,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 254
+          "line": 255
         },
         {
           "file": "style.css",
@@ -18460,15 +18460,15 @@
       "selector": ".focusMuteBtn",
       "label": "Focus Mute Btn",
       "file": "focusMode.js",
-      "line": 714,
+      "line": 715,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 714
+          "line": 715
         },
         {
           "file": "style.css",
-          "line": 31057
+          "line": 31095
         }
       ]
     },
@@ -18476,15 +18476,15 @@
       "selector": ".focusMuteIconOff",
       "label": "Focus Mute Icon Off",
       "file": "focusMode.js",
-      "line": 723,
+      "line": 724,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 723
+          "line": 724
         },
         {
           "file": "style.css",
-          "line": 31074
+          "line": 31112
         }
       ]
     },
@@ -18492,15 +18492,15 @@
       "selector": ".focusMuteIconOn",
       "label": "Focus Mute Icon On",
       "file": "focusMode.js",
-      "line": 719,
+      "line": 720,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 719
+          "line": 720
         },
         {
           "file": "style.css",
-          "line": 31075
+          "line": 31113
         }
       ]
     },
@@ -18508,15 +18508,15 @@
       "selector": ".focusNebula",
       "label": "Focus Nebula",
       "file": "focusMode.js",
-      "line": 268,
+      "line": 269,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 268
+          "line": 269
         },
         {
           "file": "style.css",
-          "line": 30538
+          "line": 30567
         }
       ]
     },
@@ -18524,15 +18524,15 @@
       "selector": ".focusNowPlaying",
       "label": "Focus Now Playing",
       "file": "focusMode.js",
-      "line": 304,
+      "line": 305,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 304
+          "line": 305
         },
         {
           "file": "style.css",
-          "line": 30924
+          "line": 30962
         }
       ]
     },
@@ -18540,15 +18540,15 @@
       "selector": ".focusPipeChip",
       "label": "Focus Pipe Chip",
       "file": "focusMode.js",
-      "line": 517,
+      "line": 518,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 517
+          "line": 518
         },
         {
           "file": "style.css",
-          "line": 31500
+          "line": 31538
         }
       ]
     },
@@ -18556,15 +18556,15 @@
       "selector": ".focusPipeCounts",
       "label": "Focus Pipe Counts",
       "file": "focusMode.js",
-      "line": 539,
+      "line": 540,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 539
+          "line": 540
         },
         {
           "file": "style.css",
-          "line": 31603
+          "line": 31641
         }
       ]
     },
@@ -18572,15 +18572,15 @@
       "selector": ".focusPipeDot",
       "label": "Focus Pipe Dot",
       "file": "focusMode.js",
-      "line": 521,
+      "line": 522,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 521
+          "line": 522
         },
         {
           "file": "style.css",
-          "line": 31533
+          "line": 31571
         }
       ]
     },
@@ -18588,15 +18588,15 @@
       "selector": ".focusPipeFoot",
       "label": "Focus Pipe Foot",
       "file": "focusMode.js",
-      "line": 537,
+      "line": 538,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 537
+          "line": 538
         },
         {
           "file": "style.css",
-          "line": 31595
+          "line": 31633
         }
       ]
     },
@@ -18604,15 +18604,15 @@
       "selector": ".focusPipeNeed",
       "label": "Focus Pipe Need",
       "file": "focusMode.js",
-      "line": 525,
+      "line": 526,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 525
+          "line": 526
         },
         {
           "file": "style.css",
-          "line": 31529
+          "line": 31567
         }
       ]
     },
@@ -18620,15 +18620,15 @@
       "selector": ".focusPipeNote",
       "label": "Focus Pipe Note",
       "file": "focusMode.js",
-      "line": 656,
+      "line": 657,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 656
+          "line": 657
         },
         {
           "file": "style.css",
-          "line": 31591
+          "line": 31629
         }
       ]
     },
@@ -18636,15 +18636,15 @@
       "selector": ".focusPipeOpen",
       "label": "Focus Pipe Open",
       "file": "focusMode.js",
-      "line": 542,
+      "line": 543,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 542
+          "line": 543
         },
         {
           "file": "style.css",
-          "line": 31607
+          "line": 31645
         }
       ]
     },
@@ -18652,15 +18652,15 @@
       "selector": ".focusPipePanel",
       "label": "Focus Pipe Panel",
       "file": "focusMode.js",
-      "line": 531,
+      "line": 532,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 531
+          "line": 532
         },
         {
           "file": "style.css",
-          "line": 31544
+          "line": 31582
         }
       ]
     },
@@ -18668,15 +18668,15 @@
       "selector": ".focusPipeRow",
       "label": "Focus Pipe Row",
       "file": "focusMode.js",
-      "line": 642,
+      "line": 643,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 642
+          "line": 643
         },
         {
           "file": "style.css",
-          "line": 31572
+          "line": 31610
         }
       ]
     },
@@ -18684,11 +18684,11 @@
       "selector": ".focusPipeRows",
       "label": "Focus Pipe Rows",
       "file": "focusMode.js",
-      "line": 535,
+      "line": 536,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 535
+          "line": 536
         }
       ]
     },
@@ -18696,15 +18696,15 @@
       "selector": ".focusPipeState",
       "label": "Focus Pipe State",
       "file": "focusMode.js",
-      "line": 645,
+      "line": 646,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 645
+          "line": 646
         },
         {
           "file": "style.css",
-          "line": 31577
+          "line": 31615
         }
       ]
     },
@@ -18712,15 +18712,15 @@
       "selector": ".focusPipeText",
       "label": "Focus Pipe Text",
       "file": "focusMode.js",
-      "line": 648,
+      "line": 649,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 648
+          "line": 649
         },
         {
           "file": "style.css",
-          "line": 31584
+          "line": 31622
         }
       ]
     },
@@ -18728,11 +18728,11 @@
       "selector": ".focusPipeWrap",
       "label": "Focus Pipe Wrap",
       "file": "focusMode.js",
-      "line": 513,
+      "line": 514,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 513
+          "line": 514
         }
       ]
     },
@@ -18740,43 +18740,11 @@
       "selector": ".focusPlayGlyph",
       "label": "Focus Play Glyph",
       "file": "focusMode.js",
-      "line": 478,
+      "line": 479,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 478
-        },
-        {
-          "file": "style.css",
-          "line": 31424
-        }
-      ]
-    },
-    {
-      "selector": ".focusPlayGlyphPause",
-      "label": "Focus Play Glyph Pause",
-      "file": "focusMode.js",
-      "line": 484,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 484
-        },
-        {
-          "file": "style.css",
-          "line": 31463
-        }
-      ]
-    },
-    {
-      "selector": ".focusPlayGlyphPlay",
-      "label": "Focus Play Glyph Play",
-      "file": "focusMode.js",
-      "line": 482,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 482
+          "line": 479
         },
         {
           "file": "style.css",
@@ -18785,18 +18753,50 @@
       ]
     },
     {
-      "selector": ".focusPomoDetails",
-      "label": "Focus Pomo Details",
+      "selector": ".focusPlayGlyphPause",
+      "label": "Focus Play Glyph Pause",
       "file": "focusMode.js",
-      "line": 391,
+      "line": 485,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 391
+          "line": 485
         },
         {
           "file": "style.css",
-          "line": 31138
+          "line": 31501
+        }
+      ]
+    },
+    {
+      "selector": ".focusPlayGlyphPlay",
+      "label": "Focus Play Glyph Play",
+      "file": "focusMode.js",
+      "line": 483,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 483
+        },
+        {
+          "file": "style.css",
+          "line": 31500
+        }
+      ]
+    },
+    {
+      "selector": ".focusPomoDetails",
+      "label": "Focus Pomo Details",
+      "file": "focusMode.js",
+      "line": 392,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 392
+        },
+        {
+          "file": "style.css",
+          "line": 31176
         }
       ]
     },
@@ -18804,15 +18804,15 @@
       "selector": ".focusPomoDot",
       "label": "Focus Pomo Dot",
       "file": "focusMode.js",
-      "line": 385,
+      "line": 386,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 385
+          "line": 386
         },
         {
           "file": "style.css",
-          "line": 31252
+          "line": 31290
         }
       ]
     },
@@ -18820,15 +18820,15 @@
       "selector": ".focusPomoDots",
       "label": "Focus Pomo Dots",
       "file": "focusMode.js",
-      "line": 381,
+      "line": 382,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 381
+          "line": 382
         },
         {
           "file": "style.css",
-          "line": 31247
+          "line": 31285
         }
       ]
     },
@@ -18836,15 +18836,15 @@
       "selector": ".focusPomoDuration",
       "label": "Focus Pomo Duration",
       "file": "focusMode.js",
-      "line": 374,
+      "line": 375,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 374
+          "line": 375
         },
         {
           "file": "style.css",
-          "line": 31242
+          "line": 31280
         }
       ]
     },
@@ -18852,15 +18852,15 @@
       "selector": ".focusPomoLabel",
       "label": "Focus Pomo Label",
       "file": "focusMode.js",
-      "line": 369,
+      "line": 370,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 369
+          "line": 370
         },
         {
           "file": "style.css",
-          "line": 31229
+          "line": 31267
         }
       ]
     },
@@ -18868,15 +18868,15 @@
       "selector": ".focusPomoName",
       "label": "Focus Pomo Name",
       "file": "focusMode.js",
-      "line": 372,
+      "line": 373,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 372
+          "line": 373
         },
         {
           "file": "style.css",
-          "line": 31237
+          "line": 31275
         }
       ]
     },
@@ -18884,15 +18884,15 @@
       "selector": ".focusPomoSep",
       "label": "Focus Pomo Sep",
       "file": "focusMode.js",
-      "line": 400,
+      "line": 401,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 400
+          "line": 401
         },
         {
           "file": "style.css",
-          "line": 31198
+          "line": 31236
         }
       ]
     },
@@ -18900,15 +18900,15 @@
       "selector": ".focusPomoStep",
       "label": "Focus Pomo Step",
       "file": "focusMode.js",
-      "line": 1069,
+      "line": 1071,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1069
+          "line": 1071
         },
         {
           "file": "style.css",
-          "line": 31205
+          "line": 31243
         }
       ]
     },
@@ -18916,15 +18916,15 @@
       "selector": ".focusPomoStepper",
       "label": "Focus Pomo Stepper",
       "file": "focusMode.js",
-      "line": 365,
+      "line": 366,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 365
+          "line": 366
         },
         {
           "file": "style.css",
-          "line": 31183
+          "line": 31221
         }
       ]
     },
@@ -18932,257 +18932,21 @@
       "selector": ".focusPomoWrap",
       "label": "Focus Pomo Wrap",
       "file": "focusMode.js",
-      "line": 354,
+      "line": 355,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 354
+          "line": 355
         },
         {
           "file": "style.css",
-          "line": 31120
+          "line": 31158
         }
       ]
     },
     {
       "selector": ".focusRainforest",
       "label": "Focus Rainforest",
-      "file": "focusMode.js",
-      "line": 139,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 139
-        },
-        {
-          "file": "style.css",
-          "line": 30660
-        }
-      ]
-    },
-    {
-      "selector": ".focusReviewMore",
-      "label": "Focus Review More",
-      "file": "focusMode.js",
-      "line": 1197,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 1197
-        },
-        {
-          "file": "style.css",
-          "line": 31694
-        }
-      ]
-    },
-    {
-      "selector": ".focusReviewMoreCount",
-      "label": "Focus Review More Count",
-      "file": "focusMode.js",
-      "line": 1199,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 1199
-        }
-      ]
-    },
-    {
-      "selector": ".focusReviewMoreDismiss",
-      "label": "Focus Review More Dismiss",
-      "file": "focusMode.js",
-      "line": 1202,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 1202
-        },
-        {
-          "file": "style.css",
-          "line": 31709
-        }
-      ]
-    },
-    {
-      "selector": ".focusReviewNotice",
-      "label": "Focus Review Notice",
-      "file": "focusMode.js",
-      "line": 1237,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 1237
-        },
-        {
-          "file": "style.css",
-          "line": 31638
-        }
-      ]
-    },
-    {
-      "selector": ".focusReviewNoticeClose",
-      "label": "Focus Review Notice Close",
-      "file": "focusMode.js",
-      "line": 1253,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 1253
-        },
-        {
-          "file": "style.css",
-          "line": 31675
-        }
-      ]
-    },
-    {
-      "selector": ".focusReviewNoticeLabel",
-      "label": "Focus Review Notice Label",
-      "file": "focusMode.js",
-      "line": 1242,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 1242
-        },
-        {
-          "file": "style.css",
-          "line": 31656
-        }
-      ]
-    },
-    {
-      "selector": ".focusReviewNoticeName",
-      "label": "Focus Review Notice Name",
-      "file": "focusMode.js",
-      "line": 1245,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 1245
-        },
-        {
-          "file": "style.css",
-          "line": 31663
-        }
-      ]
-    },
-    {
-      "selector": ".focusReviewNoticeSub",
-      "label": "Focus Review Notice Sub",
-      "file": "focusMode.js",
-      "line": 1248,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 1248
-        },
-        {
-          "file": "style.css",
-          "line": 31670
-        }
-      ]
-    },
-    {
-      "selector": ".focusReviewStack",
-      "label": "Focus Review Stack",
-      "file": "focusMode.js",
-      "line": 1228,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 1228
-        },
-        {
-          "file": "style.css",
-          "line": 31627
-        }
-      ]
-    },
-    {
-      "selector": ".focusRfLightning",
-      "label": "Focus Rf Lightning",
-      "file": "focusMode.js",
-      "line": 142,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 142
-        },
-        {
-          "file": "style.css",
-          "line": 30695
-        }
-      ]
-    },
-    {
-      "selector": ".focusRfPool",
-      "label": "Focus Rf Pool",
-      "file": "focusMode.js",
-      "line": 145,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 145
-        },
-        {
-          "file": "style.css",
-          "line": 30722
-        }
-      ]
-    },
-    {
-      "selector": ".focusRfRain",
-      "label": "Focus Rf Rain",
-      "file": "focusMode.js",
-      "line": 150,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 150
-        },
-        {
-          "file": "style.css",
-          "line": 30747
-        }
-      ]
-    },
-    {
-      "selector": ".focusRfRidge",
-      "label": "Focus Rf Ridge",
-      "file": "focusMode.js",
-      "line": 121,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 121
-        },
-        {
-          "file": "style.css",
-          "line": 30705
-        }
-      ]
-    },
-    {
-      "selector": ".focusRfRipple",
-      "label": "Focus Rf Ripple",
-      "file": "focusMode.js",
-      "line": 146,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 146
-        },
-        {
-          "file": "style.css",
-          "line": 30732
-        }
-      ]
-    },
-    {
-      "selector": ".focusRfSky",
-      "label": "Focus Rf Sky",
       "file": "focusMode.js",
       "line": 140,
       "files": [
@@ -19192,13 +18956,233 @@
         },
         {
           "file": "style.css",
-          "line": 30674
+          "line": 30689
         }
       ]
     },
     {
-      "selector": ".focusRfStars",
-      "label": "Focus Rf Stars",
+      "selector": ".focusReviewMore",
+      "label": "Focus Review More",
+      "file": "focusMode.js",
+      "line": 1199,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 1199
+        },
+        {
+          "file": "style.css",
+          "line": 31732
+        }
+      ]
+    },
+    {
+      "selector": ".focusReviewMoreCount",
+      "label": "Focus Review More Count",
+      "file": "focusMode.js",
+      "line": 1201,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 1201
+        }
+      ]
+    },
+    {
+      "selector": ".focusReviewMoreDismiss",
+      "label": "Focus Review More Dismiss",
+      "file": "focusMode.js",
+      "line": 1204,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 1204
+        },
+        {
+          "file": "style.css",
+          "line": 31747
+        }
+      ]
+    },
+    {
+      "selector": ".focusReviewNotice",
+      "label": "Focus Review Notice",
+      "file": "focusMode.js",
+      "line": 1239,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 1239
+        },
+        {
+          "file": "style.css",
+          "line": 31676
+        }
+      ]
+    },
+    {
+      "selector": ".focusReviewNoticeClose",
+      "label": "Focus Review Notice Close",
+      "file": "focusMode.js",
+      "line": 1255,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 1255
+        },
+        {
+          "file": "style.css",
+          "line": 31713
+        }
+      ]
+    },
+    {
+      "selector": ".focusReviewNoticeLabel",
+      "label": "Focus Review Notice Label",
+      "file": "focusMode.js",
+      "line": 1244,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 1244
+        },
+        {
+          "file": "style.css",
+          "line": 31694
+        }
+      ]
+    },
+    {
+      "selector": ".focusReviewNoticeName",
+      "label": "Focus Review Notice Name",
+      "file": "focusMode.js",
+      "line": 1247,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 1247
+        },
+        {
+          "file": "style.css",
+          "line": 31701
+        }
+      ]
+    },
+    {
+      "selector": ".focusReviewNoticeSub",
+      "label": "Focus Review Notice Sub",
+      "file": "focusMode.js",
+      "line": 1250,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 1250
+        },
+        {
+          "file": "style.css",
+          "line": 31708
+        }
+      ]
+    },
+    {
+      "selector": ".focusReviewStack",
+      "label": "Focus Review Stack",
+      "file": "focusMode.js",
+      "line": 1230,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 1230
+        },
+        {
+          "file": "style.css",
+          "line": 31665
+        }
+      ]
+    },
+    {
+      "selector": ".focusRfLightning",
+      "label": "Focus Rf Lightning",
+      "file": "focusMode.js",
+      "line": 143,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 143
+        },
+        {
+          "file": "style.css",
+          "line": 30724
+        }
+      ]
+    },
+    {
+      "selector": ".focusRfPool",
+      "label": "Focus Rf Pool",
+      "file": "focusMode.js",
+      "line": 146,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 146
+        },
+        {
+          "file": "style.css",
+          "line": 30751
+        }
+      ]
+    },
+    {
+      "selector": ".focusRfRain",
+      "label": "Focus Rf Rain",
+      "file": "focusMode.js",
+      "line": 151,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 151
+        },
+        {
+          "file": "style.css",
+          "line": 30776
+        }
+      ]
+    },
+    {
+      "selector": ".focusRfRidge",
+      "label": "Focus Rf Ridge",
+      "file": "focusMode.js",
+      "line": 122,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 122
+        },
+        {
+          "file": "style.css",
+          "line": 30734
+        }
+      ]
+    },
+    {
+      "selector": ".focusRfRipple",
+      "label": "Focus Rf Ripple",
+      "file": "focusMode.js",
+      "line": 147,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 147
+        },
+        {
+          "file": "style.css",
+          "line": 30761
+        }
+      ]
+    },
+    {
+      "selector": ".focusRfSky",
+      "label": "Focus Rf Sky",
       "file": "focusMode.js",
       "line": 141,
       "files": [
@@ -19208,7 +19192,23 @@
         },
         {
           "file": "style.css",
-          "line": 30679
+          "line": 30703
+        }
+      ]
+    },
+    {
+      "selector": ".focusRfStars",
+      "label": "Focus Rf Stars",
+      "file": "focusMode.js",
+      "line": 142,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 142
+        },
+        {
+          "file": "style.css",
+          "line": 30708
         }
       ]
     },
@@ -19216,11 +19216,11 @@
       "selector": ".focusScene",
       "label": "Focus Scene",
       "file": "focusMode.js",
-      "line": 263,
+      "line": 264,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 263
+          "line": 264
         },
         {
           "file": "style.css",
@@ -19232,15 +19232,15 @@
       "selector": ".focusSessionBtn",
       "label": "Focus Session Btn",
       "file": "focusMode.js",
-      "line": 324,
+      "line": 325,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 324
+          "line": 325
         },
         {
           "file": "style.css",
-          "line": 31084
+          "line": 31122
         }
       ]
     },
@@ -19248,15 +19248,15 @@
       "selector": ".focusSessionPause",
       "label": "Focus Session Pause",
       "file": "focusMode.js",
-      "line": 331,
+      "line": 332,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 331
+          "line": 332
         },
         {
           "file": "style.css",
-          "line": 31112
+          "line": 31150
         }
       ]
     },
@@ -19264,15 +19264,15 @@
       "selector": ".focusSessionPlay",
       "label": "Focus Session Play",
       "file": "focusMode.js",
-      "line": 329,
+      "line": 330,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 329
+          "line": 330
         },
         {
           "file": "style.css",
-          "line": 31113
+          "line": 31151
         }
       ]
     },
@@ -19280,15 +19280,15 @@
       "selector": ".focusShootingStar",
       "label": "Focus Shooting Star",
       "file": "focusMode.js",
-      "line": 274,
+      "line": 275,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 274
+          "line": 275
         },
         {
           "file": "style.css",
-          "line": 30583
+          "line": 30612
         }
       ]
     },
@@ -19296,15 +19296,15 @@
       "selector": ".focusStars",
       "label": "Focus Stars",
       "file": "focusMode.js",
-      "line": 266,
+      "line": 267,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 266
+          "line": 267
         },
         {
           "file": "style.css",
-          "line": 30510
+          "line": 30539
         }
       ]
     },
@@ -19312,15 +19312,15 @@
       "selector": ".focusStationLabel",
       "label": "Focus Station Label",
       "file": "focusMode.js",
-      "line": 316,
+      "line": 317,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 316
+          "line": 317
         },
         {
           "file": "style.css",
-          "line": 30937
+          "line": 30975
         }
       ]
     },
@@ -19328,15 +19328,15 @@
       "selector": ".focusThemeBtn",
       "label": "Focus Theme Btn",
       "file": "focusMode.js",
-      "line": 429,
+      "line": 430,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 429
+          "line": 430
         },
         {
           "file": "style.css",
-          "line": 31307
+          "line": 31345
         }
       ]
     },
@@ -19344,21 +19344,53 @@
       "selector": ".focusThemeCard",
       "label": "Focus Theme Card",
       "file": "focusMode.js",
-      "line": 454,
+      "line": 455,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 454
+          "line": 455
         },
         {
           "file": "style.css",
-          "line": 31344
+          "line": 31382
         }
       ]
     },
     {
       "selector": ".focusThemeCardLabel",
       "label": "Focus Theme Card Label",
+      "file": "focusMode.js",
+      "line": 460,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 460
+        },
+        {
+          "file": "style.css",
+          "line": 31450
+        }
+      ]
+    },
+    {
+      "selector": ".focusThemePopover",
+      "label": "Focus Theme Popover",
+      "file": "focusMode.js",
+      "line": 449,
+      "files": [
+        {
+          "file": "focusMode.js",
+          "line": 449
+        },
+        {
+          "file": "style.css",
+          "line": 31369
+        }
+      ]
+    },
+    {
+      "selector": ".focusThemeThumb",
+      "label": "Focus Theme Thumb",
       "file": "focusMode.js",
       "line": 459,
       "files": [
@@ -19368,39 +19400,7 @@
         },
         {
           "file": "style.css",
-          "line": 31412
-        }
-      ]
-    },
-    {
-      "selector": ".focusThemePopover",
-      "label": "Focus Theme Popover",
-      "file": "focusMode.js",
-      "line": 448,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 448
-        },
-        {
-          "file": "style.css",
-          "line": 31331
-        }
-      ]
-    },
-    {
-      "selector": ".focusThemeThumb",
-      "label": "Focus Theme Thumb",
-      "file": "focusMode.js",
-      "line": 458,
-      "files": [
-        {
-          "file": "focusMode.js",
-          "line": 458
-        },
-        {
-          "file": "style.css",
-          "line": 31364
+          "line": 31402
         }
       ]
     },
@@ -19408,15 +19408,15 @@
       "selector": ".focusThemeWrap",
       "label": "Focus Theme Wrap",
       "file": "focusMode.js",
-      "line": 426,
+      "line": 427,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 426
+          "line": 427
         },
         {
           "file": "style.css",
-          "line": 31302
+          "line": 31340
         }
       ]
     },
@@ -19424,15 +19424,15 @@
       "selector": ".focusTwinkle",
       "label": "Focus Twinkle",
       "file": "focusMode.js",
-      "line": 271,
+      "line": 272,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 271
+          "line": 272
         },
         {
           "file": "style.css",
-          "line": 30565
+          "line": 30594
         }
       ]
     },
@@ -19440,15 +19440,15 @@
       "selector": ".focusVideoBtn",
       "label": "Focus Video Btn",
       "file": "focusMode.js",
-      "line": 408,
+      "line": 409,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 408
+          "line": 409
         },
         {
           "file": "style.css",
-          "line": 31266
+          "line": 31304
         }
       ]
     },
@@ -19456,15 +19456,15 @@
       "selector": ".focusVignette",
       "label": "Focus Vignette",
       "file": "focusMode.js",
-      "line": 278,
+      "line": 279,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 278
+          "line": 279
         },
         {
           "file": "style.css",
-          "line": 30599
+          "line": 30628
         }
       ]
     },
@@ -19472,15 +19472,15 @@
       "selector": ".focusVolumeFill",
       "label": "Focus Volume Fill",
       "file": "focusMode.js",
-      "line": 705,
+      "line": 706,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 705
+          "line": 706
         },
         {
           "file": "style.css",
-          "line": 31039
+          "line": 31077
         }
       ]
     },
@@ -19488,15 +19488,15 @@
       "selector": ".focusVolumePct",
       "label": "Focus Volume Pct",
       "file": "focusMode.js",
-      "line": 692,
+      "line": 693,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 692
+          "line": 693
         },
         {
           "file": "style.css",
-          "line": 31014
+          "line": 31052
         }
       ]
     },
@@ -19504,15 +19504,15 @@
       "selector": ".focusVolumePopover",
       "label": "Focus Volume Popover",
       "file": "focusMode.js",
-      "line": 687,
+      "line": 688,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 687
+          "line": 688
         },
         {
           "file": "style.css",
-          "line": 30986
+          "line": 31024
         }
       ]
     },
@@ -19520,15 +19520,15 @@
       "selector": ".focusVolumeRail",
       "label": "Focus Volume Rail",
       "file": "focusMode.js",
-      "line": 703,
+      "line": 704,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 703
+          "line": 704
         },
         {
           "file": "style.css",
-          "line": 31031
+          "line": 31069
         }
       ]
     },
@@ -19536,15 +19536,15 @@
       "selector": ".focusVolumeThumb",
       "label": "Focus Volume Thumb",
       "file": "focusMode.js",
-      "line": 707,
+      "line": 708,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 707
+          "line": 708
         },
         {
           "file": "style.css",
-          "line": 31047
+          "line": 31085
         }
       ]
     },
@@ -19552,15 +19552,15 @@
       "selector": ".focusVolumeTrack",
       "label": "Focus Volume Track",
       "file": "focusMode.js",
-      "line": 695,
+      "line": 696,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 695
+          "line": 696
         },
         {
           "file": "style.css",
-          "line": 31020
+          "line": 31058
         }
       ]
     },
@@ -19568,15 +19568,15 @@
       "selector": ".focusVolumeWrap",
       "label": "Focus Volume Wrap",
       "file": "focusMode.js",
-      "line": 684,
+      "line": 685,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 684
+          "line": 685
         },
         {
           "file": "style.css",
-          "line": 30974
+          "line": 31012
         }
       ]
     },
@@ -22708,7 +22708,7 @@
         },
         {
           "file": "style.css",
-          "line": 32347
+          "line": 32385
         }
       ]
     },
@@ -22724,7 +22724,7 @@
         },
         {
           "file": "style.css",
-          "line": 32342
+          "line": 32380
         }
       ]
     },
@@ -22740,7 +22740,7 @@
         },
         {
           "file": "style.css",
-          "line": 32475
+          "line": 32513
         }
       ]
     },
@@ -22756,7 +22756,7 @@
         },
         {
           "file": "style.css",
-          "line": 32430
+          "line": 32468
         }
       ]
     },
@@ -22772,7 +22772,7 @@
         },
         {
           "file": "style.css",
-          "line": 32476
+          "line": 32514
         }
       ]
     },
@@ -22788,7 +22788,7 @@
         },
         {
           "file": "style.css",
-          "line": 32460
+          "line": 32498
         }
       ]
     },
@@ -22804,7 +22804,7 @@
         },
         {
           "file": "style.css",
-          "line": 32436
+          "line": 32474
         }
       ]
     },
@@ -22820,7 +22820,7 @@
         },
         {
           "file": "style.css",
-          "line": 32445
+          "line": 32483
         }
       ]
     },
@@ -24200,7 +24200,7 @@
         },
         {
           "file": "style.css",
-          "line": 32142
+          "line": 32180
         }
       ]
     },
@@ -24216,7 +24216,7 @@
         },
         {
           "file": "style.css",
-          "line": 32137
+          "line": 32175
         }
       ]
     },
@@ -24232,7 +24232,7 @@
         },
         {
           "file": "style.css",
-          "line": 32186
+          "line": 32224
         }
       ]
     },
@@ -24248,7 +24248,7 @@
         },
         {
           "file": "style.css",
-          "line": 32107
+          "line": 32145
         }
       ]
     },
@@ -24264,7 +24264,7 @@
         },
         {
           "file": "style.css",
-          "line": 32130
+          "line": 32168
         }
       ]
     },
@@ -24280,7 +24280,7 @@
         },
         {
           "file": "style.css",
-          "line": 32112
+          "line": 32150
         }
       ]
     },
@@ -24296,7 +24296,7 @@
         },
         {
           "file": "style.css",
-          "line": 32232
+          "line": 32270
         }
       ]
     },
@@ -24312,7 +24312,7 @@
         },
         {
           "file": "style.css",
-          "line": 32240
+          "line": 32278
         }
       ]
     },
@@ -24328,7 +24328,7 @@
         },
         {
           "file": "style.css",
-          "line": 32254
+          "line": 32292
         }
       ]
     },
@@ -24344,7 +24344,7 @@
         },
         {
           "file": "style.css",
-          "line": 32250
+          "line": 32288
         }
       ]
     },
@@ -24360,7 +24360,7 @@
         },
         {
           "file": "style.css",
-          "line": 32261
+          "line": 32299
         }
       ]
     },
@@ -24376,7 +24376,7 @@
         },
         {
           "file": "style.css",
-          "line": 32274
+          "line": 32312
         }
       ]
     },
@@ -24392,7 +24392,7 @@
         },
         {
           "file": "style.css",
-          "line": 32018
+          "line": 32056
         }
       ]
     },
@@ -24408,7 +24408,7 @@
         },
         {
           "file": "style.css",
-          "line": 31982
+          "line": 32020
         }
       ]
     },
@@ -24424,7 +24424,7 @@
         },
         {
           "file": "style.css",
-          "line": 32211
+          "line": 32249
         }
       ]
     },
@@ -24440,7 +24440,7 @@
         },
         {
           "file": "style.css",
-          "line": 32206
+          "line": 32244
         }
       ]
     },
@@ -24456,7 +24456,7 @@
         },
         {
           "file": "style.css",
-          "line": 32102
+          "line": 32140
         }
       ]
     },
@@ -24472,7 +24472,7 @@
         },
         {
           "file": "style.css",
-          "line": 32030
+          "line": 32068
         }
       ]
     },
@@ -24488,7 +24488,7 @@
         },
         {
           "file": "style.css",
-          "line": 32095
+          "line": 32133
         }
       ]
     },
@@ -24504,7 +24504,7 @@
         },
         {
           "file": "style.css",
-          "line": 32039
+          "line": 32077
         }
       ]
     },
@@ -24520,7 +24520,7 @@
         },
         {
           "file": "style.css",
-          "line": 32067
+          "line": 32105
         }
       ]
     },
@@ -24536,7 +24536,7 @@
         },
         {
           "file": "style.css",
-          "line": 32060
+          "line": 32098
         }
       ]
     },
@@ -24552,7 +24552,7 @@
         },
         {
           "file": "style.css",
-          "line": 32087
+          "line": 32125
         }
       ]
     },
@@ -24568,7 +24568,7 @@
         },
         {
           "file": "style.css",
-          "line": 31974
+          "line": 32012
         }
       ]
     },
@@ -24584,7 +24584,7 @@
         },
         {
           "file": "style.css",
-          "line": 32199
+          "line": 32237
         }
       ]
     },
@@ -24600,7 +24600,7 @@
         },
         {
           "file": "style.css",
-          "line": 32173
+          "line": 32211
         }
       ]
     },
@@ -24616,7 +24616,7 @@
         },
         {
           "file": "style.css",
-          "line": 32167
+          "line": 32205
         }
       ]
     },
@@ -24648,7 +24648,7 @@
         },
         {
           "file": "style.css",
-          "line": 32179
+          "line": 32217
         }
       ]
     },
@@ -24664,7 +24664,7 @@
         },
         {
           "file": "style.css",
-          "line": 32191
+          "line": 32229
         }
       ]
     },
@@ -24696,7 +24696,7 @@
         },
         {
           "file": "style.css",
-          "line": 32156
+          "line": 32194
         }
       ]
     },
@@ -24728,7 +24728,7 @@
         },
         {
           "file": "style.css",
-          "line": 32659
+          "line": 32697
         }
       ]
     },
@@ -29184,7 +29184,7 @@
         },
         {
           "file": "style.css",
-          "line": 33287
+          "line": 33325
         }
       ]
     },
@@ -29200,7 +29200,7 @@
         },
         {
           "file": "style.css",
-          "line": 33286
+          "line": 33324
         }
       ]
     },
@@ -29372,7 +29372,7 @@
         },
         {
           "file": "style.css",
-          "line": 33551
+          "line": 33589
         }
       ]
     },
@@ -34199,7 +34199,7 @@
     },
     {
       "path": "focusMode.js",
-      "lines": 1425,
+      "lines": 1427,
       "imports": [
         "inject.js",
         "listLogic.js",
