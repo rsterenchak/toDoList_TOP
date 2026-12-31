@@ -2121,3 +2121,19 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
     - With the video showing, the lit parts are white, and the scene's color is back when the video is off
   - Unattended: yes
   <!-- id: 0e75b17a-4097-4cf3-bd03-4bf207c739e7 -->
+
+- [ ] **[MEDIUM]** Accept a change in Testing when its last checks were marked somewhere else
+  - Type: bug
+  - Description: In Testing a change is accepted only by the button press that finishes it: `mark()` in `testingView.js` is the only place that calls `deps.acceptTasks`. When the last checks are marked on two devices before they sync, each device sees one check still untried, so neither accepts. The same happens when checks are marked straight in the `test_checks` table, as simulator passes are. After the sync every check has a mark, but the change is never accepted: Testing says there is nothing to test while Pipeline still says it is waiting in Testing.
+  - Behavior:
+    1. When the marks change from outside this press (the `onTestChecksChange` listener), every change with an entry whose checks all passed and that is not waiting for a build is accepted, with the older changes it replaces, exactly as a press would. No toast shows.
+    2. The same happens on entering Testing, so changes that are stuck today clear by themselves.
+    3. Nothing is accepted while a check fails or is untried, or while the change waits for a build.
+    4. A task event alone (`onTasksChange`, the run status event, a sync) accepts nothing. After an Undo on one device, the other can hear that the change is no longer accepted before it hears that the mark was taken back, and must not accept it again in between.
+    5. A press on this device, its toast and its Undo work as now, with one accept per press.
+  - Implementation notes: one function in `testingView.js` that returns at once while `isActing`, calls `readChanges()`, collects `taskIdsOf` for the finished changes in `testableChanges()` and, only when there are any, accepts them inside `act`. Call it before `refresh()` in the `onTestChecksChange` listener and in `render()` when the view is active, not in `refresh()`. `testChecks.js` and `listLogic.js` need no change.
+  - Tests: in `testingView.test.js`: two checks marked by two devices are accepted once the other mark arrives; checks already marked are accepted on entering; none is accepted while one fails, while one is untried, or while the change waits for a build; a task event alone accepts nothing; a press still calls `acceptTasks` once. The existing tests pass unchanged, unless one of them sets up a change with every check passed and not accepted, which now gets accepted on entering; say so in the pull request if one had to change.
+  - Out of scope: how marks are saved and synced, the look of Testing, Pipeline and Stream, and accepting a change that has no checks.
+  - File: `toDoList_main/src/testingView.js`, `toDoList_main/tests/testingView.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 8f01342e-f6b8-4ec8-bbb7-254d21d357b4 -->
