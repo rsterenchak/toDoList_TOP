@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T14:10:29.416Z",
-  "sha": "3719d456646619f90c1124661b4cee310f18a104",
+  "generatedAt": "2026-12-31T14:21:48.789Z",
+  "sha": "47c763628d26546a7f6cb78bd2e26636f0543717",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -18460,11 +18460,11 @@
       "selector": ".focusMuteBtn",
       "label": "Focus Mute Btn",
       "file": "focusMode.js",
-      "line": 715,
+      "line": 716,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 715
+          "line": 716
         },
         {
           "file": "style.css",
@@ -18476,11 +18476,11 @@
       "selector": ".focusMuteIconOff",
       "label": "Focus Mute Icon Off",
       "file": "focusMode.js",
-      "line": 724,
+      "line": 725,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 724
+          "line": 725
         },
         {
           "file": "style.css",
@@ -18492,11 +18492,11 @@
       "selector": ".focusMuteIconOn",
       "label": "Focus Mute Icon On",
       "file": "focusMode.js",
-      "line": 720,
+      "line": 721,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 720
+          "line": 721
         },
         {
           "file": "style.css",
@@ -18620,11 +18620,11 @@
       "selector": ".focusPipeNote",
       "label": "Focus Pipe Note",
       "file": "focusMode.js",
-      "line": 657,
+      "line": 658,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 657
+          "line": 658
         },
         {
           "file": "style.css",
@@ -18668,11 +18668,11 @@
       "selector": ".focusPipeRow",
       "label": "Focus Pipe Row",
       "file": "focusMode.js",
-      "line": 643,
+      "line": 644,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 643
+          "line": 644
         },
         {
           "file": "style.css",
@@ -18696,11 +18696,11 @@
       "selector": ".focusPipeState",
       "label": "Focus Pipe State",
       "file": "focusMode.js",
-      "line": 646,
+      "line": 647,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 646
+          "line": 647
         },
         {
           "file": "style.css",
@@ -18712,11 +18712,11 @@
       "selector": ".focusPipeText",
       "label": "Focus Pipe Text",
       "file": "focusMode.js",
-      "line": 649,
+      "line": 650,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 649
+          "line": 650
         },
         {
           "file": "style.css",
@@ -18900,11 +18900,11 @@
       "selector": ".focusPomoStep",
       "label": "Focus Pomo Step",
       "file": "focusMode.js",
-      "line": 1071,
+      "line": 1072,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1071
+          "line": 1072
         },
         {
           "file": "style.css",
@@ -18964,11 +18964,11 @@
       "selector": ".focusReviewMore",
       "label": "Focus Review More",
       "file": "focusMode.js",
-      "line": 1199,
+      "line": 1200,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1199
+          "line": 1200
         },
         {
           "file": "style.css",
@@ -18980,11 +18980,11 @@
       "selector": ".focusReviewMoreCount",
       "label": "Focus Review More Count",
       "file": "focusMode.js",
-      "line": 1201,
+      "line": 1202,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1201
+          "line": 1202
         }
       ]
     },
@@ -18992,11 +18992,11 @@
       "selector": ".focusReviewMoreDismiss",
       "label": "Focus Review More Dismiss",
       "file": "focusMode.js",
-      "line": 1204,
+      "line": 1205,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1204
+          "line": 1205
         },
         {
           "file": "style.css",
@@ -19008,11 +19008,11 @@
       "selector": ".focusReviewNotice",
       "label": "Focus Review Notice",
       "file": "focusMode.js",
-      "line": 1239,
+      "line": 1240,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1239
+          "line": 1240
         },
         {
           "file": "style.css",
@@ -19024,11 +19024,11 @@
       "selector": ".focusReviewNoticeClose",
       "label": "Focus Review Notice Close",
       "file": "focusMode.js",
-      "line": 1255,
+      "line": 1256,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1255
+          "line": 1256
         },
         {
           "file": "style.css",
@@ -19040,11 +19040,11 @@
       "selector": ".focusReviewNoticeLabel",
       "label": "Focus Review Notice Label",
       "file": "focusMode.js",
-      "line": 1244,
+      "line": 1245,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1244
+          "line": 1245
         },
         {
           "file": "style.css",
@@ -19056,11 +19056,11 @@
       "selector": ".focusReviewNoticeName",
       "label": "Focus Review Notice Name",
       "file": "focusMode.js",
-      "line": 1247,
+      "line": 1248,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1247
+          "line": 1248
         },
         {
           "file": "style.css",
@@ -19072,11 +19072,11 @@
       "selector": ".focusReviewNoticeSub",
       "label": "Focus Review Notice Sub",
       "file": "focusMode.js",
-      "line": 1250,
+      "line": 1251,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1250
+          "line": 1251
         },
         {
           "file": "style.css",
@@ -19088,11 +19088,11 @@
       "selector": ".focusReviewStack",
       "label": "Focus Review Stack",
       "file": "focusMode.js",
-      "line": 1230,
+      "line": 1231,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 1230
+          "line": 1231
         },
         {
           "file": "style.css",
@@ -19472,11 +19472,11 @@
       "selector": ".focusVolumeFill",
       "label": "Focus Volume Fill",
       "file": "focusMode.js",
-      "line": 706,
+      "line": 707,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 706
+          "line": 707
         },
         {
           "file": "style.css",
@@ -19488,11 +19488,11 @@
       "selector": ".focusVolumePct",
       "label": "Focus Volume Pct",
       "file": "focusMode.js",
-      "line": 693,
+      "line": 694,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 693
+          "line": 694
         },
         {
           "file": "style.css",
@@ -19504,11 +19504,11 @@
       "selector": ".focusVolumePopover",
       "label": "Focus Volume Popover",
       "file": "focusMode.js",
-      "line": 688,
+      "line": 689,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 688
+          "line": 689
         },
         {
           "file": "style.css",
@@ -19520,11 +19520,11 @@
       "selector": ".focusVolumeRail",
       "label": "Focus Volume Rail",
       "file": "focusMode.js",
-      "line": 704,
+      "line": 705,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 704
+          "line": 705
         },
         {
           "file": "style.css",
@@ -19536,11 +19536,11 @@
       "selector": ".focusVolumeThumb",
       "label": "Focus Volume Thumb",
       "file": "focusMode.js",
-      "line": 708,
+      "line": 709,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 708
+          "line": 709
         },
         {
           "file": "style.css",
@@ -19552,11 +19552,11 @@
       "selector": ".focusVolumeTrack",
       "label": "Focus Volume Track",
       "file": "focusMode.js",
-      "line": 696,
+      "line": 697,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 696
+          "line": 697
         },
         {
           "file": "style.css",
@@ -19568,11 +19568,11 @@
       "selector": ".focusVolumeWrap",
       "label": "Focus Volume Wrap",
       "file": "focusMode.js",
-      "line": 685,
+      "line": 686,
       "files": [
         {
           "file": "focusMode.js",
-          "line": 685
+          "line": 686
         },
         {
           "file": "style.css",
@@ -34199,7 +34199,7 @@
     },
     {
       "path": "focusMode.js",
-      "lines": 1427,
+      "lines": 1428,
       "imports": [
         "inject.js",
         "listLogic.js",
