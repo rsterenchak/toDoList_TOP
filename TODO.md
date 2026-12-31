@@ -2162,3 +2162,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/focusModeKeepsKeyboard.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: a1519306-c262-405c-9420-8187e369709e -->
+
+- [ ] **[MEDIUM]** Let an undone accept reach the other device
+  - Type: bug
+  - Description: Accepting a change stamps `entry_reviewed_at` on its task, and Undo clears it on the server. Another open device never takes the clearing: `handleTodosRealtime` in `listLogic.js` copies the stamp only when it is set, and the hydrate falls back to the device's own stamp when the server's is null. So the other device keeps the change as accepted even after a full sync, its Testing tab leaves the change out, and its next edit of that task sends the old stamp back, which accepts the change again everywhere.
+  - Behavior:
+    1. When a row from the server has the `entry_reviewed_at` column, its value counts, and null clears the device's stamp, both live and on hydrate.
+    2. When the row doesn't have the column at all, the device's own stamp stays, as now.
+    3. A stamp set or cleared here that is not sent yet still wins until it is, as now.
+    4. An edit on the other device after the Undo doesn't accept the change again.
+  - Implementation notes: only `entryReviewedAt` changes. Leave `entryId`, `draftSeenAt` and `shippedAt` with the guards they have. Correct the comments that explain the old guard for this field.
+  - Tests: in `listLogicBulkReview.test.js` or a new `listLogicReviewUndoSync.test.js`: a live update with null clears the stamp; one without the column keeps it; a hydrate with null clears it; an unsent accept made here survives both; after the clearing, the next edit's payload doesn't carry the old stamp. The existing tests pass unchanged, except one that fixes the old guard for `entry_reviewed_at` itself: change that one only as far as the rule above needs, and name it in the pull request.
+  - Out of scope: the database, how accepts are sent, the ship stamp, and any screen.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogicBulkReview.test.js`, `toDoList_main/tests/listLogicReviewUndoSync.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 7096a316-4bad-4660-a057-1eceb4b252ed -->
