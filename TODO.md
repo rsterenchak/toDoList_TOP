@@ -2149,3 +2149,16 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/focusMode.js`, `toDoList_main/tests/focusPipelineChip.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 0f01c4e5-6d2f-464e-8fd1-1dc40ff567ac -->
+
+- [ ] **[LOW]** Keep the keyboard in focus mode when the list behind it redraws
+  - Type: bug
+  - Description: On the desktop, with Stream open and focus mode on, coming back to the window or the regular sync redraws the task list behind the overlay. Every redraw ends in `focusBlankToDoInputIfDesktop` in `toDoRow.js`, which puts the caret in the new-task field, hidden under focus mode. Enter and Space then no longer work the Pipeline chip or the other controls, and typed letters followed by Enter add a task that can't be seen. The function already spares Stream's search for the same reason.
+  - Behavior:
+    1. While focus mode is on (`focusModeOpen` on `body`), a redraw leaves the keyboard focus where it is.
+    2. With focus mode off, everything works as now.
+  - Implementation notes: check the class inside the existing `setTimeout`, beside the check for Stream's search, so a redraw queued just before focus mode opens is covered too.
+  - Tests: in a new `focusModeKeepsKeyboard.test.js`: with the class on `body` and a button focused, the call leaves the focus on the button; without the class it moves to the new-task field as now. The existing tests pass unchanged.
+  - Out of scope: what happens to the focus when focus mode opens or closes, and the phone, which has no focus mode.
+  - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/focusModeKeepsKeyboard.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: a1519306-c262-405c-9420-8187e369709e -->
