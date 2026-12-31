@@ -2064,7 +2064,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 10a97aa9-5302-401d-96df-dec28153f1a0 -->
 
-- [ ] **[MEDIUM]** Add a Pipeline chip to focus mode that shows runs in flight and what waits on you
+- [x] **[MEDIUM]** Add a Pipeline chip to focus mode that shows runs in flight and what waits on you — Completed: 2026-12-31
   - Type: feature
   - Description: Focus mode (`focusMode.js`, 1024px and up with a fine pointer) covers the whole dashboard, and the only run news it gives is the "Ready for review" notice when a run merges. A run that is going, waiting its turn, held with its pull request open or stuck cannot be seen without leaving focus mode. Add a chip in the overlay's free top-left corner that sums up the Pipeline, and a small read-only list that opens from it. The review notices, the corner controls and the exit pill stay exactly as they are.
     - Behavior:
