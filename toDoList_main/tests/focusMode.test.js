@@ -718,6 +718,85 @@ describe('focus mode — scene theme picker', () => {
         expect(document.querySelector('.focusThemePopover').classList.contains('focusThemePopover--open')).toBe(false);
         f.destroy();
     });
+
+    // The expanded timer pill pushes the scene button right, which would run
+    // an open picker off a 1024px window.
+    describe('with the timer pill', () => {
+        const pill = () => document.querySelector('.focusPomoWrap');
+        const themeBtn = () => document.querySelector('.focusThemeBtn');
+        const pickerOpen = () => document.querySelector('.focusThemePopover')
+            .classList.contains('focusThemePopover--open');
+        const enterPill = () => pill().dispatchEvent(new MouseEvent('mouseenter'));
+
+        it('opening the picker collapses a tap-opened pill', () => {
+            const f = open();
+            pill().click();
+            expect(pill().classList.contains('focusPomoWrap--open')).toBe(true);
+            themeBtn().click();
+            expect(pickerOpen()).toBe(true);
+            expect(pill().classList.contains('focusPomoWrap--open')).toBe(false);
+            f.destroy();
+        });
+
+        it('opening the picker moves focus from the pill to the scene button', () => {
+            const f = open();
+            document.querySelector('.focusSessionBtn').focus();
+            themeBtn().click();
+            expect(document.activeElement).toBe(themeBtn());
+            expect(pickerOpen()).toBe(true);
+            f.destroy();
+        });
+
+        it('opening the picker leaves focus outside the pill where it was', () => {
+            const f = open();
+            const exit = document.querySelector('.focusExitPill');
+            exit.focus();
+            themeBtn().click();
+            expect(document.activeElement).toBe(exit);
+            f.destroy();
+        });
+
+        it('the pointer moving onto the pill closes an open picker', () => {
+            const f = open();
+            themeBtn().click();
+            enterPill();
+            expect(pickerOpen()).toBe(false);
+            expect(themeBtn().getAttribute('aria-expanded')).toBe('false');
+            expect(f.isActive()).toBe(true);
+            f.destroy();
+        });
+
+        it('focus moving to another control closes an open picker', () => {
+            const f = open();
+            themeBtn().click();
+            document.querySelector('.focusVideoBtn')
+                .dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+            expect(pickerOpen()).toBe(false);
+            f.destroy();
+        });
+
+        it('focus moving onto a scene card leaves the picker open', () => {
+            const f = open();
+            themeBtn().click();
+            document.querySelector('.focusThemeCard')
+                .dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+            expect(pickerOpen()).toBe(true);
+            f.destroy();
+        });
+
+        it('the pointer moving onto the pill changes nothing once the picker is closed', () => {
+            const f = open();
+            const unbind = vi.spyOn(pill(), 'removeEventListener');
+            themeBtn().click();
+            themeBtn().click();
+            expect(pickerOpen()).toBe(false);
+            expect(unbind).toHaveBeenCalledWith('mouseenter', expect.any(Function));
+            const before = document.querySelector('.focusCorner').outerHTML;
+            enterPill();
+            expect(document.querySelector('.focusCorner').outerHTML).toBe(before);
+            f.destroy();
+        });
+    });
 });
 
 describe('focus mode — scene theme CSS hooks', () => {

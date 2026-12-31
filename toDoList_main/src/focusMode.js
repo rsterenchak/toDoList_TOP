@@ -209,6 +209,7 @@ export function createFocusMode(doc) {
     let themePopover = null;   // scene picker cards
     let themeOpen    = false;
     let onThemeOutside = null; // outside-click closer, bound only while open
+    let onThemeFocusOut = null; // closes when focus lands outside, bound only while open
     let theme        = 'stars';
     let volumeWrap   = null;   // anchor for the chip + volume popover
     let volumePop    = null;   // vertical volume popover above the chip
@@ -422,7 +423,8 @@ export function createFocusMode(doc) {
         corner.appendChild(pomoWrap);
         corner.appendChild(pomoSep);
         // Scene picker: a round button opening a card popover anchored
-        // above it. Closes on picking a card, clicking outside, or Escape.
+        // above it. Closes on picking a card, clicking outside, Escape, focus
+        // moving elsewhere, or the pointer reaching the timer pill.
         themeWrap = doc.createElement('div');
         themeWrap.className = 'focusThemeWrap';
         themeBtn = doc.createElement('button');
@@ -970,8 +972,13 @@ export function createFocusMode(doc) {
         setFocusTheme(theme);
     }
 
+    // The expanded timer pill pushes the scene button right, and the picker's
+    // last card off a 1024px window. So opening the picker collapses the pill,
+    // and reaching for the pill closes the picker.
     function openThemePicker() {
         if (themeOpen || !themePopover) return;
+        closePomoDetails();
+        if (pomoWrap.contains(doc.activeElement)) themeBtn.focus();
         themeOpen = true;
         themePopover.classList.add('focusThemePopover--open');
         themeBtn.setAttribute('aria-expanded', 'true');
@@ -980,6 +987,12 @@ export function createFocusMode(doc) {
             closeThemePicker();
         };
         doc.addEventListener('mousedown', onThemeOutside, true);
+        onThemeFocusOut = function(e) {
+            if (themeWrap.contains(e.target)) return;
+            closeThemePicker();
+        };
+        overlay.addEventListener('focusin', onThemeFocusOut);
+        pomoWrap.addEventListener('mouseenter', closeThemePicker);
     }
 
     function closeThemePicker() {
@@ -991,6 +1004,11 @@ export function createFocusMode(doc) {
             doc.removeEventListener('mousedown', onThemeOutside, true);
             onThemeOutside = null;
         }
+        if (onThemeFocusOut) {
+            overlay.removeEventListener('focusin', onThemeFocusOut);
+            onThemeFocusOut = null;
+        }
+        pomoWrap.removeEventListener('mouseenter', closeThemePicker);
     }
 
     // ── Scene swap — star field ⇄ the live video ──
