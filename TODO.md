@@ -2163,7 +2163,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: a1519306-c262-405c-9420-8187e369709e -->
 
-- [ ] **[MEDIUM]** Let an undone accept reach the other device
+- [x] **[MEDIUM]** Let an undone accept reach the other device — Completed: 2026-12-31
   - Type: bug
   - Description: Accepting a change stamps `entry_reviewed_at` on its task, and Undo clears it on the server. Another open device never takes the clearing: `handleTodosRealtime` in `listLogic.js` copies the stamp only when it is set, and the hydrate falls back to the device's own stamp when the server's is null. So the other device keeps the change as accepted even after a full sync, its Testing tab leaves the change out, and its next edit of that task sends the old stamp back, which accepts the change again everywhere.
   - Behavior:
