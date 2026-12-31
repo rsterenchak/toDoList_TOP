@@ -2122,7 +2122,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 0e75b17a-4097-4cf3-bd03-4bf207c739e7 -->
 
-- [ ] **[MEDIUM]** Accept a change in Testing when its last checks were marked somewhere else
+- [x] **[MEDIUM]** Accept a change in Testing when its last checks were marked somewhere else — Completed: 2026-12-31
   - Type: bug
   - Description: In Testing a change is accepted only by the button press that finishes it: `mark()` in `testingView.js` is the only place that calls `deps.acceptTasks`. When the last checks are marked on two devices before they sync, each device sees one check still untried, so neither accepts. The same happens when checks are marked straight in the `test_checks` table, as simulator passes are. After the sync every check has a mark, but the change is never accepted: Testing says there is nothing to test while Pipeline still says it is waiting in Testing.
   - Behavior:
