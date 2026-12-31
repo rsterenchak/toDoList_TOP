@@ -30461,6 +30461,13 @@ body.claudeUnavailable #assistantToggle:hover {
   /* Full-bleed near-black space base. Theme-independent — the scene is its
      own world, not tied to the dashboard's dark/light palette. */
   background: color-mix(in srgb, var(--accent-strong) 3%, black);
+  /* What the lit parts of the controls wear: the app theme's accent here, and
+     the scene's own colour in the rules below. `-on` is the icon colour on a
+     solid accent fill. */
+  --focus-accent: var(--accent);
+  --focus-accent-strong: var(--accent-strong);
+  --focus-accent-soft: var(--accent-soft);
+  --focus-accent-on: #fff;
   /* Matrix scene glyph colour — the scene and its picker thumbnail share it. */
   --focus-matrix-glyph: #4dff88;
   /* Rainforest scene palette — night sky, canopy silhouettes and rain. */
@@ -30470,6 +30477,8 @@ body.claudeUnavailable #assistantToggle:hover {
   --focus-rf-ridge-near: #030a08;
   --focus-rf-rain: rgba(190, 220, 230, 0.16);
   --focus-rf-water: #0d2626;
+  /* Fern green for the lit controls: the scene has no bright colour of its own. */
+  --focus-rf-accent: #7cc79a;
   /* Aurora scene palette — night base, warm horizon, light bands, ridges. */
   --focus-aurora-night: #050a17;
   --focus-aurora-warm: #3a2333;
@@ -30485,6 +30494,26 @@ body.claudeUnavailable #assistantToggle:hover {
   /* Cross-fade both directions (~450ms ease-out). The scale settle on enter
      is a separate keyframe applied by the active class. */
   transition: opacity 450ms ease-out, visibility 450ms ease-out;
+}
+/* Lit controls follow the scene showing. They are siblings of `.focusScene`, so
+   focusMode.js names the scene on the overlay too. Stars keeps the defaults. */
+.focusModeOverlay[data-focus-scene="matrix"] {
+  --focus-accent: var(--focus-matrix-glyph);
+  --focus-accent-strong: var(--focus-matrix-glyph);
+  --focus-accent-soft: var(--focus-matrix-glyph);
+  --focus-accent-on: #04140a;
+}
+.focusModeOverlay[data-focus-scene="rainforest"] {
+  --focus-accent: var(--focus-rf-accent);
+  --focus-accent-strong: var(--focus-rf-accent);
+  --focus-accent-soft: var(--focus-rf-accent);
+  --focus-accent-on: #04140a;
+}
+.focusModeOverlay[data-focus-scene="aurora"] {
+  --focus-accent: var(--focus-aurora-teal);
+  --focus-accent-strong: var(--focus-aurora-teal);
+  --focus-accent-soft: var(--focus-aurora-teal);
+  --focus-accent-on: #03130f;
 }
 .focusModeOverlay--active {
   opacity: 1;
@@ -30905,6 +30934,15 @@ body.focusVideoOn .musicViz {
 .focusModeOverlay--video {
   background: rgba(0, 0, 0, 0.35);
 }
+/* Lit controls are white here, since the video's picture cannot be read. Same
+   specificity as the `[data-focus-scene]` rules, so this one has to stay after
+   them. */
+.focusModeOverlay.focusModeOverlay--video {
+  --focus-accent: rgba(255,255,255,0.9);
+  --focus-accent-strong: rgba(255,255,255,0.9);
+  --focus-accent-soft: rgba(255,255,255,0.9);
+  --focus-accent-on: #101010;
+}
 .focusModeOverlay--video .focusScene {
   display: none;
 }
@@ -30951,7 +30989,7 @@ body.focusVideoOn .musicViz {
   display: block;
   width: 2.5px;
   height: 100%;
-  background: var(--accent);
+  background: var(--focus-accent);
   border-radius: 1px;
   transform-origin: bottom;
   transform: scaleY(0.25);
@@ -30980,9 +31018,9 @@ body.focusVideoOn .musicViz {
   cursor: pointer;
   transition: border-color 0.15s ease;
 }
-.focusNowPlaying[aria-expanded="true"] { border-color: var(--accent); }
+.focusNowPlaying[aria-expanded="true"] { border-color: var(--focus-accent); }
 .focusNowPlaying:focus { outline: none; }
-.focusNowPlaying:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.focusNowPlaying:focus-visible { box-shadow: 0 0 0 2px var(--focus-accent); }
 .focusVolumePopover {
   position: absolute;
   left: 18px;
@@ -31027,7 +31065,7 @@ body.focusVideoOn .musicViz {
   touch-action: none;
 }
 .focusVolumeTrack:focus { outline: none; }
-.focusVolumeTrack:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 8px; }
+.focusVolumeTrack:focus-visible { box-shadow: 0 0 0 2px var(--focus-accent); border-radius: 8px; }
 .focusVolumeRail {
   position: relative;
   display: block;
@@ -31042,7 +31080,7 @@ body.focusVideoOn .musicViz {
   right: 0;
   bottom: 0;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--focus-accent);
 }
 .focusVolumeThumb {
   position: absolute;
@@ -31050,7 +31088,7 @@ body.focusVideoOn .musicViz {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--focus-accent);
   box-shadow: 0 0 0 2px var(--bg-elevated);
   transform: translate(-50%, 50%);
 }
@@ -31065,18 +31103,18 @@ body.focusVideoOn .musicViz {
   cursor: pointer;
   background: transparent;
   border: 1px solid var(--border-mid);
-  color: var(--accent);
+  color: var(--focus-accent);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
-.focusMuteBtn:hover { border-color: var(--accent); }
+.focusMuteBtn:hover { border-color: var(--focus-accent); }
 .focusMuteBtn:focus { outline: none; }
-.focusMuteBtn:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.focusMuteBtn:focus-visible { box-shadow: 0 0 0 2px var(--focus-accent); }
 .focusMuteIconOff { display: none; }
 .focusVolumePopover--muted .focusMuteIconOn { display: none; }
 .focusVolumePopover--muted .focusMuteIconOff { display: block; }
 .focusVolumePopover--muted .focusMuteBtn {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  border-color: var(--accent);
+  background: color-mix(in srgb, var(--focus-accent) 16%, transparent);
+  border-color: var(--focus-accent);
 }
 
 /* Single round icon-only session control — start when idle, pause/resume when
@@ -31096,17 +31134,17 @@ body.focusVideoOn .musicViz {
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 .focusSessionBtn:hover {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: var(--focus-accent);
+  background: color-mix(in srgb, var(--focus-accent) 16%, transparent);
 }
 .focusSessionBtn:focus { outline: none; }
 .focusSessionBtn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--focus-accent);
 }
 .focusSessionBtn[data-pomo-status="RUNNING"] {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--focus-accent);
+  border-color: var(--focus-accent);
 }
 /* Play glyph at rest / paused / idle; pause glyph while running. */
 .focusSessionPause { display: none; }
@@ -31176,9 +31214,9 @@ body.focusVideoOn .musicViz {
   margin-left: -0.5px;
 }
 .focusPomoWrap .focusSessionBtn[data-pomo-status="RUNNING"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: var(--focus-accent);
+  border-color: var(--focus-accent);
+  color: var(--focus-accent-on);
 }
 .focusPomoStepper {
   display: inline-flex;
@@ -31217,14 +31255,14 @@ body.focusVideoOn .musicViz {
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 .focusPomoStep:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--focus-accent);
+  border-color: var(--focus-accent);
+  background: color-mix(in srgb, var(--focus-accent) 16%, transparent);
 }
 .focusPomoStep:focus { outline: none; }
 .focusPomoStep:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--focus-accent);
 }
 .focusPomoLabel {
   display: inline-flex;
@@ -31257,11 +31295,11 @@ body.focusVideoOn .musicViz {
   transition: background 0.15s ease;
 }
 .focusPomoDot--active {
-  background: var(--accent);
+  background: var(--focus-accent);
 }
 
 /* Round icon-only scene-swap control, matching the session button's geometry.
-   Purple while the video scene is showing; dimmed and inert until a player
+   Lit while the video scene is showing; dimmed and inert until a player
    iframe exists (i.e. until music has played this session). */
 .focusVideoBtn {
   display: inline-flex;
@@ -31278,18 +31316,18 @@ body.focusVideoOn .musicViz {
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 .focusVideoBtn:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: var(--focus-accent);
+  background: color-mix(in srgb, var(--focus-accent) 16%, transparent);
 }
 .focusVideoBtn:focus { outline: none; }
 .focusVideoBtn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--focus-accent);
 }
 .focusVideoBtn[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--accent-strong) 28%, transparent);
-  border-color: var(--accent-soft);
-  color: var(--accent-soft);
+  background: color-mix(in srgb, var(--focus-accent-strong) 28%, transparent);
+  border-color: var(--focus-accent-soft);
+  color: var(--focus-accent-soft);
 }
 .focusVideoBtn:disabled {
   opacity: 0.4;
@@ -31320,13 +31358,13 @@ body.focusVideoOn .musicViz {
 }
 .focusThemeBtn:hover,
 .focusThemeBtn[aria-expanded="true"] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: var(--focus-accent);
+  background: color-mix(in srgb, var(--focus-accent) 16%, transparent);
 }
 .focusThemeBtn:focus { outline: none; }
 .focusThemeBtn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--focus-accent);
 }
 .focusThemePopover {
   position: absolute;
@@ -31356,10 +31394,10 @@ body.focusVideoOn .musicViz {
 }
 .focusThemeCard:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.9); }
 .focusThemeCard:focus { outline: none; }
-.focusThemeCard:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.focusThemeCard:focus-visible { box-shadow: 0 0 0 2px var(--focus-accent); }
 .focusThemeCard--active {
-  border-color: var(--accent-soft);
-  color: var(--accent-soft);
+  border-color: var(--focus-accent-soft);
+  color: var(--focus-accent-soft);
 }
 .focusThemeThumb {
   display: block;
@@ -31490,7 +31528,7 @@ body.focusVideoOn .musicViz {
 .focusExitPill:focus { outline: none; }
 .focusExitPill:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--focus-accent);
   color: rgba(255,255,255,0.85);
 }
 

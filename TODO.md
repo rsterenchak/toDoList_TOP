@@ -2091,7 +2091,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: eb791646-8fd5-48c4-9500-94a46e04bfb8 -->
 
-- [ ] **[MEDIUM]** Match focus mode's button colors to the background showing
+- [x] **[MEDIUM]** Match focus mode's button colors to the background showing — Completed: 2026-12-31
   - Type: feature
   - Description: Focus mode's buttons are neutral grey at rest and light up in the app theme's `var(--accent)` (purple in Void) whatever scene is showing, so in the Matrix scene the music mark, the hovered button, the running timer and the lit mode dot are purple on a green scene. Make every lit part take the color of the background showing instead, and leave the grey fills, borders, icons and words at rest exactly as they are. The buttons are siblings of `.focusScene` inside `.focusModeOverlay`, so the scene class cannot reach them: the overlay itself has to carry the scene's name and one set of accent tokens.
     - Behavior:
