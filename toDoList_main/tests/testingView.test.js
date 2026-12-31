@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestingView } from '../src/testingView.js';
 import { getTestChecks, setTestChecks } from '../src/prefs.js';
+import { supabase } from '../src/supabaseClient.js';
 import { loadTestChecks } from '../src/testChecks.js';
 import { dismissUndoToast } from '../src/undoToast.js';
 import { TODO_RUN_STATUS_EVENT } from '../src/inject.js';
@@ -66,6 +67,22 @@ describe('the Testing view against stub deps', () => {
     function seed(rows, builds = []) {
         setTestChecks({ rows, builds, waiting: {} });
     }
+    // What another device or the table itself changed arrives, and what waits here is sent.
+    async function sync(rows, builds = []) {
+        const tables = { test_checks: rows.slice(), app_builds: builds };
+        const spies = [
+            vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({ data: { session: { user: { id: 'u' } } } }),
+            vi.spyOn(supabase, 'from').mockImplementation((table) => ({
+                select: () => ({ order: async () => ({ data: tables[table].slice(), error: null }) }),
+                upsert: async (mark) => {
+                    tables[table].push(mark);
+                    return { error: null };
+                },
+            })),
+        ];
+        await loadTestChecks();
+        spies.forEach((spy) => spy.mockRestore());
+    }
     function show() {
         active = true;
         view.render();
@@ -122,6 +139,7 @@ describe('the Testing view against stub deps', () => {
     // The view lives as long as the page and never unhooks itself.
     afterEach(() => {
         dismissUndoToast();
+        deps.getTasks = () => []; // or it would accept the next test's changes
         listeners.mock.calls.forEach(([type, fn]) => document.removeEventListener(type, fn));
         listeners.mockRestore();
         vi.useRealTimers();
@@ -421,6 +439,90 @@ describe('the Testing view against stub deps', () => {
             expect(all('.testingLinePane .testingRowBody').map((n) => n.textContent)).toEqual(['x']);
             undo();
             expect(check()).toBe('x');
+        });
+    });
+
+    describe('accepting what was marked elsewhere', () => {
+        const passed = (title, body, over) => row(title, body, { result: 'works', ...over });
+        const finished = [passed('A1', 'a1 one'), passed('A1', 'a1 two', { result: 'skipped' })];
+
+        it('happens when the other device\'s mark arrives, without a toast', async () => {
+            show();
+            press('Works');
+            dismissUndoToast();
+            await sync([passed('A1', 'a1 two')]);
+            expect(deps.acceptTasks.mock.calls).toEqual([[['i-A1']]]);
+            expect(document.getElementById('undoToast')).toBe(null);
+            expect(check()).toBe('a2 one');
+        });
+
+        it('happens in every view, for every finished change at once, with what each replaces', async () => {
+            tasks.push(task('B2', 'Beta', 1, ['b2 one'], { replaces: 'B1' }));
+            await sync(finished.concat(passed('B2', 'b2 one')));
+            expect(deps.acceptTasks.mock.calls).toEqual([[['i-A1', 'i-B2', 'i-B1']]]);
+            expect(count()).toBe(1);
+        });
+
+        it('happens on entering, for what was marked before', () => {
+            seed(finished);
+            tasksChanged();
+            expect(deps.acceptTasks).not.toHaveBeenCalled();
+            show();
+            expect(deps.acceptTasks.mock.calls).toEqual([[['i-A1']]]);
+            expect(document.getElementById('undoToast')).toBe(null);
+            expect(all('.testingChangeTitle').map((n) => n.textContent)).toEqual(['A2', 'B1']);
+        });
+
+        it('does not happen on leaving', () => {
+            show();
+            seed(finished);
+            leave();
+            expect(deps.acceptTasks).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ['a check fails', [passed('A1', 'a1 one'), passed('A1', 'a1 two', { result: 'fails' })], []],
+            ['a check is untried', [passed('A1', 'a1 one')], []],
+            ['the change waits for a build', finished, [build('me/Alpha', 51, 4)]],
+        ])('waits while %s', async (_, rows, builds) => {
+            show();
+            await sync(rows, builds);
+            leave();
+            show();
+            expect(deps.acceptTasks).not.toHaveBeenCalled();
+        });
+
+        it('does not follow a task event, which can come before the mark that was taken back', async () => {
+            seed(finished);
+            accepted.add('i-A1');
+            show();
+            accepted.clear();
+            tasksChanged();
+            [TODO_RUN_STATUS_EVENT, 'listLogicHydrated', 'listLogicRemoteChange'].forEach((name) => {
+                document.dispatchEvent(new CustomEvent(name));
+            });
+            await sync([finished[0], row('A1', 'a1 two')]);
+            expect(deps.acceptTasks).not.toHaveBeenCalled();
+        });
+
+        it('leaves a press its one accept, also once the mark is sent', async () => {
+            show();
+            press('Works');
+            press('Works');
+            await sync([]);
+            expect(deps.acceptTasks.mock.calls).toEqual([[['i-A1']]]);
+        });
+
+        it('is taken back by the Undo of the mark made here', async () => {
+            show();
+            press('Works');
+            await sync([passed('A1', 'a1 two')]);
+            undo();
+            expect(deps.undoAccept.mock.calls).toEqual([[['i-A1']]]);
+            expect(check()).toBe('a1 one');
+            expect(saved('a1 one').result).toBe(null);
+            await sync([passed('A1', 'a1 two')]);
+            expect(deps.acceptTasks).toHaveBeenCalledTimes(1);
         });
     });
 

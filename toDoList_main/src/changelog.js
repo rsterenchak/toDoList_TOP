@@ -12,12 +12,14 @@ export const changelog = [
         changed: [
             'Focus mode\'s buttons light up in the color of the scene showing: green in Matrix, fern green in Rainforest, teal in Aurora, your theme\'s color in Stars, and white over the video.',
         ],
+        fixed: [
+            'A change in Testing is now accepted when its last checks were marked on another device or outside the app, and ones already stuck clear when you open Testing.',
+        ],
     },
     {
         version: '1.1',
         date: '2026-12-29',
         changed: [
-            'On the desktop, Ideas is laid out like Tasks: the list on the left at the width you give it, and on the right a form for a new idea with notes and every project in view, or the idea you open.',
             'Stream moved off the main bar: open it from the top of Menu on the desktop, or from the project drawer on the phone. Picking another project now always keeps the view you are in.',
             'Stream is the task list alone: the Ideas list and its switch are gone, a task\'s status is Active or In progress, and what was an idea stands among its project\'s tasks with its notes.',
         ],

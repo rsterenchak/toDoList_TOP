@@ -2,12 +2,12 @@
 //
 // createTestingView() builds #testingView. testChecks.js knows the changes, their checks
 // and the marks; this module decides which check is next, shows it, and accepts a change
-// once every check of it is tried and none fails. It covers every linked repo, so
-// selecting another project leaves it alone. The card's elements are made once and
-// painted in place, and a check stays on the card until the user moves on, so a sync
-// never takes the focus or typed words. Below 1024px style.css shows either the card or
-// the list, by `testingView--list` on the view. Whatever it needs from the app arrives as
-// deps (main.js wires them).
+// once every check of it is tried and none fails, wherever they were marked. It covers
+// every linked repo, so selecting another project leaves it alone. The card's elements
+// are made once and painted in place, and a check stays on the card until the user moves
+// on, so a sync never takes the focus or typed words. Below 1024px style.css shows either
+// the card or the list, by `testingView--list` on the view. Whatever it needs from the
+// app arrives as deps (main.js wires them).
 import { TODO_RUN_STATUS_EVENT } from './inject.js';
 import {
     hasWaitingMarks,
@@ -185,6 +185,20 @@ export function createTestingView(deps) {
             .map(function(task) { return task.item.id; });
     }
 
+    // Change key → the tasks accepted with it since its last mark here, which Undo takes back.
+    const acceptedIds = new Map();
+
+    // Accept what is finished by marks from elsewhere. Not on a task event: another device's
+    // Undo can bring the task back before it takes back the mark.
+    function acceptFinished() {
+        if (isActing) return;
+        readChanges();
+        const finished = testableChanges().filter(function(change) { return change.entryId && hasPassed(change.checks); });
+        if (!finished.length) return;
+        finished.forEach(function(change) { acceptedIds.set(changeKey(change), taskIdsOf(change)); });
+        act(function() { deps.acceptTasks(finished.flatMap(taskIdsOf)); });
+    }
+
     // Pressing the mark a check has takes it back.
     function mark(pressed) {
         const { change, check } = card;
@@ -192,11 +206,11 @@ export function createTestingView(deps) {
         const hasPassedNow = !!result && hasPassed(change.checks.map(function(other) {
             return other.key === check.key ? { result: result } : other;
         }));
-        let accepted = [];
+        acceptedIds.delete(changeKey(change));
         act(function() {
             // The note says what went wrong, so it goes with a mark that no longer says so.
             saveMark(change, check, { result: result, note: result === 'fails' ? check.note : '' });
-            if (hasPassedNow) accepted = deps.acceptTasks(taskIdsOf(change));
+            if (hasPassedNow) acceptedIds.set(changeKey(change), deps.acceptTasks(taskIdsOf(change)));
         });
         later = later.filter(function(key) { return key !== check.key; });
         if (!result) done.delete(check.key);
@@ -210,12 +224,13 @@ export function createTestingView(deps) {
         const word = result ? RESULT_WORDS[result] : 'Mark taken back';
         showUndoToast({
             label: hasPassedNow ? 'Accepted ' + change.title : word + ': ' + check.body,
-            onUndo: function() { undo(change, check, accepted); },
+            onUndo: function() { undo(change, check); },
         });
     }
 
     // `check` is as it was before the mark.
-    function undo(change, check, accepted) {
+    function undo(change, check) {
+        const accepted = acceptedIds.get(changeKey(change)) || [];
         act(function() {
             if (accepted.length) deps.undoAccept(accepted);
             restoreMark(change, check);
@@ -577,12 +592,17 @@ export function createTestingView(deps) {
         if (!deps.isActive()) {
             keepNote();
             resetSitting();
+        } else {
+            acceptFinished();
         }
         refresh();
         root.scrollTop = 0;
     }
 
-    onTestChecksChange(refresh);
+    onTestChecksChange(function() {
+        acceptFinished();
+        refresh();
+    });
     deps.onTasksChange(refresh);
     [TODO_RUN_STATUS_EVENT, 'injectTargetsLoaded', 'injectTargetsReadChanged', 'listLogicHydrated', 'listLogicRemoteChange'].forEach(function(name) {
         document.addEventListener(name, refresh);
