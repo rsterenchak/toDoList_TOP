@@ -7,11 +7,11 @@ export const changelog = [
         version: '1.1',
         date: '2026-12-31',
         fixed: [
-            'A change in Testing is now accepted when its last checks were marked on another device or outside the app, and ones already stuck clear when you open Testing.',
             'Focus mode\'s Pipeline chip says "1 needs you" when a single task is waiting on you.',
             'Focus mode\'s buttons keep answering the keyboard when the task list behind it refreshes, and typing there no longer adds a task you can\'t see.',
             'Undoing an accept now reaches your other devices, so the change goes back to waiting for your review there too.',
             'Focus mode\'s scene picker closes when you move to the timer, instead of sliding off the right edge of a narrow window.',
+            'A date, repeat, status or delete you choose is kept when a sync lands while its menu is open, and closing the calendar without choosing no longer undoes changes from another device.',
         ],
     },
 ];

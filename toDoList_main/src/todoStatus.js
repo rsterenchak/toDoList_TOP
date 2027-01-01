@@ -20,6 +20,7 @@
 // text color inline, since that override pattern is a known fragile area here.
 
 import { listLogic } from './listLogic.js';
+import { findLiveTask, findDrawnRow } from './liveTask.js';
 import { reorderToDoDOM } from './toDoRow.js';
 
 
@@ -274,6 +275,31 @@ export function refreshTodoStatusUI(toDoChild, item, overlay) {
 }
 
 
+// Set the status on the task as it is in the list now, and show it on the row
+// that is on screen. `item` is the object the menu or control was opened with,
+// which a sync may have replaced since. Returns false when the task is gone. A
+// task with no id was never in a sync, so that one is taken as it is.
+function changeStatus(item, openedIn, status) {
+    const live = findLiveTask(item, openedIn);
+    if (!live.project && item.id) return false;
+    // Single update channel — same path as any other todo mutation. A no-op when
+    // the task already has this status.
+    listLogic.setToDoStatus(live.project || openedIn, live.item, status);
+
+    const row = findDrawnRow(live.item);
+    if (!row) return true;
+    refreshTodoStatusUI(row, live.item);
+    // Re-sort + re-render the list so the row moves to its new sorted position
+    // when sort = Status (a no-op for sort = None/Due). This also re-applies the
+    // status filter — reorderToDoDOM runs the filter pass internally — so the
+    // pill counts and visibility stay correct. The row names the project that is
+    // on screen, which a task another device moved is no longer in.
+    const projectName = row.getAttribute('data-value') || openedIn;
+    reorderToDoDOM(projectName);
+    return true;
+}
+
+
 // ── SHARED MANUAL-STATUS SEGMENTED CONTROL ──
 // A labeled "Manual status" row with two connected segments (Active / In
 // Progress), single-sourced from STATUS_META / STATUS_ORDER. It is the
@@ -315,26 +341,11 @@ export function buildManualStatusControl(item, projectName) {
     }
 
     function selectStatus(status) {
-        const name = projectName || '';
-        // Single mutation channel — same path the on-row popover uses. A no-op
-        // (already this status) is harmless: setToDoStatus early-returns.
-        listLogic.setToDoStatus(name, item, status);
+        if (!changeStatus(item, projectName || '', status)) return;
+        // The sheet around this control can still save the object it was opened with,
+        // which is not the task itself any more after a sync.
+        item.status = status;
         updateStatusSegments(status);
-        // Reflect the change on the underlying (still-mounted) row live: find it
-        // by item identity in #mainList, repaint its status UI, then re-sort /
-        // re-filter the list so it moves to its new place when sort = Status.
-        if (!name) return;
-        const mainList = document.getElementById('mainList');
-        if (mainList) {
-            const rows = mainList.querySelectorAll('#toDoChild');
-            for (let i = 0; i < rows.length; i++) {
-                if (rows[i].__item === item) {
-                    refreshTodoStatusUI(rows[i], item);
-                    break;
-                }
-            }
-        }
-        reorderToDoDOM(name);
     }
 
     STATUS_ORDER.forEach(function (status) {
@@ -388,7 +399,7 @@ function onStatusPopoverKeydown(event) {
     hideStatusPopover();
 }
 
-export function showStatusPopover(anchor, item, projectName, toDoChild) {
+export function showStatusPopover(anchor, item, projectName) {
     hideStatusPopover();
     anchor.setAttribute('aria-expanded', 'true');
 
@@ -410,15 +421,7 @@ export function showStatusPopover(anchor, item, projectName, toDoChild) {
         opt.textContent = STATUS_META[status].label;
         opt.addEventListener('click', function (event) {
             event.stopPropagation();
-            // Single update channel — same path as any other todo mutation.
-            listLogic.setToDoStatus(projectName, item, status);
-            refreshTodoStatusUI(toDoChild, item);
-            // Re-sort + re-render the list so the row moves to its new sorted
-            // position when sort = Status (a no-op for sort = None/Due). This
-            // also re-applies the status filter — reorderToDoDOM runs the
-            // filter pass internally — so the pill counts and visibility stay
-            // correct.
-            reorderToDoDOM(projectName);
+            changeStatus(item, projectName, status);
             hideStatusPopover();
         });
         popover.appendChild(opt);
@@ -541,7 +544,7 @@ export function wireStatusLabelDelegation(container) {
         if (label.getAttribute('aria-expanded') === 'true') {
             hideStatusPopover();
         } else {
-            showStatusPopover(label, item, projectName, row);
+            showStatusPopover(label, item, projectName);
         }
     });
 }
