@@ -7,11 +7,11 @@ export const changelog = [
         version: '1.1',
         date: '2027-01-01',
         fixed: [
-            'A run that merged its change but ended in an error now shows as finished instead of staying under Stuck with a Retry button.',
             'A pull request merged right after you leave the app clears from Needs you about a minute after you come back, instead of staying there as held.',
             'A run that ships after a retry now shows at the top of Finished, instead of under the day it was first started.',
             'After an unattended run fails, the next entry on Pipeline says it starts once a later run has succeeded, instead of giving a time that keeps moving.',
             'A task stays on Generating when you open a project in another repo while its words are being written, instead of turning Stuck.',
+            'Tasks added with "Capture several tasks" stay below your open tasks in the order you typed them, instead of jumping to the top at the next sync.',
         ],
     },
 ];

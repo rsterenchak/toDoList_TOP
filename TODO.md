@@ -2344,7 +2344,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: d2fffad5-6f6f-4d31-9e1e-c8d23f886f4b -->
 
-- [ ] **[MEDIUM]** Keep tasks added with "Capture several tasks" where they landed
+- [x] **[MEDIUM]** Keep tasks added with "Capture several tasks" where they landed — Completed: 2027-01-01
   - Type: bug
   - Description: Tasks added with "Capture several tasks" land below the open ones, and jump to the top at the next sync, in no set order among themselves. `addEntryTodo` and `addToDo` in `listLogic.js` put the new task at the end of the list but save and send it with position 0, and a sync orders by position.
   - Behavior:

@@ -665,6 +665,22 @@ export const listLogic = (function () {
     }
 
 
+    // The position of a task added below a project's open ones: its index in the
+    // list, or one past the highest position an open task already holds. Stored
+    // positions have gaps once tasks were removed, so the index alone could sort
+    // it above some of them at the next sync.
+    function nextOpenPosition(arr) {
+        let next = 1;
+        let open = 0;
+        arr.forEach(function(i) {
+            if (i.tit === '' || i.completed) return;
+            open++;
+            next = Math.max(next, (i.pos || 0) + 1);
+        });
+        return Math.max(next, open + 1);
+    }
+
+
     // FUNCTION (ADD TODO LIST ITEMS)
     // Skips if a blank placeholder already exists (invariant: one blank per project).
     // @category: user-mutation-only
@@ -675,7 +691,6 @@ export const listLogic = (function () {
         let itemDesc   = '';
         let itemDue    = '';
         let itemPri    = 1;
-        let itemPos    = 0;
 
         if (!allProjects[projectDes]) {
             console.error("addToDo: project not found —", projectDes);
@@ -693,6 +708,7 @@ export const listLogic = (function () {
             };
         }
 
+        let itemPos = itemTitle === '' ? 0 : nextOpenPosition(arr);
         let listItem = toDo(itemTitle, itemDesc, itemDue, itemPri, itemPos);
         listItem.id = crypto.randomUUID();   // ADD THIS LINE
         arr.push(listItem);
@@ -746,7 +762,7 @@ export const listLogic = (function () {
         if (!projectName || !allProjects[projectName] || cleanTitle === '') return null;
 
         const arr = allProjects[projectName].items;
-        const listItem = toDo(cleanTitle, (description || '').toString(), '', 1, 0);
+        const listItem = toDo(cleanTitle, (description || '').toString(), '', 1, nextOpenPosition(arr));
         if (entryId) {
             listItem.entryId = entryId;
             listItem.injectedAt = Date.now();
@@ -989,6 +1005,9 @@ export const listLogic = (function () {
         const next = !!completed;
         if (item.completed === next) return;
 
+        // A reopened task lands below the open ones, and tasks added while it was
+        // finished may hold its old position.
+        if (!next) item.pos = nextOpenPosition(allProjects[projectName].items);
         item.completed = next;
         saveToStorage();
 
@@ -5154,6 +5173,21 @@ export const listLogic = (function () {
         if (listChanged) announceRemoteChange();
     }
 
+    // Put a pushed row this tab does not hold yet at the end of the list, but
+    // above the open tasks with a higher position: rows added together can arrive
+    // in any order. A row at position 0 was just typed and has no place yet.
+    function placeNewRow(items, row) {
+        let at = items.length;
+        if (row.pos > 0 && !row.completed) {
+            for (let i = items.length - 1; i >= 0; i--) {
+                if (items[i].completed) continue;
+                if (items[i].tit === '' || !(items[i].pos > row.pos)) break;
+                at = i;
+            }
+        }
+        items.splice(at, 0, row);
+    }
+
     function handleTodosRealtime(evt) {
         if (!evt) return;
         const row = realtimeRow(evt);
@@ -5228,7 +5262,7 @@ export const listLogic = (function () {
             if (held) {
                 Object.assign(held, mapped);
             } else {
-                proj.items.push(mapped);
+                placeNewRow(proj.items, mapped);
                 listChanged = true;
             }
             if (proj) sortCompletedInPlace(proj.items);

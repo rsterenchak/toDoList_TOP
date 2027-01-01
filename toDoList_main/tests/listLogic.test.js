@@ -4459,3 +4459,163 @@ describe('listLogic — insertDispatchedRun', () => {
         expect(await listLogic.insertDispatchedRun(todoId, ids)).toEqual({ ok: false, error: 'duplicate key' });
     });
 });
+
+
+// Tasks added with "Capture several tasks" (addEntryTodo) or seeded (addToDo)
+// were put at the end of the open tasks but saved and sent with position 0, so
+// the next sync, which orders by position, moved them to the top in no set
+// order. A stand-in server holds the rows; it answers rows with the same
+// position newest first, so a tie shows.
+describe('listLogic — an added task keeps its place through a sync', () => {
+    const PROJECT = { id: 'proj-1', name: 'Synced', color: null, target_id: null, position: 0 };
+    const WAYS = [
+        ['captured', (ll, title) => ll.addEntryTodo('Synced', title, 'note')],
+        ['seeded', (ll, title) => ll.addToDo('Synced', title)],
+    ];
+    let rows;
+
+    function row(id, title, position, extra) {
+        return Object.assign({
+            id, project_id: 'proj-1', title, description: null, due_date: null, priority: '1',
+            position, completed: false, status: 'active', recurrence: null,
+        }, extra);
+    }
+
+    function from(table) {
+        let change = null;
+        const builder = {
+            select: () => builder,
+            order: () => {
+                const data = table === 'todos' ? rows.slice().reverse() : [PROJECT];
+                data.sort((a, b) => a.position - b.position);
+                return Promise.resolve({ data: JSON.parse(JSON.stringify(data)), error: null });
+            },
+            insert: (r) => {
+                if (table === 'todos') rows.push(r);
+                return Promise.resolve({ data: null, error: null });
+            },
+            update: (r) => { change = r; return builder; },
+            eq: (_col, id) => {
+                if (!change) return builder;
+                if (table === 'todos') Object.assign(rows.find((r) => r.id === id), change);
+                return Promise.resolve({ data: null, error: null });
+            },
+        };
+        return builder;
+    }
+
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    // Load the data layer afresh with an empty store, as another device does.
+    async function startDevice() {
+        localStorage.clear();
+        vi.resetModules();
+        const client = (await import('../src/supabaseClient.js')).supabase;
+        const handlers = {};
+        vi.spyOn(client.auth, 'getSession').mockResolvedValue({
+            data: { session: { user: { id: 'user-1' } } }, error: null,
+        });
+        vi.spyOn(client, 'from').mockImplementation(from);
+        vi.spyOn(client, 'channel').mockImplementation((name) => {
+            const chan = {
+                on: (_evt, _filter, cb) => { handlers[name] = cb; return chan; },
+                subscribe: () => chan,
+            };
+            return chan;
+        });
+        const device = (await import('../src/listLogic.js')).listLogic;
+        await device.hydrateFromSupabase();
+        await settle();
+        return { ll: device, handlers };
+    }
+
+    function titles(ll) {
+        return ll.listItems('Synced').map((i) => i.tit).filter((t) => t !== '');
+    }
+
+    beforeEach(() => {
+        vi.spyOn(console, 'log').mockImplementation(() => {});
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        rows = [
+            row('a', 'Alpha', 1), row('b', 'Beta', 2),
+            row('d', 'Done', 3, { completed: true }),
+        ];
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.resetModules();
+        localStorage.clear();
+    });
+
+    describe.each(WAYS)('%s', (_name, add) => {
+        it('two tasks stay below the open ones, in the order typed, here and on a second device', async () => {
+            const { ll } = await startDevice();
+            add(ll, 'First');
+            add(ll, 'Second');
+            const expected = ['Alpha', 'Beta', 'First', 'Second', 'Done'];
+            expect(titles(ll)).toEqual(expected);
+            await settle();
+            await ll.hydrateFromSupabase();
+            expect(titles(ll)).toEqual(expected);
+            expect(titles((await startDevice()).ll)).toEqual(expected);
+        });
+
+        it('is saved and sent with the position it has in the list', async () => {
+            const { ll } = await startDevice();
+            add(ll, 'First');
+            await settle();
+            const items = ll.listItems('Synced');
+            const at = items.findIndex((i) => i.tit === 'First');
+            expect(items[at].pos).toBe(at);
+            expect(rows.find((r) => r.title === 'First').position).toBe(at);
+            const saved = JSON.parse(localStorage.getItem('allProjects')).Synced.items;
+            expect(saved.find((i) => i.tit === 'First').pos).toBe(at);
+        });
+
+        it('stays last when removed tasks left gaps in the stored positions', async () => {
+            rows = [row('a', 'Alpha', 1), row('b', 'Beta', 9)];
+            const { ll } = await startDevice();
+            add(ll, 'First');
+            await settle();
+            await ll.hydrateFromSupabase();
+            expect(titles(ll)).toEqual(['Alpha', 'Beta', 'First']);
+        });
+    });
+
+    it('keeps the order on a device that hears of the tasks the other way round', async () => {
+        const { ll, handlers } = await startDevice();
+        ll.subscribeToRealtime();
+        const todos = Object.keys(handlers).find((name) => name.indexOf('todos') !== -1);
+        [row('n2', 'Second', 4), row('n1', 'First', 3)].forEach((r) => {
+            handlers[todos]({ eventType: 'INSERT', new: r, old: {} });
+        });
+        expect(titles(ll)).toEqual(['Alpha', 'Beta', 'First', 'Second', 'Done']);
+    });
+
+    it('keeps a reopened task below the ones added while it was finished', async () => {
+        const { ll } = await startDevice();
+        ll.addEntryTodo('Synced', 'First', 'note');
+        ll.addEntryTodo('Synced', 'Second', 'note');
+        ll.setToDoCompleted('Synced', ll.listItems('Synced').find((i) => i.id === 'd'), false);
+        await settle();
+        const expected = ['Alpha', 'Beta', 'First', 'Second', 'Done'];
+        expect(titles(ll)).toEqual(expected);
+        await ll.hydrateFromSupabase();
+        expect(titles(ll)).toEqual(expected);
+    });
+
+    it('leaves a task typed in the new-task field on top', async () => {
+        const { ll } = await startDevice();
+        const blank = ll.listItems('Synced')[0];
+        blank.tit = 'Typed';
+        ll.saveToStorage();
+        ll.commitBlankPlaceholder('Synced', blank);
+        ll.addToDo('Synced', '');
+        await settle();
+        const expected = ['Typed', 'Alpha', 'Beta', 'Done'];
+        expect(titles(ll)).toEqual(expected);
+        await ll.hydrateFromSupabase();
+        expect(titles(ll)).toEqual(expected);
+    });
+});
