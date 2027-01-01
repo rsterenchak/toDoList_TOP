@@ -257,3 +257,271 @@ describe('desktop project-picker dropdown', () => {
         expect(body).toMatch(/openProjectPicker\(\)/);
     });
 });
+
+// Bug symptom: a rename of the open project in this menu left the drawn rows
+// with the old name, so a tick, a new task, a date or a delete made after it
+// looked up a project that no longer exists and was dropped.
+//
+// The whole page is mounted here and a stand-in server records what is sent.
+describe('renaming the open project in the menu', () => {
+    const realInnerWidth = window.innerWidth;
+    let server;
+    let listLogic;
+
+    function task(id, title, position, projectId) {
+        return {
+            id: id, project_id: projectId, title: title, description: null, due_date: null,
+            priority: '2', position: position, completed: false, status: 'active',
+            recurrence: null, entry_id: null, entry_reviewed_at: null, draft_seen_at: null,
+            shipped_at: null, created_at: '2026-12-01T00:00:00Z',
+        };
+    }
+
+    function project(id, name, position) {
+        return {
+            id: id, name: name, color: null, target_id: null, position: position,
+            updated_at: '2026-12-01T00:00:00Z',
+        };
+    }
+
+    async function answer(req) {
+        if (req.table === 'todos') server.sent.push(req);
+        const table = server[req.table] || [];
+        if (req.op === 'insert') table.push(Object.assign({ created_at: '2026-12-02T00:00:00Z' }, req.row));
+        if (req.op === 'update') table.forEach((r) => { if (r.id === req.id) Object.assign(r, req.row); });
+        if (req.op === 'delete') server[req.table] = table.filter((r) => r.id !== req.id);
+        return { data: null, error: null };
+    }
+
+    function from(table) {
+        const req = { table: table, op: 'select', row: null, id: null };
+        const rows = () => JSON.parse(JSON.stringify(server[table] || []));
+        const builder = {
+            select: () => builder,
+            in: () => builder,
+            is: () => builder,
+            limit: () => builder,
+            order: () => builder,
+            then: (resolve, reject) => Promise.resolve({ data: rows(), error: null }).then(resolve, reject),
+            insert: (r) => { req.op = 'insert'; req.row = r; return answer(req); },
+            update: (r) => { req.op = 'update'; req.row = r; return builder; },
+            delete: () => { req.op = 'delete'; return builder; },
+            eq: (_col, value) => {
+                if (req.op === 'select') return builder;
+                req.id = value;
+                return answer(req);
+            },
+        };
+        return builder;
+    }
+
+    // Every row repeats the same ids. Browsers match a scoped `#id` against all of
+    // them, jsdom only against the first; the attribute form does as browsers do.
+    function matchRepeatedIds() {
+        [Document.prototype, Element.prototype].forEach((proto) => {
+            ['querySelector', 'querySelectorAll'].forEach((method) => {
+                const real = proto[method];
+                vi.spyOn(proto, method).mockImplementation(function(sel) {
+                    return real.call(this, String(sel).replace(/#([A-Za-z][\w-]*)/g, '[id="$1"]'));
+                });
+            });
+        });
+    }
+
+    function settle() {
+        return new Promise((resolve) => { setTimeout(resolve, 20); });
+    }
+
+    function item(title, name) {
+        return (listLogic.listItems(name || 'Renamed') || []).find((i) => i.tit === title);
+    }
+
+    function drawnRows() {
+        return Array.from(document.querySelectorAll('#mainList #toDoChild'));
+    }
+
+    function part(title, selector) {
+        return drawnRows().find((r) => r.__item.tit === title).querySelector(selector);
+    }
+
+    function newTaskField() {
+        return document.querySelector('#mainList [data-original-blank="true"] #toDoInput');
+    }
+
+    function sentFor(id) {
+        return server.sent.filter((req) => req.id === id);
+    }
+
+    function pressEnter(field) {
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    }
+
+    function menuIsOpen() {
+        return document.getElementById('projectPickerDropdown').classList.contains('open');
+    }
+
+    async function rename(oldName, newName) {
+        if (!menuIsOpen()) document.getElementById('mobileProjHeader').click();
+        const row = document.querySelector('.projectPickerRow[data-project="' + oldName + '"]');
+        row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+        Array.from(document.querySelectorAll('#projRowContextMenu .projContextMenuItem'))
+            .find((el) => el.textContent === 'Rename')
+            .click();
+        const input = row.querySelector('.projectPickerRenameInput');
+        input.value = newName;
+        pressEnter(input);
+        await settle();
+    }
+
+    beforeAll(async () => {
+        localStorage.setItem('todoapp_onboardingComplete', 'true');
+        window.innerWidth = 1280;
+        matchRepeatedIds();
+        const client = await import('../src/supabaseClient.js');
+        vi.spyOn(client.supabase.auth, 'getSession').mockImplementation(async () => (
+            { data: { session: { user: { id: 'user-1' } } }, error: null }
+        ));
+        vi.spyOn(client.supabase, 'from').mockImplementation(from);
+        ['warn', 'log', 'error'].forEach((level) => vi.spyOn(console, level).mockImplementation(() => {}));
+        listLogic = (await import('../src/listLogic.js')).listLogic;
+        const main = await import('../src/main.js');
+        document.body.appendChild(main.component());
+    });
+
+    beforeEach(async () => {
+        server = {
+            projects: [project('proj-1', 'Open one', 0), project('proj-2', 'Other', 1)],
+            todos: [
+                task('a', 'Alpha', 1, 'proj-1'), task('b', 'Beta', 2, 'proj-1'),
+                task('x', 'Xi', 1, 'proj-2'),
+            ],
+            sent: [],
+        };
+        await listLogic.hydrateFromSupabase();
+        await settle();
+        const first = document.querySelector('#projChild');
+        if (!first.classList.contains('selectedProject')) first.click();
+        await settle();
+        expect(document.querySelector('.selectedProject #projInput').value).toBe('Open one');
+        server.sent.length = 0;
+    });
+
+    afterEach(() => {
+        if (menuIsOpen()) document.getElementById('mobileProjHeader').click();
+    });
+
+    afterAll(() => {
+        listLogic.flushPendingSave();
+        vi.restoreAllMocks();
+        window.innerWidth = realInnerWidth;
+        document.body.innerHTML = '';
+        localStorage.clear();
+    });
+
+    it('draws its tasks under the new name and keeps the menu open', async () => {
+        await rename('Open one', 'Renamed');
+
+        expect(drawnRows().map((r) => r.__item.tit)).toEqual(['', 'Alpha', 'Beta']);
+        drawnRows().forEach((r) => expect(r.dataset.value).toBe('Renamed'));
+        expect(menuIsOpen()).toBe(true);
+        expect(document.querySelector('.projectPickerRow.active').dataset.project).toBe('Renamed');
+        expect(document.getElementById('mobileProjName').textContent).toBe('Renamed');
+    });
+
+    it('saves a tick', async () => {
+        await rename('Open one', 'Renamed');
+        part('Alpha', '#checkToDo').click();
+        await settle();
+
+        expect(item('Alpha').completed).toBe(true);
+        expect(sentFor('a').pop().row).toMatchObject({ completed: true, project_id: 'proj-1' });
+    });
+
+    it('saves a status', async () => {
+        await rename('Open one', 'Renamed');
+        part('Alpha', '.todoStatusLabel').click();
+        document.querySelector('.todoStatusOption[data-status="in_progress"]').click();
+        await settle();
+
+        expect(item('Alpha').status).toBe('in_progress');
+        expect(sentFor('a').pop().row.status).toBe('in_progress');
+    });
+
+    it('saves a new task', async () => {
+        await rename('Open one', 'Renamed');
+        const field = newTaskField();
+        field.focus();
+        field.value = 'Gamma';
+        pressEnter(field);
+        await settle();
+
+        expect(item('Gamma')).toBeTruthy();
+        const insert = server.sent.find((req) => req.op === 'insert');
+        expect(insert.row).toMatchObject({ title: 'Gamma', project_id: 'proj-1' });
+        // A task made here outlives the next test's sync.
+        listLogic.removeToDoById(insert.row.id);
+    });
+
+    it('saves a due date', async () => {
+        await rename('Open one', 'Renamed');
+        part('Alpha', '#duePill').click();
+        Array.from(document.querySelectorAll('.dueDay:not(.dueDay-neighbor)'))
+            .find((cell) => cell.textContent === '20')
+            .click();
+        await settle();
+
+        expect(item('Alpha').due).toBeTruthy();
+        expect(sentFor('a').pop().row.due_date).toMatch(/20/);
+    });
+
+    it('saves an edited title', async () => {
+        await rename('Open one', 'Renamed');
+        const field = part('Alpha', '#toDoInput');
+        field.focus();
+        field.value = 'Alpha two';
+        pressEnter(field);
+        await settle();
+
+        expect(item('Alpha two').id).toBe('a');
+        expect(sentFor('a').pop().row.title).toBe('Alpha two');
+    });
+
+    it('deletes a task and leaves the others on screen', async () => {
+        await rename('Open one', 'Renamed');
+        part('Alpha', '#closeButtonToDo').click();
+        document.getElementById('confirmModalConfirm').click();
+        await settle();
+
+        expect(item('Alpha')).toBeUndefined();
+        expect(sentFor('a').map((req) => req.op)).toEqual(['delete']);
+        expect(drawnRows().map((r) => r.__item.tit)).toEqual(['', 'Beta']);
+    });
+
+    it('keeps the open task, the text in the new-task field and the scroll position', async () => {
+        const toDoRow = await import('../src/toDoRow.js');
+        const row = drawnRows().find((r) => r.__item.id === 'b');
+        toDoRow.openRowInDetailPane(row, row.querySelector('#descToggle'));
+        newTaskField().value = 'Half typed';
+        const list = document.getElementById('mainList');
+        list.scrollTop = 300;
+
+        await rename('Open one', 'Renamed');
+
+        expect(toDoRow.getOpenDetailTodoId()).toBe('b');
+        expect(newTaskField().value).toBe('Half typed');
+        expect(list.scrollTop).toBe(300);
+    });
+
+    it('leaves the list alone when another project is renamed', async () => {
+        const before = drawnRows();
+
+        await rename('Other', 'Renamed');
+
+        const after = drawnRows();
+        expect(after.length).toBe(before.length);
+        after.forEach((r, i) => expect(r).toBe(before[i]));
+        expect(item('Xi')).toBeTruthy();
+        expect(document.getElementById('mobileProjName').textContent).toBe('Open one');
+        expect(menuIsOpen()).toBe(true);
+    });
+});
