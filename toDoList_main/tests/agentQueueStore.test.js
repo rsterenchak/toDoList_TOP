@@ -60,6 +60,8 @@ import {
     isGeneratingState,
     setDispatchReconcilerDeps,
     reconcileDispatchRow,
+    promoteMergedRows,
+    recheckSettledRows,
     evaluateReconciler,
     isReconcilePollerActive,
     stopDispatchReconciler,
@@ -499,6 +501,105 @@ describe('a failed read', () => {
         outage = null;
         await wait(60 * SECOND);
         expect(pollRunStatus).toHaveBeenCalled();
+    });
+});
+
+describe('a run that ended red', () => {
+    const REASON = 'A later step failed.';
+    let ticked; // entry ids ticked on main
+    let deps;
+    let patched;
+    let failedRow;
+
+    beforeEach(() => {
+        listLogic.addProject('Alpha');
+        listLogic.addProject('Beta');
+        failedRow = {
+            id: 'r1', project_id: listLogic.getProjectId('Beta'), state: 'failed',
+            entry_id: 'e1', correlation_id: 'c1', run_id: 7, failure_reason: REASON,
+        };
+        ticked = [];
+        deps = {
+            pollRunStatus: vi.fn(async () => ({ ok: true, found: true, status: 'completed', conclusion: 'failure', runId: 7 })),
+            fetchRunResult: vi.fn(async () => ({ ok: true, result: REASON })),
+            resolveEntryByMarker: vi.fn(async () => ({ ok: true, found: true, pr_url: 'https://github.com/me/b/pull/5', pr_number: 5 })),
+            findTargetById: () => null,
+            refreshShippedMarkersForProject: vi.fn(async () => {}),
+            resolveEntryRunState: (id) => (ticked.includes(id) ? 'shipped' : 'pending'),
+        };
+        setDispatchReconcilerDeps(deps);
+        // A written patch is what the next read returns.
+        patched = vi.spyOn(listLogic, 'setAgentRunState').mockImplementation(async (id, patch) => {
+            allRows = allRows.map((r) => (r.id === id ? { ...r, ...patch } : r));
+            return { ok: true };
+        });
+    });
+
+    afterEach(() => {
+        stopDispatchReconciler();
+        setDispatchReconcilerDeps(null);
+        patched.mockRestore();
+    });
+
+    async function load(...rows) {
+        allRows = rows;
+        await loadAllQueueRows();
+    }
+
+    it.each(['failure', 'cancelled', 'timed_out'])('settles as shipped when its entry is ticked (%s)', async (conclusion) => {
+        deps.pollRunStatus.mockResolvedValue({ ok: true, found: true, status: 'completed', conclusion, runId: 7 });
+        // The tick is only known once main has been read again.
+        deps.refreshShippedMarkersForProject.mockImplementation(async () => { ticked = ['e1']; });
+        await reconcileDispatchRow({ ...failedRow, state: 'running' });
+        expect(patched.mock.calls).toEqual([['r1', {
+            state: 'shipped', run_id: 7, pr_url: 'https://github.com/me/b/pull/5', pr_number: 5,
+        }]]);
+        expect(deps.fetchRunResult).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['an entry that is not ticked', 'e1'],
+        ['no entry', null],
+    ])('settles as failed with its reason (%s)', async (_, entryId) => {
+        await reconcileDispatchRow({ ...failedRow, state: 'running', entry_id: entryId });
+        expect(patched.mock.calls).toEqual([['r1', { state: 'failed', failure_reason: REASON, run_id: 7 }]]);
+        expect(deps.resolveEntryByMarker).not.toHaveBeenCalled();
+    });
+
+    it('moves a stored failed row on once its entry is ticked, on opening the app', async () => {
+        await load(failedRow);
+        deps.refreshShippedMarkersForProject.mockImplementation(async () => { ticked = ['e1']; });
+        expect(await recheckSettledRows()).toBe(1);
+        expect(deps.refreshShippedMarkersForProject.mock.calls).toEqual([['Beta', true]]);
+        expect(getAllQueueRows()[0].state).toBe('shipped');
+    });
+
+    it('moves a stored failed row on when the ticks are read while the app is open', async () => {
+        await load(failedRow);
+        expect(await promoteMergedRows()).toBe(0);
+        ticked = ['e1'];
+        expect(await promoteMergedRows()).toBe(1);
+        expect(getAllQueueRows()[0].state).toBe('shipped');
+        expect(deps.refreshShippedMarkersForProject).not.toHaveBeenCalled();
+    });
+
+    it('leaves a stored failed row alone without a ticked entry, and looks up no pull request', async () => {
+        await load(failedRow, { ...failedRow, id: 'r2', entry_id: null });
+        ticked = [null];
+        expect(await recheckSettledRows()).toBe(0);
+        expect(await promoteMergedRows()).toBe(0);
+        expect(patched).not.toHaveBeenCalled();
+        expect(deps.resolveEntryByMarker).not.toHaveBeenCalled();
+    });
+
+    it.each(['dispatched', 'running'])('leaves a row alone that was retried and is %s', async (state) => {
+        await load(failedRow);
+        ticked = ['e1'];
+        // The retry takes the row back while main is being read.
+        deps.refreshShippedMarkersForProject.mockImplementation(() => load({ ...failedRow, state }));
+        expect(await recheckSettledRows()).toBe(0);
+        expect(await promoteMergedRows()).toBe(0);
+        expect(patched).not.toHaveBeenCalled();
     });
 });
 
