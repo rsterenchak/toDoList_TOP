@@ -2313,3 +2313,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/claudeSheet.js`, `toDoList_main/tests/runsTabOrdering.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: b423daaa-6bca-43ba-9dfd-a15725d42af4 -->
+
+- [ ] **[LOW]** Stop promising a start time for unattended runs after one has failed
+  - Type: bug
+  - Description: After an unattended run fails, the hourly timer starts nothing until a later run in that repo has succeeded (`unattended.cjs`, `lastFailed`). Pipeline doesn't know that rule, so the next marked entry says "Starts by itself at 1:17 PM or later", then 2:17, all day, and never starts.
+  - Behavior:
+    1. While a marked entry of the same repo is stuck because its run failed, the next marked entry says "Starts by itself once a later run has succeeded."
+    2. A run that ended without a change (`no_change`) does not stop the timer, so the line keeps its time.
+    3. The held pull request's line and the line for a run that is going come first, as now.
+    4. Once the stuck entry has shipped, or a later run in that repo has shipped, the time is back.
+  - Implementation notes: `autoLineText` in `pipelineView.js` has the cards. They need the row's state from where they are built. The app can't see who started a run, so a marked entry that failed after a start by hand gets this line too; that is accepted.
+  - Tests: in `pipelineView.test.js`, one for each point. The existing tests pass unchanged.
+  - Out of scope: the timer's own rule, the day's cap, and the look of the line.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 9ee420b4-cabb-41dd-8c34-b879d1a3616e -->
