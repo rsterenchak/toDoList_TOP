@@ -2242,3 +2242,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/undoAfterProjectSwitch.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: b6b409fa-0f4f-412d-99af-4fb115732ec5 -->
+
+- [ ] **[MEDIUM]** Save a new project's corrected name when you tap away from it
+  - Type: bug
+  - Description: Create a project, then tap its name again, correct it and tap elsewhere instead of pressing Enter. The side bar shows the new name but nothing was saved, so the project opens with no tasks, and at the next sync the old name returns. The blur handler of a new project's row in `main.js` handles only an emptied field once the project exists. Rows drawn when the app opens do save on leaving the field.
+  - Behavior:
+    1. Leaving the field with another name saves it as Enter does, and the project keeps its tasks.
+    2. Leaving it with a name another project has puts the old name back.
+    3. Leaving it empty or unchanged works as now, and Enter saves once, not twice.
+  - Implementation notes: the handler already sends a first name through the Enter path. Watch that path's duplicate check, which reads the list of names with the project's own name in it.
+  - Tests: create, rename and blur: the project is stored and sent under the new name with its tasks; a name already taken and an unchanged name change nothing; Enter renames once. The existing tests pass unchanged.
+  - Out of scope: the project menu's own rename field and the phone's project sheet.
+  - File: `toDoList_main/src/main.js`, `toDoList_main/tests/newProjectRenameOnBlur.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: c0ce4572-b01a-4ba2-9fe3-47181728841d -->
