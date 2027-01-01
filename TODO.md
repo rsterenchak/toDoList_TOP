@@ -2300,3 +2300,16 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 3ba6fd24-0655-43e3-8036-2a71984a323d -->
+
+- [ ] **[LOW]** Put a retried run that just shipped at the top of Finished
+  - Type: bug
+  - Description: Finished is sorted by when a run's row was made, and a retry reuses the old row. So a change that was Stuck for three days and ships after a Retry today is filed under three days ago. Below 1024px only five rows show, so the newest finished run is often hidden behind "Show all". `buildQueueRunRecords` in `claudeSheet.js` uses `created_at` only, and `agentQueueStore.js` notes that a row patched for a new run keeps its old one.
+  - Behavior:
+    1. A shipped run is placed by the later of its row's `created_at` and its task's `shippedAt`, on every device.
+    2. Any time shown on the row agrees with the place it has.
+    3. Runs that are going, held or stuck keep their order, and a shipped run whose task has no `shippedAt` keeps its place.
+  - Tests: in `runsTabOrdering.test.js`, a row made days ago whose task shipped today comes first among newer rows; the other cases above. The existing tests pass unchanged.
+  - Out of scope: what is stored on the row, and how many rows show.
+  - File: `toDoList_main/src/claudeSheet.js`, `toDoList_main/tests/runsTabOrdering.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: b423daaa-6bca-43ba-9dfd-a15725d42af4 -->
