@@ -29,6 +29,7 @@
         "testingView.js",
         "pipelineBar.js",
         "pipelineView.js",
+        "repoStanding.js",
         "resultsView.js",
         "unattendedTag.js",
         "mockupFlow.js",

@@ -5657,7 +5657,7 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
   border-color: var(--run-amber);
 }
 
-/* PIPELINE tab running dot, and the one on a repo's chip in the Pipeline view: a
+/* PIPELINE tab running dot, and the one on a repo's row in the Pipeline view: a
    run in flight. A real <span>, hidden by default. On the desktop pill it sits
    inline after the label; it breathes via the shared agentDotBreathe keyframes
    (gated behind prefers-reduced-motion below, matching the header status pill's
@@ -5762,8 +5762,8 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
 }
 
 /* ── PIPELINE VIEW ──
-   Every run in flight, then the selected project's entries ready to run and its
-   finished runs, and the linked repos (pipelineView.js). It hides the same Stream chrome as Structure,
+   The linked repos, where the picked one stands, every run in flight, then the selected
+   project's entries ready to run and its finished runs (pipelineView.js). It hides the same Stream chrome as Structure,
    except the phone's project header, which stays on top. With no project at all, the list's own "create a project" state
    shows in its place, since the phone hides every other way out there. */
 #testingView,
@@ -5804,6 +5804,125 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
   max-width: 960px;
   margin: 0 auto;
 }
+/* Where the repo of the selected project stands: five lines in one box, label left and
+   words right, each cut to one line. From 1024px the desktop rules after #assistantToggle
+   make them five tiles. */
+.pipelineStanding { margin-bottom: 16px; }
+.pipelineStanding > .pipelineStandingTitle {
+  flex-wrap: nowrap;
+  margin-bottom: 8px;
+}
+.pipelineStandingRepo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+.pipelineStandingNote {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 400;
+}
+.pipelineFacts {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--bg-row);
+  border-radius: var(--radius-md);
+}
+.pipelineFactMain {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+button.pipelineFactMain {
+  position: relative;
+  min-height: 40px;
+  cursor: pointer;
+}
+/* The arrow of something that opens, in the padding so it takes no room from the words. */
+button.pipelineFactMain::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 2px);
+  right: 5px;
+  width: 4px;
+  height: 4px;
+  border: solid var(--text-secondary);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+button.pipelineFactMain:hover { background: var(--bg-hover); }
+button.pipelineFactMain:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pipelineFactLabel { font-size: 12px; }
+.pipelineFactWords {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+.pipelineFactFigure {
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.pipelineFactDetail:not(:empty) { margin-left: 4px; }
+.pipelineFactDot { white-space: pre; }
+/* Only the detail gives way, so a count of what is wrong is never what is cut. */
+.pipelineFactDetail,
+.pipelineFactTail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pipelineFactDetail { flex: 0 1 auto; }
+.pipelineFactDot,
+.pipelineFactTail { flex: 0 0 auto; }
+.pipelineStanding [data-tone="amber"] { --fact-tone: var(--run-amber); }
+.pipelineStanding [data-tone="danger"] { --fact-tone: var(--text-danger); }
+/* Amber words are too pale on a light surface, so they are darkened there. */
+:root[data-theme="light"] .pipelineStanding [data-tone="amber"] {
+  --fact-tone: color-mix(in srgb, var(--run-amber) 45%, var(--text-primary));
+}
+.pipelineFactWords[data-tone="amber"] > .pipelineFactFigure,
+.pipelineFactWords[data-tone="amber"] > .pipelineFactDetail,
+.pipelineFactTail:not([data-tone=""]) { color: var(--fact-tone); }
+/* How the checks split between tried on the phone, in the simulator only, not yet and
+   not working. */
+.pipelineFactMeter {
+  grid-column: 2;
+  display: flex;
+  gap: 3px;
+  height: 3px;
+  margin-top: 3px;
+}
+.pipelineFactMeter[hidden] { display: none; }
+.pipelineFactMeter > span {
+  flex-basis: 0; /* pipelineView.js sets flex-grow to the state's count */
+  border-radius: 2px;
+}
+.pipelineFactMeter--phone { background: var(--type-feature); }
+.pipelineFactMeter--simulator { background: var(--accent); }
+.pipelineFactMeter--untried { background: var(--text-muted); }
+.pipelineFactMeter--fails { background: var(--text-danger); }
 /* One line for each run in flight. The empty line is as tall as one row, so a run
    starting or ending leaves Ready where it is. */
 .pipelineRunning { margin-bottom: 24px; }
@@ -5860,6 +5979,7 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   background: color-mix(in srgb, var(--run-amber) 16%, transparent);
   border-radius: 4px;
 }
+.pipelineFact--running .pipelineRunState,
 .pipelineRun--running .pipelineRunState {
   color: var(--run-green-ink);
   background: var(--run-green);
@@ -5975,8 +6095,8 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   gap: 8px;
   margin-top: 8px;
 }
-/* Repos, then Ready, then Finished. The desktop rules after #assistantToggle set the last
-   two side by side as panels, where Repos comes last. */
+/* Ready, then Finished. The desktop rules after #assistantToggle set them side by side as
+   panels, and from 1280px with Repos as a third. */
 .pipelineColumns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -6236,20 +6356,24 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   color: color-mix(in srgb, var(--text-warning) 75%, var(--text-primary));
 }
 
-/* The linked repos, one chip each, below both lists. The selected project's has
-   an accent stripe and tint. From 1280px they are rows in a third panel, and below
-   1024px one line above Ready that scrolls sideways. */
+/* The linked repos, one row each, on top of the view. The selected project's has an accent
+   stripe and tint. From 1280px they are a third panel. */
+.pipelineRepos { margin-bottom: 16px; }
 .pipelineRepoRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 8px;
 }
 .pipelineRepoChip {
+  flex: 1 0 100%;
   max-width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   color: var(--text-secondary);
-  border-color: var(--border-mid);
+  background: var(--bg-row);
+  border-color: transparent;
 }
 .pipelineRepoChip[aria-current="true"] {
   color: var(--text-primary);
@@ -6260,16 +6384,37 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 .pipelineRepoName {
   min-width: 0;
+  margin-right: 6px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pipelineRepoChip .agentWorkingMarker { flex: 0 0 auto; }
+/* Ahead of the name, and grey while nothing runs there. */
+.pipelineRepoChip .agentWorkingMarker {
+  order: -1;
+  flex: 0 0 auto;
+  margin: 0 8px 0 0;
+}
+.pipelineRepoChip:not(.pipelineRepoChip--running) .agentWorkingMarker {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+/* "N more repos" shares the last line with Manage. */
+.pipelineRepoFold {
+  flex: 1 1 auto;
+  padding: 0 12px;
+  text-align: left;
+  color: var(--text-secondary);
+  border-color: transparent;
+}
 /* How many entries the repo has ready. Only a count above zero shows. */
 .pipelineRepoCount { display: none; }
 .pipelineRepoCount--ready:not([hidden]) {
   display: block;
   flex: 0 0 auto;
-  margin-left: 8px;
+  margin-left: auto;
   padding: 2px 6px;
   font-size: 11px;
   font-weight: 700;
@@ -6281,6 +6426,7 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
 }
 /* No outline, or it would read as one more marked chip. */
 .pipelineManageBtn {
+  margin-left: auto;
   color: var(--text-secondary);
   border-color: transparent;
 }
@@ -21458,17 +21604,6 @@ body.row-dragging * { cursor: grabbing !important; }
     padding: 16px 16px calc(96px + var(--run-banner-h, 0px));
   }
   .pipelineBtn { min-height: 44px; }
-  /* One line of repos above Ready that runs off the screen's edges. Its padding leaves
-     room for a focus ring, and REPO_LINE_PADDING in pipelineView.js names the sides. */
-  .pipelineRepoRow {
-    flex-wrap: nowrap;
-    margin: -4px -16px;
-    padding: 4px 16px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .pipelineRepoRow::-webkit-scrollbar { display: none; }
-  .pipelineRepoRow > .pipelineRepoChip { max-width: 240px; }
   /* The heading is read by screen readers, never seen. */
   .pipelineRepos { position: relative; }
   .pipelineRepos .pipelineSectionHead {
@@ -25495,7 +25630,7 @@ body.claudeUnavailable #assistantToggle:hover {
 
 @media (min-width: 1024px) {
   /* The Pipeline view fills the window: Ready on the left and Finished on the
-     right are panels that stretch down to the Repos chips and scroll inside. In a
+     right are panels that stretch down to the bottom and scroll inside. In a
      window too short for 320px panels the whole view scrolls. */
   #testingView,
   #resultsView,
@@ -25553,16 +25688,75 @@ body.claudeUnavailable #assistantToggle:hover {
     display: flex;
     flex-direction: column;
   }
+  .pipelineRepos,
+  .pipelineStanding,
   .pipelineReview,
   .pipelineRunning,
   .pipelineWaiting { flex: 0 0 auto; }
+  /* The five facts as tiles in one row: the label, the figure, then the words under it. */
+  .pipelineStanding { margin-bottom: 24px; }
+  .pipelineStanding > .pipelineStandingTitle { margin-bottom: 12px; }
+  .pipelineFacts {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+    background: transparent;
+  }
+  .pipelineFact { display: flex; }
+  .pipelineFactMain,
+  button.pipelineFactMain {
+    min-height: 112px;
+    padding: 14px 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    align-items: start;
+    gap: 8px;
+    background: var(--bg-row);
+    font-size: 12px;
+  }
+  button.pipelineFactMain::after {
+    top: 20px;
+    right: 14px;
+  }
+  .pipelineFactWords {
+    flex-direction: column;
+    align-items: flex-start;
+    white-space: normal;
+  }
+  .pipelineFactFigure,
+  .pipelineFactWords > .pipelineRunState {
+    margin-bottom: 8px;
+  }
+  .pipelineFactFigure { font-size: 14px; }
+  .pipelineFactFigure--number {
+    font-family: 'SpaceMono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .pipelineFactDetail,
+  .pipelineFactTail {
+    flex: 0 0 auto;
+    max-width: 100%;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+  .pipelineFactDetail:not(:empty) { margin-left: 0; }
+  .pipelineFactDot { display: none; }
+  .pipelineFactMeter {
+    grid-column: 1;
+    margin-top: 0;
+  }
   .pipelineColumns {
     flex: 1 0 auto;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
   }
-  .pipelineRepos { grid-column: 1 / -1; }
   .pipelineSection {
     /* Sized by the window, never by how long its list is. */
     contain: size;
@@ -25607,12 +25801,11 @@ body.claudeUnavailable #assistantToggle:hover {
   /* Room for Repos as a third panel like the other two, with each repo as a row. */
   .pipelineColumns {
     grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
-    grid-template-rows: minmax(0, 1fr);
   }
   .pipelineRepos {
-    grid-column: auto;
     contain: size;
     min-height: 320px;
+    margin-bottom: 0;
     padding: 16px;
     display: flex;
     flex-direction: column;
@@ -25624,19 +25817,18 @@ body.claudeUnavailable #assistantToggle:hover {
     min-height: 0;
     flex-direction: column;
     flex-wrap: nowrap;
+    gap: 8px;
     /* The last row can scroll clear of the floating ghost. */
     padding-bottom: 64px;
     overflow-y: auto;
   }
-  .pipelineRepoChip {
-    min-height: 44px;
-    padding: 0 12px;
-    background: var(--bg-row);
-    border-color: transparent;
+  .pipelineRepoChip { flex: 0 0 auto; }
+  /* A dot only while something runs, after the name. */
+  .pipelineRepoChip .agentWorkingMarker {
+    order: 0;
+    margin: 0 6px 0 0;
   }
-  .pipelineRepoName { margin-right: 6px; }
-  .pipelineRepoChip .agentWorkingMarker { margin: 0 6px 0 0; }
-  .pipelineRepoCount--ready:not([hidden]) { margin-left: auto; }
+  .pipelineRepoChip:not(.pipelineRepoChip--running) .agentWorkingMarker { display: none; }
   /* Inside the row, or the scrolling list would cut it off. */
   .pipelineRepoChip:focus-visible { outline-offset: -2px; }
   /* Right under the last row, and clear of the ghost when the rows fill the panel. */

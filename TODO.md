@@ -2357,7 +2357,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: a3100172-fffe-4b8b-96e3-43245afa0760 -->
 
-- [ ] **[MEDIUM]** Open Pipeline on the repos and where the picked one stands
+- [x] **[MEDIUM]** Open Pipeline on the repos and where the picked one stands — Completed: 2027-01-01
   - Type: feature
   - Description: Pipeline answers what is running and what is ready, but where one repo stands (what is held, what merged lately, which build is newest, what is tested) has to be asked for in chat. Put that at the top of the Pipeline view: the repos as rows, then five facts about the repo of the selected project. No new view and no new tab. Running, Needs you, Merged not reviewed, Ready and Finished stay as they are, below.
     - Needs: the column `tested_on` on the Supabase table `test_checks` (text, empty, 'simulator' or 'phone'), added on Jan 1, 2027. Nothing in this entry creates or changes a table.
