@@ -2201,3 +2201,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/dueDate.js`, `toDoList_main/src/todoStatus.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/src/liveTask.js`, `toDoList_main/tests/liveTaskMenus.test.js`, `toDoList_main/tests/todoStatus.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 2007add6-4b3d-4ec0-aaef-a3613fb17d41 -->
+
+- [ ] **[HIGH]** Save changes to tasks made after renaming the open project from the desktop project menu
+  - Type: bug
+  - Description: On the desktop, renaming the open project in the project menu (right-click, Rename) changes the name but leaves the drawn task rows with the old one. `commit()` in `projectPicker.js` updates the side bar row, the footer and the menu only. Every change made to a task after that looks up a project that no longer exists and is dropped: a tick, a new task and a due date are never saved and vanish at the next sync, and a delete empties the list on screen while the task stays. The rename in the side bar draws the list again and does not have this.
+  - Behavior:
+    1. After such a rename of the open project, its tasks are drawn under the new name, and a tick, a status, a due date, a new task, an edit and a delete are saved as usual.
+    2. Renaming another project than the open one leaves the list on screen alone.
+    3. An open task's panel, text typed in the new-task field and the scroll position survive the rename, and the project menu stays open as now.
+  - Implementation notes: `rebuildFromMemory` in `main.js` already redraws and keeps those three. Pass it to `createProjectPicker` with the other functions, since the file must not import `main.js`. It also refreshes the old name the side bar row holds.
+  - Tests: rename the open project in the menu, then tick, add, date and delete a task: each one is in the list under the new name and is sent. Renaming another project does not redraw the list. The existing tests pass unchanged.
+  - Out of scope: the rename in the side bar and on the phone, and projects renamed while offline.
+  - File: `toDoList_main/src/projectPicker.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/projectPickerDropdown.test.js`, `toDoList_main/tests/projectContextMenu.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 675724ca-0acd-417a-98ed-b3673217bc23 -->
