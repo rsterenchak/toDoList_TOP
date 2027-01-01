@@ -2229,3 +2229,16 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/tests/dragWithFilter.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: ac8f204a-299b-43f8-a352-f7a7b3037ce1 -->
+
+- [ ] **[MEDIUM]** Keep the open project on screen when Undo is tapped after switching projects
+  - Type: bug
+  - Description: Swipe a task away, open another project within five seconds and tap UNDO. The task comes back in its own project, but the list on screen is replaced with that project's tasks while the header still names the other one. A task typed there is saved in the wrong project. `onUndo` in `toDoRow.js` always clears `#mainList` and draws the project the task was deleted from.
+  - Behavior:
+    1. Undo always puts the task back in its own project, at its old place.
+    2. The list is drawn again only when that project is still the open one.
+    3. If the project was renamed meanwhile, the task goes back under the new name.
+  - Tests: delete by swipe, switch project, Undo: the task is back in the first project, and the list still shows the second one's tasks. Without a switch, Undo draws the task back in its place. The existing tests pass unchanged.
+  - Out of scope: how long the message shows, and its look.
+  - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/undoAfterProjectSwitch.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: b6b409fa-0f4f-412d-99af-4fb115732ec5 -->
