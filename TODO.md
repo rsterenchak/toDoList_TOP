@@ -2272,7 +2272,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 04888b0e-fa13-4f9e-b82f-7cfa3d7807e1 -->
 
-- [ ] **[MEDIUM]** Move a run out of Stuck once its pull request has merged, also when the run ended red
+- [x] **[MEDIUM]** Move a run out of Stuck once its pull request has merged, also when the run ended red — Completed: 2027-01-01
   - Type: bug
   - Description: A run can merge its pull request and still end red, for example when a later step fails or a person merges by hand afterwards. Its row is written as `failed` without a look at the entry, and nothing looks again: `promoteMergedRows` in `agentQueueStore.js` reads only `no_change` rows. So Pipeline keeps a merged change under Stuck and offers a Retry for work that is done.
   - Behavior:
