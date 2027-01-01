@@ -2343,3 +2343,16 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/agentQueueStore.js`, `toDoList_main/tests/agentSweepQueuedReconcile.test.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: d2fffad5-6f6f-4d31-9e1e-c8d23f886f4b -->
+
+- [ ] **[MEDIUM]** Keep tasks added with "Capture several tasks" where they landed
+  - Type: bug
+  - Description: Tasks added with "Capture several tasks" land below the open ones, and jump to the top at the next sync, in no set order among themselves. `addEntryTodo` and `addToDo` in `listLogic.js` put the new task at the end of the list but save and send it with position 0, and a sync orders by position.
+  - Behavior:
+    1. A task added either way is saved and sent with the position it has in the list, below the open tasks and above the finished ones.
+    2. Several added together keep the order they were typed in, on every device.
+    3. A task typed in the list's own new-task field keeps landing where it does now.
+  - Tests: two captured tasks have the same places before and after a sync, and on a second device; the same for seeded tasks. The existing tests pass unchanged, unless one expects position 0; say so in the pull request.
+  - Out of scope: tasks that already sit at position 0, and sorting by due date or status.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogic.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: a3100172-fffe-4b8b-96e3-43245afa0760 -->
