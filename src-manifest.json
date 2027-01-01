@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T07:30:33.424Z",
-  "sha": "03903b8cd6feb16ecd7bc8e8dbdd455902343507",
+  "generatedAt": "2027-01-01T07:53:13.594Z",
+  "sha": "4dbfa264390b3f940beaeae8c851d936943dbbb6",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -809,11 +809,11 @@
       "selector": "#bulkDescActions",
       "label": "Bulk Desc Actions",
       "file": "main.js",
-      "line": 1576,
+      "line": 1578,
       "files": [
         {
           "file": "main.js",
-          "line": 1576
+          "line": 1578
         },
         {
           "file": "style.css",
@@ -2901,11 +2901,11 @@
       "selector": "#drawerFooter",
       "label": "Drawer Footer",
       "file": "main.js",
-      "line": 1991,
+      "line": 1993,
       "files": [
         {
           "file": "main.js",
-          "line": 1991
+          "line": 1993
         },
         {
           "file": "style.css",
@@ -2917,11 +2917,11 @@
       "selector": "#drawerFooterCount",
       "label": "Drawer Footer Count",
       "file": "main.js",
-      "line": 1996,
+      "line": 1998,
       "files": [
         {
           "file": "main.js",
-          "line": 1996
+          "line": 1998
         },
         {
           "file": "style.css",
@@ -2933,11 +2933,11 @@
       "selector": "#drawerFooterVersion",
       "label": "Drawer Footer Version",
       "file": "main.js",
-      "line": 1993,
+      "line": 1995,
       "files": [
         {
           "file": "main.js",
-          "line": 1993
+          "line": 1995
         },
         {
           "file": "style.css",
@@ -2949,11 +2949,11 @@
       "selector": "#drawerSettingsBtn",
       "label": "Drawer Settings Btn",
       "file": "main.js",
-      "line": 1929,
+      "line": 1931,
       "files": [
         {
           "file": "main.js",
-          "line": 1929
+          "line": 1931
         },
         {
           "file": "style.css",
@@ -2965,11 +2965,11 @@
       "selector": "#drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1947,
+      "line": 1949,
       "files": [
         {
           "file": "main.js",
-          "line": 1947
+          "line": 1949
         }
       ]
     },
@@ -2977,11 +2977,11 @@
       "selector": "#drawerSettingsBtnWrap",
       "label": "Drawer Settings Btn Wrap",
       "file": "main.js",
-      "line": 1986,
+      "line": 1988,
       "files": [
         {
           "file": "main.js",
-          "line": 1986
+          "line": 1988
         },
         {
           "file": "style.css",
@@ -2993,11 +2993,11 @@
       "selector": "#drawerStreamBtn",
       "label": "Drawer Stream Btn",
       "file": "main.js",
-      "line": 1910,
+      "line": 1912,
       "files": [
         {
           "file": "main.js",
-          "line": 1910
+          "line": 1912
         },
         {
           "file": "style.css",
@@ -4813,11 +4813,11 @@
       "selector": "#mobileSidebarClose",
       "label": "Mobile Sidebar Close",
       "file": "main.js",
-      "line": 1557,
+      "line": 1559,
       "files": [
         {
           "file": "main.js",
-          "line": 1557
+          "line": 1559
         },
         {
           "file": "style.css",
@@ -5605,11 +5605,11 @@
       "selector": "#projChild",
       "label": "Proj Child",
       "file": "main.js",
-      "line": 2581,
+      "line": 2583,
       "files": [
         {
           "file": "main.js",
-          "line": 2581
+          "line": 2583
         },
         {
           "file": "sidebarFolders.js",
@@ -5641,11 +5641,11 @@
       "selector": "#projInput",
       "label": "Proj Input",
       "file": "main.js",
-      "line": 2589,
+      "line": 2591,
       "files": [
         {
           "file": "main.js",
-          "line": 2589
+          "line": 2591
         },
         {
           "file": "sidebarFolders.js",
@@ -5661,11 +5661,11 @@
       "selector": "#projRowContextMenu",
       "label": "Proj Row Context Menu",
       "file": "projectPicker.js",
-      "line": 811,
+      "line": 815,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 811
+          "line": 815
         },
         {
           "file": "style.css",
@@ -7009,11 +7009,11 @@
       "selector": "#streamProjectsBtn",
       "label": "Stream Projects Btn",
       "file": "main.js",
-      "line": 4419,
+      "line": 4421,
       "files": [
         {
           "file": "main.js",
-          "line": 4419
+          "line": 4421
         },
         {
           "file": "style.css",
@@ -7133,11 +7133,11 @@
       "selector": "#structureView",
       "label": "Structure View",
       "file": "main.js",
-      "line": 1247,
+      "line": 1249,
       "files": [
         {
           "file": "main.js",
-          "line": 1247
+          "line": 1249
         },
         {
           "file": "style.css",
@@ -7177,11 +7177,11 @@
       "selector": "#taskRefreshBtn",
       "label": "Task Refresh Btn",
       "file": "main.js",
-      "line": 4391,
+      "line": 4393,
       "files": [
         {
           "file": "main.js",
-          "line": 4391
+          "line": 4393
         },
         {
           "file": "style.css",
@@ -7193,11 +7193,11 @@
       "selector": "#taskSortBtn",
       "label": "Task Sort Btn",
       "file": "main.js",
-      "line": 1594,
+      "line": 1596,
       "files": [
         {
           "file": "main.js",
-          "line": 1594
+          "line": 1596
         },
         {
           "file": "style.css",
@@ -7209,11 +7209,11 @@
       "selector": "#taskSortBtnMobile",
       "label": "Task Sort Btn Mobile",
       "file": "main.js",
-      "line": 1631,
+      "line": 1633,
       "files": [
         {
           "file": "main.js",
-          "line": 1631
+          "line": 1633
         },
         {
           "file": "style.css",
@@ -7657,11 +7657,11 @@
       "selector": "#understandingView",
       "label": "Understanding View",
       "file": "main.js",
-      "line": 1253,
+      "line": 1255,
       "files": [
         {
           "file": "main.js",
-          "line": 1253
+          "line": 1255
         },
         {
           "file": "style.css",
@@ -7913,11 +7913,11 @@
       "selector": "#viewPillPipeline",
       "label": "View Pill Pipeline",
       "file": "main.js",
-      "line": 1111,
+      "line": 1113,
       "files": [
         {
           "file": "main.js",
-          "line": 1111
+          "line": 1113
         },
         {
           "file": "style.css",
@@ -7929,11 +7929,11 @@
       "selector": "#viewPillProjects",
       "label": "View Pill Projects",
       "file": "main.js",
-      "line": 1139,
+      "line": 1141,
       "files": [
         {
           "file": "main.js",
-          "line": 1139
+          "line": 1141
         }
       ]
     },
@@ -7941,11 +7941,11 @@
       "selector": "#viewPillResults",
       "label": "View Pill Results",
       "file": "main.js",
-      "line": 1131,
+      "line": 1133,
       "files": [
         {
           "file": "main.js",
-          "line": 1131
+          "line": 1133
         },
         {
           "file": "style.css",
@@ -7957,11 +7957,11 @@
       "selector": "#viewPillStructure",
       "label": "View Pill Structure",
       "file": "main.js",
-      "line": 1154,
+      "line": 1156,
       "files": [
         {
           "file": "main.js",
-          "line": 1154
+          "line": 1156
         },
         {
           "file": "style.css",
@@ -7973,11 +7973,11 @@
       "selector": "#viewPillTesting",
       "label": "View Pill Testing",
       "file": "main.js",
-      "line": 1121,
+      "line": 1123,
       "files": [
         {
           "file": "main.js",
-          "line": 1121
+          "line": 1123
         },
         {
           "file": "style.css",
@@ -7989,11 +7989,11 @@
       "selector": "#viewPillUnderstanding",
       "label": "View Pill Understanding",
       "file": "main.js",
-      "line": 1171,
+      "line": 1173,
       "files": [
         {
           "file": "main.js",
-          "line": 1171
+          "line": 1173
         },
         {
           "file": "style.css",
@@ -8005,11 +8005,11 @@
       "selector": "#viewSwitcher",
       "label": "View Switcher",
       "file": "main.js",
-      "line": 1104,
+      "line": 1106,
       "files": [
         {
           "file": "main.js",
-          "line": 1104
+          "line": 1106
         },
         {
           "file": "style.css",
@@ -9285,11 +9285,11 @@
       "selector": ".agentNoRepoMarker",
       "label": "Agent No Repo Marker",
       "file": "main.js",
-      "line": 1163,
+      "line": 1165,
       "files": [
         {
           "file": "main.js",
-          "line": 1163
+          "line": 1165
         },
         {
           "file": "mobileUtilitySheet.js",
@@ -10325,11 +10325,11 @@
       "selector": ".bulkDescBtn",
       "label": "Bulk Desc Btn",
       "file": "main.js",
-      "line": 1595,
+      "line": 1597,
       "files": [
         {
           "file": "main.js",
-          "line": 1595
+          "line": 1597
         },
         {
           "file": "style.css",
@@ -10341,11 +10341,11 @@
       "selector": ".bulkDescCaret",
       "label": "Bulk Desc Caret",
       "file": "main.js",
-      "line": 1601,
+      "line": 1603,
       "files": [
         {
           "file": "main.js",
-          "line": 1601
+          "line": 1603
         },
         {
           "file": "style.css",
@@ -10357,11 +10357,11 @@
       "selector": ".bulkDescLabel",
       "label": "Bulk Desc Label",
       "file": "main.js",
-      "line": 1599,
+      "line": 1601,
       "files": [
         {
           "file": "main.js",
-          "line": 1599
+          "line": 1601
         }
       ]
     },
@@ -17457,11 +17457,11 @@
       "selector": ".drawerSettingsBtnLabel",
       "label": "Drawer Settings Btn Label",
       "file": "main.js",
-      "line": 1935,
+      "line": 1937,
       "files": [
         {
           "file": "main.js",
-          "line": 1935
+          "line": 1937
         },
         {
           "file": "style.css",
@@ -17473,11 +17473,11 @@
       "selector": ".drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1948,
+      "line": 1950,
       "files": [
         {
           "file": "main.js",
-          "line": 1948
+          "line": 1950
         },
         {
           "file": "style.css",
@@ -23069,11 +23069,11 @@
       "selector": ".projBadge",
       "label": "Proj Badge",
       "file": "main.js",
-      "line": 2601,
+      "line": 2603,
       "files": [
         {
           "file": "main.js",
-          "line": 2601
+          "line": 2603
         },
         {
           "file": "style.css",
@@ -23173,7 +23173,7 @@
         },
         {
           "file": "projectPicker.js",
-          "line": 963
+          "line": 967
         },
         {
           "file": "style.css",
@@ -23185,11 +23185,11 @@
       "selector": ".projContextFolderInputRow",
       "label": "Proj Context Folder Input Row",
       "file": "projectPicker.js",
-      "line": 1007,
+      "line": 1011,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 1007
+          "line": 1011
         },
         {
           "file": "style.css",
@@ -23209,7 +23209,7 @@
         },
         {
           "file": "projectPicker.js",
-          "line": 957
+          "line": 961
         },
         {
           "file": "style.css",
@@ -23229,7 +23229,7 @@
         },
         {
           "file": "projectPicker.js",
-          "line": 821
+          "line": 825
         },
         {
           "file": "style.css",
@@ -23249,7 +23249,7 @@
         },
         {
           "file": "projectPicker.js",
-          "line": 941
+          "line": 945
         },
         {
           "file": "style.css",
@@ -23261,11 +23261,11 @@
       "selector": ".projFolderContextMenu",
       "label": "Proj Folder Context Menu",
       "file": "projectPicker.js",
-      "line": 1054,
+      "line": 1058,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 1054
+          "line": 1058
         }
       ]
     },
@@ -23289,11 +23289,11 @@
       "selector": ".projQuestionCount",
       "label": "Proj Question Count",
       "file": "main.js",
-      "line": 3790,
+      "line": 3792,
       "files": [
         {
           "file": "main.js",
-          "line": 3790
+          "line": 3792
         },
         {
           "file": "style.css",
@@ -23333,11 +23333,11 @@
       "selector": ".projectPickerAddBtn",
       "label": "Project Picker Add Btn",
       "file": "projectPicker.js",
-      "line": 83,
+      "line": 84,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 83
+          "line": 84
         },
         {
           "file": "style.css",
@@ -23349,11 +23349,11 @@
       "selector": ".projectPickerCount",
       "label": "Project Picker Count",
       "file": "projectPicker.js",
-      "line": 153,
+      "line": 154,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 153
+          "line": 154
         },
         {
           "file": "style.css",
@@ -23365,11 +23365,11 @@
       "selector": ".projectPickerCreateAdorn",
       "label": "Project Picker Create Adorn",
       "file": "projectPicker.js",
-      "line": 338,
+      "line": 339,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 338
+          "line": 339
         },
         {
           "file": "style.css",
@@ -23381,11 +23381,11 @@
       "selector": ".projectPickerCreateCard",
       "label": "Project Picker Create Card",
       "file": "projectPicker.js",
-      "line": 335,
+      "line": 336,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 335
+          "line": 336
         },
         {
           "file": "style.css",
@@ -23397,11 +23397,11 @@
       "selector": ".projectPickerCreateConfirm",
       "label": "Project Picker Create Confirm",
       "file": "projectPicker.js",
-      "line": 350,
+      "line": 351,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 350
+          "line": 351
         },
         {
           "file": "style.css",
@@ -23413,11 +23413,11 @@
       "selector": ".projectPickerCreateInput",
       "label": "Project Picker Create Input",
       "file": "projectPicker.js",
-      "line": 344,
+      "line": 345,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 344
+          "line": 345
         },
         {
           "file": "style.css",
@@ -23429,11 +23429,11 @@
       "selector": ".projectPickerCreateRow",
       "label": "Project Picker Create Row",
       "file": "projectPicker.js",
-      "line": 327,
+      "line": 328,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 327
+          "line": 328
         },
         {
           "file": "style.css",
@@ -23445,11 +23445,11 @@
       "selector": ".projectPickerFolder",
       "label": "Project Picker Folder",
       "file": "projectPicker.js",
-      "line": 214,
+      "line": 215,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 214
+          "line": 215
         },
         {
           "file": "style.css",
@@ -23461,11 +23461,11 @@
       "selector": ".projectPickerFolderChevron",
       "label": "Project Picker Folder Chevron",
       "file": "projectPicker.js",
-      "line": 225,
+      "line": 226,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 225
+          "line": 226
         },
         {
           "file": "style.css",
@@ -23477,11 +23477,11 @@
       "selector": ".projectPickerFolderCount",
       "label": "Project Picker Folder Count",
       "file": "projectPicker.js",
-      "line": 246,
+      "line": 247,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 246
+          "line": 247
         },
         {
           "file": "style.css",
@@ -23493,11 +23493,11 @@
       "selector": ".projectPickerFolderName",
       "label": "Project Picker Folder Name",
       "file": "projectPicker.js",
-      "line": 230,
+      "line": 231,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 230
+          "line": 231
         },
         {
           "file": "style.css",
@@ -23509,11 +23509,11 @@
       "selector": ".projectPickerHeader",
       "label": "Project Picker Header",
       "file": "projectPicker.js",
-      "line": 69,
+      "line": 70,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 69
+          "line": 70
         },
         {
           "file": "style.css",
@@ -23525,11 +23525,11 @@
       "selector": ".projectPickerHeaderLabel",
       "label": "Project Picker Header Label",
       "file": "projectPicker.js",
-      "line": 72,
+      "line": 73,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 72
+          "line": 73
         },
         {
           "file": "style.css",
@@ -23541,11 +23541,11 @@
       "selector": ".projectPickerList",
       "label": "Project Picker List",
       "file": "projectPicker.js",
-      "line": 101,
+      "line": 102,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 101
+          "line": 102
         }
       ]
     },
@@ -23553,11 +23553,11 @@
       "selector": ".projectPickerName",
       "label": "Project Picker Name",
       "file": "projectPicker.js",
-      "line": 146,
+      "line": 147,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 146
+          "line": 147
         },
         {
           "file": "style.css",
@@ -23569,11 +23569,11 @@
       "selector": ".projectPickerRenameInput",
       "label": "Project Picker Rename Input",
       "file": "projectPicker.js",
-      "line": 468,
+      "line": 469,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 468
+          "line": 469
         },
         {
           "file": "style.css",
@@ -23585,11 +23585,11 @@
       "selector": ".projectPickerRow",
       "label": "Project Picker Row",
       "file": "projectPicker.js",
-      "line": 139,
+      "line": 140,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 139
+          "line": 140
         },
         {
           "file": "style.css",
@@ -23601,11 +23601,11 @@
       "selector": ".projectPickerRowMore",
       "label": "Project Picker Row More",
       "file": "projectPicker.js",
-      "line": 1211,
+      "line": 1215,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 1211
+          "line": 1215
         },
         {
           "file": "style.css",
@@ -23617,11 +23617,11 @@
       "selector": ".projectPickerRunSpinner",
       "label": "Project Picker Run Spinner",
       "file": "projectPicker.js",
-      "line": 164,
+      "line": 165,
       "files": [
         {
           "file": "projectPicker.js",
-          "line": 164
+          "line": 165
         },
         {
           "file": "style.css",
@@ -24177,11 +24177,11 @@
       "selector": ".refreshSplashGlyph",
       "label": "Refresh Splash Glyph",
       "file": "main.js",
-      "line": 4293,
+      "line": 4295,
       "files": [
         {
           "file": "main.js",
-          "line": 4293
+          "line": 4295
         },
         {
           "file": "template.html",
@@ -29069,11 +29069,11 @@
       "selector": ".swipeCompleteFlash",
       "label": "Swipe Complete Flash",
       "file": "main.js",
-      "line": 3504,
+      "line": 3506,
       "files": [
         {
           "file": "main.js",
-          "line": 3504
+          "line": 3506
         },
         {
           "file": "style.css",
@@ -29085,11 +29085,11 @@
       "selector": ".swipeCompleteFlashCheck",
       "label": "Swipe Complete Flash Check",
       "file": "main.js",
-      "line": 3509,
+      "line": 3511,
       "files": [
         {
           "file": "main.js",
-          "line": 3509
+          "line": 3511
         },
         {
           "file": "style.css",
@@ -29101,11 +29101,11 @@
       "selector": ".swipeCompleteFlashRipple",
       "label": "Swipe Complete Flash Ripple",
       "file": "main.js",
-      "line": 3507,
+      "line": 3509,
       "files": [
         {
           "file": "main.js",
-          "line": 3507
+          "line": 3509
         },
         {
           "file": "style.css",
@@ -29505,11 +29505,11 @@
       "selector": ".taskRefreshBtnGlyph",
       "label": "Task Refresh Btn Glyph",
       "file": "main.js",
-      "line": 4396,
+      "line": 4398,
       "files": [
         {
           "file": "main.js",
-          "line": 4396
+          "line": 4398
         },
         {
           "file": "style.css",
@@ -29537,11 +29537,11 @@
       "selector": ".taskSortBtnMobileGlyph",
       "label": "Task Sort Btn Mobile Glyph",
       "file": "main.js",
-      "line": 1642,
+      "line": 1644,
       "files": [
         {
           "file": "main.js",
-          "line": 1642
+          "line": 1644
         },
         {
           "file": "style.css",
@@ -33469,11 +33469,11 @@
       "selector": ".viewPill",
       "label": "View Pill",
       "file": "main.js",
-      "line": 1113,
+      "line": 1115,
       "files": [
         {
           "file": "main.js",
-          "line": 1113
+          "line": 1115
         },
         {
           "file": "style.css",
@@ -34316,7 +34316,7 @@
     },
     {
       "path": "main.js",
-      "lines": 4860,
+      "lines": 4862,
       "imports": [
         "aboutVersionCue.js",
         "accessMode.js",
@@ -34629,7 +34629,7 @@
     },
     {
       "path": "projectPicker.js",
-      "lines": 1355,
+      "lines": 1359,
       "imports": [
         "inject.js",
         "listLogic.js",
