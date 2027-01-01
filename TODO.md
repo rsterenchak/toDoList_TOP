@@ -2314,7 +2314,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: b423daaa-6bca-43ba-9dfd-a15725d42af4 -->
 
-- [ ] **[LOW]** Stop promising a start time for unattended runs after one has failed
+- [x] **[LOW]** Stop promising a start time for unattended runs after one has failed — Completed: 2027-01-01
   - Type: bug
   - Description: After an unattended run fails, the hourly timer starts nothing until a later run in that repo has succeeded (`unattended.cjs`, `lastFailed`). Pipeline doesn't know that rule, so the next marked entry says "Starts by itself at 1:17 PM or later", then 2:17, all day, and never starts.
   - Behavior:
