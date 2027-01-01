@@ -104,7 +104,7 @@ describe('the Pipeline view in the app', () => {
 
     describe('the view a restore lands on, with Structure stored', () => {
         function restore(opts) {
-            $('viewPillStructure').click();
+            $('drawerStructureBtn').click();
             expect(localStorage.getItem('todoapp_active_view')).toBe('structure');
             $('sideMa').replaceChildren();
             $('mainList').replaceChildren();
@@ -136,6 +136,16 @@ describe('the Pipeline view in the app', () => {
             navigatedBy(() => [{ type: 'reload' }]);
             restore({ launch: true });
             expect(view()).toBe('structure');
+        });
+
+        it.each(['results', 'understanding'])('a reload stays on %s too, which has no pill either', (stored) => {
+            localStorage.setItem('todoapp_active_view', stored);
+            navigatedBy(() => [{ type: 'reload' }]);
+            $('sideMa').replaceChildren();
+            $('mainList').replaceChildren();
+            main.restoreFromStorage({ launch: true });
+            expect(view()).toBe(stored);
+            expect(document.querySelectorAll('.viewPill.active, .mobileTab.active')).toHaveLength(0);
         });
 
         it('a restore that is not the launch stays on Structure', () => {

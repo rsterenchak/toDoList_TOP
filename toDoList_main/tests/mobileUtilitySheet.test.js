@@ -135,7 +135,7 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
     });
 
     describe('#mobileTabBar is unaffected', () => {
-        it('mounts the bar into base with its five destinations, Pipeline first', async () => {
+        it('mounts the bar into base with its two destinations, Pipeline first', async () => {
             const api = mount();
             await flushTimers();
             const bar = base.querySelector('#mobileTabBar');
@@ -143,38 +143,24 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
             expect(bar).toBe(api.mobileTabBar);
             expect(bar.getAttribute('role')).toBe('tablist');
             const tabs = Array.from(bar.querySelectorAll('.mobileTab[role="tab"]'));
-            expect(tabs.map((t) => t.dataset.view)).toEqual(['pipeline', 'testing', 'results', 'understanding', 'structure']);
-            expect(tabs.map((t) => t.getAttribute('aria-label')))
-                .toEqual(['Pipeline', 'Testing', 'Results', 'Understanding', 'Structure']);
+            expect(tabs.map((t) => t.dataset.view)).toEqual(['pipeline', 'testing']);
+            expect(tabs.map((t) => t.getAttribute('aria-label'))).toEqual(['Pipeline', 'Testing']);
             expect(tabs[0].id).toBe('mobileTabPipeline');
             expect(tabs[1].id).toBe('mobileTabTesting');
-            expect(tabs[2].id).toBe('mobileTabResults');
-            expect(tabs[3].id).toBe('mobileTabUnderstanding');
         });
 
-        it('keeps the STRUCTURE no-repo marker', async () => {
-            mount();
+        it('shows no no-repo marker, which only the unplaced tabs carry', async () => {
+            const api = mount();
             await flushTimers();
-            expect(
-                document.querySelector('#mobileTabStructure .agentNoRepoMarker')
-            ).not.toBeNull();
-        });
-
-        it('gives the UNDERSTANDING tab the same no-repo marker as STRUCTURE', async () => {
-            mount();
-            await flushTimers();
-            expect(
-                document.querySelector('#mobileTabUnderstanding .agentNoRepoMarker')
-            ).not.toBeNull();
+            expect(api.mobileTabBar.querySelector('.agentNoRepoMarker')).toBeNull();
         });
 
         it('routes a tab tap through applyActiveView', async () => {
             mount();
             await flushTimers();
-            document.querySelector('#mobileTabStructure').click();
-            document.querySelector('#mobileTabUnderstanding').click();
+            document.querySelector('#mobileTabTesting').click();
             document.querySelector('#mobileTabPipeline').click();
-            expect(routedViews).toEqual(['structure', 'understanding', 'pipeline']);
+            expect(routedViews).toEqual(['testing', 'pipeline']);
         });
 
         it('hides on the NO PROJECTS empty state and reveals again when it clears', async () => {
@@ -199,33 +185,18 @@ describe('mobile utility sheet — bottom sheet gated off, tab bar kept', () => 
     });
 
     describe('what the bar holds', () => {
-        it('is five tabs and nothing else', () => {
+        it('is two tabs and nothing else', () => {
             const items = Array.from(mount().mobileTabBar.children);
             expect(items.map((el) => el.querySelector('.mobileTabLabel').textContent))
-                .toEqual(['Pipeline', 'Testing', 'Results', 'Understanding', 'Structure']);
+                .toEqual(['Pipeline', 'Testing']);
             expect(items.every((el) => el.getAttribute('role') === 'tab')).toBe(true);
         });
 
-        it('draws Results as three upright bars in the other icons\' stroke', () => {
-            mount();
-            const icon = document.querySelector('#mobileTabResults svg');
-            const other = document.querySelector('#mobileTabPipeline svg');
-            expect(icon.querySelectorAll('rect')).toHaveLength(3);
-            icon.querySelectorAll('rect').forEach((bar) => {
-                expect(Number(bar.getAttribute('height'))).toBeGreaterThan(Number(bar.getAttribute('width')));
-            });
-            ['viewBox', 'fill', 'stroke', 'stroke-width'].forEach((name) => {
-                expect(icon.getAttribute(name)).toBe(other.getAttribute(name));
-            });
-        });
-
-        it('routes a tap on Results, and drops the labels\' letter spacing where they would not fit', () => {
-            mount();
-            document.querySelector('#mobileTabResults').click();
-            expect(routedViews).toEqual(['results']);
-            expect(read('style.css')).toMatch(
-                /@media \(max-width: 430px\) \{\s*\.mobileTabLabel \{\s*max-width: none;\s*overflow: visible;\s*letter-spacing: 0;/
-            );
+        it('centers the tabs at a third of the bar each, and lets a lone one fill it', () => {
+            const css = read('style.css');
+            expect(css).toMatch(/\n {2}#mobileTabBar \{[^}]*justify-content: center;/);
+            expect(css).toMatch(/\n {2}\.mobileTab \{\s*flex: 1 1 0;/);
+            expect(css).toMatch(/\.mobileTab:not\(:only-child\) \{ flex: 0 0 calc\(100% \/ 3\); \}/);
         });
 
         it('is Stream alone without an account', () => {

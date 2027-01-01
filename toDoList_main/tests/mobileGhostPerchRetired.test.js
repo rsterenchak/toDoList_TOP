@@ -178,8 +178,8 @@ describe('mobile ghost perch — retired', () => {
         it('routes a plain tap on each tab through applyActiveView', () => {
             mountBar();
             document.getElementById('mobileTabPipeline').click();
-            document.getElementById('mobileTabStructure').click();
-            expect(routedViews).toEqual(['pipeline', 'structure']);
+            document.getElementById('mobileTabTesting').click();
+            expect(routedViews).toEqual(['pipeline', 'testing']);
         });
 
         it('summons nothing on an upward swipe and still navigates on the tap after it', () => {
@@ -197,8 +197,8 @@ describe('mobile ghost perch — retired', () => {
         it('navigates on the tap after a downward swipe too', () => {
             const bar = mountBar();
             swipe(bar, 540, 600);
-            document.getElementById('mobileTabStructure').click();
-            expect(routedViews).toEqual(['structure']);
+            document.getElementById('mobileTabTesting').click();
+            expect(routedViews).toEqual(['testing']);
             expect(document.querySelector('#mobileGhostPerch')).toBeNull();
         });
 

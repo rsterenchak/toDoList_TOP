@@ -103,7 +103,7 @@ describe('the running banner in the app', () => {
 
     it.each(['Understanding', 'Structure'])('goes to Pipeline from %s too', async (name) => {
         window.innerWidth = 390;
-        document.getElementById('mobileTab' + name).click();
+        document.getElementById('drawer' + name + 'Btn').click();
         await show([row('Beta')]);
         banner().click();
         await settle();
@@ -133,7 +133,7 @@ describe('the running banner in the app', () => {
         const stopped = vi.spyOn(window, 'clearInterval');
         document.getElementById('mobileTabPipeline').click();
         expect(started).toHaveBeenCalledTimes(1);
-        document.getElementById('mobileTabStructure').click();
+        document.getElementById('drawerStructureBtn').click();
         expect(stopped).toHaveBeenCalledWith(started.mock.results[0].value);
         started.mockRestore();
         stopped.mockRestore();
@@ -156,7 +156,7 @@ describe('the Pipeline tab\'s dot', () => {
         await show([]);
         expect(dotted()).toBe(false);
         await show([row('Beta')]);
-        for (const id of ['drawerStreamBtn', 'mobileTabUnderstanding', 'mobileTabStructure', 'mobileTabPipeline']) {
+        for (const id of ['drawerStreamBtn', 'drawerUnderstandingBtn', 'drawerStructureBtn', 'mobileTabPipeline']) {
             document.getElementById(id).click();
             expect(selected()).toBe('Alpha');
             expect(dotted()).toBe(true);

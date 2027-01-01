@@ -578,25 +578,23 @@ describe('the Results view in the app', () => {
         Element.prototype.querySelector = scopedQuery;
     });
 
-    it.each(['viewPillResults', 'mobileTabResults'])('%s opens it, and marks both navigators', (id) => {
-        $('drawerStreamBtn').click();
-        $(id).click();
+    it('opens from the drawer, and marks its button and no pill or tab', () => {
+        $('viewPillTesting').click();
+        $('drawerResultsBtn').click();
         expect(shown()).toBe('results');
         expect(document.body.dataset.view).toBe('results');
         expect(localStorage.getItem('todoapp_active_view')).toBe('results');
-        ['viewPillResults', 'mobileTabResults'].forEach((other) => {
-            expect($(other).classList.contains('active')).toBe(true);
-            expect($(other).getAttribute('aria-pressed')).toBe('true');
-        });
+        expect($('drawerResultsBtn').getAttribute('aria-current')).toBe('page');
+        expect(document.querySelectorAll('.viewPill.active, .mobileTab.active')).toHaveLength(0);
         expect($('descDetailPane').hidden).toBe(true);
         $('drawerStreamBtn').click();
-        expect($('viewPillResults').classList.contains('active')).toBe(false);
+        expect($('drawerResultsBtn').hasAttribute('aria-current')).toBe(false);
         expect($('descDetailPane').hidden).toBe(false);
     });
 
     it('stays as it is when another project is selected', async () => {
         projectRow('Alpha').click();
-        $('viewPillResults').click();
+        $('drawerResultsBtn').click();
         await settle();
         const before = $('resultsView').innerHTML;
         const changes = vi.fn();
@@ -611,11 +609,11 @@ describe('the Results view in the app', () => {
         expect(changes).not.toHaveBeenCalled();
     });
 
-    it('ArrowUp on its pill lands inside it', () => {
-        $('viewPillResults').click();
+    it('ArrowUp on the first pill lands inside it', () => {
+        $('drawerResultsBtn').click();
         $('taskFilterBar').style.display = 'none'; // as style.css has it outside Stream
-        $('viewPillResults').focus();
-        $('viewPillResults').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+        $('viewPillPipeline').focus();
+        $('viewPillPipeline').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
         expect($('resultsView').contains(document.activeElement)).toBe(true);
         $('taskFilterBar').style.display = '';
     });

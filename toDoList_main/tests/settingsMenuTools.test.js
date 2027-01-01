@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The Stream row and the Tools section of the top bar's menu, in the real shell: what they list, what
+// The view rows and the Tools section of the top bar's menu, in the real shell: what they list, what
 // each item opens, and that the bar's arrow keys pass over the buttons it replaces.
 
 localStorage.setItem('todoapp_onboardingComplete', 'true');
@@ -16,6 +16,7 @@ const items = () => [...document.querySelectorAll('#settingsMenu [role="menuitem
 const labelOf = (item) => item.querySelector('.settingsMenuItemLabel').textContent;
 const item = (label) => items().find((el) => labelOf(el) === label);
 const stateOf = (label) => item(label).querySelector('.settingsMenuItemState').textContent;
+const VIEW_ROWS = [['Stream', 'projects'], ['Results', 'results'], ['Understanding', 'understanding'], ['Structure', 'structure']];
 const press = (key) => document.activeElement.dispatchEvent(
     new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 
@@ -55,14 +56,14 @@ afterEach(() => {
 });
 
 describe('what the menu lists', () => {
-    it('opens with Stream, then Tools between dividers, then Theme and the rest', () => {
+    it('opens with the views that have no pill, then Tools between dividers, then Theme and the rest', () => {
         openMenu();
         const menu = $('settingsMenu');
         expect(menu.firstElementChild).toBe(item('Stream'));
-        expect(menu.children[1].className).toBe('settingsMenuDivider');
-        expect(menu.children[2].textContent).toBe('Tools');
-        expect(items().map(labelOf).slice(0, 8)).toEqual([
-            'Stream', 'Timer', 'Music', 'Focus mode', 'API spend', 'Assistant', 'Theme', 'Toggle floating ghost',
+        expect(menu.children[4].className).toBe('settingsMenuDivider');
+        expect(menu.children[5].textContent).toBe('Tools');
+        expect(items().map(labelOf).slice(0, 11)).toEqual([
+            'Stream', 'Results', 'Understanding', 'Structure', 'Timer', 'Music', 'Focus mode', 'API spend', 'Assistant', 'Theme', 'Toggle floating ghost',
         ]);
         expect(item('Assistant').nextElementSibling.className).toBe('settingsMenuDivider');
         expect(item('Assistant').nextElementSibling.nextElementSibling).toBe(item('Theme'));
@@ -72,18 +73,18 @@ describe('what the menu lists', () => {
         openMenu();
         expect(document.activeElement).toBe(item('Stream'));
         press('ArrowDown');
-        expect(document.activeElement).toBe(item('Timer'));
+        expect(document.activeElement).toBe(item('Results'));
         press('ArrowUp');
         press('ArrowUp');
         expect(document.activeElement).toBe(items().at(-1));
     });
 
-    it('leaves out Stream, API spend and Assistant without an account', () => {
+    it('leaves out the view rows, API spend and Assistant without an account', () => {
         localStorage.setItem('todoapp_accessMode', 'local');
         openMenu();
         expect($('settingsMenu').firstElementChild.textContent).toBe('Tools');
         expect(items().map(labelOf).slice(0, 4)).toEqual(['Timer', 'Music', 'Focus mode', 'Theme']);
-        expect(item('Stream')).toBeUndefined();
+        VIEW_ROWS.forEach(([label]) => expect(item(label)).toBeUndefined());
         expect(item('API spend')).toBeUndefined();
         expect(item('Assistant')).toBeUndefined();
     });
@@ -126,16 +127,21 @@ describe('the state on the right of each row', () => {
 });
 
 describe('what each item opens', () => {
-    it('Stream opens Stream, and reads Open while it is on screen', () => {
+    it.each(VIEW_ROWS)('%s opens its view, and alone reads Open while it is on screen', (label, view) => {
         $('viewPillPipeline').click();
         openMenu();
-        expect(stateOf('Stream')).toBe('');
-        item('Stream').click();
+        VIEW_ROWS.forEach(([other]) => expect(stateOf(other)).toBe(''));
+        item(label).click();
         expect($('settingsMenu')).toBeNull();
-        expect(document.body.dataset.view).toBe('projects');
-        expect(localStorage.getItem('todoapp_active_view')).toBe('projects');
+        expect(document.body.dataset.view).toBe(view);
+        expect(localStorage.getItem('todoapp_active_view')).toBe(view);
         openMenu();
-        expect(stateOf('Stream')).toBe('Open');
+        VIEW_ROWS.forEach(([other]) => expect(stateOf(other)).toBe(other === label ? 'Open' : ''));
+    });
+
+    it('puts no no-repo marker on a view row', () => {
+        openMenu();
+        expect($('settingsMenu').querySelector('.agentNoRepoMarker')).toBeNull();
     });
 
     it('Timer opens the timer popover, which stays open, and focus comes back to Menu', () => {

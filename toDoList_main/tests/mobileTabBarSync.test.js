@@ -124,7 +124,7 @@ describe('mobile tab bar / #mainBar[data-view] sync', () => {
     describe('tab order', () => {
         it('puts Pipeline first and Testing second with an account, and Stream alone without one', () => {
             expect(sheet).toMatch(
-                /hasAccount\(\)\s*\? \[mobileTabPipeline, mobileTabTesting, mobileTabResults, mobileTabUnderstanding, mobileTabStructure\]\s*: \[mobileTabProjects\]/
+                /hasAccount\(\)\s*\? \[mobileTabPipeline, mobileTabTesting\]\s*: \[mobileTabProjects\]/
             );
         });
     });

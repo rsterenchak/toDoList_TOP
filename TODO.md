@@ -2418,7 +2418,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: e35b7bfe-b6f3-4d11-bfa6-371a46ca0333 -->
 
-- [ ] **[MEDIUM]** Cut the view bar to Pipeline and Testing, and move the other views into Menu
+- [x] **[MEDIUM]** Cut the view bar to Pipeline and Testing, and move the other views into Menu — Completed: 2027-01-01
   - Type: feature
   - Description: The bar has five tabs, and three of them are rarely the place to be: Results opens from Pipeline's Held fact, and Understanding and Structure are for reading a codebase. Leave Pipeline and Testing on the bar and put Results, Understanding and Structure beside Stream: in Menu on the desktop and in the project drawer on the phone. Every view stays exactly as it is, and nothing is deleted.
     - Needs: "Show how many runs were held first, and for how long, on Pipeline" merged first. If Results has no "Pipeline" button in `.resultsHead`, stop without a change and say so.

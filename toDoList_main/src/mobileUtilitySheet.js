@@ -45,8 +45,8 @@ export function createMobileUtilitySheet(deps) {
     } = deps;
 
     // ── Persistent bottom tab bar (mobile only) ──
-    // Pipeline, Testing, Results, Understanding and Structure, pinned to the bottom of the
-    // viewport at ≤1023px. Stream, the backup, opens from the project drawer and is
+    // Pipeline and Testing, pinned to the bottom of the viewport at ≤1023px. Results,
+    // Understanding, Structure and Stream open from the project drawer, and Stream is
     // the one tab without an account. Tapping a tab routes through
     // applyActiveView() so the same code path drives mobile tabs and the
     // desktop pill switcher; the active tab class is set in
@@ -187,11 +187,12 @@ export function createMobileUtilitySheet(deps) {
 
     const setToTest = createTestingTabStatus(mobileTabTesting);
 
-    // Offline (no-account) mode has no repo to read, so Stream is the only item. Runs
+    // Offline (no-account) mode has no repo to read, so Stream is the only item. The
+    // Results, Understanding and Structure tabs are built but never placed. Runs
     // again at launch, since offline can be picked after the bar was built.
     function fillTabBar() {
         const tabs = hasAccount()
-            ? [mobileTabPipeline, mobileTabTesting, mobileTabResults, mobileTabUnderstanding, mobileTabStructure]
+            ? [mobileTabPipeline, mobileTabTesting]
             : [mobileTabProjects];
         mobileTabBar.replaceChildren(...tabs);
     }

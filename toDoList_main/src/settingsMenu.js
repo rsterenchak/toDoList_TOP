@@ -47,7 +47,7 @@ export function createSettingsMenu(deps) {
     const {
         settingsToggle,
         applyActiveView,
-        isStreamShown,
+        isViewShown,
         applyCompanionGhostPreference,
         rebuildAfterImport,
         seedSampleTodosIntoActiveProjectIfEmpty,
@@ -194,7 +194,7 @@ export function createSettingsMenu(deps) {
         menu.id = 'settingsMenu';
         menu.setAttribute('role', 'menu');
 
-        if (hasAccount()) appendStreamRow(menu);
+        if (hasAccount()) appendViewRows(menu);
         appendToolsSection(menu);
 
         // Theme — cycles Dark → Light → Phosphor → Onyx and persists,
@@ -472,12 +472,19 @@ export function createSettingsMenu(deps) {
         return formatMMSS(timer.remainingMs / 1000).replace(/^0(?=\d)/, '');
     }
 
-    // Stream has no pill in the footer with an account, so this row is the desktop
-    // way to it.
-    function appendStreamRow(menu) {
-        menu.appendChild(buildSettingsMenuItem('Stream', isStreamShown() ? 'Open' : '', function() {
-            applyActiveView('projects');
-        }));
+    // These views have no pill in the footer with an account, so these rows are the
+    // desktop way to them.
+    function appendViewRows(menu) {
+        [
+            ['Stream', 'projects'],
+            ['Results', 'results'],
+            ['Understanding', 'understanding'],
+            ['Structure', 'structure'],
+        ].forEach(function([label, view]) {
+            menu.appendChild(buildSettingsMenuItem(label, isViewShown(view) ? 'Open' : '', function() {
+                applyActiveView(view);
+            }));
+        });
         menu.appendChild(buildSettingsMenuDivider());
     }
 

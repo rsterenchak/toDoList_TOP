@@ -6,8 +6,8 @@ export const changelog = [
     {
         version: '1.1',
         date: '2027-01-01',
-        added: [
-            'Pipeline shows how many of the last 7 days\' runs were held first and how long they waited, for the picked repo, on each repo\'s row and over all of them, and a tap on Held opens Results.',
+        changed: [
+            'The view bar holds only Pipeline and Testing now, and Results, Understanding and Structure open from Menu on the desktop and from the project drawer on the phone, beside Stream.',
         ],
         fixed: [
             'A run that ships after a retry now shows at the top of Finished, instead of under the day it was first started.',

@@ -158,7 +158,7 @@ describe('sign-in gate — offline door', () => {
         await flush();
         expect(h.carousel).not.toHaveBeenCalled();
         // The shell behind the gate is built for an account.
-        expect(document.getElementById('viewSwitcher').children).toHaveLength(5);
+        expect(document.getElementById('viewSwitcher').children).toHaveLength(2);
         expect(document.getElementById('drawerStreamBtn').hidden).toBe(false);
 
         document.getElementById('authModalOffline').click();
@@ -244,7 +244,7 @@ describe('signed-in boot is unchanged', () => {
         expect(document.getElementById('viewSwitcher').firstElementChild.id).toBe('viewPillPipeline');
         expect(document.getElementById('mobileTabBar').firstElementChild.id).toBe('mobileTabPipeline');
         expect(document.getElementById('pipelineView').parentNode.id).toBe('mainBar');
-        expect(document.getElementById('viewPillStructure')).not.toBeNull();
+        expect(document.getElementById('viewPillTesting')).not.toBeNull();
         expect(document.getElementById('viewPillProjects')).toBeNull();
         expect(document.getElementById('mobileTabProjects')).toBeNull();
         expect(document.getElementById('drawerStreamBtn').hidden).toBe(false);

@@ -9,7 +9,7 @@ let main;
 let listLogic;
 const realInnerWidth = window.innerWidth;
 const realClientRects = Element.prototype.getClientRects;
-const PILLS = ['viewPillPipeline', 'viewPillTesting', 'viewPillResults', 'viewPillUnderstanding', 'viewPillStructure'];
+const PILLS = ['viewPillPipeline', 'viewPillTesting'];
 
 const $ = (id) => document.getElementById(id);
 const focused = () => document.activeElement.id;
@@ -79,23 +79,28 @@ describe('where the pills sit', () => {
 
 describe('arrow keys along the footer line', () => {
     it('ArrowLeft on the first pill lands on the version label, and ArrowRight returns to the active pill', () => {
-        $('viewPillUnderstanding').click();
+        $('viewPillTesting').click();
         expect(press('ArrowLeft', 'viewPillPipeline')).toBe(false);
         expect(focused()).toBe('footVersion');
         expect(press('ArrowRight')).toBe(false);
-        expect(focused()).toBe('viewPillUnderstanding');
-        expect(tabStops()).toEqual(['-1', '-1', '-1', '0', '-1']);
+        expect(focused()).toBe('viewPillTesting');
+        expect(tabStops()).toEqual(['-1', '0']);
     });
 
-    it('with Stream on screen no pill is active, the first is the tab stop, and ArrowRight from the version label lands on it', () => {
-        $('viewPillStructure').click();
-        openStream();
-        expect(document.body.dataset.view).toBe('projects');
+    it.each([
+        ['drawerStreamBtn', 'projects'],
+        ['drawerResultsBtn', 'results'],
+        ['drawerUnderstandingBtn', 'understanding'],
+        ['drawerStructureBtn', 'structure'],
+    ])('with %s\'s view on screen no pill is active, the first is the tab stop, and ArrowRight from the version label lands on it', (id, view) => {
+        $('viewPillTesting').click();
+        $(id).click();
+        expect(document.body.dataset.view).toBe(view);
         PILLS.forEach((id) => {
             expect($(id).classList.contains('active')).toBe(false);
             expect($(id).getAttribute('aria-pressed')).toBe('false');
         });
-        expect(tabStops()).toEqual(['0', '-1', '-1', '-1', '-1']);
+        expect(tabStops()).toEqual(['0', '-1']);
 
         expect(press('ArrowRight', 'footVersion')).toBe(false);
         expect(focused()).toBe('viewPillPipeline');
@@ -106,8 +111,8 @@ describe('arrow keys along the footer line', () => {
     });
 
     it('ArrowRight on the last pill does nothing, and never reaches the pane handlers', () => {
-        expect(press('ArrowRight', 'viewPillStructure')).toBe(false);
-        expect(focused()).toBe('viewPillStructure');
+        expect(press('ArrowRight', 'viewPillTesting')).toBe(false);
+        expect(focused()).toBe('viewPillTesting');
     });
 
     it.each(PILLS)('ArrowDown on %s does nothing, and never reaches the pane handlers', (id) => {
@@ -117,9 +122,9 @@ describe('arrow keys along the footer line', () => {
 
     it('leaves the version label its other keys, and every modified arrow alone', () => {
         expect(press('ArrowUp', 'footVersion')).toBe(true);
-        $('viewPillStructure').focus();
+        $('viewPillTesting').focus();
         const e = new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true, bubbles: true, cancelable: true });
-        $('viewPillStructure').dispatchEvent(e);
+        $('viewPillTesting').dispatchEvent(e);
         expect(e.defaultPrevented).toBe(false);
     });
 });

@@ -22060,8 +22060,10 @@ body.row-dragging * { cursor: grabbing !important; }
      wrap grows to fill the space above the footer so the button centers
      within the drawer's bottom half on both axes; centering lives on
      the wrap (not on shared #sidebarBottom) so the footer sibling stays
-     bottom-anchored. With an account a Stream button in the same look sits
-     above it; the wrap is as wide as the wider of the two, and both fill it. */
+     bottom-anchored. With an account the buttons of the views that have no
+     tab sit above it in the same look, two to a row so that they take little
+     from the project list; the wrap is as wide as they are, and Settings
+     fills it. */
   #drawerSettingsBtnWrap {
     display: flex;
     flex-direction: column;
@@ -22071,7 +22073,7 @@ body.row-dragging * { cursor: grabbing !important; }
     flex: 1 1 auto;
     min-height: 0;
   }
-  #drawerStreamBtn,
+  .drawerViewBtn,
   #drawerSettingsBtn {
     align-self: stretch;
     margin: 16px 16px 8px;
@@ -22092,16 +22094,32 @@ body.row-dragging * { cursor: grabbing !important; }
     touch-action: manipulation;
     transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
   }
-  #drawerStreamBtn { margin-bottom: 0; }
-  #drawerStreamBtn:hover,
+  /* The space between rows is the buttons' own margin, so without an account,
+     when all four are hidden, the box takes no room. */
+  #drawerViewBtns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8px;
+    margin: 0 16px;
+  }
+  .drawerViewBtn {
+    margin: 8px 0 0;
+    padding: 10px 6px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  @media (max-width: 379px) {
+    #drawerViewBtns { grid-template-columns: 1fr; }
+  }
+  .drawerViewBtn:hover,
   #drawerSettingsBtn:hover {
     border-color: var(--accent);
     background: var(--bg-hover);
     color: var(--accent-text);
   }
-  #drawerStreamBtn:focus,
+  .drawerViewBtn:focus,
   #drawerSettingsBtn:focus { outline: none; }
-  #drawerStreamBtn:focus-visible,
+  .drawerViewBtn:focus-visible,
   #drawerSettingsBtn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
@@ -22117,12 +22135,14 @@ body.row-dragging * { cursor: grabbing !important; }
      stays put. The offset is capped at the button's own 16px top margin so
      the button stays flush with #drawerSettingsBtnWrap's top edge rather
      than spilling above it and overlapping the drawer item above the wrap.
-     The Stream button moves with it. */
-  #drawerStreamBtn,
+     The view buttons move by their own 8px margin in the same way, which leaves
+     8px between every row. */
+  .drawerViewBtn,
   #drawerSettingsBtn {
     position: relative;
     top: -16px;
   }
+  .drawerViewBtn { top: -8px; }
   .drawerSettingsBtnLabel {
     display: inline-block;
   }
@@ -27526,6 +27546,7 @@ body.claudeUnavailable #assistantToggle:hover {
     background: var(--bg-elevated);
     border-top: 0.5px solid var(--border-mid);
     display: flex;
+    justify-content: center;
     z-index: 49; /* below the EXPANDED sheet (50) so the open dialog covers the bar */
     pointer-events: auto;
   }
@@ -27540,7 +27561,8 @@ body.claudeUnavailable #assistantToggle:hover {
   #mobileTabBar.hidden-by-drawer,
   #mobileTabBar.hidden-by-empty { display: none; }
 
-  /* The items share the bar's width equally. Two-line stack: icon on top, label
+  /* Each item is a third of the bar wide and the two sit in its middle; without an
+     account Stream is the only one and fills it. Two-line stack: icon on top, label
      beneath. Active state gets a 2px purple top indicator + bold purple
      icon and label; inactive tabs render in the muted text color. The
      top indicator is an absolutely-positioned ::before so the icon/label
@@ -27565,6 +27587,8 @@ body.claudeUnavailable #assistantToggle:hover {
     /* Tap target floor: full bar height covers the 44px minimum. */
     min-height: 44px;
   }
+
+  .mobileTab:not(:only-child) { flex: 0 0 calc(100% / 3); }
 
   .mobileTab::before {
     content: '';
@@ -27603,15 +27627,15 @@ body.claudeUnavailable #assistantToggle:hover {
     opacity: 0.85;
   }
 
-  /* PIPELINE tab dot on mobile while a run is in flight — pinned to the
-     top-right corner of the vertical icon/label stack, mirroring the no-repo
-     marker's placement. The breathing animation is added by the top-level
+  /* PIPELINE tab dot on mobile while a run is in flight — to the top right of
+     the icon, at a fixed distance from it however wide the tab is. The
+     breathing animation is added by the top-level
      prefers-reduced-motion: no-preference block. */
   #mobileTabPipeline.mobileTab--running .agentWorkingMarker {
     display: block;
     position: absolute;
     top: 6px;
-    right: 22%;
+    left: calc(50% + 16px);
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -27653,16 +27677,6 @@ body.claudeUnavailable #assistantToggle:hover {
     line-height: 1.1;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-  }
-  /* Five tabs leave 78px each at 390px, and "Understanding" needs 81px with the spacing.
-     Without it that is 72px, or 78px in a browser that rounds each letter's width up to a
-     whole pixel. That runs a pixel or two past a 75px tab rather than being cut. */
-  @media (max-width: 430px) {
-    .mobileTabLabel {
-      max-width: none;
-      overflow: visible;
-      letter-spacing: 0;
-    }
   }
 
   /* ── Dense left-aligned mobile header (Variant C) ──

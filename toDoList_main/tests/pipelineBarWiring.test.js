@@ -51,8 +51,8 @@ function status() {
 const count = () => status().count;
 const barCount = () => document.querySelector('.taskRunDeckBtn').textContent.replace(/\D/g, '');
 const view = () => $('mainBar').getAttribute('data-view');
-// Stream has no pill with an account; the drawer opens it.
-const open = (name) => $(name === 'Stream' ? 'drawerStreamBtn' : 'viewPill' + name).click();
+// Only Pipeline and Testing have a pill with an account; the drawer opens the rest.
+const open = (name) => ($('viewPill' + name) || $('drawer' + name + 'Btn')).click();
 
 function injectEntry(project, title) {
     const item = listLogic.listItems(project).find((i) => i.tit === title);
@@ -264,7 +264,7 @@ describe('top bar arrow keys', () => {
     });
 
     it('ArrowLeft walks back out to the sidebar button, with no view pill on the way', () => {
-        $('viewPillStructure').click();
+        open('Structure');
         const stops = [...BUTTONS.slice(0, -1).reverse(), 'sidebarToggle'];
         expect(walk('settingsToggle', 'ArrowLeft', stops.length)).toEqual(stops);
     });
@@ -274,7 +274,7 @@ describe('top bar arrow keys', () => {
         const spy = (e) => reached.push(e.target.id + ' ' + e.key);
         document.addEventListener('keydown', spy);
         try {
-            ['viewPillPipeline', 'viewPillTesting', 'viewPillResults', 'viewPillUnderstanding', 'viewPillStructure'].forEach((id) => {
+            ['viewPillPipeline', 'viewPillTesting'].forEach((id) => {
                 ['ArrowLeft', 'ArrowRight'].forEach((key) => {
                     $(id).focus();
                     press(key);
