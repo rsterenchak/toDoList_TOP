@@ -7,7 +7,7 @@ export const changelog = [
         version: '1.1',
         date: '2027-01-01',
         added: [
-            'Pipeline opens on your repos as rows and on where the picked one stands: what is running, held, merged, in the newest build and tested.',
+            'Pipeline shows how many of the last 7 days\' runs were held first and how long they waited, for the picked repo, on each repo\'s row and over all of them, and a tap on Held opens Results.',
         ],
         fixed: [
             'A run that ships after a retry now shows at the top of Finished, instead of under the day it was first started.',

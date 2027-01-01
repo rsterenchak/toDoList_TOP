@@ -3,6 +3,9 @@
 // createPipelineView() builds #pipelineView. The standing is five facts about the repo of
 // the selected project, which repoStanding.js works out, and is gone when it has none. It
 // repaints with the Repos rows, on a new mark or build, and once a minute for its times.
+// How many of the last 7 days' runs were held first is on the Held fact, which opens the
+// Results view, and on each repo's row, and one line sums the repos. It comes from the run
+// history, which is read for the selected repo and then for the other active ones.
 // The Running strip follows the queue
 // store and shows the same runs as the phone's running banner. The Needs you section
 // lists the held and stuck entries of the other linked projects, held first, and is gone
@@ -40,7 +43,8 @@
 import { countEnabledRepos, enabledTargets } from './pipelineBar.js';
 import { parseDeckCard, buildEntryChips, EMPTY_TEXT, HINT_LOCKED } from './runDeck.js';
 import { describeRun, formatElapsed, selectShownRuns } from './runBanner.js';
-import { readStanding } from './repoStanding.js';
+import { formatShare, readStanding } from './repoStanding.js';
+import { summarizeHeld } from './runHistory.js';
 import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
 import { createTargetsReadNote, markerReadState, SHIPPED_MARKERS_TTL_MS, TODO_RUN_STATUS_EVENT } from './inject.js';
 
@@ -48,6 +52,7 @@ const REPAINT_MS = 30 * 1000;
 const STANDING_REPAINT_MS = 60 * 1000;
 // A repo that shipped something within this time still has a row of its own.
 const ACTIVE_REPO_MS = 7 * 24 * 60 * 60 * 1000;
+const HISTORY_DAYS = 7;
 const NOTHING_RUNNING_TEXT = 'Nothing running';
 const UNLINKED_TEXT = 'This project has no repo linked.';
 const NO_RUNS_TEXT = 'No runs yet. Entries you run show up here.';
@@ -146,6 +151,9 @@ function rowKey(record) {
 //                          the Testing view and not among the review items. None when this
 //                          dep is left out
 //   openTesting()        — open that view
+//   openResults()        — open the Results view
+//   readHistory(target, days) — readRunHistory in runHistory.js. No run history is shown when
+//                          this dep is left out
 //   acceptItems(items)   — accept them, with the undo toast of Stream's Accept all
 //   onReadyCount(fn)     — register for every pass of the filter that counts them
 //   openRunDeck(item)    — open the run deck, with `item` on top when one is given
@@ -335,9 +343,11 @@ export function createPipelineView(deps) {
     standingTitle.id = 'pipelineStandingTitle';
     const standingRepo = el('span', 'pipelineStandingRepo');
     standingTitle.append(standingRepo, ' ', el('span', 'pipelineStandingNote', 'where it stands'));
+    const standingHead = el('div', 'pipelineStandingHead');
+    standingHead.append(standingTitle);
     const standingFacts = {
         now: buildFact(),
-        held: buildFact(),
+        held: buildFact(function() { deps.openResults(); }),
         merged: buildFact(),
         build: buildFact(),
         tested: buildFact(function() { deps.openTesting(); }),
@@ -347,6 +357,9 @@ export function createPipelineView(deps) {
     const testedMeter = el('span', 'pipelineFactMeter');
     testedMeter.setAttribute('aria-hidden', 'true'); // the words say it
     standingFacts.tested.main.append(testedMeter);
+    standingFacts.held.main.setAttribute('aria-label', 'Held pull requests, open Results');
+    standingFacts.held.words.id = 'pipelineHeldWords';
+    standingFacts.held.main.setAttribute('aria-describedby', 'pipelineHeldWords'); // the label hides them
     let standingTicker = null;
 
     // One fact, painted in place by paintFact. A button when a tap on it does something.
@@ -382,6 +395,50 @@ export function createPipelineView(deps) {
         parts.main.title = fact.title;
     }
 
+    // What the Held fact says of the last 7 days, after its own words. style.css puts it on
+    // top in a tile, and keeps only the share and the columns on a line. In the page only
+    // once the history is in.
+    const heldWeek = el('span', 'pipelineWeek');
+    let paintedWeek = null;
+
+    function paintHeldWeek(week) {
+        const words = standingFacts.held.words;
+        words.classList.toggle('pipelineFactWords--week', !!week);
+        const next = JSON.stringify(week);
+        if (next === paintedWeek) return;
+        paintedWeek = next;
+        if (!week) {
+            heldWeek.remove();
+            return;
+        }
+        const share = el('span', 'pipelineWeekShare');
+        share.append(el('span', week.unit ? 'pipelineFactFigure pipelineFactFigure--number' : 'pipelineFactFigure', week.figure));
+        if (week.unit) share.append(' ' + week.unit);
+        heldWeek.replaceChildren(el('span', 'pipelineFactDot', ' · '), share);
+        if (week.runs) heldWeek.append(' ', el('span', 'pipelineWeekRuns', week.runs));
+        if (week.days.length) heldWeek.append(buildDayColumns(week.days));
+        if (week.waits) heldWeek.append(' ', el('span', 'pipelineWeekWaits', week.waits));
+        words.append(heldWeek);
+    }
+
+    // One column a day, held on merged, as high as its share of the busiest day.
+    function buildDayColumns(days) {
+        const columns = el('span', 'pipelineWeekDays');
+        columns.setAttribute('aria-hidden', 'true'); // the words give the sum
+        const most = Math.max(...days.map(function(day) { return day.merged + day.held; }));
+        columns.append(...days.map(function(day) {
+            const column = el('span', 'pipelineWeekDay');
+            ['held', 'merged'].forEach(function(kind) {
+                if (!day[kind]) return;
+                const part = el('span', 'pipelineWeek--' + kind);
+                part.style.height = (100 * day[kind] / most) + '%';
+                column.append(part);
+            });
+            return column;
+        }));
+        return columns;
+    }
+
     // One segment for each state that has checks, as wide as its share of them.
     function paintTestedMeter(shares) {
         const states = Object.keys(shares).filter(function(state) { return shares[state] > 0; });
@@ -393,15 +450,20 @@ export function createPipelineView(deps) {
         testedMeter.hidden = states.length === 0;
     }
 
+    function enabledProjectsForRepo(repo) {
+        return enabledTargets(deps).filter(function(t) { return historyKey(t.repo) === historyKey(repo); })
+            .flatMap(function(t) { return deps.projectsForTarget(t.id); });
+    }
+
     // What repoStanding.js reads, over every project routed to the target's repo.
     function collectStanding(target) {
-        const projects = enabledTargets(deps).filter(function(t) { return t.repo === target.repo; })
-            .flatMap(function(t) { return deps.projectsForTarget(t.id); });
+        const projects = enabledProjectsForRepo(target.repo);
         const reviewItems = deps.getReviewItems ? deps.getReviewItems() : [];
         return {
             runs: shownRuns.filter(function(row) { return projects.includes(row.project); }),
             ready: readyCount(target, projects),
             waiting: projects.flatMap(deps.listWaiting),
+            heldWeek: readHeldWeek(target.repo),
             shipped: projects.flatMap(deps.getShippedItems),
             builds: deps.listRepoBuilds(target.repo),
             checks: deps.listRepoChecks(target.repo),
@@ -420,12 +482,14 @@ export function createPipelineView(deps) {
         }
     }
 
+    function selectedTarget() {
+        const project = deps.getSelectedProjectName();
+        return enabledTargets(deps).find(function(t) { return deps.projectsForTarget(t.id).includes(project); });
+    }
+
     // Hidden, it waits: main.js renders the view on the way in.
     function renderStanding() {
-        const project = deps.getSelectedProjectName();
-        const target = deps.isActive() && enabledTargets(deps).find(function(t) {
-            return deps.projectsForTarget(t.id).includes(project);
-        });
+        const target = deps.isActive() && selectedTarget();
         syncStandingTicker(!!target);
         if (!deps.isActive()) return;
         standing.hidden = !target;
@@ -434,14 +498,92 @@ export function createPipelineView(deps) {
             standing.replaceChildren();
             return;
         }
-        if (!standingList.parentElement) standing.append(standingTitle, standingList);
+        if (!standingList.parentElement) standing.append(standingHead, standingList);
         setText(standingRepo, repoName(target));
         const facts = readStanding(collectStanding(target), Date.now());
         Object.keys(facts).forEach(function(name) { paintFact(standingFacts[name], facts[name]); });
         paintTestedMeter(facts.tested.shares);
+        paintHeldWeek(facts.held.week);
         const tested = standingFacts.tested;
         tested.main.setAttribute('aria-label',
             facts.tested.label + ': ' + tested.words.textContent + ', open Testing');
+    }
+
+    // ── run history ──
+
+    // The last good answer of each repo, and when each was asked for this visit. A failed
+    // read is not asked for again before the next visit or coming back to the app.
+    const histories = new Map();
+    const historyAskedAt = new Map();
+    let historyOut = false;
+    let historyRepo = null; // the selected repo when this last looked
+
+    function historyKey(repo) {
+        return String(repo || '').toLowerCase();
+    }
+
+    // null until the repo's runs have been read.
+    function readHeldWeek(repo) {
+        const answer = histories.get(historyKey(repo));
+        return answer ? summarizeHeld(answer, Date.now()) : null;
+    }
+
+    // One read at a time, since each costs the Worker many pages of GitHub: the selected
+    // repo first, then the other ones where something goes on. readRunHistory keeps an
+    // answer for five minutes, so picking a repo again costs nothing.
+    function readNextHistory() {
+        if (!deps.readHistory) return;
+        if (!deps.isActive()) {
+            historyAskedAt.clear();
+            historyRepo = null;
+            return;
+        }
+        const selected = selectedTarget();
+        const repo = selected ? historyKey(selected.repo) : '';
+        if (repo !== historyRepo) {
+            historyRepo = repo;
+            historyAskedAt.delete(repo);
+        }
+        if (historyOut) return;
+        const active = enabledTargets(deps).filter(function(target) {
+            return repoChips.some(function(entry) { return entry.id === target.id && !entry.isQuiet; });
+        });
+        const next = (selected ? [selected] : []).concat(active).find(function(target) {
+            return !historyAskedAt.has(historyKey(target.repo));
+        });
+        if (!next) return;
+        historyOut = true;
+        historyAskedAt.set(historyKey(next.repo), Date.now());
+        deps.readHistory(next, HISTORY_DAYS).then(function(answer) {
+            historyOut = false;
+            if (answer.ok) histories.set(historyKey(next.repo), answer);
+            renderRepos();
+        });
+    }
+
+    // Coming back to the app asks again, but not for a repo asked for within the minute when
+    // `sparesRecent`, since a window can be entered every few seconds.
+    function askHistoriesAgain(sparesRecent) {
+        historyAskedAt.forEach(function(at, key) {
+            if (!sparesRecent || Date.now() - at >= SHIPPED_MARKERS_TTL_MS) historyAskedAt.delete(key);
+        });
+    }
+
+    // The repos read so far, in one line. placeRepos puts it beside a heading.
+    const weekSum = el('p', 'pipelineWeekSum');
+    weekSum.hidden = true;
+
+    function paintWeekSum() {
+        const repoKeys = new Set(enabledTargets(deps).map(function(t) { return historyKey(t.repo); }));
+        const read = Array.from(repoKeys).filter(function(key) { return histories.has(key); });
+        const weeks = read.map(readHeldWeek);
+        const heldRuns = weeks.reduce(function(sum, week) { return sum + week.held; }, 0);
+        const judged = weeks.reduce(function(sum, week) { return sum + week.held + week.merged; }, 0);
+        weekSum.hidden = judged === 0;
+        if (!judged) return;
+        const heldNow = read.flatMap(enabledProjectsForRepo).flatMap(deps.listWaiting)
+            .filter(function(entry) { return entry.phase === 'held'; }).length;
+        setText(weekSum, '7 days: ' + formatShare(heldRuns / judged) + ' held first · ' + heldNow + ' held now');
     }
 
     // ── ready ──
@@ -1174,8 +1316,10 @@ export function createPipelineView(deps) {
         if (isReposPanel()) {
             columns.append(repos);
             reposHead.append(manageBtn);
+            standingHead.append(weekSum);
         } else {
             column.prepend(repos);
+            reposHead.append(weekSum);
         }
         placeRepoRows();
         if (focused) focused.focus({ preventScroll: true }); // the move drops it
@@ -1213,8 +1357,8 @@ export function createPipelineView(deps) {
         });
     }
 
-    // The chips as { id, repo, name, chip, count, isQuiet }, and the targets they were
-    // built from. A quiet one is a repo where nothing goes on.
+    // The chips as { id, repo, name, chip, count, week, isQuiet }, and the targets they
+    // were built from. A quiet one is a repo where nothing goes on.
     let repoChips = [];
     let paintedTargets = null;
 
@@ -1238,7 +1382,30 @@ export function createPipelineView(deps) {
         const count = el('span', 'pipelineRepoCount');
         count.setAttribute('aria-hidden', 'true'); // the chip's label says it
         chip.append(el('span', 'pipelineRepoName', name), el('span', 'agentWorkingMarker'), count);
-        return { id: target.id, repo: target.repo, name: name, chip: chip, count: count, isQuiet: false };
+        const week = el('span', 'pipelineRepoWeek');
+        week.setAttribute('aria-hidden', 'true'); // and this
+        return { id: target.id, repo: target.repo, name: name, chip: chip, count: count, week: week, isQuiet: false };
+    }
+
+    // The bar and words of a repo's last 7 days, in the row only once it has runs to count.
+    // Returns the words.
+    function paintRepoWeek(entry) {
+        const held = readHeldWeek(entry.repo);
+        if (!held || held.share === null) {
+            entry.week.remove();
+            return '';
+        }
+        const words = formatShare(held.share) + ' held first';
+        const bar = el('span', 'pipelineRepoWeekBar');
+        ['merged', 'held'].forEach(function(kind) {
+            if (!held[kind]) return;
+            const part = el('span', 'pipelineWeek--' + kind);
+            part.style.flexGrow = held[kind];
+            bar.append(part);
+        });
+        entry.week.replaceChildren(bar, ' ', el('span', '', words));
+        if (!entry.week.parentElement) entry.chip.append(entry.week);
+        return words;
     }
 
     // The targets whose markers were asked for since the view was entered. Each is asked
@@ -1294,6 +1461,7 @@ export function createPipelineView(deps) {
         clearTimeout(returnRecheck);
         returnRecheck = null;
         wasAskDropped = false;
+        askHistoriesAgain(sparesRecent);
         askedFor.forEach(function(key) {
             if (sparesRecent && Date.now() - readAt.get(key) < SHIPPED_MARKERS_TTL_MS) wasAskDropped = true;
             else askedFor.delete(key);
@@ -1344,7 +1512,7 @@ export function createPipelineView(deps) {
             entry.count.hidden = count === null;
             entry.count.classList.toggle('pipelineRepoCount--ready', count > 0);
             entry.chip.setAttribute('aria-label',
-                [entry.name, countText, isRunning ? 'running' : ''].filter(Boolean).join(', '));
+                [entry.name, countText, paintRepoWeek(entry), isRunning ? 'running' : ''].filter(Boolean).join(', '));
             const isSelected = projects.includes(selected);
             if (isSelected) entry.chip.setAttribute('aria-current', 'true');
             else entry.chip.removeAttribute('aria-current');
@@ -1352,7 +1520,9 @@ export function createPipelineView(deps) {
         });
         if (!deps.isActive()) unfoldedIds = null;
         placeRepoRows();
+        paintWeekSum();
         renderStanding();
+        readNextHistory();
     }
 
     const columns = el('div', 'pipelineColumns');

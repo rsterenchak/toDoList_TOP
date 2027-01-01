@@ -5,7 +5,8 @@
 // that stands out, `detail` may be cut short, and `tail` may not. A tone is '', 'amber' or
 // 'danger', and `title` is a name that the words leave out or that can be cut. Now also
 // has `state` ('running' or 'queued') while there is a run, and Tested has `shares`, how
-// many checks stand in each state.
+// many checks stand in each state. Held has `week`, how the repo's runs of the last 7 days
+// went, null until that is known.
 import { formatElapsed } from './runBanner.js';
 import { isInBuild } from './testChecks.js';
 
@@ -40,6 +41,11 @@ function describeMoment(iso, now) {
         : moment.toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
+// '54%', of the share summarizeHeld() gives.
+export function formatShare(share) {
+    return Math.round(share * 100) + '%';
+}
+
 function newestBy(list, field) {
     return list.reduce(function(newest, entry) {
         return newest && Date.parse(newest[field]) >= Date.parse(entry[field]) ? newest : entry;
@@ -59,12 +65,36 @@ function readNow(input, now) {
     });
 }
 
+// { figure, unit, runs, waits, days }: '54%', 'held first', '15 of 28 runs', 'waited 3 min,
+// longest 1 h' and the seven days of `held`, a summarizeHeld() answer. With no run to take
+// a share of, `figure` says so in words and the rest is empty.
+function readWeek(held) {
+    const week = { figure: 'No runs this week', unit: '', runs: '', waits: '', days: [] };
+    if (held.share === null) {
+        if (held.failed) week.figure = held.failed + (held.failed === 1 ? ' run failed' : ' runs failed');
+        return week;
+    }
+    const judged = held.merged + held.held;
+    return {
+        figure: formatShare(held.share),
+        unit: 'held first',
+        runs: held.held + ' of ' + judged + (judged === 1 ? ' run' : ' runs'),
+        waits: held.medianWaitMs === null ? ''
+            : 'waited ' + describeAge(held.medianWaitMs) + ', longest ' + describeAge(held.longestWaitMs),
+        days: held.days,
+    };
+}
+
 function readHeld(input, now) {
     const held = input.waiting.filter(function(entry) { return entry.phase === 'held'; });
     const stuckCount = input.waiting.length - held.length;
     const ends = held.map(function(entry) { return Date.parse(entry.endedAt); }).filter(Number.isFinite);
-    return buildFact('Held', held.length, {
-        detail: joinParts(['held', ends.length && 'oldest ' + describeAge(now - Math.min(...ends))]),
+    const oldest = ends.length ? 'oldest ' + describeAge(now - Math.min(...ends)) : '';
+    const week = input.heldWeek ? readWeek(input.heldWeek) : null;
+    // The week makes the line long. Its count is then whole in the figure, so only the age is cut.
+    return buildFact('Held', week ? held.length + ' held' : held.length, {
+        week: week,
+        detail: week ? oldest && '· ' + oldest : joinParts(['held', oldest]),
         tail: stuckCount ? stuckCount + ' stuck' : '',
         tone: held.length ? 'amber' : '',
         tailTone: 'danger',
@@ -125,6 +155,7 @@ function readTested(input) {
 //   runs         — the repo's runs in flight, as { running, title, startedAt }
 //   ready        — how many of its entries are ready to run, null while that is not known
 //   waiting      — its held and stuck entries, as { phase, endedAt }, the time its run ended
+//   heldWeek     — summarizeHeld()'s answer for its last 7 days, null while that is not known
 //   shipped      — its items that have shipped, accepted or not
 //   builds       — its rows of `app_builds`
 //   checks       — the checks Testing lists for it

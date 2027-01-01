@@ -12,7 +12,7 @@ vi.mock('../src/supabaseClient.js', () => ({
 }));
 
 import { fetchRunHistory, initInjectConfig } from '../src/inject.js';
-import { readRunHistory, runOutcome, summarizeHistory } from '../src/runHistory.js';
+import { readRunHistory, runOutcome, summarizeHeld, summarizeHistory } from '../src/runHistory.js';
 
 const ENDED = '2026-12-26T12:30:00Z';
 const IN_TIME = '2026-12-26T12:29:00Z';
@@ -86,6 +86,63 @@ describe('runOutcome: the kind', () => {
     it('is rule when one it left open was held, also when a person merged it later', () => {
         const held = Object.assign(heldPull('`CLAUDE.md` is on the never list.'), { state: 'closed', merged_at: LATER });
         expect(runOutcome(run([pull(judged('would-merge', 'report')), held])).kind).toBe('rule');
+    });
+});
+
+
+describe('summarizeHeld', () => {
+    const MINUTE = 60 * 1000;
+    const HOUR = 60 * MINUTE;
+    // Local times, since the days are the device's own.
+    const NOW = new Date(2026, 11, 26, 14, 0).getTime();
+    const at = (day, hour, minute) => new Date(2026, 11, day, hour, minute || 0).getTime();
+    const iso = (ms) => new Date(ms).toISOString();
+    const mergedRun = (ended) => run([pull({ state: 'closed', merged_at: iso(ended) })], { ended_at: iso(ended) });
+    const waitedRun = (ended, ...waits) => run(
+        waits.map((wait) => pull({ state: 'closed', merged_at: iso(ended + wait) })), { ended_at: iso(ended) });
+    const held = (runs) => summarizeHeld(history('o/r', runs), NOW);
+    const NO_DAYS = times(7, () => ({ merged: 0, held: 0 }));
+
+    it('counts each outcome, and leaves out a run still going', () => {
+        const ruled = run([Object.assign(heldPull('`CLAUDE.md` is on the never list.'), { state: 'closed', merged_at: LATER })]);
+        const out = held([
+            run([mergedPull()]), ruled, run([pull()]), run([], { conclusion: 'failure' }), run([]),
+            run([], { status: 'in_progress', conclusion: null, ended_at: null }),
+        ]);
+        expect(out).toMatchObject({ merged: 1, held: 2, failed: 2, openNow: 1 });
+        expect(out.share).toBeCloseTo(2 / 3);
+    });
+
+    it('has no share and no waits without a run that merged or was held', () => {
+        const nothing = { merged: 0, held: 0, share: null, days: NO_DAYS, openNow: 0, medianWaitMs: null, longestWaitMs: null };
+        expect(held([])).toEqual(Object.assign({ failed: 0 }, nothing));
+        expect(held([run([])])).toEqual(Object.assign({ failed: 1 }, nothing));
+    });
+
+    it('splits the days at local midnight, oldest first', () => {
+        const { days, merged } = held([
+            mergedRun(at(26, 0, 0)), mergedRun(at(25, 23, 59)), waitedRun(at(25, 12), HOUR),
+            mergedRun(at(20, 0, 0)), mergedRun(at(19, 23, 59)),
+        ]);
+        expect(days).toEqual([
+            { merged: 1, held: 0 }, ...NO_DAYS.slice(0, 4), { merged: 1, held: 1 }, { merged: 1, held: 0 },
+        ]);
+        expect(merged).toBe(4); // the run from before the first day still counts
+    });
+
+    it('takes a wait to the last of a run\'s merges, and the median and longest of them', () => {
+        expect(held([waitedRun(at(25, 9), 2 * MINUTE, 9 * MINUTE)])).toMatchObject({ medianWaitMs: 9 * MINUTE, longestWaitMs: 9 * MINUTE });
+        const odd = [60, 1, 3].map((n) => waitedRun(at(25, 9), n * MINUTE));
+        expect(held(odd)).toMatchObject({ medianWaitMs: 3 * MINUTE, longestWaitMs: HOUR });
+        expect(held(odd.concat(waitedRun(at(25, 9), 5 * MINUTE)))).toMatchObject({ medianWaitMs: 4 * MINUTE, longestWaitMs: HOUR });
+    });
+
+    it('has no wait for a pull request still open, or closed without a merge', () => {
+        const ended = at(25, 9);
+        const partly = run([pull({ state: 'closed', merged_at: iso(ended + HOUR) }), pull()], { ended_at: iso(ended) });
+        const closed = run([pull({ state: 'closed' })], { ended_at: iso(ended) });
+        const early = run([pull({ state: 'closed', merged_at: iso(ended - MINUTE) }), pull({ state: 'closed' })], { ended_at: iso(ended) });
+        expect(held([partly, closed, early])).toMatchObject({ held: 3, openNow: 1, medianWaitMs: null, longestWaitMs: null });
     });
 });
 

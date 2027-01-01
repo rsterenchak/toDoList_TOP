@@ -1318,6 +1318,8 @@ function component() {
                 return listChanges(listReviewTasks()).filter(function(change) { return change.entryId; }).length;
             },
             openTesting: function() { applyActiveView('testing'); },
+            openResults: function() { applyActiveView('results'); },
+            readHistory: readRunHistory,
             acceptItems,
             onReadyCount: addDraftCountListener,
             openRunDeck: triggerRunDeck,
@@ -1452,6 +1454,7 @@ function component() {
             readHistory: readRunHistory,
             isActive: function() { return getActiveView() === 'results'; },
             openInjectSettings: showInjectSettingsModal,
+            openPipeline: function() { applyActiveView('pipeline'); },
         });
         renderResultsView = resultsView.render;
         main2.appendChild(resultsView.el);

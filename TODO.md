@@ -2391,7 +2391,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 3418593b-bbc3-46c9-a436-efcc91560194 -->
 
-- [ ] **[MEDIUM]** Show how many runs were held first, and for how long, on Pipeline
+- [x] **[MEDIUM]** Show how many runs were held first, and for how long, on Pipeline — Completed: 2027-01-01
   - Type: feature
   - Description: A run that the merge gate holds leaves its pull request open until someone merges it, and held pull requests are what clogs the pipeline. Results counts them, on a tab of its own. Put the measure on Pipeline, in the repo's standing and on each repo's row: the share of the last 7 days' runs that were held first, a column for each day, and how long the held ones waited. A tap on it opens Results, which keeps the reasons.
     - Needs: "Open Pipeline on the repos and where the picked one stands" merged first. If `repoStanding.js` is not in `src/`, stop without a change and say so.

@@ -61,6 +61,35 @@ describe('held', () => {
     });
 });
 
+describe('the week of the held fact', () => {
+    const week = (over) => ({
+        merged: 13, held: 15, failed: 0, share: 15 / 28, days: [{ merged: 13, held: 15 }], medianWaitMs: 3 * MINUTE, longestWaitMs: HOUR, ...over,
+    });
+    const held = (over, waiting = []) => read({ heldWeek: week(over), waiting }).held;
+
+    test('is null until it is known', () => {
+        expect(read({}).held.week).toBeNull();
+    });
+
+    test('says the share, the runs and the waits, beside what is held now', () => {
+        const fact = held({}, [{ phase: 'held', endedAt: ago(3 * HOUR) }]);
+        expect(words(fact)).toBe('1 held · oldest 3 h');
+        expect(fact.week).toEqual({
+            figure: '54%', unit: 'held first', runs: '15 of 28 runs', waits: 'waited 3 min, longest 1 h', days: [{ merged: 13, held: 15 }],
+        });
+        expect(words(held())).toBe('0 held');
+    });
+
+    test('has no waits while every held one is open', () => {
+        const out = held({ merged: 0, held: 1, share: 1, medianWaitMs: null, longestWaitMs: null }).week;
+        expect(out).toMatchObject({ figure: '100%', runs: '1 of 1 run', waits: '' });
+    });
+
+    test.each([[0, 'No runs this week'], [1, '1 run failed'], [3, '3 runs failed']])('with no share and %d failed says %s', (failed, figure) => {
+        expect(held({ merged: 0, held: 0, failed, share: null }).week).toEqual({ figure, unit: '', runs: '', waits: '', days: [] });
+    });
+});
+
 describe('merged', () => {
     test('counts the last 24 hours, with the time and title of the newest', () => {
         const { merged } = read({ shipped: [shipped('Older', 30 * HOUR), shipped('New', 2 * HOUR), shipped('Edge', DAY)] });
