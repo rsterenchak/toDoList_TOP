@@ -221,6 +221,24 @@ describe('replaced changes', () => {
     });
 });
 
+describe('one repo', () => {
+    test('has the checks Testing lists for it, without a change that only rows made and that passed', async () => {
+        const row = (id, title, body, result) => ({ id, repo: 'Owner/App', entry_id: null, title, body, result, created_at: day(2) });
+        db.test_checks = [row('1', 'Passed', 'p', 'works'), row('2', 'Open', 'o1', 'works'), row('3', 'Open', 'o2', null), row('4', 'Broken', 'b', 'fails')];
+        await mod.loadTestChecks();
+        const tasks = [task('A', day(1), ['x']), task('B', day(1), ['y'], { repo: 'owner/other' })];
+        const bodies = (repo) => mod.listRepoChecks(tasks, repo).map((c) => c.body).sort();
+        expect(bodies(REPO)).toEqual(['b', 'o1', 'o2', 'x']);
+        expect(bodies('owner/other')).toEqual(['y']);
+    });
+
+    test('has its own builds', async () => {
+        db.app_builds = [build(1, day(1)), build(2, day(2), { repo: 'owner/other' }), build(3, day(3), { repo: 'Owner/App' })];
+        await mod.loadTestChecks();
+        expect(mod.listRepoBuilds(REPO).map((b) => b.build)).toEqual(['1', '3']);
+    });
+});
+
 describe('the history', () => {
     test('holds the marks of no listed change, newest first', async () => {
         const row = (id, title, body, result, marked) => ({ id, repo: REPO, entry_id: 'entry-' + title, title, body, result, note: 'n' + id, build: id, marked_at: marked });
@@ -253,7 +271,7 @@ describe('saving a mark', () => {
         expect(db.writes).toEqual([{
             row: {
                 user_id: 'user-1', repo: REPO, entry_id: 'entry-A', title: 'A', body: 'one', result: 'fails', note: 'jumps',
-                build: '4', marked_at: expect.any(String), handled_at: null,
+                build: '4', marked_at: expect.any(String), tested_on: 'phone', handled_at: null,
             },
             options: { onConflict: 'user_id,entry_id,body' },
         }]);
@@ -266,7 +284,7 @@ describe('saving a mark', () => {
         await mod.loadTestChecks();
         const [change] = mod.listChanges([]);
         await mod.saveMark(change, change.checks[0], { result: 'works' });
-        expect(db.writes).toEqual([{ values: { result: 'works', note: '', build: null, marked_at: expect.any(String), handled_at: null }, column: 'id', id: 'row-1' }]);
+        expect(db.writes).toEqual([{ values: { result: 'works', note: '', build: null, marked_at: expect.any(String), tested_on: 'phone', handled_at: null }, column: 'id', id: 'row-1' }]);
         expect(mod.listChanges([])[0].checks[0].result).toBe('works');
     });
 
@@ -300,6 +318,24 @@ describe('saving a mark', () => {
         await mod.restoreMark(change, change.checks[0]);
         expect(db.test_checks[0]).toMatchObject(before);
         expect(check()).toEqual(change.checks[0]);
+    });
+
+    test('a new result says it was tried on the phone, a take-back clears that, and a restore puts it back', async () => {
+        db.test_checks = [{ id: '1', repo: REPO, entry_id: 'entry-A', title: 'A', body: 'one', result: 'works', tested_on: 'simulator' }];
+        await mod.loadTestChecks();
+        const change = mod.listChanges(tasks)[0];
+        expect(change.checks.map((c) => c.testedOn)).toEqual(['simulator', null]);
+
+        await mark({ note: 'a note alone' });
+        expect(db.test_checks[0].tested_on).toBe('simulator');
+        await mark({ result: 'fails' });
+        expect(db.test_checks[0].tested_on).toBe('phone');
+        expect(check().testedOn).toBe('phone');
+        await mark({ result: null });
+        expect(db.test_checks[0].tested_on).toBe(null);
+        await mod.restoreMark(change, change.checks[0]);
+        expect(db.test_checks[0].tested_on).toBe('simulator');
+        expect(check().testedOn).toBe('simulator');
     });
 
     test('a note after a new result that was not sent yet still clears handled_at', async () => {

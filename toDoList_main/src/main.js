@@ -103,7 +103,7 @@ import { createPipelineView } from './pipelineView.js';
 import { enabledTargets } from './pipelineBar.js';
 import { createResultsView } from './resultsView.js';
 import { createTestingView } from './testingView.js';
-import { listChanges, startTestChecks } from './testChecks.js';
+import { listChanges, listRepoBuilds, listRepoChecks, onTestChecksChange, startTestChecks } from './testChecks.js';
 import { readRunHistory } from './runHistory.js';
 import { createStreamSearch } from './streamSearch.js';
 import { countReadyItems, derivePhase, listReviewItems, listWaitingItems } from './phase.js';
@@ -1379,6 +1379,17 @@ function component() {
             getShippedItems: function(name) {
                 return listLogic.listItems(name).filter(function(item) { return !!item.shippedAt; });
             },
+            listWaiting: function(name) {
+                return listWaitingItems(listLogic.listItems(name)).map(function(item) {
+                    return {
+                        phase: derivePhase(item, getQueueRowForTodoAnywhere),
+                        endedAt: getQueueRowForTodoAnywhere(item.id).updated_at,
+                    };
+                });
+            },
+            listRepoBuilds,
+            listRepoChecks: function(repo) { return listRepoChecks(listReviewTasks(), repo); },
+            onTestChecksChange,
             fetchUnattended,
             refreshTargetMarkers: function(target) {
                 if (isInjectConfigured()) refreshShippedMarkers(target);

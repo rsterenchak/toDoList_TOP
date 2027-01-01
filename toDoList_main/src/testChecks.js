@@ -61,7 +61,7 @@ function currentRows() {
 function toCheck(row) {
     return {
         key: keyOf(row), id: row.id || null, body: row.body, result: row.result || null,
-        note: row.note || '', build: row.build || null, handledAt: row.handled_at || null, markedAt: row.marked_at || null,
+        note: row.note || '', build: row.build || null, testedOn: row.tested_on || null, handledAt: row.handled_at || null, markedAt: row.marked_at || null,
     };
 }
 
@@ -92,14 +92,16 @@ function changesFromRows(rows, tasks) {
     return changes;
 }
 
+// Whether a build holds the change: it names its entry, or was made from a later commit.
+export function isInBuild(build, entryId, mergedAt) {
+    return (build.entry_ids || []).includes(entryId) || stamp(build.committed_at) > (stamp(mergedAt) || Infinity);
+}
+
 // The newest build that holds the change, whether it waits for one, and since when it can be tried.
 function readBuild(change, builds) {
     const ofRepo = builds.filter(function (b) { return sameRepo(b, change); });
     if (!ofRepo.length) return { build: null, waitsForBuild: false, testableSince: change.mergedAt };
-    const mergedAt = stamp(change.mergedAt) || Infinity;
-    const holding = ofRepo.filter(function (b) {
-        return (b.entry_ids || []).includes(change.entryId) || stamp(b.committed_at) > mergedAt;
-    }).sort(oldestFirst('uploaded_at'));
+    const holding = ofRepo.filter(function (b) { return isInBuild(b, change.entryId, change.mergedAt); }).sort(oldestFirst('uploaded_at'));
     if (!holding.length) return { build: null, waitsForBuild: true, testableSince: null };
     const newest = holding.slice().sort(oldestFirst('committed_at')).pop();
     return { build: newest.build, waitsForBuild: false, testableSince: holding[0].uploaded_at };
@@ -129,6 +131,20 @@ export function listChanges(tasks) {
     return all.filter(function (change) { return !hidden.has(change); })
         .sort(function (a, b) { return order.indexOf(a.project) - order.indexOf(b.project); })
         .map(function (change) { return Object.assign(change, readBuild(change, builds)); });
+}
+
+// The checks the Testing view lists for a repo, from the same tasks as listChanges. Like
+// that view, it leaves out a change without an entry once all its checks have passed.
+export function listRepoChecks(tasks, repo) {
+    return listChanges(tasks).filter(function (change) {
+        const isOpen = change.entryId || change.checks.some(function (check) { return !check.result || check.result === 'fails'; });
+        return isOpen && sameRepo(change, { repo: repo });
+    }).flatMap(function (change) { return change.checks; });
+}
+
+// The builds known of a repo.
+export function listRepoBuilds(repo) {
+    return getTestChecks().builds.filter(function (build) { return sameRepo(build, { repo: repo }); });
 }
 
 // Every mark that belongs to none of `changes` (what listChanges gave), newest first.
@@ -205,8 +221,12 @@ export function saveMark(change, check, fields) {
     const { waiting } = getTestChecks();
     const { result, note } = Object.assign({ result: now.result || null, note: now.note || '' }, fields);
     const isNewResult = result !== (now.result || null);
-    const made = isNewResult ? { build: result && change.build, marked_at: result && new Date().toISOString() } : now;
-    const values = { result: result, note: note, build: made.build || null, marked_at: made.marked_at || null };
+    const made = isNewResult
+        ? { build: result && change.build, marked_at: result && new Date().toISOString(), tested_on: result && 'phone' }
+        : now;
+    const values = {
+        result: result, note: note, build: made.build || null, marked_at: made.marked_at || null, tested_on: made.tested_on || null,
+    };
     // Also when the new result before this note was not sent yet.
     if (isNewResult || 'handled_at' in (waiting[check.key] || {})) values.handled_at = null;
     return writeMark(change, check, values);
@@ -215,7 +235,8 @@ export function saveMark(change, check, fields) {
 // Set everything on a check back to what it was in `check`, as listChanges gave it before a mark.
 export function restoreMark(change, check) {
     return writeMark(change, check, {
-        result: check.result, note: check.note, build: check.build, marked_at: check.markedAt, handled_at: check.handledAt,
+        result: check.result, note: check.note, build: check.build, tested_on: check.testedOn,
+        marked_at: check.markedAt, handled_at: check.handledAt,
     });
 }
 

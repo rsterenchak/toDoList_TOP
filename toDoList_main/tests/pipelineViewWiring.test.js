@@ -639,6 +639,64 @@ describe('the Pipeline view in the app', () => {
         expect($('pipelineReposTitle').textContent).toBe('Repos 2');
     });
 
+    describe('where the picked repo stands', () => {
+        let store;
+        let from;
+        let checks;
+        const facts = () => Array.from(document.querySelectorAll('.pipelineFactMain'), (n) => n.textContent);
+        const itemOf = (project, title) => listLogic.listItems(project).find((i) => i.tit === title);
+        const ago = (minutes) => new Date(Date.now() - minutes * 60 * 1000).toISOString();
+
+        beforeEach(async () => {
+            store = await import('../src/agentQueueStore.js');
+            checks = await import('../src/testChecks.js');
+            const { supabase } = await import('../src/supabaseClient.js');
+            const targets = [{ id: 't1', repo: 'me/Alpha' }, { id: 't2', repo: 'me/Beta', shape: 'served-from-source' }];
+            from = vi.spyOn(supabase, 'from').mockReturnValue({ select: () => ({ order: async () => ({ data: targets, error: null }) }) });
+            await inject.loadInjectTargets();
+            listLogic.setProjectTargetId('Alpha', 't1');
+            listLogic.setProjectTargetId('Beta', 't2');
+            listLogic.addToDo('Alpha', 'a3');
+            injectEntry('Alpha', 'a3');
+            Object.assign(itemOf('Alpha', 'a1'), { shippedAt: ago(3), desc: '- [x] a1\n  - Try by hand:\n    - Tap it\n    - Turn it' });
+            const row = (title, over) => Object.assign({
+                id: 'q-' + title, todo_id: itemOf('Alpha', title).id, entry_id: 'e-' + title, state: 'no_change', created_at: ago(300), updated_at: ago(190),
+            }, over);
+            const rows = [row('a2', { pr_url: 'https://github.com/me/Alpha/pull/4', pr_number: 4 }), row('a3', { state: 'failed' })];
+            from.mockReturnValue({ select: async () => ({ data: rows, error: null }) });
+            await store.loadAllQueueRows();
+            store.setQueueRows(rows, 'Alpha');
+            store.notifyQueueChange();
+        });
+
+        afterEach(async () => {
+            localStorage.removeItem('todoapp_testChecks');
+            store.setQueueRows([], 'Alpha');
+            from.mockReturnValue({ select: async () => ({ data: [], error: null }) });
+            await store.loadAllQueueRows();
+            from.mockRestore();
+        });
+
+        it('reads the repo\'s own entries, merges and checks, and another repo\'s once that is picked', async () => {
+            expect($('pipelineStandingTitle').textContent).toBe('Alpha where it stands');
+            expect(facts()[1]).toBe('Held 1 held · oldest 3 h · 1 stuck');
+            expect(facts()[2]).toMatch(/^Merged 1 in 24 h · last /);
+            expect(facts().slice(3)).toEqual(['Build No build recorded', 'Tested 0 phone · 0 simulator · 2 not tried']);
+            document.querySelectorAll('.pipelineRepoChip')[1].click();
+            await settle();
+            expect($('pipelineStandingTitle').textContent).toBe('Beta where it stands');
+            expect(facts().slice(1)).toEqual(['Held 0 held', 'Merged None yet', 'Live Live after each merge', 'Tested Nothing to test']);
+        });
+
+        it('counts a check marked Works under the phone at once, and opens Testing', () => {
+            const change = checks.listChanges([{ item: itemOf('Alpha', 'a1'), project: 'Alpha', repo: 'me/Alpha' }])[0];
+            checks.saveMark(change, change.checks[0], { result: 'works' });
+            expect(facts()[4]).toBe('Tested 1 phone · 0 simulator · 1 not tried');
+            document.querySelector('.pipelineStanding button').click();
+            expect(view()).toBe('testing');
+        });
+    });
+
     it('ArrowUp on the pill lands on the first button of the view', () => {
         $('viewPillPipeline').focus();
         press('ArrowUp');
@@ -669,13 +727,12 @@ describe('phone rules', () => {
         expect(wide).toMatch(/^@media \(min-width: 1024px\) \{/);
         expect(wide).toMatch(/\.pipelineColumns \{[^}]*grid-template-columns: minmax\(0, 3fr\) minmax\(0, 2fr\);/);
 
-        // Both fill the window down to the Repos chips, and each scrolls inside.
+        // Both fill the window, and each scrolls inside.
         expect(wide).toMatch(/#pipelineView \{ padding: 24px; \}/);
         expect(wide).toMatch(/#mainBar\[data-view="pipeline"\]\S* #pipelineView \{\s*display: flex;\s*flex-direction: column;/);
         expect(wide).toMatch(/\.pipelineViewColumn \{[^}]*flex: 1 0 auto;[^}]*max-width: 1440px;/);
-        expect(wide).toMatch(/\.pipelineColumns \{\s*flex: 1 0 auto;[^}]*grid-template-rows: minmax\(0, 1fr\) auto;\s*align-items: stretch;/);
+        expect(wide).toMatch(/\.pipelineColumns \{\s*flex: 1 0 auto;[^}]*grid-template-rows: minmax\(0, 1fr\);\s*align-items: stretch;/);
         expect(wide).toMatch(/\.pipelineSection \{[^}]*contain: size;\s*min-height: 320px;[^}]*border: 1px solid var\(--border-mid\);/);
-        expect(wide).toMatch(/\.pipelineRepos \{ grid-column: 1 \/ -1; \}/);
         expect(wide).toMatch(/\.pipelineSectionBody,\s*\.pipelineFinishedList \{\s*flex: 1 1 auto;\s*min-height: 0;\s*overflow-y: auto;/);
         expect(wide).toMatch(/\.pipelineSectionBody:has\(> \.pipelineEmpty\) \{[^}]*align-items: center;\s*justify-content: center;/);
     });
@@ -687,37 +744,60 @@ describe('phone rules', () => {
         expect(wide).toMatch(/^@media \(min-width: 1280px\) \{/);
         // It has to come after the 1024px rules it overrides.
         expect(third).toBeGreaterThan(css.indexOf('grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);'));
-        expect(wide).toMatch(/\.pipelineColumns \{[^}]*grid-template-rows: minmax\(0, 1fr\);/);
-        expect(wide).toMatch(/\.pipelineRepos \{\s*grid-column: auto;[^}]*padding: 16px;[^}]*border: 1px solid var\(--border-mid\);/);
+        expect(wide).toMatch(/\.pipelineRepos \{\s*contain: size;[^}]*margin-bottom: 0;\s*padding: 16px;[^}]*border: 1px solid var\(--border-mid\);/);
         expect(wide).toMatch(/\.pipelineRepoRow \{[^}]*min-height: 0;\s*flex-direction: column;\s*flex-wrap: nowrap;[^}]*padding-bottom: 64px;\s*overflow-y: auto;/);
-        expect(wide).toMatch(/\.pipelineRepoChip \{\s*min-height: 44px;\s*padding: 0 12px;\s*background: var\(--bg-row\);/);
+        expect(wide).toMatch(/\.pipelineRepoChip \{ flex: 0 0 auto; \}/);
+        // The dot goes back behind the name there, and only shows while something runs.
+        expect(wide).toMatch(/\.pipelineRepoChip \.agentWorkingMarker \{\s*order: 0;/);
+        expect(wide).toMatch(/\.pipelineRepoChip:not\(\.pipelineRepoChip--running\) \.agentWorkingMarker \{ display: none; \}/);
     });
 
     it('shows a repo\'s ready count at every width, as a solid amber badge above zero', () => {
         expect(css).toMatch(/\n\.pipelineRepoCount \{ display: none; \}/);
-        // At the end of the row from 1280px, right after the name below that.
-        expect(rule('  .pipelineRepoCount--ready:not([hidden])').trim()).toBe('margin-left: auto;');
         const badge = rule('.pipelineRepoCount--ready:not([hidden])');
-        expect(badge).toMatch(/display: block;\s*flex: 0 0 auto;[^}]*margin-left: 8px;[^}]*font-weight: 700;/);
+        expect(badge).toMatch(/display: block;\s*flex: 0 0 auto;[^}]*margin-left: auto;[^}]*font-weight: 700;/);
         expect(badge).toMatch(/color: var\(--run-amber-ink\);\s*background: var\(--run-amber\);\s*border: 0\.5px solid var\(--run-amber\);\s*border-radius: 4px;/);
         // A zero has no rule of its own, so it stays hidden.
         expect(css.match(/\.pipelineRepoCount(?!--ready)[^{]*\{/g)).toHaveLength(1);
     });
 
-    it('puts the repos on one line that scrolls sideways below 1024px, with the heading for screen readers', () => {
-        const at = css.indexOf('  .pipelineRepoRow {\n    flex-wrap: nowrap;');
-        expect(css.slice(css.lastIndexOf('\n@media', at))).toMatch(/^\n@media \(max-width: 1023px\) \{/);
-        const line = css.slice(at, css.indexOf('}', at));
-        // The padding keeps a focus ring whole, and pipelineView.js counts on its sides.
-        expect(line).toMatch(/padding: 4px 16px;\s*overflow-x: auto;\s*scrollbar-width: none;/);
-        expect(css).toMatch(/\n {2}\.pipelineRepoRow::-webkit-scrollbar \{ display: none; \}/);
+    it('gives each repo a full-width row with a dot ahead of its name, and never scrolls them sideways', () => {
+        expect(rule('.pipelineRepoRow')).toMatch(/display: flex;\s*flex-wrap: wrap;/);
+        expect(rule('.pipelineRepoChip')).toMatch(/flex: 1 0 100%;\s*max-width: 100%;\s*min-height: 44px;\s*padding: 0 12px;/);
+        expect(rule('.pipelineRepoChip .agentWorkingMarker')).toMatch(/order: -1;/);
+        expect(rule('.pipelineRepoChip:not(.pipelineRepoChip--running) .agentWorkingMarker')).toMatch(/background: var\(--text-muted\);/);
+        expect(css).not.toMatch(/\.pipelineRepoRow[^{]*\{[^}]*overflow-x/);
+        // On the phone the heading is for screen readers.
         expect(rule('  .pipelineRepos .pipelineSectionHead')).toMatch(/position: absolute;[^}]*clip-path: inset\(50%\);/);
+    });
+
+    it('sets the standing as one-line rows, and as five tiles from 1024px', () => {
+        const words = rule('.pipelineFactWords');
+        expect(words).toMatch(/display: flex;[^}]*min-width: 0;\s*white-space: nowrap;/);
+        // The detail is cut, and never the count of what is wrong after it.
+        expect(css).toMatch(/\n\.pipelineFactDetail,\n\.pipelineFactTail \{[^}]*text-overflow: ellipsis;/);
+        expect(rule('.pipelineFactDetail')).toMatch(/flex: 0 1 auto;/);
+        expect(css).toMatch(/\n\.pipelineFactDot,\n\.pipelineFactTail \{ flex: 0 0 auto; \}/);
+
+        const at = css.indexOf('grid-template-columns: repeat(5, minmax(0, 1fr));');
+        expect(css.slice(css.lastIndexOf('\n@media', at))).toMatch(/^\n@media \(min-width: 1024px\) \{/);
+        expect(css).toMatch(/\n {2}\.pipelineFactMain,\n {2}button\.pipelineFactMain \{[^}]*background: var\(--bg-row\);/);
+        expect(rule('  .pipelineFactFigure--number')).toMatch(/font-family: 'SpaceMono',[^}]*font-size: 26px;/);
+    });
+
+    it('colours the standing through the themes\' own variables, with darker amber words in Light', () => {
+        expect(rule('.pipelineStanding [data-tone="amber"]')).toMatch(/--fact-tone: var\(--run-amber\);/);
+        expect(rule(':root[data-theme="light"] .pipelineStanding [data-tone="amber"]')).toMatch(/color-mix\(in srgb, var\(--run-amber\) 45%, var\(--text-primary\)\);/);
+        expect(rule('.pipelineFactMeter--phone')).toMatch(/background: var\(--type-feature\);/);
+        expect(rule('.pipelineFactMeter--simulator')).toMatch(/background: var\(--accent\);/);
+        expect(rule('.pipelineFactMeter--untried')).toMatch(/background: var\(--text-muted\);/);
+        expect(rule('.pipelineFactMeter--fails')).toMatch(/background: var\(--text-danger\);/);
     });
 
     it('puts the line about the repos in the dashed box, right under the last chip, and gives it no room while empty', () => {
         expect(rule('.targetsReadLine')).toMatch(/^\s*margin: 0;\s*$/);
         expect(css).toMatch(/\n\.targetsReadLine:not\(:empty\),\n\.pipelineEmpty \{/);
-        // The row of chips fills the third panel only while there is no line.
+        // The list of repos fills the third panel only while there is no line.
         expect(rule('  .pipelineRepoRow:has(+ .targetsReadNote > .targetsReadLine:not(:empty))')).toMatch(/flex: 0 1 auto;/);
         expect(css).not.toMatch(/\.targetsReadNote \{/);
     });
@@ -728,9 +808,8 @@ describe('phone rules', () => {
         expect(selected).toMatch(/border-color: transparent;\s*box-shadow: inset 3px 0 0 var\(--accent\);/);
     });
 
-    it('outlines the other repos as chips, and not as the rows from 1280px', () => {
-        expect(rule('.pipelineRepoChip')).toMatch(/border-color: var\(--border-mid\);/);
-        expect(rule('  .pipelineRepoChip')).toMatch(/background: var\(--bg-row\);\s*border-color: transparent;/);
+    it('gives the other repos a plain row', () => {
+        expect(rule('.pipelineRepoChip')).toMatch(/background: var\(--bg-row\);\s*border-color: transparent;/);
     });
 
     // Body of the first rule with exactly this selector.

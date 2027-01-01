@@ -9,7 +9,7 @@ import {
 import { initInjectConfig, refreshShippedMarkers, TODO_RUN_STATUS_EVENT } from '../src/inject.js';
 
 // The Pipeline view against stub deps: its Running strip, what waits in other repos, the merged work to accept, the rows it builds from the unrun entries,
-// its Finished section, its Repos row, what each button asks for, and when it repaints. pipelineViewWiring.test.js
+// its Finished section, its Repos rows, where the picked repo stands, what each button asks for, and when it repaints. pipelineViewWiring.test.js
 // covers the same view inside the real app.
 
 function entry(title, priority, type) {
@@ -35,6 +35,7 @@ let selected;
 let active;
 let unavailable;
 let queueListener;
+let checksListener;
 let runsListener;
 let records;
 let targets;
@@ -45,6 +46,8 @@ let documentListeners;
 let windowListeners;
 
 const MINUTE = 60 * 1000;
+// The standing's own timer, which runs whenever the selected project has a repo.
+const STANDING_TICKER = 1;
 const NOW = Date.parse('2026-12-24T12:00:00Z');
 
 function run(over) {
@@ -134,6 +137,11 @@ beforeEach(() => {
         getOpenEntries: () => [],
         wasNeverStarted: () => true,
         fetchUnattended: vi.fn(async () => ({ ok: true, state: 'on' })),
+        getShippedItems: () => [],
+        listWaiting: () => [],
+        listRepoBuilds: () => [],
+        listRepoChecks: () => [],
+        onTestChecksChange: (fn) => { checksListener = fn; },
     };
     view = createPipelineView(deps);
     document.body.replaceChildren(view.el);
@@ -173,7 +181,8 @@ describe('the Running strip', () => {
     });
 
     it('sits above Ready and is one quiet line with nothing in flight', () => {
-        expect($('.pipelineViewColumn').firstElementChild).toBe($('.pipelineRunning'));
+        expect($('.pipelineStanding').nextElementSibling).toBe($('.pipelineRunning'));
+        expect($('.pipelineStanding').hidden).toBe(true);
         expect($('.pipelineRunning').textContent).toBe('Nothing running');
         show([run()]);
         expect($('.pipelineRunning').textContent).not.toContain('Nothing running');
@@ -919,14 +928,14 @@ describe('entries that start by themselves', () => {
     it('tick only while the line is on screen', async () => {
         expect(vi.getTimerCount()).toBe(0);
         await show();
-        expect(vi.getTimerCount()).toBe(1);
+        expect(vi.getTimerCount()).toBe(1 + STANDING_TICKER);
         answer = { ok: true, state: 'blocked' };
         setVisibility('hidden');
         expect(vi.getTimerCount()).toBe(0);
         setVisibility('visible');
         await flush();
         expect(lineEl()).toBeNull();
-        expect(vi.getTimerCount()).toBe(0);
+        expect(vi.getTimerCount()).toBe(STANDING_TICKER);
     });
 
     it.each(['off', 'missing'])('say so when the timer is %s, ahead of any other reason', async (state) => {
@@ -1331,7 +1340,7 @@ describe('the Needs you section', () => {
         expect(runButtons().map((b) => b.disabled)).toEqual([false, false]);
         vi.advanceTimersByTime(REDEPLOY_GIVE_UP_MS + 30 * 1000);
         expect(retries().map((b) => b.disabled)).toEqual([false, false]);
-        expect(vi.getTimerCount()).toBe(0);
+        expect(vi.getTimerCount()).toBe(STANDING_TICKER);
     });
 
     it('keeps unchanged rows, and focus on them, while the rows around them come and go', () => {
@@ -1673,7 +1682,12 @@ describe('the Finished section', () => {
 
     // jsdom has no matchMedia, so a test names the width it renders at.
     function stubWidth(desktop) {
-        const query = { matches: desktop, addEventListener: (_, fn) => { query.change = fn; } };
+        const heard = [];
+        const query = {
+            matches: desktop,
+            addEventListener: (_, fn) => { heard.push(fn); },
+            change: () => { heard.forEach((fn) => fn()); },
+        };
         vi.stubGlobal('matchMedia', vi.fn(() => query));
         view = createPipelineView(deps);
         document.body.replaceChildren(view.el);
@@ -1831,14 +1845,14 @@ describe('the Assistant button', () => {
     });
 });
 
-describe('the Repos row', () => {
+describe('the Repos panel', () => {
     const css = readFileSync(resolve(__dirname, '../src/style.css'), 'utf8');
     const chips = () => Array.from(view.el.querySelectorAll('.pipelineRepoChip'));
     const names = () => chips().map((c) => c.querySelector('.pipelineRepoName').textContent);
     const current = () => chips().map((c) => c.getAttribute('aria-current'));
     const dotted = () => chips().map((c) => c.classList.contains('pipelineRepoChip--running'));
     const heading = () => $('#pipelineReposTitle').textContent;
-    const manage = () => $('.pipelineRepoRow').lastElementChild;
+    const manage = () => $('.pipelineManageBtn');
     const target = (id, repo, over) => Object.assign({ id, repo }, over);
 
     beforeEach(() => {
@@ -1848,7 +1862,7 @@ describe('the Repos row', () => {
         view.render();
     });
 
-    it('comes last, with a chip for each enabled target in the cache order, then Manage', () => {
+    it('comes last, with a row for each enabled target in the cache order, and Manage beside its heading', () => {
         targets = targets.concat(target('t4', 'me/off', { enabled: false }));
         view.render();
         expect($('.pipelineViewColumn').lastElementChild).toBe($('.pipelineColumns'));
@@ -1857,6 +1871,7 @@ describe('the Repos row', () => {
         expect(names()).toEqual(['one', 'two', 'three']);
         expect(chips()[2].title).toBe('org/three');
         expect(manage().textContent).toBe('Manage');
+        expect(manage().previousElementSibling).toBe($('#pipelineReposTitle'));
         manage().click();
         expect(deps.openInjectSettings).toHaveBeenCalledTimes(1);
     });
@@ -1940,10 +1955,10 @@ describe('the Repos row', () => {
         await Promise.resolve();
         await Promise.resolve();
         expect(heading()).toBe('Repos 0');
-        expect($('.pipelineRepoRow').children).toHaveLength(1);
+        expect($('.pipelineRepoRow').children).toHaveLength(0);
     });
 
-    it('keeps Manage in the heading from 1280px, and in the chip row below that', async () => {
+    it('keeps Manage in the heading from 1280px, and last in the list below that', async () => {
         const queries = {};
         vi.stubGlobal('matchMedia', (text) => {
             queries[text] = queries[text]
@@ -1956,7 +1971,7 @@ describe('the Repos row', () => {
         const button = $('.pipelineManageBtn');
         const head = $('#pipelineReposTitle').parentElement;
         const inHeading = () => head.lastElementChild === button && !$('.pipelineRepoRow').contains(button);
-        const inRow = () => manage() === button && !head.contains(button);
+        const inRow = () => $('.pipelineRepoRow').lastElementChild === button && !head.contains(button);
         const wide = queries['(min-width: 1280px)'];
         const change = async (list) => {
             storedTargets = list;
@@ -1978,6 +1993,7 @@ describe('the Repos row', () => {
         await change(targets.slice(0, 1));
         expect(names()).toEqual(['one']);
         expect(inRow()).toBe(true);
+        expect($('.pipelineRepoFold')).toBeNull();
 
         wide.matches = true;
         wide.change();
@@ -1986,8 +2002,7 @@ describe('the Repos row', () => {
         expect(deps.openInjectSettings).toHaveBeenCalledTimes(1);
     });
 
-    it('wraps the chips and gives the current one the accent stripe', () => {
-        expect(css).toMatch(/\.pipelineRepoRow \{[^}]*flex-wrap: wrap;/);
+    it('gives the current row the accent stripe', () => {
         expect(css).toMatch(/\.pipelineRepoChip\[aria-current="true"\] \{[^}]*box-shadow: inset 3px 0 0 var\(--accent\);/);
         expect(css).toMatch(/\.pipelineRepoChip--running \.agentWorkingMarker,[^{]*\{\s*display: inline-block;/);
     });
@@ -2107,144 +2122,279 @@ describe('the line about the read of the repos', () => {
     });
 });
 
-describe('the line of repos below 1024px', () => {
-    const LINE = 390;
-    const PADDING = 16;
-    let queries;
-    let widths;
-    const columns = () => Array.from($('.pipelineColumns').children, (n) => (
-        n.className === 'pipelineRepos' ? 'Repos' : n.querySelector('.pipelineTitleLabel').textContent));
-    const chips = () => Array.from(view.el.querySelectorAll('.pipelineRepoChip'));
-    const row = () => $('.pipelineRepoRow');
-
-    // Lays the chips out side by side, 8px apart, since jsdom measures everything as 0.
-    function layOut() {
-        const boxAt = (left, width) => ({ left, right: left + width });
-        row().getBoundingClientRect = () => boxAt(0, LINE);
-        chips().forEach((chip, i) => {
-            chip.getBoundingClientRect = () => {
-                const before = widths.slice(0, i).reduce((sum, w) => sum + w + 8, 0);
-                return boxAt(PADDING + before - row().scrollLeft, widths[i]);
-            };
+// The view at a width, which `resize` changes. The one the outer beforeEach built must not
+// answer the same events.
+function mountAt(width) {
+    const queries = {};
+    vi.stubGlobal('matchMedia', (text) => {
+        const min = Number(text.match(/\d+/)[0]);
+        queries[text] = queries[text] || {
+            matches: width >= min,
+            heard: [],
+            addEventListener(_, fn) { this.heard.push(fn); },
+        };
+        queries[text].min = min;
+        return queries[text];
+    });
+    documentListeners.mock.calls.forEach(([type, fn]) => document.removeEventListener(type, fn));
+    view = createPipelineView(deps);
+    vi.unstubAllGlobals();
+    document.body.replaceChildren(view.el);
+    return function resize(to) {
+        Object.values(queries).filter((query) => query.matches !== (to >= query.min)).forEach((query) => {
+            query.matches = to >= query.min;
+            query.heard.forEach((fn) => fn());
         });
-    }
+    };
+}
 
-    function mount(width) {
-        queries = {};
-        vi.stubGlobal('matchMedia', (text) => {
-            const min = Number(text.match(/\d+/)[0]);
-            queries[text] = queries[text] || {
-                matches: width >= min,
-                addEventListener: (_, fn) => { queries[text].change = fn; },
-                resize(to) {
-                    if (this.matches === (to >= min)) return;
-                    this.matches = to >= min;
-                    this.change();
-                },
-            };
-            return queries[text];
-        });
-        // The view the outer beforeEach built must not answer the same events.
-        documentListeners.mock.calls.forEach(([type, fn]) => document.removeEventListener(type, fn));
-        active = false;
-        view = createPipelineView(deps);
-        vi.unstubAllGlobals();
-        document.body.replaceChildren(view.el);
-        layOut();
-        active = true;
-        view.render();
-    }
-    const resize = (width) => Object.values(queries).forEach((query) => query.resize(width));
+describe('the rows of repos below 1280px', () => {
+    const DAY = 24 * 60 * MINUTE;
+    const list = () => Array.from($('.pipelineRepoRow').children, (n) => (
+        n.classList.contains('pipelineRepoChip') ? n.querySelector('.pipelineRepoName').textContent : n.textContent));
+    const row = (name) => Array.from(view.el.querySelectorAll('.pipelineRepoChip'))
+        .find((chip) => chip.querySelector('.pipelineRepoName').textContent === name);
+    const fold = () => $('.pipelineRepoFold');
+    const order = () => Array.from($('.pipelineViewColumn').children, (n) => n.className);
+    let counts;
+    let waitingIn;
+    let shippedIn;
 
     beforeEach(() => {
-        targets = ['one', 'two', 'three', 'four'].map((name) => ({ id: name, repo: 'me/' + name }));
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+        targets = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'].map((name) => ({ id: name, repo: 'me/' + name }));
         storedTargets = targets;
-        routes = { Alpha: 'one', Beta: 'two', Gamma: 'three', Delta: 'four' };
-        widths = [100, 100, 100, 100];
-        selected = 'Delta';
+        routes = { Alpha: 'one', Beta: 'two', Gamma: 'three', Delta: 'four', Eta: 'five', Zeta: 'six', Theta: 'seven' };
+        counts = { Gamma: 2 };
+        waitingIn = {};
+        shippedIn = {};
+        deps.countReady = (name) => counts[name] || 0;
+        deps.listWaiting = (name) => waitingIn[name] || [];
+        deps.getShippedItems = (name) => shippedIn[name] || [];
+        runs = [run({ projectName: 'Eta' })];
     });
 
-    it('comes before Ready there and last from 1024px, keeping focus on a chip', () => {
-        mount(390);
-        expect(columns()).toEqual(['Repos', 'Ready', 'Finished']);
-        const chip = chips()[1];
+    it('are the top of the view, above the standing, and the third panel from 1280px, keeping focus', () => {
+        const resize = mountAt(390);
+        expect(order().slice(0, 3)).toEqual(['pipelineRepos', 'pipelineStanding', 'pipelineRunning']);
+        const chip = row('three');
         chip.focus();
-        resize(1100);
-        expect(columns()).toEqual(['Ready', 'Finished', 'Repos']);
-        expect(document.activeElement).toBe(chip);
-        resize(1023);
-        expect(columns()).toEqual(['Repos', 'Ready', 'Finished']);
-        expect(document.activeElement).toBe(chip);
-        expect(chips()[1]).toBe(chip);
-
-        const run = runButtons()[0];
-        run.focus();
         resize(1300);
-        expect(columns()).toEqual(['Ready', 'Finished', 'Repos']);
-        expect(document.activeElement).toBe(run);
+        expect(order()[0]).toBe('pipelineStanding');
+        expect($('.pipelineColumns').lastElementChild).toBe($('.pipelineRepos'));
+        expect(document.activeElement).toBe(chip);
+        resize(1279);
+        expect(order()[0]).toBe('pipelineRepos');
+        expect(document.activeElement).toBe(chip);
+        expect(row('three')).toBe(chip);
     });
 
-    it('scrolls the line, and nothing else, until the selected chip shows in full', () => {
-        const intoView = vi.fn();
-        Element.prototype.scrollIntoView = intoView;
-        mount(390);
-        // The fourth chip ends 440px in, and 16px stays free beside it.
-        expect(row().scrollLeft).toBe(PADDING + 424 + PADDING - LINE);
-        selected = 'Alpha';
-        view.render();
-        expect(row().scrollLeft).toBe(0);
-        selected = 'Beta';
-        view.render();
-        expect(row().scrollLeft).toBe(0);
-        expect(intoView).not.toHaveBeenCalled();
-        delete Element.prototype.scrollIntoView;
+    it('show the active repos, and fold the others behind one last row', () => {
+        mountAt(1024);
+        expect(list()).toEqual(['one', 'three', 'five', '4 more repos', 'Manage']);
+        expect($('#pipelineReposTitle').textContent).toBe('Repos 7');
+        expect(row('five').getAttribute('aria-label')).toBe('five, 0 ready, running');
     });
 
-    it('leaves the user\'s own scroll alone until the project, the chips or the visit change', () => {
-        mount(390);
-        const shown = row().scrollLeft;
-        const scrollAway = () => { row().scrollLeft = 10; };
-        scrollAway();
-        queueListener();
-        countListener();
-        expect(row().scrollLeft).toBe(10);
+    it('count a held or stuck entry and a merge of the last 7 days as active', () => {
+        waitingIn = { Beta: [{ phase: 'held' }], Delta: [{ phase: 'stuck' }] };
+        shippedIn = {
+            Zeta: [{ shippedAt: new Date(NOW - 7 * DAY).toISOString() }],
+            Theta: [{ shippedAt: new Date(NOW - 7 * DAY - MINUTE).toISOString() }],
+        };
+        mountAt(390);
+        expect(list()).toEqual(['one', 'two', 'three', 'four', 'five', 'six', '1 more repo', 'Manage']);
+    });
 
-        selected = 'Gamma';
-        view.render();
-        expect(row().scrollLeft).toBe(10);
-        selected = 'Delta';
-        view.render();
-        expect(row().scrollLeft).toBe(shown);
+    it('unfold below the others until the view is left, with the focus on the first', () => {
+        mountAt(390);
+        expect(fold().getAttribute('aria-expanded')).toBe('false');
+        fold().click();
+        const all = ['one', 'three', 'five', 'two', 'four', 'six', 'seven', 'Manage'];
+        expect(list()).toEqual(all);
+        expect(document.activeElement).toBe(row('two'));
 
-        scrollAway();
+        // A repo that turns active meanwhile stays where it is.
+        deps.switchProject.mockImplementation((name) => { selected = name; view.render(); });
+        row('six').click();
+        expect(list()).toEqual(all);
+        expect(row('six').getAttribute('aria-current')).toBe('true');
+
         active = false;
         view.render();
         active = true;
         view.render();
-        expect(row().scrollLeft).toBe(shown);
-
-        scrollAway();
-        targets = targets.map((t) => (t.id === 'one' ? { id: 'one', repo: 'me/uno' } : t));
-        const measured = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-            .mockReturnValue({ left: 400, right: 500 });
-        document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
-        measured.mockRestore();
-        expect(row().scrollLeft).toBe(10 + 500 + PADDING - LINE);
+        expect(list()).toEqual(['three', 'five', 'six', '4 more repos', 'Manage']);
     });
 
-    it('keeps the selected chip in view as the counts beside it come in', () => {
-        mount(390);
-        const shown = row().scrollLeft;
-        widths = [160, 160, 100, 100];
-        document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
-        expect(row().scrollLeft).toBe(shown + 120);
+    it('are all listed in the panel, in their own order', () => {
+        const resize = mountAt(390);
+        fold().click();
+        resize(1300);
+        expect(list()).toEqual(['one', 'two', 'three', 'four', 'five', 'six', 'seven']);
     });
 
-    it('never scrolls the repos from 1024px', () => {
-        mount(1100);
-        expect(row().scrollLeft).toBe(0);
-        resize(1000);
-        expect(row().scrollLeft).toBe(PADDING + 424 + PADDING - LINE);
+    it('have no fold with every repo active, and follow one that turns quiet', () => {
+        targets = storedTargets = targets.slice(0, 1);
+        mountAt(390);
+        expect(list()).toEqual(['one', 'Manage']);
+        targets = storedTargets = targets.concat({ id: 'five', repo: 'me/five' });
+        document.dispatchEvent(new CustomEvent('injectTargetsLoaded'));
+        expect(list()).toEqual(['one', 'five', 'Manage']);
+        runs = [];
+        queueListener();
+        expect(list()).toEqual(['one', '1 more repo', 'Manage']);
+    });
+});
+
+describe('where the picked repo stands', () => {
+    const fact = (i) => view.el.querySelectorAll('.pipelineFactMain')[i];
+    const facts = () => Array.from(view.el.querySelectorAll('.pipelineFactMain'), (n) => n.textContent);
+    const minutesAgo = (n) => new Date(NOW - n * MINUTE).toISOString();
+    const clock = (n) => new Date(NOW - n * MINUTE).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const shippedAt = (n, tit) => ({ tit, entryId: 'e-' + tit, shippedAt: minutesAgo(n) });
+    let counts;
+    let waitingIn;
+    let shippedIn;
+    let builds;
+    let checks;
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+        targets = [{ id: 't1', repo: 'me/Anchor_Habits' }, { id: 't2', repo: 'me/site', shape: 'build-pipeline' }];
+        storedTargets = targets;
+        routes = { Alpha: 't1', Beta: 't1', Gamma: 't2' };
+        counts = { Alpha: 1, Beta: 2, Gamma: 5 };
+        waitingIn = {};
+        shippedIn = { Alpha: [shippedAt(30, 'Newest'), shippedAt(40, 'Second')], Beta: [shippedAt(50, 'Third')] };
+        builds = { 'me/Anchor_Habits': [{ build: '68', committed_at: minutesAgo(20), uploaded_at: minutesAgo(10), entry_ids: [] }] };
+        checks = { 'me/Anchor_Habits': [{ result: 'works', testedOn: 'simulator' }, { result: null }] };
+        deps.countReady = (name) => counts[name] || 0;
+        deps.listWaiting = (name) => waitingIn[name] || [];
+        deps.getShippedItems = (name) => shippedIn[name] || [];
+        deps.listRepoBuilds = (repo) => builds[repo] || [];
+        deps.listRepoChecks = (repo) => checks[repo] || [];
+        runs = [run()];
+        view.render();
+    });
+
+    it('is the first thing in the view, with five facts over every project of the repo', () => {
+        expect($('.pipelineViewColumn').firstElementChild).toBe($('.pipelineStanding'));
+        expect($('#pipelineStandingTitle').textContent).toBe('Anchor_Habits where it stands');
+        expect(facts()).toEqual([
+            'Now Running Fix the header · 4m · 3 ready',
+            'Held 0 held',
+            'Merged 3 in 24 h · last ' + clock(30),
+            'Build 68 ' + clock(10) + ' · holds every merge',
+            'Tested 0 phone · 1 simulator · 1 not tried',
+        ]);
+        expect(fact(0).title).toBe('Fix the header');
+        expect(fact(2).title).toBe('Newest');
+        expect(fact(0).querySelector('.pipelineRunState').textContent).toBe('Running');
+        expect(fact(0).parentElement.classList.contains('pipelineFact--running')).toBe(true);
+    });
+
+    it('follows the selected project to its repo, and is gone with its button on one with none', () => {
+        selected = 'Gamma';
+        view.render();
+        expect($('#pipelineStandingTitle').textContent).toBe('site where it stands');
+        expect(facts()).toEqual([
+            'Now Nothing running · 5 ready', 'Held 0 held', 'Merged None yet', 'Live Live after each merge', 'Tested Nothing to test',
+        ]);
+        selected = 'Unlinked';
+        view.render();
+        expect($('.pipelineStanding').hidden).toBe(true);
+        expect($('.pipelineStanding').children).toHaveLength(0);
+        expect(vi.getTimerCount()).toBe(1); // the Running strip's
+        selected = 'Alpha';
+        view.render();
+        expect(facts()[1]).toBe('Held 0 held');
+    });
+
+    it('marks what is held, stuck or not in the build, and counts the repo\'s own unreviewed merges', () => {
+        waitingIn = { Alpha: [{ phase: 'stuck' }], Beta: [{ phase: 'held', endedAt: minutesAgo(185) }] };
+        builds['me/Anchor_Habits'][0].committed_at = minutesAgo(45);
+        checks = {};
+        merged = [{ item: entry('M1', 'LOW', 'bug'), project: 'Beta' }, { item: entry('M2', 'LOW', 'bug'), project: 'Gamma' }];
+        queueListener();
+        expect(facts().slice(1)).toEqual([
+            'Held 1 held · oldest 3 h · 1 stuck',
+            'Merged 3 in 24 h · last ' + clock(30),
+            'Build 68 ' + clock(10) + ' · 2 merged after it',
+            'Tested 1 merged, not reviewed',
+        ]);
+        expect(fact(1).querySelector('.pipelineFactWords').dataset.tone).toBe('amber');
+        expect(fact(3).querySelector('.pipelineFactTail').dataset.tone).toBe('amber');
+        expect($('.pipelineFactMeter').hidden).toBe(true);
+    });
+
+    it('leaves the ready count out until the repo has been read', () => {
+        deps.hasMarkersForRepo = () => false;
+        view.render();
+        expect(facts()[0]).toBe('Now Running Fix the header · 4m');
+    });
+
+    it('opens Testing from the last fact, whose bar shows the shares', () => {
+        const button = fact(4);
+        expect(view.el.querySelectorAll('.pipelineStanding button')).toHaveLength(1);
+        expect(button.getAttribute('aria-label')).toBe('Tested: 0 phone · 1 simulator · 1 not tried, open Testing');
+        button.click();
+        expect(deps.openTesting).toHaveBeenCalledTimes(1);
+        const segments = () => Array.from($('.pipelineFactMeter').children, (n) => [n.className, n.style.flexGrow]);
+        expect(segments()).toEqual([['pipelineFactMeter--simulator', '1'], ['pipelineFactMeter--untried', '1']]);
+    });
+
+    it('repaints in place on a new mark, keeping the focus', () => {
+        const button = fact(4);
+        button.focus();
+        checks = { 'me/Anchor_Habits': [{ result: 'works', testedOn: 'simulator' }, { result: 'works', testedOn: 'phone' }] };
+        checksListener();
+        expect(facts()[4]).toBe('Tested 1 phone · 1 simulator · 0 not tried');
+        expect(fact(4)).toBe(button);
+        expect(document.activeElement).toBe(button);
+    });
+
+    it.each([
+        ['a filter pass', () => countListener()],
+        ['a queue change', () => queueListener()],
+        ['a marker read landing', () => document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT))],
+        ['listLogicRemoteChange', () => document.dispatchEvent(new CustomEvent('listLogicRemoteChange'))],
+    ])('repaints on %s', (_, signal) => {
+        shippedIn.Alpha = [shippedAt(1, 'Just now')].concat(shippedIn.Alpha);
+        signal();
+        expect(facts()[2]).toBe('Merged 4 in 24 h · last ' + clock(1));
+    });
+
+    it('moves its times once a minute, only while the view is on screen and visible', () => {
+        runs = [];
+        waitingIn = { Alpha: [{ phase: 'held', endedAt: minutesAgo(10) }] };
+        view.render();
+        expect(vi.getTimerCount()).toBe(1);
+        vi.advanceTimersByTime(MINUTE);
+        expect(facts()[1]).toBe('Held 1 held · oldest 11 min');
+
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(vi.getTimerCount()).toBe(0);
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+        document.dispatchEvent(new Event('visibilitychange'));
+        active = false;
+        view.render();
+        vi.advanceTimersByTime(2 * MINUTE);
+        expect(facts()[1]).toBe('Held 1 held · oldest 11 min');
+        active = true;
+        view.render();
+        expect(facts()[1]).toBe('Held 1 held · oldest 13 min');
+    });
+
+    it('takes names as text', () => {
+        runs = [run({ draft: '<img src=x>' })];
+        targets[0].repo = 'me/<b>bold</b>';
+        view.render();
+        expect($('.pipelineStanding').querySelector('img, b')).toBeNull();
+        expect(facts()[0]).toContain('Running <img src=x>');
     });
 });
 
@@ -2376,6 +2526,8 @@ describe('the ready count on each repo row', () => {
     it('shows the counts below 1280px too, and reads each repo once for all widths', () => {
         mount(false);
         expect(asked()).toEqual(['me/one', 'me/two']);
+        expect(badges()).toEqual(['2 ready']); // the others have nothing going on
+        $('.pipelineRepoFold').click();
         expect(badges()).toEqual(['2 ready', '0 ready', null]);
         expect(amber()).toEqual([true, false, false]);
         expect(labels()).toEqual(['one, 2 ready', 'two, 0 ready', 'three']);

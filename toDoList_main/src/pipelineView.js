@@ -1,6 +1,9 @@
-// The Pipeline view: every run in flight on top, then what waits on you in other repos, then every repo's merged work to accept, then the selected project's entries that are ready to run beside its finished runs.
+// The Pipeline view: the linked repos and where the picked one stands on top, then every run in flight, then what waits on you in other repos, then every repo's merged work to accept, then the selected project's entries that are ready to run beside its finished runs.
 //
-// createPipelineView() builds #pipelineView. The Running strip follows the queue
+// createPipelineView() builds #pipelineView. The standing is five facts about the repo of
+// the selected project, which repoStanding.js works out, and is gone when it has none. It
+// repaints with the Repos rows, on a new mark or build, and once a minute for its times.
+// The Running strip follows the queue
 // store and shows the same runs as the phone's running banner. The Needs you section
 // lists the held and stuck entries of the other linked projects, held first, and is gone
 // when there are none. Each has the link or the Retry button it would have in Ready, and
@@ -26,10 +29,10 @@
 // builder, and repaints on the same signal as that tab. On a phone its heading also
 // holds the button that opens the assistant sheet. On desktop Ready and Finished are
 // panels that fill the window and scroll inside, so Finished lists every run there;
-// below that it stops at five rows behind "Show all". The Repos section has a button for
+// below that it stops at five rows behind "Show all". The Repos section has a row for
 // each linked repo that selects its project and shows how many entries the repo has
-// ready: a row in a third panel on a wide desktop, a chip under the two panels on a
-// narrower one, and below that a chip on one line above Ready that scrolls sideways.
+// ready. On a wide desktop it is a third panel. Below that it is the top of the view, and
+// the repos where nothing goes on are folded behind a last row until it is tapped.
 // When the list of repos could not be read, a line under it says so.
 // Whatever the view needs from the app arrives as deps (main.js wires them), so
 // this module imports none of main.js, toDoRow.js, listLogic.js, claudeSheet.js and
@@ -37,10 +40,14 @@
 import { countEnabledRepos, enabledTargets } from './pipelineBar.js';
 import { parseDeckCard, buildEntryChips, EMPTY_TEXT, HINT_LOCKED } from './runDeck.js';
 import { describeRun, formatElapsed, selectShownRuns } from './runBanner.js';
+import { readStanding } from './repoStanding.js';
 import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
 import { createTargetsReadNote, markerReadState, SHIPPED_MARKERS_TTL_MS, TODO_RUN_STATUS_EVENT } from './inject.js';
 
 const REPAINT_MS = 30 * 1000;
+const STANDING_REPAINT_MS = 60 * 1000;
+// A repo that shipped something within this time still has a row of its own.
+const ACTIVE_REPO_MS = 7 * 24 * 60 * 60 * 1000;
 const NOTHING_RUNNING_TEXT = 'Nothing running';
 const UNLINKED_TEXT = 'This project has no repo linked.';
 const NO_RUNS_TEXT = 'No runs yet. Entries you run show up here.';
@@ -60,13 +67,10 @@ const AUTO_AFTER_FAILURE_TEXT = 'Starts by itself once a later run has succeeded
 const HOUR_MS = 60 * 60 * 1000;
 const TIMER_OFFSET_MS = 17 * 60 * 1000;
 const TIMER_GRACE_MS = 15 * 60 * 1000;
-// Where style.css turns Ready and Finished into panels that scroll inside. Below it the
-// repos are one line, above Ready.
+// Where style.css turns Ready and Finished into panels that scroll inside.
 const PANELS_QUERY = '(min-width: 1024px)';
-// Where style.css makes Repos a third panel, with a row for each repo.
+// Where style.css makes Repos a third panel. Below it the repos are on top of the view.
 const REPOS_PANEL_QUERY = '(min-width: 1280px)';
-// The side padding style.css gives the line of repos.
-const REPO_LINE_PADDING = 16;
 
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -93,6 +97,11 @@ function setHeading(title, label, count) {
 // A run whose outcome could not be confirmed keeps its last status, but is over.
 function isFinished(record) {
     return !!record.unconfirmed || !['QUEUED', 'RUNNING'].includes(record.status || 'QUEUED');
+}
+
+// Leaves the node alone when it says so already.
+function setText(node, text) {
+    if (node.textContent !== text) node.textContent = text;
 }
 
 // When the hourly timer goes next, in the device's own time zone and clock style.
@@ -183,6 +192,12 @@ function rowKey(record) {
 //   getEntryRow(item)    — the agent_queue row of its entry's last run, null when it has none.
 //                          Without this dep no failed run is known
 //   getShippedItems(project) — its items that have shipped, accepted or not
+//   listWaiting(project) — its held and stuck entries, as { phase, endedAt }, the time the
+//                          entry's run ended
+//   listRepoBuilds(repo) — the builds known of a repo
+//   listRepoChecks(repo) — the checks Testing lists for it
+//   onTestChecksChange(fn) — register for every change of those two. They never change
+//                          when this dep is left out
 //   fetchUnattended(target) — ask for its repo's hourly timer. Resolves to { ok, state }
 export function createPipelineView(deps) {
     const root = el('div');
@@ -205,8 +220,8 @@ export function createPipelineView(deps) {
     let runGoing = false;
     // The same for a redeploy in the project of a stuck row in Needs you.
     let waitingLocked = false;
-    // The projects those rows belong to, which the Repos chips mark.
-    let runningProjects = [];
+    // Those rows, which also mark the repos and say what the standing's repo is running.
+    let shownRuns = [];
     // Runs that have had a queue row. This device's own record of a run can outlive
     // its row by a poll, and must not bring a settled run back as a backlog run.
     const queuedRuns = new Set();
@@ -219,6 +234,8 @@ export function createPipelineView(deps) {
         if (shown.some(function(entry) { return entry.run.projectName === selected; })) return null;
         return {
             project: selected,
+            title: 'Run in progress',
+            startedAt: record.dispatchedAt,
             running: true,
             text: selected + ' · Run in progress',
             time: typeof record.dispatchedAt === 'number' ? formatElapsed(now - record.dispatchedAt) : '',
@@ -232,9 +249,12 @@ export function createPipelineView(deps) {
         const shown = selectShownRuns(deps.getInFlightRuns(), deps.readActiveRun, now);
         const rows = shown.map(function(entry) {
             const run = entry.run;
+            const title = deps.resolveRunTitle(run);
             queuedRuns.add(run.correlationId);
-            return Object.assign(describeRun(entry, deps.resolveRunTitle(run), now), {
+            return Object.assign(describeRun(entry, title, now), {
                 project: run.projectName,
+                title: title,
+                startedAt: entry.startedAt,
                 url: run.runUrl,
                 switchTo: run.projectName === selected ? '' : run.projectName,
             });
@@ -286,7 +306,7 @@ export function createPipelineView(deps) {
     function renderRunning() {
         const rows = collectRunRows(Date.now());
         // The times change on their own, so a tick leaves the rows, and focus, alone.
-        const next = JSON.stringify(rows.map(function(row) { return Object.assign({}, row, { time: '' }); }));
+        const next = JSON.stringify(rows.map(function(row) { return Object.assign({}, row, { time: '', startedAt: 0 }); }));
         if (next !== paintedRuns) {
             paintedRuns = next;
             if (rows.length) {
@@ -301,9 +321,127 @@ export function createPipelineView(deps) {
         }
         rows.forEach(function(row, i) { runTimes[i].textContent = row.time; });
         syncTicker();
-        // The chips' dots follow the strip, so the two never disagree.
-        runningProjects = rows.map(function(row) { return row.project; });
+        // The repos' dots and the standing follow the strip, so they never disagree.
+        shownRuns = rows;
         renderRepos();
+    }
+
+    // ── standing ──
+
+    const standing = el('section', 'pipelineStanding');
+    standing.setAttribute('aria-labelledby', 'pipelineStandingTitle');
+    standing.hidden = true;
+    const standingTitle = el('h2', 'pipelineSectionTitle pipelineStandingTitle');
+    standingTitle.id = 'pipelineStandingTitle';
+    const standingRepo = el('span', 'pipelineStandingRepo');
+    standingTitle.append(standingRepo, ' ', el('span', 'pipelineStandingNote', 'where it stands'));
+    const standingFacts = {
+        now: buildFact(),
+        held: buildFact(),
+        merged: buildFact(),
+        build: buildFact(),
+        tested: buildFact(function() { deps.openTesting(); }),
+    };
+    const standingList = el('ul', 'pipelineFacts');
+    standingList.append(...Object.values(standingFacts).map(function(parts) { return parts.el; }));
+    const testedMeter = el('span', 'pipelineFactMeter');
+    testedMeter.setAttribute('aria-hidden', 'true'); // the words say it
+    standingFacts.tested.main.append(testedMeter);
+    let standingTicker = null;
+
+    // One fact, painted in place by paintFact. A button when a tap on it does something.
+    function buildFact(onTap) {
+        const parts = {
+            el: el('li', 'pipelineFact'),
+            main: onTap ? buildButton('pipelineFactMain', null, onTap) : el('div', 'pipelineFactMain'),
+            label: el('span', 'pipelineFactLabel'),
+            words: el('span', 'pipelineFactWords'),
+            figure: el('span'),
+            detail: el('span', 'pipelineFactDetail'),
+            dot: el('span', 'pipelineFactDot'),
+            tail: el('span', 'pipelineFactTail'),
+        };
+        parts.words.append(parts.figure, parts.detail, parts.dot, parts.tail);
+        parts.main.append(parts.label, ' ', parts.words);
+        parts.el.append(parts.main);
+        return parts;
+    }
+
+    function paintFact(parts, fact) {
+        setText(parts.label, fact.label);
+        setText(parts.figure, fact.figure);
+        setText(parts.detail, fact.detail && ' ' + fact.detail);
+        setText(parts.dot, fact.tail ? ' · ' : '');
+        setText(parts.tail, fact.tail);
+        // A word is set smaller than a number.
+        const look = /^\d/.test(fact.figure) ? 'pipelineFactFigure pipelineFactFigure--number' : 'pipelineFactFigure';
+        parts.figure.className = fact.state ? 'pipelineRunState' : look;
+        parts.el.classList.toggle('pipelineFact--running', fact.state === 'running');
+        parts.words.dataset.tone = fact.tone;
+        parts.tail.dataset.tone = fact.tailTone;
+        parts.main.title = fact.title;
+    }
+
+    // One segment for each state that has checks, as wide as its share of them.
+    function paintTestedMeter(shares) {
+        const states = Object.keys(shares).filter(function(state) { return shares[state] > 0; });
+        testedMeter.replaceChildren(...states.map(function(state) {
+            const segment = el('span', 'pipelineFactMeter--' + state);
+            segment.style.flexGrow = shares[state];
+            return segment;
+        }));
+        testedMeter.hidden = states.length === 0;
+    }
+
+    // What repoStanding.js reads, over every project routed to the target's repo.
+    function collectStanding(target) {
+        const projects = enabledTargets(deps).filter(function(t) { return t.repo === target.repo; })
+            .flatMap(function(t) { return deps.projectsForTarget(t.id); });
+        const reviewItems = deps.getReviewItems ? deps.getReviewItems() : [];
+        return {
+            runs: shownRuns.filter(function(row) { return projects.includes(row.project); }),
+            ready: readyCount(target, projects),
+            waiting: projects.flatMap(deps.listWaiting),
+            shipped: projects.flatMap(deps.getShippedItems),
+            builds: deps.listRepoBuilds(target.repo),
+            checks: deps.listRepoChecks(target.repo),
+            reviewCount: reviewItems.filter(function(entry) { return projects.includes(entry.project); }).length,
+            shape: target.shape,
+        };
+    }
+
+    function syncStandingTicker(isShown) {
+        const wanted = isShown && document.visibilityState === 'visible';
+        if (wanted && !standingTicker) {
+            standingTicker = setInterval(renderStanding, STANDING_REPAINT_MS);
+        } else if (!wanted && standingTicker) {
+            clearInterval(standingTicker);
+            standingTicker = null;
+        }
+    }
+
+    // Hidden, it waits: main.js renders the view on the way in.
+    function renderStanding() {
+        const project = deps.getSelectedProjectName();
+        const target = deps.isActive() && enabledTargets(deps).find(function(t) {
+            return deps.projectsForTarget(t.id).includes(project);
+        });
+        syncStandingTicker(!!target);
+        if (!deps.isActive()) return;
+        standing.hidden = !target;
+        // Out of the page with nothing to show, so the arrow keys never aim at it hidden.
+        if (!target) {
+            standing.replaceChildren();
+            return;
+        }
+        if (!standingList.parentElement) standing.append(standingTitle, standingList);
+        setText(standingRepo, repoName(target));
+        const facts = readStanding(collectStanding(target), Date.now());
+        Object.keys(facts).forEach(function(name) { paintFact(standingFacts[name], facts[name]); });
+        paintTestedMeter(facts.tested.shares);
+        const tested = standingFacts.tested;
+        tested.main.setAttribute('aria-label',
+            facts.tested.label + ': ' + tested.words.textContent + ', open Testing');
     }
 
     // ── ready ──
@@ -1024,62 +1162,59 @@ export function createPipelineView(deps) {
 
     const reposPanelMq = window.matchMedia ? window.matchMedia(REPOS_PANEL_QUERY) : null;
 
-    // Beside the heading in the panel, where it stays in view while the rows scroll.
-    // Otherwise the last item of the chip row.
-    function placeManageBtn() {
-        const home = reposPanelMq && reposPanelMq.matches ? reposHead : reposRow;
-        if (manageBtn.parentElement !== home) home.append(manageBtn);
-    }
-    if (reposPanelMq) reposPanelMq.addEventListener('change', placeManageBtn);
-
-    function isRepoLine() {
-        return !!panelsMq && !panelsMq.matches;
+    function isReposPanel() {
+        return !reposPanelMq || reposPanelMq.matches;
     }
 
-    // In the page where it is on screen, so reading and tabbing follow what is seen.
+    // In the page where it is on screen, so reading and tabbing follow what is seen: the
+    // third panel, or the top of the view. Manage is beside the heading in the panel, where
+    // it stays in view while the rows scroll, and otherwise the last item of the list.
     function placeRepos() {
-        const next = isRepoLine() ? ready : null;
-        if (repos.parentElement && repos.nextElementSibling === next) return;
         const focused = repos.contains(document.activeElement) ? document.activeElement : null;
-        columns.insertBefore(repos, next);
-        // The move drops the focus and the sideways scroll.
-        if (focused) focused.focus({ preventScroll: true });
-        revealedChip = null;
+        if (isReposPanel()) {
+            columns.append(repos);
+            reposHead.append(manageBtn);
+        } else {
+            column.prepend(repos);
+        }
+        placeRepoRows();
+        if (focused) focused.focus({ preventScroll: true }); // the move drops it
     }
 
-    // The chip last brought into view, the project selected then, and where that left
-    // the line.
-    let revealedChip = null;
-    let revealedProject = null;
-    let revealedScroll = 0;
+    // The repos behind "N more repos", by target id, once a tap has unfolded them. They
+    // stay below the others until the view is left, so no row moves under a finger.
+    let unfoldedIds = null;
+    const foldBtn = buildButton('pipelineBtn pipelineRepoFold', null, function() {
+        const folded = repoChips.filter(function(entry) { return entry.isQuiet; });
+        unfoldedIds = folded.map(function(entry) { return entry.id; });
+        placeRepoRows();
+        folded[0].chip.focus();
+    });
+    foldBtn.setAttribute('aria-expanded', 'false');
 
-    // Scrolls the line itself, since scrollIntoView could move the page. Once the user has
-    // scrolled the line it stays put until the chip or the project changes. Until then it
-    // follows the chip, which the counts of the others push aside as they come in.
-    function revealSelectedChip(project) {
-        if (!deps.isActive() || !isRepoLine()) {
-            revealedChip = null;
-            return;
-        }
-        const selected = repoChips.find(function(entry) { return entry.chip.hasAttribute('aria-current'); });
-        const chip = selected ? selected.chip : null;
-        const isNew = chip !== revealedChip || project !== revealedProject;
-        if (!isNew && reposRow.scrollLeft !== revealedScroll) return;
-        revealedChip = chip;
-        revealedProject = project;
-        if (chip) {
-            const line = reposRow.getBoundingClientRect();
-            const box = chip.getBoundingClientRect();
-            const before = box.left - line.left - REPO_LINE_PADDING;
-            const after = box.right - line.right + REPO_LINE_PADDING;
-            if (before < 0) reposRow.scrollLeft += before;
-            else if (after > 0) reposRow.scrollLeft += after;
-        }
-        revealedScroll = reposRow.scrollLeft;
+    function placeRepoRows() {
+        const isPanel = isReposPanel();
+        const isLast = function(entry) {
+            if (isPanel) return false;
+            return unfoldedIds ? unfoldedIds.includes(entry.id) : entry.isQuiet;
+        };
+        const last = repoChips.filter(isLast);
+        const rows = repoChips.filter(function(entry) { return !isLast(entry); })
+            .concat(unfoldedIds ? last : []).map(function(entry) { return entry.chip; });
+        if (last.length && !unfoldedIds) rows.push(foldBtn);
+        foldBtn.textContent = last.length + ' more ' + (last.length === 1 ? 'repo' : 'repos');
+        placeRows(reposRow, isPanel ? rows : rows.concat(manageBtn));
     }
 
-    // The chips on screen as { id, repo, name, chip, count }, and the targets they
-    // were built from.
+    // Whether anything goes on in the project: an entry waits on the user, or one shipped lately.
+    function hasNews(name) {
+        return deps.listWaiting(name).length > 0 || deps.getShippedItems(name).some(function(item) {
+            return Date.now() - Date.parse(item.shippedAt) <= ACTIVE_REPO_MS;
+        });
+    }
+
+    // The chips as { id, repo, name, chip, count, isQuiet }, and the targets they were
+    // built from. A quiet one is a repo where nothing goes on.
     let repoChips = [];
     let paintedTargets = null;
 
@@ -1092,14 +1227,18 @@ export function createPipelineView(deps) {
         else if (!projects.includes(deps.getSelectedProjectName())) deps.switchProject(projects[0]);
     }
 
+    function repoName(target) {
+        return String(target.repo || '').split('/').pop();
+    }
+
     function buildRepoChip(target) {
-        const name = String(target.repo || '').split('/').pop();
+        const name = repoName(target);
         const chip = buildButton('pipelineBtn pipelineRepoChip', null, function() { openRepo(target.id); });
         chip.title = target.repo || '';
         const count = el('span', 'pipelineRepoCount');
         count.setAttribute('aria-hidden', 'true'); // the chip's label says it
         chip.append(el('span', 'pipelineRepoName', name), el('span', 'agentWorkingMarker'), count);
-        return { id: target.id, repo: target.repo, name: name, chip: chip, count: count };
+        return { id: target.id, repo: target.repo, name: name, chip: chip, count: count, isQuiet: false };
     }
 
     // The targets whose markers were asked for since the view was entered. Each is asked
@@ -1193,13 +1332,11 @@ export function createPipelineView(deps) {
             paintedTargets = next;
             repoChips = targets.map(buildRepoChip);
             setHeading(reposTitle, 'Repos', known ? countEnabledRepos(deps) : null);
-            reposRow.replaceChildren(...repoChips.map(function(entry) { return entry.chip; }));
-            placeManageBtn();
         }
         const selected = deps.getSelectedProjectName();
         repoChips.forEach(function(entry) {
             const projects = deps.projectsForTarget(entry.id);
-            const isRunning = projects.some(function(name) { return runningProjects.includes(name); });
+            const isRunning = shownRuns.some(function(row) { return projects.includes(row.project); });
             entry.chip.classList.toggle('pipelineRepoChip--running', isRunning);
             const count = readyCount(entry, projects);
             const countText = count === null ? '' : count + ' ready';
@@ -1208,17 +1345,21 @@ export function createPipelineView(deps) {
             entry.count.classList.toggle('pipelineRepoCount--ready', count > 0);
             entry.chip.setAttribute('aria-label',
                 [entry.name, countText, isRunning ? 'running' : ''].filter(Boolean).join(', '));
-            if (projects.includes(selected)) entry.chip.setAttribute('aria-current', 'true');
+            const isSelected = projects.includes(selected);
+            if (isSelected) entry.chip.setAttribute('aria-current', 'true');
             else entry.chip.removeAttribute('aria-current');
+            entry.isQuiet = !isSelected && !isRunning && !count && !projects.some(hasNews);
         });
-        revealSelectedChip(selected);
+        if (!deps.isActive()) unfoldedIds = null;
+        placeRepoRows();
+        renderStanding();
     }
 
     const columns = el('div', 'pipelineColumns');
     columns.append(ready, finished);
-    placeRepos();
     const column = el('div', 'pipelineViewColumn');
-    column.append(running, waiting, review, columns);
+    column.append(standing, running, waiting, review, columns);
+    placeRepos();
     root.append(column);
 
     function renderRuns() {
@@ -1226,8 +1367,8 @@ export function createPipelineView(deps) {
         renderEntries();
     }
 
-    // main.js also calls this on leaving the view, which stops the ticker. Repos
-    // repaints with the Running strip.
+    // main.js also calls this on leaving the view, which stops the tickers. Repos and the
+    // standing repaint with the Running strip.
     function render() {
         renderRuns();
         renderFinished();
@@ -1262,13 +1403,9 @@ export function createPipelineView(deps) {
 
     deps.onReadyCount(renderRuns);
     deps.onRunsChange(renderFinished);
-    if (panelsMq) {
-        panelsMq.addEventListener('change', function() {
-            placeRepos();
-            renderRepos();
-            renderFinished();
-        });
-    }
+    if (deps.onTestChecksChange) deps.onTestChecksChange(renderStanding);
+    if (panelsMq) panelsMq.addEventListener('change', renderFinished);
+    if (reposPanelMq) reposPanelMq.addEventListener('change', placeRepos);
     deps.onQueueChange(renderRuns);
     document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, renderRuns);
     document.addEventListener('visibilitychange', onVisibilityChange);
