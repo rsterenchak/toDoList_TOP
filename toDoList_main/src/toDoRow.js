@@ -5612,7 +5612,11 @@ export function attachToDoDrag(toDoChild, toDoInput, project, swipeTargets) {
                     if (!findLiveTask(item, home).project) {
                         listLogic.insertToDoAt(home, item, originalIndex);
                     }
-                    redrawList(findShownProject());
+                    // Another project's list stays as it is, with whatever is open or
+                    // being typed in it. The filter pass is for the Pipeline view,
+                    // which lists every project's tasks.
+                    if (findShownProject() === home) redrawList(home);
+                    else applyTaskFilter();
                 }
             });
         }

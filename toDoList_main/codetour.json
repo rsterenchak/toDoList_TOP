@@ -2117,10 +2117,10 @@
           "parent": "onLeft",
           "match": [
             "listLogic.insertToDoAt(home, item, originalIndex);",
-            "redrawList(findShownProject());"
+            "if (findShownProject() === home) redrawList(home);"
           ],
           "title": "UNDO puts it back where it was.",
-          "why": "The remembered slot is passed back to listLogic, then the list redraws."
+          "why": "The remembered slot is passed back to listLogic, then the list redraws if that project is still open."
         },
         {
           "file": "listLogic.js",
