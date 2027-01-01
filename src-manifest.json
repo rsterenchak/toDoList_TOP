@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T10:41:53.690Z",
-  "sha": "0815fdd42fcca2e9f912852b1a6a2f669eec9646",
+  "generatedAt": "2027-01-01T11:01:59.850Z",
+  "sha": "d702062219c5796bd1300ac14e17a0028f148910",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -34297,7 +34297,7 @@
     },
     {
       "path": "listLogic.js",
-      "lines": 5751,
+      "lines": 5785,
       "imports": [
         "prefs.js",
         "storage.js",
