@@ -3811,7 +3811,7 @@
         },
         {
           "title": "Only real failures fail",
-          "body": "failure, cancelled and timed_out write failed. Other conclusions keep polling."
+          "body": "failure, cancelled and timed_out write failed, unless the entry is ticked on main. Other conclusions keep polling."
         },
         {
           "title": "The summary is the reason",
@@ -3893,11 +3893,21 @@
           "symbol": "reconcileDispatchRow",
           "match": [
             "RECONCILE_FAILURE_CONCLUSIONS.indexOf(res.conclusion) !== -1",
+            "return reconcileFailed(row, res.runId);"
+          ],
+          "title": "A failure conclusion is settled.",
+          "why": "Only failure, cancelled and timed_out count as a run that ended red. Any other conclusion keeps polling."
+        },
+        {
+          "file": "agentQueueStore.js",
+          "symbol": "reconcileFailed",
+          "match": [
+            "if (shipped) return settleShipped(row, row.entry_id, runId);",
             "state: 'failed',",
             "failure_reason: summary || 'The run failed.',"
           ],
-          "title": "A failure conclusion writes failed.",
-          "why": "failure, cancelled or timed_out stores failed, with the run's closing summary as the reason you will read."
+          "title": "An unticked entry writes failed.",
+          "why": "A ticked entry means the run merged first, so it ships. Otherwise failed is stored, with the run's closing summary as the reason."
         },
         {
           "file": "phase.js",

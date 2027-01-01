@@ -319,8 +319,8 @@ describe('a run that left its pull request open', () => {
             expect(setStateSpy).not.toHaveBeenCalled();
         });
 
-        it('does nothing without a no_change row that has an entry', async () => {
-            await load(settled({ entry_id: null }), settled({ id: 'r2', state: 'failed' }));
+        it('does nothing without a settled row that has an entry', async () => {
+            await load(settled({ entry_id: null }), settled({ id: 'r2', state: 'failed', entry_id: null }));
             expect(await recheckSettledRows()).toBe(0);
             expect(deps.refreshShippedMarkersForProject).not.toHaveBeenCalled();
         });

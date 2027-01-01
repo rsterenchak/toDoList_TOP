@@ -10,13 +10,13 @@ export const changelog = [
             'Undoing a delete after opening another project puts the task back in its own project, and leaves the open list and anything you are typing there as they are.',
             'Correcting a new project\'s name and tapping away saves it, so the project keeps its tasks and the old name no longer comes back.',
             'The focus mode button starts the next session once one has run out, and a timer that was running keeps counting and rings on time after the app reloads.',
+            'A run that merged its change but ended in an error now shows as finished instead of staying under Stuck with a Retry button.',
         ],
     },
     {
         version: '1.1',
         date: '2026-12-31',
         fixed: [
-            'Changes to tasks made after renaming the open project from the desktop project menu are saved.',
             'Dragging a task while a filter is on moves that task to where you drop it, and the hidden tasks keep their order.',
         ],
     },

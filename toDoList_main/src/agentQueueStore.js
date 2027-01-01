@@ -961,6 +961,25 @@ function reconcileShipped(row, runId) {
     }).then(refreshQueueAndNotify);
 }
 
+// Reconcile a run that ended red. It can have merged first and failed in a later step,
+// so the entry's checkbox is asked before the row is called failed.
+function reconcileFailed(row, runId) {
+    const target = resolveRowTarget(row);
+    const proof = row.entry_id
+        ? didEntryShip(resolveRowProjectName(row), row.entry_id, target)
+        : Promise.resolve(false);
+    return proof.then(function (shipped) {
+        if (shipped) return settleShipped(row, row.entry_id, runId);
+        return fetchClosingSummary(runId, row.correlation_id, target).then(function (summary) {
+            return listLogic.setAgentRunState(row.id, {
+                state: 'failed',
+                failure_reason: summary || 'The run failed.',
+                run_id: runId,
+            });
+        });
+    }).then(refreshQueueAndNotify);
+}
+
 // Learn when GitHub started a live run, once per run. The probe reports only the
 // repo's newest run, so any other run is left without a start. Fire-and-forget:
 // the caller never waits on it and no failure reaches it.
@@ -1012,11 +1031,12 @@ function isRowSettled(rowId) {
 
 // One poll tick for a single dispatched row. Mirrors the board's pollDispatchOnce:
 // completed+success reconciles success against the checkbox proof; a recognized
-// failure conclusion flips to failed with the closing summary; any other completed
-// conclusion (neutral/skipped/none) is NOT a positive failure and keeps the row
-// in-progress; dispatched/running reflect whether GitHub has started it. A row past the
-// give-up window is given up on when the answer neither settles it nor shows its run
-// alive. Exported so a test can drive one reconcile without the interval.
+// failure conclusion asks the same proof, and without it flips to failed with the
+// closing summary; any other completed conclusion (neutral/skipped/none) is NOT a
+// positive failure and keeps the row in-progress; dispatched/running reflect whether
+// GitHub has started it. A row past the give-up window is given up on when the answer
+// neither settles it nor shows its run alive. Exported so a test can drive one
+// reconcile without the interval.
 export function reconcileDispatchRow(row) {
     if (!_reconcilerDeps || !row || !row.id) return Promise.resolve();
     const rowId = row.id;
@@ -1042,15 +1062,7 @@ export function reconcileDispatchRow(row) {
                 }
                 if (RECONCILE_FAILURE_CONCLUSIONS.indexOf(res.conclusion) !== -1) {
                     _rowGaveUp.delete(rowId);
-                    return withSettleGuard(rowId, function () {
-                        return fetchClosingSummary(res.runId, row.correlation_id, target).then(function (summary) {
-                            return listLogic.setAgentRunState(rowId, {
-                                state: 'failed',
-                                failure_reason: summary || 'The run failed.',
-                                run_id: res.runId,
-                            });
-                        }).then(refreshQueueAndNotify);
-                    });
+                    return withSettleGuard(rowId, function () { return reconcileFailed(row, res.runId); });
                 }
                 // neutral / skipped / no conclusion — keep polling
                 if (isOverdue) giveUpOnRow(rowId);
@@ -1135,6 +1147,8 @@ export function settleShippedRows(rows) {
 // ── SETTLED ROWS THAT CAN STILL MOVE ──
 // A no_change row is not the end of the story: its run may have left a pull request
 // open, and that request is merged or closed on GitHub, where nothing tells the app.
+// A failed row moves on only when its entry is ticked: its run merged before it ended
+// red, or a person merged for it. Its pull request is never looked up.
 
 // Put in front of a row's reason once its pull request is gone.
 const PR_CLOSED_NOTE = 'Its pull request was closed without merging.';
@@ -1142,6 +1156,13 @@ const PR_CLOSED_NOTE = 'Its pull request was closed without merging.';
 function getNoChangeRows() {
     return getAllQueueRows().filter(function (r) {
         return r && r.entry_id && r.state === 'no_change';
+    });
+}
+
+// The settled rows a tick on main can still move on.
+function getUnmergedRows() {
+    return getAllQueueRows().filter(function (r) {
+        return r && r.entry_id && (r.state === 'no_change' || r.state === 'failed');
     });
 }
 
@@ -1168,12 +1189,12 @@ function settleMergedRow(row) {
     return settleShipped(row, row.entry_id, row.run_id).then(wasWritten);
 }
 
-// Settle the no_change rows whose entry has since been ticked on main, so a merge made
-// by hand moves the task on. Reads the marker cache only, so it can run on every change
-// of it.
+// Settle the no_change and failed rows whose entry has since been ticked on main, so a
+// merge made by hand moves the task on. Reads the marker cache only, so it can run on
+// every change of it.
 export function promoteMergedRows() {
     if (!_reconcilerDeps) return Promise.resolve(0);
-    return changeRows(getNoChangeRows().filter(hasShippedEntry), settleMergedRow);
+    return changeRows(getUnmergedRows().filter(hasShippedEntry), settleMergedRow);
 }
 
 // Whether the repo to look a row up in is known. Until the inject targets have loaded
@@ -1215,13 +1236,14 @@ function followPullRequest(row) {
     });
 }
 
-// Check every no_change row, in all projects, against main and against its pull
+// Check every no_change and failed row, in all projects, against main, and settle the
+// ticked ones to shipped. A no_change row that is left is then checked against its pull
 // request: a merged one settles to shipped, an open one makes the row held, and a
 // closed one makes it stuck again. Each row's pull request is looked up once per page
 // load; a row whose repo is not known yet is left for the next call.
 export function recheckSettledRows() {
     if (!_reconcilerDeps) return Promise.resolve(0);
-    const rows = getNoChangeRows();
+    const rows = getUnmergedRows();
     if (!rows.length) return Promise.resolve(0);
     return refreshMarkersForRows(rows).then(promoteMergedRows).then(function (promoted) {
         const asks = getNoChangeRows().filter(function (row) {
