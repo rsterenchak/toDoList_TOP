@@ -3,6 +3,7 @@ import { buildRunRow, getDisplayRunRecords, mountClaudeSheet, onRunsChange } fro
 import { notifyQueueChange, setQueueRows } from '../src/agentQueueStore.js';
 import { TODO_RUN_STATUS_EVENT } from '../src/inject.js';
 import { createPipelineView } from '../src/pipelineView.js';
+import { listLogic } from '../src/listLogic.js';
 
 // claudeSheet → inject → supabaseClient, and agentQueueStore → supabaseClient.
 // Stub the shared client so importing these modules never reaches the network;
@@ -122,6 +123,83 @@ describe('Runs tab — one ordering (newest-first) for every combination of sour
         const last = list.lastElementChild;
         expect(last.classList.contains('claudeRunsClearWrap')).toBe(true);
         expect(titles()).toEqual(['Newest run', 'Oldest run']);
+    });
+});
+
+// A retry patches the task's old queue row, which keeps its created_at, so the row
+// alone would file a change that shipped today under the day it was first started.
+describe('where a shipped queue run sits in the list', () => {
+    beforeEach(() => {
+        document.body.innerHTML = '';
+        localStorage.clear();
+        listLogic._reset();
+        listLogic.addProject('ProjA');
+    });
+
+    afterEach(() => {
+        localStorage.clear();
+        listLogic._reset();
+        setQueueRows([], null);
+        mountClaudeSheet(document.createElement('div'));
+    });
+
+    // One task and its queue row. `shippedAt` is the task's, null when it has none.
+    function row(title, state, createdAt, shippedAt, over) {
+        listLogic.addToDo('ProjA', title);
+        const item = listLogic.listItems('ProjA').find((it) => it.tit === title);
+        item.entryId = 'e-' + title;
+        if (shippedAt) item.shippedAt = shippedAt;
+        return Object.assign({
+            id: 'r-' + title, project_id: 1, todo_id: item.id, state: state, entry_id: item.entryId,
+            correlation_id: 'c-' + title, draft: draftFor(title), created_at: createdAt,
+        }, over);
+    }
+
+    function listed(rows) {
+        setQueueRows(rows, 'ProjA');
+        mountClaudeSheet(document.body);
+        expect(titles()).toEqual(getDisplayRunRecords().map((rec) => rec.title));
+        return titles();
+    }
+
+    it('puts a row made days ago first when its task shipped today', () => {
+        const rows = [1, 2, 3, 4, 5].map((hour) => row(
+            'Newer ' + hour, 'shipped', '2026-08-04T0' + hour + ':00:00Z', '2026-08-04T0' + hour + ':20:00Z'
+        ));
+        rows.push(row('Retried', 'shipped', '2026-08-01T09:00:00Z', '2026-08-04T12:00:00Z'));
+
+        expect(listed(rows)).toEqual(['Retried', 'Newer 5', 'Newer 4', 'Newer 3', 'Newer 2', 'Newer 1']);
+        // The time on the record is the one it was placed by.
+        expect(getDisplayRunRecords()[0].dispatchedAt).toBe(at('2026-08-04T12:00:00Z'));
+    });
+
+    it('places a shipped run by its row when that is the later of the two', () => {
+        expect(listed([
+            row('Middle', 'shipped', '2026-08-02T09:00:00Z', null),
+            row('Row is later', 'shipped', '2026-08-03T09:00:00Z', '2026-08-01T09:00:00Z'),
+        ])).toEqual(['Row is later', 'Middle']);
+    });
+
+    it('keeps the place of a shipped run whose task has no ship time, or is gone', () => {
+        expect(listed([
+            row('Oldest', 'shipped', '2026-08-01T09:00:00Z', null),
+            row('Newest', 'shipped', '2026-08-04T09:00:00Z', null),
+            row('Task gone', 'shipped', '2026-08-03T09:00:00Z', null, { todo_id: 'deleted' }),
+            row('No task', 'shipped', '2026-08-02T09:00:00Z', null, { todo_id: null }),
+        ])).toEqual(['Newest', 'Task gone', 'No task', 'Oldest']);
+    });
+
+    it.each([
+        ['dispatched', {}],
+        ['running', {}],
+        ['failed', {}],
+        ['no_change', {}],
+        ['no_change', { pr_url: 'https://github.com/o/r/pull/1' }],
+    ])('leaves a %s run with %j where its row puts it, though its task shipped before', (state, over) => {
+        expect(listed([
+            row('Not shipped', state, '2026-08-01T09:00:00Z', '2026-08-04T12:00:00Z', over),
+            row('Shipped', 'shipped', '2026-08-02T09:00:00Z', '2026-08-02T09:20:00Z'),
+        ])).toEqual(['Shipped', 'Not shipped']);
     });
 });
 

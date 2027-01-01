@@ -5691,7 +5691,8 @@ const FAILURE_CONCLUSIONS = ['failure', 'cancelled', 'timed_out'];
 //
 // Field mapping queue row → run record: entry_id→entryId, correlation_id→
 // correlationId, id→agentRowId, run_id→runId, pr_number/pr_url pass through,
-// created_at→dispatchedAt (for ordering), project resolved from the loaded
+// created_at→dispatchedAt (for ordering; a shipped run takes its task's shippedAt
+// when that is later), project resolved from the loaded
 // project, repo from that project's routed inject target, title derived from the
 // row's stashed `draft` entry or the linked todo (never stored twice), and
 // `state` mapped to the run status below.
@@ -5860,12 +5861,19 @@ function buildQueueRunRecords() {
         const status = isHeld ? 'AWAITING' : QUEUE_STATE_TO_STATUS[row.state];
         if (!status) return;
         if (itemsById === null) itemsById = buildItemsById(projectName);
+        let placedAt = parseIsoMs(row.created_at);
+        if (status === 'SHIPPED') {
+            // A retry reuses the task's old row, which keeps its created_at, so
+            // the ship time is what says this run is recent.
+            const item = itemsById[row.todo_id];
+            if (item) placedAt = Math.max(placedAt, parseIsoMs(item.shippedAt));
+        }
         const rec = {
             entryId: row.entry_id || null,
             correlationId: row.correlation_id || null,
             title: titleForQueueRow(row, itemsById),
             status: status,
-            dispatchedAt: parseIsoMs(row.created_at),
+            dispatchedAt: placedAt,
             repo: repo,
             project: projectName,
             agentRowId: row.id,
@@ -5978,7 +5986,7 @@ export function getDisplayRunRecords() {
     const covered = new Set(queueEntryIds);
     localRecords.forEach(function(rec) { if (rec.entryId) covered.add(rec.entryId); });
     const shippedRecords = buildShippedEntryRecords(getLoadedProjectName(), covered);
-    // ONE ordering for every combination of sources: dispatch time, descending.
+    // ONE ordering for every combination of sources: dispatchedAt, descending.
     // A local-only list must not fall back to `runRecords`' insertion order —
     // that order is only incidentally newest-first (dispatch inserts at the head)
     // and nothing enforces it: `trackDispatchedRun` accepts an explicit
