@@ -5506,6 +5506,24 @@ function redrawList(projectName) {
 }
 
 
+// Turn a drag's two places among the rows that show into places in the whole
+// project, blank row left out, as reorderToDo counts. The drag skips the rows a
+// filter or the folded Completed part hides, so the rows are picked here as
+// draggableSiblings in dragDrop.js picks them. Giving the dragged task the place
+// of the visible task it passed last puts it right before that task when it moved
+// up and right after it when it moved down. A task that is gone by now gives -1,
+// which reorderToDo ignores.
+function toFullTaskIndices(mainDiv, projectName, fromIdx, toIdx) {
+    const shown = Array.from(mainDiv.querySelectorAll('#toDoChild')).filter(function(row) {
+        return row.getAttribute('draggable') === 'true' && row.offsetParent !== null;
+    });
+    const tasks = (listLogic.listItems(projectName) || []).filter(function(it) { return it.tit !== ''; });
+    return [fromIdx, toIdx].map(function(idx) {
+        return shown[idx] ? tasks.indexOf(findLiveTask(shown[idx].__item, projectName).item) : -1;
+    });
+}
+
+
 // Wire drag reordering on a todo row. Keeps `row.draggable` in sync with
 // the title state so blank placeholder rows never participate in reorder
 // math, and text selection inside the title input isn't hijacked by the
@@ -5626,7 +5644,8 @@ export function attachToDoDrag(toDoChild, toDoInput, project, swipeTargets) {
             // stale if the user switched projects after this listener was wired.
             const anyRow = mainDiv.querySelector('[data-value]');
             const activeProject = anyRow ? anyRow.dataset.value : project;
-            listLogic.reorderToDo(activeProject, fromIdx, toIdx);
+            const full = toFullTaskIndices(mainDiv, activeProject, fromIdx, toIdx);
+            listLogic.reorderToDo(activeProject, full[0], full[1]);
             // Re-render from the model. reorderToDo re-partitions completed
             // items to the bottom, so the user's drop position may be
             // clamped — the DOM must reflect the model rather than where
