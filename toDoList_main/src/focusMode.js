@@ -319,8 +319,8 @@ export function createFocusMode(doc) {
         stationLabel = chipEl.querySelector('.focusStationLabel');
         buildVolumePopover();
 
-        // Single icon-only session control: start when idle, pause/resume when
-        // running — never displaying MM:SS. Drives pomodoro.toggle().
+        // Single icon-only session control: start when idle or finished,
+        // pause/resume when running — never displaying MM:SS.
         sessionBtn = doc.createElement('button');
         sessionBtn.type = 'button';
         sessionBtn.className = 'focusSessionBtn';
@@ -341,7 +341,12 @@ export function createFocusMode(doc) {
                 return;
             }
             const pom = ensurePomodoro();
-            if (pom) pom.toggle();
+            if (pom) {
+                // toggle() ignores a finished session (a rule for Ctrl+Space);
+                // here the button says "Start", so it starts the next one.
+                if (pom.getState().status === 'COMPLETE_UNACKED') pom.start();
+                else pom.toggle();
+            }
             closePomoDetails();
         });
 

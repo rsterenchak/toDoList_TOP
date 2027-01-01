@@ -2257,7 +2257,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: c0ce4572-b01a-4ba2-9fe3-47181728841d -->
 
-- [ ] **[MEDIUM]** Let focus mode start the next session, and keep the timer going after a reload
+- [x] **[MEDIUM]** Let focus mode start the next session, and keep the timer going after a reload — Completed: 2027-01-01
   - Type: bug
   - Description: Two faults in the Pomodoro timer. In focus mode, once a session has run out, the button that says "Start focus session" does nothing however often it is pressed: it calls `toggle()`, which does nothing while a finished session waits to be acknowledged. That rule was meant for Ctrl+Space only. And when the app is reloaded during a session, as iOS does after a while in the background, the countdown stands still: `createPomodoro` restores a running session but never starts its tick, so it also never rings.
   - Behavior:

@@ -495,6 +495,10 @@ export function createPomodoro(doc) {
         osc.stop(startTime + decaySec + 0.05);
     }
 
+    // A session still running when the app was reloaded has its end time back
+    // but no tick yet; without one it would stand still and never ring.
+    if (state.status === 'RUNNING') scheduleTick();
+
     return {
         start:           start,
         pause:           pause,
