@@ -6,7 +6,7 @@ import {
     clearActiveRedeploy, clearActiveRun, readActiveRedeploy, readActiveRun, writeActiveRedeploy, writeActiveRun,
     REDEPLOY_GIVE_UP_MS,
 } from '../src/runState.js';
-import { TODO_RUN_STATUS_EVENT } from '../src/inject.js';
+import { initInjectConfig, refreshShippedMarkers, TODO_RUN_STATUS_EVENT } from '../src/inject.js';
 
 // The Pipeline view against stub deps: its Running strip, what waits in other repos, the merged work to accept, the rows it builds from the unrun entries,
 // its Finished section, its Repos row, what each button asks for, and when it repaints. pipelineViewWiring.test.js
@@ -42,6 +42,7 @@ let inTesting;
 let storedTargets;
 let routes;
 let documentListeners;
+let windowListeners;
 
 const MINUTE = 60 * 1000;
 const NOW = Date.parse('2026-12-24T12:00:00Z');
@@ -67,6 +68,7 @@ const runButtons = () => Array.from(view.el.querySelectorAll('.pipelineBtn--run'
 beforeEach(() => {
     localStorage.clear();
     documentListeners = vi.spyOn(document, 'addEventListener');
+    windowListeners = vi.spyOn(window, 'addEventListener');
     runs = [];
     records = [];
     selected = 'Alpha';
@@ -141,6 +143,8 @@ beforeEach(() => {
 afterEach(() => {
     documentListeners.mock.calls.forEach(([type, fn]) => document.removeEventListener(type, fn));
     documentListeners.mockRestore();
+    windowListeners.mock.calls.forEach(([type, fn]) => window.removeEventListener(type, fn));
+    windowListeners.mockRestore();
     delete document.visibilityState;
     vi.useRealTimers();
 });
@@ -2296,6 +2300,132 @@ describe('the ready count on each repo row', () => {
         expect(asked()).toHaveLength(4);
         vi.advanceTimersByTime(10 * MINUTE);
         expect(asked()).toHaveLength(4);
+    });
+});
+
+// Real marker reads over a mocked fetch, so their one-minute limit is the app's own.
+describe('coming back to the app soon after a repo was read', () => {
+    const SECOND = 1000;
+    const realFetch = globalThis.fetch;
+    let repoSeq = 0; // a new repo for each case, since the marker cache outlives a test
+    let target;
+    const reads = () => globalThis.fetch.mock.calls.length;
+    const asks = () => deps.refreshTargetMarkers.mock.calls.length;
+    const pass = (ms) => vi.advanceTimersByTimeAsync(ms);
+
+    function setVisibility(value) {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+        document.dispatchEvent(new Event('visibilitychange'));
+    }
+    const fireWindow = (type) => window.dispatchEvent(new Event(type));
+    const hide = () => setVisibility('hidden');
+    const show = () => setVisibility('visible');
+    const blur = () => fireWindow('blur');
+    const focus = () => fireWindow('focus');
+
+    beforeEach(async () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+        localStorage.setItem('todoapp_injectWorkerUrl', 'https://worker.example/');
+        localStorage.setItem('todoapp_injectSharedSecret', 'secret');
+        initInjectConfig();
+        globalThis.fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ content: '' }) }));
+        repoSeq += 1;
+        target = { id: 't1', repo: 'me/back-' + repoSeq, file_path: 'TODO.md' };
+        targets = [target];
+        routes = { Beta: 't1' };
+        deps.refreshTargetMarkers.mockImplementation((t) => { refreshShippedMarkers(t); });
+        queueListener();
+        await pass(0);
+        expect(reads()).toBe(1);
+    });
+
+    afterEach(() => {
+        globalThis.fetch = realFetch;
+    });
+
+    it.each([
+        ['a hidden page', hide, show],
+        ['a window that was never hidden', blur, focus],
+        ['a tab, which tells both', () => { blur(); hide(); }, () => { show(); focus(); }],
+    ])('reads it once more a minute later, from %s', async (_, leave, comeBack) => {
+        leave();
+        await pass(45 * SECOND);
+        comeBack();
+        const before = asks();
+        await pass(MINUTE - 1);
+        expect([asks() - before, reads()]).toEqual([0, 1]);
+        await pass(1);
+        expect([asks() - before, reads()]).toEqual([1, 2]);
+        await pass(10 * MINUTE);
+        expect([asks() - before, reads()]).toEqual([1, 2]);
+    });
+
+    it.each([
+        ['a hidden page', hide, show],
+        ['a window that was never hidden', blur, focus],
+    ])('reads it at once when the minute is over, and leaves nothing waiting, from %s', async (_, leave, comeBack) => {
+        leave();
+        await pass(MINUTE);
+        comeBack();
+        await pass(0);
+        expect([asks(), reads()]).toEqual([2, 2]);
+        await pass(10 * MINUTE);
+        expect([asks(), reads()]).toEqual([2, 2]);
+    });
+
+    it('shows a merge made in between', async () => {
+        waiting = [{
+            item: entry('Merged elsewhere', 'LOW', 'bug'), project: 'Beta', phase: 'held',
+            prUrl: 'https://github.com/me/two/pull/12', prNumber: 12,
+        }];
+        queueListener();
+        expect($('.pipelineWaiting').hidden).toBe(false);
+        hide();
+        await pass(45 * SECOND);
+        globalThis.fetch.mockImplementation(async () => {
+            waiting = [];
+            return { ok: true, status: 200, json: async () => ({ content: '' }) };
+        });
+        show();
+        await pass(MINUTE - 1);
+        expect($('.pipelineWaiting').hidden).toBe(false);
+        await pass(1);
+        expect($('.pipelineWaiting').hidden).toBe(true);
+    });
+
+    it.each([
+        ['Pipeline', () => { active = false; view.render(); }],
+        ['the app', hide],
+        ['the window', blur],
+    ])('reads nothing extra once %s is left', async (_, leave) => {
+        hide();
+        await pass(45 * SECOND);
+        show();
+        await pass(10 * SECOND);
+        leave();
+        await pass(10 * MINUTE);
+        expect([asks(), reads()]).toEqual([2, 1]);
+    });
+
+    it.each([
+        ['good', true],
+        ['failed', false],
+    ])('never reads it twice within a minute, however often the window is left and entered, with %s reads', async (_, ok) => {
+        const times = [];
+        globalThis.fetch.mockImplementation(async () => {
+            times.push(Date.now());
+            return { ok, status: ok ? 200 : 500, json: async () => ({ content: '' }) };
+        });
+        for (let i = 0; i < 60; i += 1) {
+            await pass(7 * SECOND);
+            blur();
+            await pass(2 * SECOND);
+            focus();
+        }
+        await pass(10 * MINUTE);
+        expect(times.length).toBeGreaterThan(5);
+        times.slice(1).forEach((t, i) => expect(t - times[i]).toBeGreaterThanOrEqual(MINUTE));
     });
 });
 
