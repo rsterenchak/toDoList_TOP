@@ -2256,3 +2256,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/main.js`, `toDoList_main/tests/newProjectRenameOnBlur.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: c0ce4572-b01a-4ba2-9fe3-47181728841d -->
+
+- [ ] **[MEDIUM]** Let focus mode start the next session, and keep the timer going after a reload
+  - Type: bug
+  - Description: Two faults in the Pomodoro timer. In focus mode, once a session has run out, the button that says "Start focus session" does nothing however often it is pressed: it calls `toggle()`, which does nothing while a finished session waits to be acknowledged. That rule was meant for Ctrl+Space only. And when the app is reloaded during a session, as iOS does after a while in the background, the countdown stands still: `createPomodoro` restores a running session but never starts its tick, so it also never rings.
+  - Behavior:
+    1. After a finished session, the focus mode button starts the next one in the mode showing, which also ends the alert and lets paused music go on, as starting from the timer's own panel does.
+    2. Ctrl+Space stays as it is.
+    3. A session still running when the app is reloaded counts on from where it should be, and ends and rings at its time.
+    4. A session that ran out while the app was closed shows as not running after the reload, as now. A paused one stays paused.
+  - Implementation notes: in the button's handler, `start()` when the status is `COMPLETE_UNACKED`, otherwise `toggle()`. In `createPomodoro`, call `scheduleTick()` once when the restored status is `RUNNING`.
+  - Tests: in `focusMode.test.js`, a press after a finished session runs the next; in `pomodoro.test.js`, a restored running session ticks and completes, and a restored paused or ended one does not tick. `ctrlSpacePomodoroToggle.test.js` and the other existing tests pass unchanged.
+  - Out of scope: starting a break by itself, the sounds, and the look of focus mode.
+  - File: `toDoList_main/src/focusMode.js`, `toDoList_main/src/pomodoro.js`, `toDoList_main/tests/focusMode.test.js`, `toDoList_main/tests/pomodoro.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 04888b0e-fa13-4f9e-b82f-7cfa3d7807e1 -->
