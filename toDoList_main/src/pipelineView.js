@@ -54,6 +54,7 @@ const WAITING_LIMIT = 5;
 const REVIEW_LIMIT = 5;
 const AUTO_OFF_TEXT = 'Auto runs are off for this repo.';
 const AUTO_AFTER_RUN_TEXT = 'Starts by itself after the current run.';
+const AUTO_AFTER_FAILURE_TEXT = 'Starts by itself once a later run has succeeded.';
 // The repo's timer (claude-unattended.yml) goes at 17 past each hour, UTC. GitHub can be
 // late, so that time still counts as the next one for a while after it.
 const HOUR_MS = 60 * 60 * 1000;
@@ -179,6 +180,9 @@ function rowKey(record) {
 //   getOpenEntries(project) — its items whose entry is still unchecked there, also those
 //                          that are not on the list
 //   wasNeverStarted(item) — true when no run was ever recorded for its entry
+//   getEntryRow(item)    — the agent_queue row of its entry's last run, null when it has none.
+//                          Without this dep no failed run is known
+//   getShippedItems(project) — its items that have shipped, accepted or not
 //   fetchUnattended(target) — ask for its repo's hourly timer. Resolves to { ok, state }
 export function createPipelineView(deps) {
     const root = el('div');
@@ -572,15 +576,20 @@ export function createPipelineView(deps) {
         timers.forEach(function(timer, repo) { timers.set(repo, { state: timer.state, asked: false }); });
     }
 
+    function projectsForRepo(repo) {
+        return deps.getTargets().filter(function(target) {
+            return target && target.repo === repo;
+        }).flatMap(function(target) {
+            return deps.projectsForTarget(target.id);
+        });
+    }
+
     // The entry the timer starts next, over every project routed to the repo: the first
     // marked one in TODO.md that was never started.
     function nextAutoEntryId(repo) {
         if (!deps.hasMarkersForRepo(repo)) return null;
-        const marked = deps.getTargets().filter(function(target) {
-            return target && target.repo === repo;
-        }).flatMap(function(target) {
-            return deps.projectsForTarget(target.id);
-        }).flatMap(deps.getOpenEntries).filter(isAuto).map(function(item) { return item.entryId; });
+        const marked = projectsForRepo(repo).flatMap(deps.getOpenEntries)
+            .filter(isAuto).map(function(item) { return item.entryId; });
         return deps.getPresentMarkersForRepo(repo).find(function(id) { return marked.includes(id); }) || null;
     }
 
@@ -588,8 +597,35 @@ export function createPipelineView(deps) {
         return parseDeckCard(item).unattended && deps.wasNeverStarted(item);
     }
 
+    // After a run of its own has failed, the timer starts nothing until a later run has
+    // succeeded (`lastFailed` in unattended.cjs). The app can't see who started a run, so
+    // a marked entry that failed after a start by hand counts too.
+    function isStoppedByFailure(repo) {
+        if (!deps.getEntryRow) return false;
+        const projects = projectsForRepo(repo);
+        const failedRows = projects.flatMap(deps.getOpenEntries).filter(function(item) {
+            return parseDeckCard(item).unattended;
+        }).map(deps.getEntryRow).filter(function(row) { return row && row.state === 'failed'; });
+        if (!failedRows.length) return false;
+        const shippedItems = projects.flatMap(deps.getShippedItems);
+        return failedRows.some(function(row) {
+            return !shippedItems.some(function(item) { return hasShippedAfter(item, row); });
+        });
+    }
+
+    // GitHub's run ids only go up, so they tell the later run even when a retry reused an
+    // old row. Without both ids, as after a backlog run, which has no row, the times decide.
+    function hasShippedAfter(item, failedRow) {
+        const row = deps.getEntryRow(item);
+        if (row && row.state !== 'shipped') return false;
+        if (row && row.run_id != null && failedRow.run_id != null) {
+            return Number(row.run_id) > Number(failedRow.run_id);
+        }
+        return Date.parse(item.shippedAt) > Date.parse(failedRow.updated_at || failedRow.created_at);
+    }
+
     // '' while the timer is unread, and for a state this line has no words for.
-    function autoLineText(state, cards) {
+    function autoLineText(repo, state, cards) {
         if (state === 'off' || state === 'missing') return AUTO_OFF_TEXT;
         if (state !== 'on') return '';
         const held = cards.find(function(card) { return card.held; });
@@ -598,6 +634,7 @@ export function createPipelineView(deps) {
             return 'Starts by itself once ' + pr + ' is merged or closed.';
         }
         if (runGoing) return AUTO_AFTER_RUN_TEXT;
+        if (isStoppedByFailure(repo)) return AUTO_AFTER_FAILURE_TEXT;
         return 'Starts by itself at ' + nextTimerTime(Date.now()) + ' or later.';
     }
 
@@ -607,7 +644,7 @@ export function createPipelineView(deps) {
         const target = cards.some(function(card) { return card.auto; }) && deps.isActive()
             && enabledTargets(deps).find(function(t) { return deps.projectsForTarget(t.id).includes(project); });
         if (target) {
-            text = autoLineText(readTimer(target), cards);
+            text = autoLineText(target.repo, readTimer(target), cards);
             const nextId = nextAutoEntryId(target.repo);
             const at = cards.findIndex(function(card, i) { return card.auto && items[i].entryId === nextId; });
             row = readyBody.querySelectorAll('.pipelineRowText')[at];

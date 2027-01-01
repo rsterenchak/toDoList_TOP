@@ -956,6 +956,104 @@ describe('entries that start by themselves', () => {
         expect(text()).toBe('Starts by itself once its open pull request is merged or closed.');
     });
 
+    describe('after a marked entry\'s run has failed', () => {
+        const STOPPED = 'Starts by itself once a later run has succeeded.';
+        const TIME = () => 'Starts by itself at ' + clock('13:17:00') + ' or later.';
+        let rows;
+        let shipped;
+
+        // A run of `item`. GitHub numbers its runs in the order they were made.
+        const ran = (item, state, runId, over) => {
+            rows[item.entryId] = Object.assign({ state, run_id: runId, created_at: '2026-12-24T09:00:00Z' }, over);
+            started.push(item.entryId);
+            return item;
+        };
+        const ship = (item, at) => Object.assign(item, { shippedAt: '2026-12-24T' + at + 'Z' });
+
+        beforeEach(() => {
+            rows = {};
+            shipped = { Alpha: [], Beta: [] };
+            stuck = [ran(auto('Broken'), 'failed', 20)];
+            deps.getOpenEntries = (name) => (name === 'Alpha' ? stuck.concat(ready) : others[name] || []);
+            deps.getEntryRow = (item) => rows[item.entryId] || null;
+            deps.getShippedItems = (name) => shipped[name];
+        });
+
+        it('say the next one waits for a later run to succeed', async () => {
+            await show();
+            expect(line()).toEqual(['Top', STOPPED]);
+        });
+
+        it('say so for a failure in another project of the repo, and not in another repo', async () => {
+            others = { Beta: stuck };
+            stuck = [];
+            await show();
+            expect(text()).toBe(TIME());
+            routes = { Alpha: 't1', Beta: 't1' };
+            await show();
+            expect(line()).toEqual(['Top', STOPPED]);
+        });
+
+        it('keep the time when the run ended without a change, or the failed entry is not marked', async () => {
+            ran(stuck[0], 'no_change', 20);
+            await show();
+            expect(text()).toBe(TIME());
+            stuck = [ran(entry('By hand', 'LOW', 'bug'), 'failed', 20)];
+            await show();
+            expect(text()).toBe(TIME());
+        });
+
+        it('name a held pull request first, then the current run', async () => {
+            held = [entry('Parked', 'LOW', 'bug')];
+            writeActiveRun('Alpha', { correlationId: 'c1', dispatchedAt: Date.now() });
+            await show();
+            expect(text()).toBe('Starts by itself once pull request 76 is merged or closed.');
+            held = [];
+            countListener(3);
+            expect(text()).toBe('Starts by itself after the current run.');
+            clearActiveRun('Alpha');
+            expect(text()).toBe(STOPPED);
+        });
+
+        it('have the time back once the stuck entry has shipped', async () => {
+            await show();
+            expect(text()).toBe(STOPPED);
+            shipped.Alpha = [ship(ran(stuck[0], 'shipped', 21), '13:00:00')];
+            stuck = [];
+            queueListener();
+            expect(text()).toBe(TIME());
+        });
+
+        it('have the time back once a later run has shipped, in any project of the repo', async () => {
+            routes = { Alpha: 't1', Beta: 't1' };
+            await show();
+            shipped.Beta = [ship(ran(entry('Later', 'LOW', 'bug'), 'shipped', 21), '13:00:00')];
+            queueListener();
+            expect(text()).toBe(TIME());
+            // One that fails after that stops the timer again.
+            stuck.push(ran(auto('Broken too'), 'failed', 22));
+            queueListener();
+            expect(text()).toBe(STOPPED);
+        });
+
+        it('are not helped by a run that shipped before the failed one, though a retry kept the old row', async () => {
+            // The failed row was made at 9:00 and retried after this one shipped.
+            shipped.Alpha = [ship(ran(entry('Earlier', 'LOW', 'bug'), 'shipped', 19), '12:00:00')];
+            await show();
+            expect(text()).toBe(STOPPED);
+        });
+
+        it('go by the time for an entry that shipped with the whole backlog, which has no row', async () => {
+            ran(stuck[0], 'failed', 20, { updated_at: '2026-12-24T12:00:00Z' });
+            shipped.Alpha = [ship(entry('Backlog', 'LOW', 'bug'), '11:00:00')];
+            await show();
+            expect(text()).toBe(STOPPED);
+            ship(shipped.Alpha[0], '12:30:00');
+            await show();
+            expect(text()).toBe(TIME());
+        });
+    });
+
     it.each([
         ['is blocked', { ok: true, state: 'blocked' }],
         ['is in a state the app does not know', { ok: true, state: 'new' }],
