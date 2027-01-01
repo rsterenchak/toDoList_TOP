@@ -8,13 +8,13 @@ export const changelog = [
         date: '2027-01-01',
         fixed: [
             'Undoing a delete after opening another project puts the task back in its own project, and leaves the open list and anything you are typing there as they are.',
+            'Correcting a new project\'s name and tapping away saves it, so the project keeps its tasks and the old name no longer comes back.',
         ],
     },
     {
         version: '1.1',
         date: '2026-12-31',
         fixed: [
-            'Focus mode\'s scene picker closes when you move to the timer, instead of sliding off the right edge of a narrow window.',
             'A date, repeat, status or delete you choose is kept when a sync lands while its menu is open, and closing the calendar without choosing no longer undoes changes from another device.',
             'Changes to tasks made after renaming the open project from the desktop project menu are saved.',
             'Dragging a task while a filter is on moves that task to where you drop it, and the hidden tasks keep their order.',
