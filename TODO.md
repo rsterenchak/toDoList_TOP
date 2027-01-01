@@ -2390,3 +2390,30 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
     - Mark a check Works in Testing on the phone: Tested on Pipeline counts it under phone
   - Unattended: yes
   <!-- id: 3418593b-bbc3-46c9-a436-efcc91560194 -->
+
+- [ ] **[MEDIUM]** Show how many runs were held first, and for how long, on Pipeline
+  - Type: feature
+  - Description: A run that the merge gate holds leaves its pull request open until someone merges it, and held pull requests are what clogs the pipeline. Results counts them, on a tab of its own. Put the measure on Pipeline, in the repo's standing and on each repo's row: the share of the last 7 days' runs that were held first, a column for each day, and how long the held ones waited. A tap on it opens Results, which keeps the reasons.
+    - Needs: "Open Pipeline on the repos and where the picked one stands" merged first. If `repoStanding.js` is not in `src/`, stop without a change and say so.
+    - Behavior:
+      1. `runHistory.js` gains `summarizeHeld(history, now)`, pure like `summarizeHistory`. Over the finished runs of one answer of `readRunHistory(target, 7)` it returns `{ merged, held, failed, share, days, openNow, medianWaitMs, longestWaitMs }`. A run counts as merged when `runOutcome` says 'merged', as held when it says 'rule' or 'waited', and as failed when it says 'failed'; a run still going is left out. `share` is held over merged plus held, and null when that sum is 0. `days` is seven `{ merged, held }` pairs, oldest first, by the local day of each run's `ended_at`. A held run's wait is the latest `merged_at` of its pull requests less its `ended_at`. One with a pull request still open has no wait and adds one to `openNow`.
+      2. The standing's Held fact keeps "N held" and "oldest 3 h" and gains the week: "54% held first" as its large figure, "15 of 28 runs", "waited 3 min, longest 1 h" (the median and the longest, in minutes under an hour, hours under two days and days above that), and seven small columns, one a day, green (`--type-feature`) for merged by itself under amber (`--run-amber`) for held first, with a hairline on a day without a run. With no finished run in 7 days it reads "No runs this week". Below 1024px the line reads "0 held · 54% held first" with the seven columns at its right end.
+      3. Each repo row below 1280px, and each row of the Repos panel from 1280px, gains a 64px bar split green and amber by the same two counts and the words "54% held first", after its ready count. A repo with no finished run in 7 days shows neither.
+      4. One quiet line sums the repos read so far, beside the Repos heading below 1280px and beside the standing's heading from there: "7 days: 26% held first · 0 held now". The second part counts held entries, as the standing does.
+      5. Reading: the selected repo's history is asked for when the view is entered and when another repo is selected, and the other active repos after it, one at a time. `readRunHistory` keeps an answer for five minutes, so a repaint asks nothing. Until an answer is in, the week's parts are simply absent. A failed read leaves them absent, shows no error, and is tried again on the next visit or on coming back to the app.
+      6. The Held fact is a button that opens Results, through a new dep that calls `applyActiveView('results')`, with the `aria-label` "Held pull requests, open Results". Results gains a "Pipeline" button at the start of `.resultsHead` that goes back to Pipeline.
+    - Acceptance criteria:
+      - For a history of 28 finished runs, 13 merged and 15 held, whose pull requests all merged 1 to 60 minutes after their run with a median of 3 minutes, the standing reads "54% held first", "15 of 28 runs" and "waited 3 min, longest 1 h", and the repo row's bar is split 13 to 15.
+      - A run whose pull request is still open counts as held and adds nothing to the waits. "N held" still comes from the entries, not from the history.
+      - While the history is being read, and after a failed read, Now, Merged, Build, Tested and "N held" are all on screen.
+      - Results opens from the Held fact and "Pipeline" returns, on the desktop and on the phone.
+    - Tests: `runHistory.test.js` for `summarizeHeld` (each outcome, the day split around midnight, an open pull request, the median of an even count, no runs); `pipelineView.test.js` for the fact while reading, read and failed, the row bars, the summing line and the order of the reads; `resultsView.test.js` for the button.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did, on Pipeline with a stubbed history for three repos (28 runs with 15 held, 64 with 10 held, 28 with 6 held), and on Results with its new button.
+    - Out of scope: who merged a held pull request (the history doesn't say), any change to the Worker, the merge gate or its rules, what Results itself lists, the tabs, the README, `.github/` and `CLAUDE.md`.
+  - File: `toDoList_main/src/runHistory.js`, `toDoList_main/src/repoStanding.js`, `toDoList_main/src/pipelineView.js`, `toDoList_main/src/resultsView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/runHistory.test.js`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/resultsView.test.js`
+  - Verify: 1300x900, 1024x768, 469x669, 390x844 → /
+  - Try by hand:
+    - On the phone, the Held line shows the week's share a moment after Pipeline opens
+    - A tap on Held opens Results, and Pipeline brings you back
+  - Unattended: yes
+  <!-- id: e35b7bfe-b6f3-4d11-bfa6-371a46ca0333 -->
