@@ -1375,6 +1375,10 @@ function component() {
                 });
             },
             wasNeverStarted: function(item) { return !getQueueRowForEntry(item.entryId); },
+            getEntryRow: function(item) { return getQueueRowForEntry(item.entryId); },
+            getShippedItems: function(name) {
+                return listLogic.listItems(name).filter(function(item) { return !!item.shippedAt; });
+            },
             fetchUnattended,
             refreshTargetMarkers: function(target) {
                 if (isInjectConfigured()) refreshShippedMarkers(target);
