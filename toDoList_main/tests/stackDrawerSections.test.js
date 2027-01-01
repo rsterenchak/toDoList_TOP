@@ -69,11 +69,11 @@ describe('STACK mobile drawer — Settings entry + modal', () => {
             expect(main).toMatch(/main1\.appendChild\(sidebarBottom\)/);
         });
 
-        it('mounts the Stream button right above Settings, in the same look', () => {
-            expect(main).toMatch(/drawerSettingsBtnWrap\.appendChild\(drawerStreamBtn\);\s*drawerSettingsBtnWrap\.appendChild\(drawerSettingsBtn\);/);
-            expect(main).toMatch(/drawerStreamBtn\.textContent\s*=\s*'Stream'/);
-            expect(css).toMatch(/#drawerStreamBtn,\s*#drawerSettingsBtn \{[^}]*min-height: 44px;/);
-            // Stacked, both as wide as the wider one.
+        it('mounts the view buttons, Stream first, right above Settings, in the same look', () => {
+            expect(main).toMatch(/drawerSettingsBtnWrap\.appendChild\(drawerViewBtns\);\s*drawerSettingsBtnWrap\.appendChild\(drawerSettingsBtn\);/);
+            expect(main).toMatch(/drawerViewBtnList = \[\s*\['drawerStreamBtn', 'Stream', 'projects'\]/);
+            expect(css).toMatch(/\.drawerViewBtn,\s*#drawerSettingsBtn \{[^}]*min-height: 44px;/);
+            // Stacked, Settings as wide as the rows above it.
             expect(css).toMatch(/#drawerSettingsBtnWrap \{[^}]*flex-direction: column;\s*align-self: center;/);
         });
 

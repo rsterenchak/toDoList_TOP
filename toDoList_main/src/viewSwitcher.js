@@ -47,8 +47,8 @@ export function createViewSwitcher({ viewSwitcherPills, footVersion }) {
     }
     // The rest of the footer line. A Left or Right key only gets here from a pill
     // at the end it is leaving by: Left goes on to the version label, and Right
-    // from the label comes back to the active pill, or to the first one while
-    // Stream, which has no pill with an account, is on screen. There is nothing to the right
+    // from the label comes back to the active pill, or to the first one while a
+    // view that has no pill is on screen. There is nothing to the right
     // of the last pill and nothing below any of them, so those keys do nothing.
     function footBarArrowNav(e) {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowDown') return;

@@ -549,7 +549,7 @@ function component() {
     const settingsMenu = createSettingsMenu({
         settingsToggle,
         applyActiveView,
-        isStreamShown: function() { return getActiveView() === 'projects'; },
+        isViewShown: function(view) { return getActiveView() === view; },
         applyCompanionGhostPreference,
         rebuildAfterImport,
         seedSampleTodosIntoActiveProjectIfEmpty,
@@ -1092,8 +1092,8 @@ function component() {
 
     // ── top-level view switcher ──
     // Pill bar centered in the footer line, between the version label
-    // and the open/done counts, toggles between the Pipeline, Testing, Results,
-    // Understanding and Structure views. Stream, the backup, opens from Menu and
+    // and the open/done counts, toggles between the Pipeline and Testing views.
+    // Results, Understanding, Structure and Stream open from Menu, and Stream
     // has a pill only without an account. The active view is persisted in
     // localStorage under `todoapp_active_view` and restored on load;
     // the pill click handlers below route through applyActiveView so
@@ -1166,9 +1166,8 @@ function component() {
     viewPillStructureMarker.setAttribute('aria-hidden', 'true');
     viewPillStructure.appendChild(viewPillStructureMarker);
 
-    // UNDERSTANDING — the repo's code book, read as a shelf of chapters. Sits
-    // between the two existing pills and carries the same no-repo marker as
-    // STRUCTURE, since the book needs a routed repo too.
+    // UNDERSTANDING — the repo's code book, read as a shelf of chapters. Carries
+    // the same no-repo marker as STRUCTURE, since the book needs a routed repo too.
     const viewPillUnderstanding = document.createElement('button');
     viewPillUnderstanding.id = 'viewPillUnderstanding';
     viewPillUnderstanding.type = 'button';
@@ -1181,14 +1180,15 @@ function component() {
     viewPillUnderstandingMarker.setAttribute('aria-hidden', 'true');
     viewPillUnderstanding.appendChild(viewPillUnderstandingMarker);
 
-    // The bar's pills in order, the list the arrow keys walk. PIPELINE, TESTING, RESULTS,
-    // UNDERSTANDING and STRUCTURE need a routed repo and the Worker, so an offline
-    // (no-account) shell has STREAM alone. The first pill is the tab stop until
+    // The bar's pills in order, the list the arrow keys walk. PIPELINE and TESTING
+    // need a routed repo and the Worker, so an offline (no-account) shell has STREAM
+    // alone. RESULTS, UNDERSTANDING and STRUCTURE are built but never placed: Menu
+    // and the project drawer open them. The first pill is the tab stop until
     // applyActiveView marks the one on screen.
     const viewSwitcherPills = [];
     function fillViewSwitcher() {
         const pills = hasAccount()
-            ? [viewPillPipeline, viewPillTesting, viewPillResults, viewPillUnderstanding, viewPillStructure]
+            ? [viewPillPipeline, viewPillTesting]
             : [viewPillProjects];
         viewSwitcherPills.splice(0, viewSwitcherPills.length, ...pills);
         viewSwitcher.replaceChildren(...pills);
@@ -1925,25 +1925,41 @@ function component() {
         return buildCompanionToggleRow(applyCompanionGhostPreference);
     }
 
-    // The phone's way to Stream, which has no tab with an account.
-    const drawerStreamBtn = document.createElement('button');
-    drawerStreamBtn.id = 'drawerStreamBtn';
-    drawerStreamBtn.type = 'button';
-    drawerStreamBtn.textContent = 'Stream';
-    drawerStreamBtn.addEventListener('click', function() {
-        closeSidebar();
-        applyActiveView('projects');
+    // The phone's way to the views that have no tab with an account.
+    const drawerViewBtns = document.createElement('div');
+    drawerViewBtns.id = 'drawerViewBtns';
+    const drawerViewBtnList = [
+        ['drawerStreamBtn', 'Stream', 'projects'],
+        ['drawerResultsBtn', 'Results', 'results'],
+        ['drawerUnderstandingBtn', 'Understanding', 'understanding'],
+        ['drawerStructureBtn', 'Structure', 'structure'],
+    ].map(function([id, label, view]) {
+        const btn = document.createElement('button');
+        btn.id = id;
+        btn.type = 'button';
+        btn.className = 'drawerViewBtn';
+        btn.dataset.view = view;
+        btn.textContent = label;
+        btn.addEventListener('click', function() {
+            closeSidebar();
+            applyActiveView(view);
+        });
+        return btn;
     });
+    drawerViewBtns.append(...drawerViewBtnList);
+    function syncDrawerViewBtns() {
+        drawerViewBtnList.forEach(function(btn) { btn.hidden = !hasAccount(); });
+    }
 
-    // The tabs and the Stream button for the access mode as it is now. Set here for
+    // The tabs and the drawer's view buttons for the access mode as it is now. Set here for
     // the launch to run again: the shell is built behind the sign-in gate, before
     // the visitor picks offline.
     syncViewBarsToAccess = function() {
         fillViewSwitcher();
         fillTabBar();
-        drawerStreamBtn.hidden = !hasAccount();
+        syncDrawerViewBtns();
     };
-    drawerStreamBtn.hidden = !hasAccount();
+    syncDrawerViewBtns();
 
     const drawerSettingsBtn = document.createElement('button');
     drawerSettingsBtn.id = 'drawerSettingsBtn';
@@ -2004,7 +2020,7 @@ function component() {
     // without rearranging the footer sibling inside #sidebarBottom.
     const drawerSettingsBtnWrap = document.createElement('div');
     drawerSettingsBtnWrap.id = 'drawerSettingsBtnWrap';
-    drawerSettingsBtnWrap.appendChild(drawerStreamBtn);
+    drawerSettingsBtnWrap.appendChild(drawerViewBtns);
     drawerSettingsBtnWrap.appendChild(drawerSettingsBtn);
 
     const drawerFooter = document.createElement('div');
@@ -4661,7 +4677,8 @@ function applyActiveView(view) {
         pillResults.setAttribute('aria-pressed', safe === 'results' ? 'true' : 'false');
         pillResults.setAttribute('tabindex', safe === 'results' ? '0' : '-1');
     }
-    // Stream has no pill with an account, so the first one is the tab stop then.
+    // With an account only Pipeline and Testing have a pill, so on any other view
+    // the first one is the tab stop.
     const firstPill = document.querySelector('#viewSwitcher .viewPill');
     if (firstPill && !document.querySelector('#viewSwitcher .viewPill.active')) firstPill.setAttribute('tabindex', '0');
 
@@ -4698,11 +4715,10 @@ function applyActiveView(view) {
         tabStructure.classList.toggle('active', safe === 'structure');
         tabStructure.setAttribute('aria-pressed', safe === 'structure' ? 'true' : 'false');
     }
-    const drawerStreamBtn = document.getElementById('drawerStreamBtn');
-    if (drawerStreamBtn) {
-        if (safe === 'projects') drawerStreamBtn.setAttribute('aria-current', 'page');
-        else drawerStreamBtn.removeAttribute('aria-current');
-    }
+    document.querySelectorAll('.drawerViewBtn').forEach(function(btn) {
+        if (btn.dataset.view === safe) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+    });
 
     // Structure takes the full main pane at desktop widths — the queue|detail split
     // on #mainSec collapses (CSS, keyed off body[data-view="structure"]) and the
