@@ -1112,7 +1112,7 @@
           "parent": "listLogic",
           "match": [
             "if (_selfEchoIds.has(row.id)) {",
-            "proj.items.push(mapped);",
+            "placeNewRow(proj.items, mapped);",
             "saveFromRealtime({ fromSync: true });"
           ],
           "title": "A pushed change is applied to memory.",
