@@ -2230,7 +2230,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: ac8f204a-299b-43f8-a352-f7a7b3037ce1 -->
 
-- [ ] **[MEDIUM]** Keep the open project on screen when Undo is tapped after switching projects
+- [x] **[MEDIUM]** Keep the open project on screen when Undo is tapped after switching projects — Completed: 2027-01-01
   - Type: bug
   - Description: Swipe a task away, open another project within five seconds and tap UNDO. The task comes back in its own project, but the list on screen is replaced with that project's tasks while the header still names the other one. A task typed there is saved in the wrong project. `onUndo` in `toDoRow.js` always clears `#mainList` and draws the project the task was deleted from.
   - Behavior:
