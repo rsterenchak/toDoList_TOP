@@ -2243,7 +2243,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: b6b409fa-0f4f-412d-99af-4fb115732ec5 -->
 
-- [ ] **[MEDIUM]** Save a new project's corrected name when you tap away from it
+- [x] **[MEDIUM]** Save a new project's corrected name when you tap away from it — Completed: 2027-01-01
   - Type: bug
   - Description: Create a project, then tap its name again, correct it and tap elsewhere instead of pressing Enter. The side bar shows the new name but nothing was saved, so the project opens with no tasks, and at the next sync the old name returns. The blur handler of a new project's row in `main.js` handles only an emptied field once the project exists. Rows drawn when the app opens do save on leaving the field.
   - Behavior:
