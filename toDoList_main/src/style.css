@@ -5808,10 +5808,22 @@ body.agentUnavailable #viewPillStructure .agentNoRepoMarker {
    words right, each cut to one line. From 1024px the desktop rules after #assistantToggle
    make them five tiles. */
 .pipelineStanding { margin-bottom: 16px; }
-.pipelineStanding > .pipelineStandingTitle {
-  flex-wrap: nowrap;
+.pipelineStandingHead {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 16px;
   margin-bottom: 8px;
 }
+.pipelineStandingTitle { flex-wrap: nowrap; }
+/* The week of every repo read so far, in this heading from 1280px and in the one of Repos
+   below that. */
+.pipelineWeekSum {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.pipelineStandingHead > .pipelineWeekSum { margin-left: auto; }
 .pipelineStandingRepo {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5905,6 +5917,31 @@ button.pipelineFactMain:focus-visible {
 .pipelineFactWords[data-tone="amber"] > .pipelineFactFigure,
 .pipelineFactWords[data-tone="amber"] > .pipelineFactDetail,
 .pipelineFactTail:not([data-tone=""]) { color: var(--fact-tone); }
+/* How many of the last 7 days' runs were held first. On a line only the share and the days
+   show, the days at its right end. */
+.pipelineWeek { display: contents; }
+.pipelineWeek > .pipelineFactDot,
+.pipelineWeekShare { flex: 0 0 auto; }
+.pipelineWeekRuns,
+.pipelineWeekWaits { display: none; }
+.pipelineWeekDays {
+  flex: 0 0 auto;
+  align-self: center;
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  margin-left: auto;
+  padding-left: 8px;
+}
+.pipelineWeekDay {
+  width: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.pipelineWeekDay:empty { border-bottom: 1px solid var(--text-muted); }
+.pipelineWeek--merged { background: var(--type-feature); }
+.pipelineWeek--held { background: var(--run-amber); }
 /* How the checks split between tried on the phone, in the simulator only, not yet and
    not working. */
 .pipelineFactMeter {
@@ -6424,6 +6461,29 @@ button.pipelineRunMain:hover { background: var(--bg-hover); }
   border: 0.5px solid var(--run-amber);
   border-radius: 4px;
 }
+/* How many of the repo's last 7 days' runs were held first. */
+.pipelineRepoWeek {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.pipelineRepoCount--ready:not([hidden]) + .pipelineRepoWeek { margin-left: 6px; }
+.pipelineRepoWeekBar {
+  width: 64px;
+  height: 4px;
+  display: flex;
+  gap: 2px;
+}
+.pipelineRepoWeekBar > span {
+  flex-basis: 0; /* pipelineView.js sets flex-grow to the number of runs */
+  border-radius: 2px;
+}
 /* No outline, or it would read as one more marked chip. */
 .pipelineManageBtn {
   margin-left: auto;
@@ -6784,7 +6844,7 @@ button.testingRow { cursor: pointer; }
   margin-bottom: 16px;
 }
 .resultsTitle {
-  margin: 0;
+  margin: 0 auto 0 0;
   font-size: 20px;
   font-weight: 600;
   color: var(--text-primary);
@@ -21604,14 +21664,18 @@ body.row-dragging * { cursor: grabbing !important; }
     padding: 16px 16px calc(96px + var(--run-banner-h, 0px));
   }
   .pipelineBtn { min-height: 44px; }
-  /* The heading is read by screen readers, never seen. */
+  /* The heading is read by screen readers, never seen. The line beside it is. */
   .pipelineRepos { position: relative; }
   .pipelineRepos .pipelineSectionHead {
+    display: block;
+    min-height: 0;
+    margin: 0;
+  }
+  .pipelineRepos .pipelineWeekSum { margin-bottom: 8px; }
+  .pipelineRepos .pipelineSectionTitle {
     position: absolute;
     width: 1px;
     height: 1px;
-    min-height: 0;
-    margin: 0;
     overflow: hidden;
     clip-path: inset(50%);
   }
@@ -25695,7 +25759,7 @@ body.claudeUnavailable #assistantToggle:hover {
   .pipelineWaiting { flex: 0 0 auto; }
   /* The five facts as tiles in one row: the label, the figure, then the words under it. */
   .pipelineStanding { margin-bottom: 24px; }
-  .pipelineStanding > .pipelineStandingTitle { margin-bottom: 12px; }
+  .pipelineStandingHead { margin-bottom: 12px; }
   .pipelineFacts {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -25750,6 +25814,36 @@ body.claudeUnavailable #assistantToggle:hover {
   .pipelineFactMeter {
     grid-column: 1;
     margin-top: 0;
+  }
+  /* With the week in it, the share is the figure, and what is held now is the last line. */
+  .pipelineFactWords--week {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+  }
+  .pipelineFactWords--week > .pipelineFactFigure {
+    margin-bottom: 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: inherit;
+  }
+  .pipelineWeek {
+    order: -1;
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  .pipelineWeekShare,
+  .pipelineWeekWaits { grid-column: 1 / -1; }
+  .pipelineWeekShare .pipelineFactFigure--number { margin-right: 2px; }
+  .pipelineWeekRuns,
+  .pipelineWeekWaits { display: block; }
+  .pipelineWeekDays {
+    height: 20px;
+    padding-left: 0;
   }
   .pipelineColumns {
     flex: 1 0 auto;
@@ -25829,6 +25923,18 @@ body.claudeUnavailable #assistantToggle:hover {
     margin: 0 6px 0 0;
   }
   .pipelineRepoChip:not(.pipelineRepoChip--running) .agentWorkingMarker { display: none; }
+  /* The panel is too narrow for it beside the name. */
+  .pipelineRepoChip:has(> .pipelineRepoWeek) {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 4px;
+    padding-block: 8px;
+  }
+  .pipelineRepoChip > .pipelineRepoWeek,
+  .pipelineRepoCount--ready:not([hidden]) + .pipelineRepoWeek {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
   /* Inside the row, or the scrolling list would cut it off. */
   .pipelineRepoChip:focus-visible { outline-offset: -2px; }
   /* Right under the last row, and clear of the ghost when the rows fill the panel. */

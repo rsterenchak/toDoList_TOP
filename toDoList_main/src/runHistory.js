@@ -1,8 +1,8 @@
 // How a repo's Claude runs have gone: reads them through the Worker, sorts each into merged, waited, stopped by a rule or failed, and counts them.
 //
 // `readRunHistory` asks for a repo's runs and keeps the answer for a few minutes.
-// `runOutcome` decides one run, and `summarizeHistory` adds up any number of
-// answers. Nothing here touches the page.
+// `runOutcome` decides one run, `summarizeHistory` adds up any number of answers, and
+// `summarizeHeld` measures one answer's held runs. Nothing here touches the page.
 
 import { fetchRunHistory } from './inject.js';
 
@@ -207,4 +207,67 @@ export function summarizeHistory(histories) {
             || order.indexOf(a.key) - order.indexOf(b.key);
     });
     return { repos: repos, totals: totals, gate: gate, reasons: sorted };
+}
+
+
+// ── HELD FIRST ──
+
+const HELD_DAYS = 7;
+
+// How long a held run's pull requests waited for a person after it ended, null when none
+// was merged after the run.
+function heldWait(run) {
+    const merges = run.pulls.map(function(pull) { return Date.parse(pull.merged_at); }).filter(Number.isFinite);
+    const wait = Math.max(...merges) - Date.parse(run.ended_at);
+    return wait > 0 ? wait : null;
+}
+
+function median(sorted) {
+    if (!sorted.length) return null;
+    const middle = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+// How many of one answer's finished runs had their pull request held first, and for how
+// long: `{ merged, held, failed, share, days, openNow, medianWaitMs, longestWaitMs }`.
+// `share` is held over merged plus held, null with neither, and the waits are null with
+// none. `days` is the last seven local days, oldest first, as `{ merged, held }`. An
+// answer reaches back seven times 24 hours, so a run from before the first of them is in
+// the totals and in no day.
+export function summarizeHeld(history, now) {
+    const counts = { merged: 0, held: 0, failed: 0 };
+    const today = new Date(now);
+    const dayKeys = Array.from({ length: HELD_DAYS }, function(_, i) {
+        return new Date(today.getFullYear(), today.getMonth(), today.getDate() - HELD_DAYS + 1 + i).toDateString();
+    });
+    const days = dayKeys.map(function() { return { merged: 0, held: 0 }; });
+    const waits = [];
+    let openNow = 0;
+
+    (history.runs || []).forEach(function(run) {
+        const outcome = runOutcome(run).kind;
+        if (outcome === 'running') return;
+        const kind = outcome === 'rule' || outcome === 'waited' ? 'held' : outcome;
+        counts[kind] += 1;
+        if (kind === 'failed') return;
+        const day = days[dayKeys.indexOf(new Date(run.ended_at).toDateString())];
+        if (day) day[kind] += 1;
+        if (kind !== 'held') return;
+        if (run.pulls.some(function(pull) { return pull.state === 'open'; })) {
+            openNow += 1;
+            return;
+        }
+        const wait = heldWait(run);
+        if (wait !== null) waits.push(wait);
+    });
+
+    waits.sort(function(a, b) { return a - b; });
+    const judged = counts.merged + counts.held;
+    return Object.assign(counts, {
+        share: judged ? counts.held / judged : null,
+        days: days,
+        openNow: openNow,
+        medianWaitMs: median(waits),
+        longestWaitMs: waits.length ? waits[waits.length - 1] : null,
+    });
 }

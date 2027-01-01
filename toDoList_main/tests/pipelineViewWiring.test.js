@@ -692,8 +692,17 @@ describe('the Pipeline view in the app', () => {
             const change = checks.listChanges([{ item: itemOf('Alpha', 'a1'), project: 'Alpha', repo: 'me/Alpha' }])[0];
             checks.saveMark(change, change.checks[0], { result: 'works' });
             expect(facts()[4]).toBe('Tested 1 phone · 0 simulator · 1 not tried');
-            document.querySelector('.pipelineStanding button').click();
+            document.querySelectorAll('.pipelineStanding button')[1].click();
             expect(view()).toBe('testing');
+        });
+
+        it.each(['viewPillPipeline', 'mobileTabPipeline'])('opens Results from the Held fact, and Results goes back (%s)', (id) => {
+            document.querySelector('.pipelineStanding button').click();
+            expect(view()).toBe('results');
+            expect($(id).classList.contains('active')).toBe(false);
+            document.querySelector('.resultsHead button').click();
+            expect(view()).toBe('pipeline');
+            expect($(id).classList.contains('active')).toBe(true);
         });
     });
 
@@ -767,8 +776,8 @@ describe('phone rules', () => {
         expect(rule('.pipelineRepoChip .agentWorkingMarker')).toMatch(/order: -1;/);
         expect(rule('.pipelineRepoChip:not(.pipelineRepoChip--running) .agentWorkingMarker')).toMatch(/background: var\(--text-muted\);/);
         expect(css).not.toMatch(/\.pipelineRepoRow[^{]*\{[^}]*overflow-x/);
-        // On the phone the heading is for screen readers.
-        expect(rule('  .pipelineRepos .pipelineSectionHead')).toMatch(/position: absolute;[^}]*clip-path: inset\(50%\);/);
+        // On the phone the heading is for screen readers, and the line beside it is seen.
+        expect(rule('  .pipelineRepos .pipelineSectionTitle')).toMatch(/position: absolute;[^}]*clip-path: inset\(50%\);/);
     });
 
     it('sets the standing as one-line rows, and as five tiles from 1024px', () => {
@@ -792,6 +801,15 @@ describe('phone rules', () => {
         expect(rule('.pipelineFactMeter--simulator')).toMatch(/background: var\(--accent\);/);
         expect(rule('.pipelineFactMeter--untried')).toMatch(/background: var\(--text-muted\);/);
         expect(rule('.pipelineFactMeter--fails')).toMatch(/background: var\(--text-danger\);/);
+    });
+
+    it('draws the week in green under amber, and cuts it on a line to the share and the days', () => {
+        expect(rule('.pipelineWeek--merged')).toMatch(/background: var\(--type-feature\);/);
+        expect(rule('.pipelineWeek--held')).toMatch(/background: var\(--run-amber\);/);
+        expect(rule('.pipelineWeekDay:empty')).toMatch(/border-bottom: 1px solid/);
+        expect(css).toMatch(/\n\.pipelineWeekRuns,\n\.pipelineWeekWaits \{ display: none; \}/);
+        expect(css).toMatch(/\n {2}\.pipelineWeekRuns,\n {2}\.pipelineWeekWaits \{ display: block; \}/);
+        expect(rule('.pipelineRepoWeekBar')).toMatch(/width: 64px;/);
     });
 
     it('puts the line about the repos in the dashed box, right under the last chip, and gives it no room while empty', () => {

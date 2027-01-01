@@ -896,7 +896,7 @@ describe('entries that start by themselves', () => {
         await show();
         expect(line()[0]).toBe('Low');
         expect(row.hasAttribute('aria-describedby')).toBe(false);
-        expect(view.el.querySelectorAll('[aria-describedby]')).toHaveLength(1);
+        expect(view.el.querySelectorAll('.pipelineRowText[aria-describedby]')).toHaveLength(1);
     });
 
     it('get the chip with no priority or type too', async () => {
@@ -2338,7 +2338,7 @@ describe('where the picked repo stands', () => {
 
     it('opens Testing from the last fact, whose bar shows the shares', () => {
         const button = fact(4);
-        expect(view.el.querySelectorAll('.pipelineStanding button')).toHaveLength(1);
+        expect(Array.from(view.el.querySelectorAll('.pipelineStanding button'))).toEqual([fact(1), button]);
         expect(button.getAttribute('aria-label')).toBe('Tested: 0 phone · 1 simulator · 1 not tried, open Testing');
         button.click();
         expect(deps.openTesting).toHaveBeenCalledTimes(1);
@@ -2395,6 +2395,210 @@ describe('where the picked repo stands', () => {
         view.render();
         expect($('.pipelineStanding').querySelector('img, b')).toBeNull();
         expect(facts()[0]).toContain('Running <img src=x>');
+    });
+});
+
+describe('how many runs were held first', () => {
+    const DAY = 24 * 60 * MINUTE;
+    const iso = (ms) => new Date(ms).toISOString();
+    const held = () => view.el.querySelectorAll('.pipelineFactMain')[1];
+    const facts = () => Array.from(view.el.querySelectorAll('.pipelineFactMain'), (n) => n.textContent);
+    const sum = () => ($('.pipelineWeekSum').hidden ? null : $('.pipelineWeekSum').textContent);
+    const row = (name) => Array.from(view.el.querySelectorAll('.pipelineRepoChip'))
+        .find((chip) => chip.querySelector('.pipelineRepoName').textContent === name);
+    const bar = (name) => Array.from(row(name).querySelectorAll('.pipelineRepoWeekBar > span'), (n) => [n.className, n.style.flexGrow]);
+    const asked = () => deps.readHistory.mock.calls.map(([t, days]) => t.repo + ' ' + days);
+    let waitingIn;
+    let out; // the reads on their way, as { repo, resolve }
+
+    function pastRun(endedAt, mergedAt, over) {
+        const pull = { number: 1, state: mergedAt === null ? 'open' : 'closed', merged_at: mergedAt === null ? null : iso(mergedAt) };
+        return Object.assign({ status: 'completed', conclusion: 'success', ended_at: iso(endedAt), pulls: [pull] }, over);
+    }
+    // `merged` runs that merged by themselves and one held for each of `waits`, in minutes.
+    function answer(merged, waits) {
+        const at = NOW - DAY;
+        return {
+            ok: true,
+            runs: Array.from({ length: merged }, () => pastRun(at, at))
+                .concat(waits.map((wait) => pastRun(at, wait === null ? null : at + wait * MINUTE))),
+        };
+    }
+    const WEEK = answer(13, [1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 8, 10, 20, 40, 60]);
+
+    async function settle(value) {
+        out.shift().resolve(value);
+        await vi.advanceTimersByTimeAsync(0);
+    }
+
+    function setVisibility(state) {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: state });
+        document.dispatchEvent(new Event('visibilitychange'));
+    }
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+        // The view the outer beforeEach built would ask as well on coming back to the window.
+        windowListeners.mock.calls.forEach(([type, fn]) => window.removeEventListener(type, fn));
+        out = [];
+        waitingIn = {};
+        targets = ['one', 'two', 'three', 'quiet'].map((name) => ({ id: name, repo: 'me/' + name }));
+        storedTargets = targets;
+        routes = { Alpha: 'one', Beta: 'two', Gamma: 'three', Delta: 'quiet' };
+        deps.countReady = (name) => ({ Beta: 2, Gamma: 1 })[name] || 0;
+        deps.listWaiting = (name) => waitingIn[name] || [];
+        deps.openResults = vi.fn();
+        deps.readHistory = vi.fn((target) => new Promise((resolve) => { out.push({ repo: target.repo, resolve }); }));
+    });
+
+    it('is absent while it is being read, and the facts are all there', async () => {
+        mountAt(390);
+        const before = ['Now Nothing running · 0 ready', 'Held 0 held', 'Merged None yet', 'Build No build recorded', 'Tested Nothing to test'];
+        expect(facts()).toEqual(before);
+        expect($('.pipelineWeek')).toBeNull();
+        expect($('.pipelineRepoWeek')).toBeNull();
+        expect(sum()).toBeNull();
+        await settle({ ok: false, reason: 'No' });
+        expect(facts()).toEqual(before);
+        expect(sum()).toBeNull();
+        expect(view.el.textContent).not.toContain('No runs this week');
+    });
+
+    it('is on the Held fact, with how long they waited and a column a day', async () => {
+        mountAt(1300);
+        await settle(WEEK);
+        expect(held().textContent).toBe('Held 0 held · 54% held first 15 of 28 runs waited 3 min, longest 1 h');
+        expect(held().querySelector('.pipelineWeekShare').textContent).toBe('54% held first');
+        const days = Array.from(held().querySelectorAll('.pipelineWeekDay'), (day) => (
+            Array.from(day.children, (n) => [n.className, parseFloat(n.style.height).toFixed(1)])));
+        expect(days).toHaveLength(7);
+        expect(days[5]).toEqual([['pipelineWeek--held', '53.6'], ['pipelineWeek--merged', '46.4']]);
+        expect(days.filter((day) => !day.length)).toHaveLength(6);
+        expect(held().querySelector('.pipelineWeekDays').getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('takes what is held now from the entries, not from the history', async () => {
+        waitingIn = { Alpha: [{ phase: 'held', endedAt: iso(NOW - 185 * MINUTE) }, { phase: 'stuck' }] };
+        mountAt(390);
+        await settle(answer(1, [null, null, null]));
+        expect(held().textContent).toBe('Held 1 held · oldest 3 h · 1 stuck · 75% held first 3 of 4 runs');
+        expect(sum()).toBe('7 days: 75% held first · 1 held now');
+    });
+
+    it('says so for a repo with no run in 7 days, whose row shows nothing', async () => {
+        mountAt(390);
+        await settle({ ok: true, runs: [] });
+        expect(held().textContent).toBe('Held 0 held · No runs this week');
+        expect(held().querySelector('.pipelineWeekDays')).toBeNull();
+        expect(row('one').querySelector('.pipelineRepoWeek')).toBeNull();
+        expect(row('one').getAttribute('aria-label')).toBe('one, 0 ready');
+        expect(sum()).toBeNull();
+    });
+
+    it('is on each row after the ready count, and sums the repos read so far', async () => {
+        waitingIn = { Beta: [{ phase: 'held' }] };
+        mountAt(390);
+        await settle(WEEK);
+        expect(bar('one')).toEqual([['pipelineWeek--merged', '13'], ['pipelineWeek--held', '15']]);
+        expect(row('one').getAttribute('aria-label')).toBe('one, 0 ready, 54% held first');
+        expect(row('two').querySelector('.pipelineRepoWeek')).toBeNull();
+        expect(sum()).toBe('7 days: 54% held first · 0 held now');
+
+        await settle(answer(54, Array(10).fill(5)));
+        await settle(answer(22, Array(6).fill(5)));
+        expect(row('two').lastElementChild.textContent.trim()).toBe('16% held first');
+        expect(row('two').lastElementChild.previousElementSibling.textContent).toBe('2 ready');
+        expect(sum()).toBe('7 days: 26% held first · 1 held now');
+    });
+
+    it('has its sum beside the Repos heading, and beside the standing\'s from 1280px', async () => {
+        const resize = mountAt(1279);
+        await settle(WEEK);
+        expect($('#pipelineReposTitle').nextElementSibling).toBe($('.pipelineWeekSum'));
+        resize(1280);
+        expect($('#pipelineStandingTitle').nextElementSibling).toBe($('.pipelineWeekSum'));
+        expect($('#pipelineStandingTitle').textContent).toBe('one where it stands');
+    });
+
+    it('opens Results, and keeps the focus when the answer lands', async () => {
+        mountAt(390);
+        const button = held();
+        button.focus();
+        await settle(WEEK);
+        expect(held()).toBe(button);
+        expect(document.activeElement).toBe(button);
+        expect(button.getAttribute('aria-label')).toBe('Held pull requests, open Results');
+        expect(document.getElementById(button.getAttribute('aria-describedby')).textContent).toContain('54% held first');
+        button.click();
+        expect(deps.openResults).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads the selected repo first and then the active ones, one at a time and once a visit', async () => {
+        selected = 'Beta';
+        mountAt(390);
+        expect(asked()).toEqual(['me/two 7']);
+        queueListener();
+        view.render();
+        expect(asked()).toHaveLength(1);
+        await settle(WEEK);
+        expect(asked()).toEqual(['me/two 7', 'me/three 7']); // nothing goes on in "one" now
+        await settle({ ok: false });
+        queueListener();
+        expect(asked()).toHaveLength(2);
+
+        // A repo that is picked is read, here one that had nothing going on.
+        selected = 'Delta';
+        view.render();
+        expect(asked().slice(2)).toEqual(['me/quiet 7']);
+        await settle(WEEK);
+        expect(asked()).toHaveLength(3);
+    });
+
+    it('goes to the repo picked meanwhile once the read on its way is in', async () => {
+        mountAt(390);
+        selected = 'Delta';
+        view.render();
+        expect(asked()).toEqual(['me/one 7']);
+        await settle(WEEK);
+        expect(asked()).toEqual(['me/one 7', 'me/quiet 7']);
+    });
+
+    it('asks nothing while another view is on screen, and tries a failed read again on the next visit', async () => {
+        targets = storedTargets = targets.slice(0, 1);
+        active = false;
+        mountAt(390);
+        expect(asked()).toEqual([]);
+        active = true;
+        view.render();
+        await settle({ ok: false });
+        expect(asked()).toHaveLength(1);
+        active = false;
+        view.render();
+        expect(asked()).toHaveLength(1);
+        active = true;
+        view.render();
+        expect(asked()).toHaveLength(2);
+        await settle(WEEK);
+        expect(held().textContent).toContain('54% held first');
+    });
+
+    it('tries a failed read again on coming back to the app, at most once a minute for a window', async () => {
+        targets = storedTargets = targets.slice(0, 1);
+        mountAt(390);
+        await settle({ ok: false });
+        setVisibility('hidden');
+        expect(asked()).toHaveLength(1);
+        setVisibility('visible');
+        expect(asked()).toHaveLength(2);
+        await settle({ ok: false });
+
+        const comeBack = () => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); };
+        comeBack();
+        expect(asked()).toHaveLength(2);
+        vi.advanceTimersByTime(MINUTE);
+        comeBack();
+        expect(asked()).toHaveLength(3);
     });
 });
 

@@ -170,6 +170,7 @@ function createReasonRow(kind) {
 //   readHistory(target, days) — readRunHistory in runHistory.js
 //   isActive()           — true while this is the view on screen
 //   openInjectSettings()
+//   openPipeline()       — go to the Pipeline view, whose Held fact opens this one
 export function createResultsView(deps) {
     const root = el('div');
     root.id = 'resultsView';
@@ -189,7 +190,11 @@ export function createResultsView(deps) {
         });
     });
     range.append(...rangeButtons);
-    head.append(el('h2', 'resultsTitle', 'Results'), range);
+    head.append(
+        buildButton('pipelineBtn', 'Pipeline', function() { deps.openPipeline(); }),
+        el('h2', 'resultsTitle', 'Results'),
+        range
+    );
 
     // ── totals ──
 

@@ -80,6 +80,7 @@ describe('the Results view against stub deps', () => {
             })),
             isActive: () => active,
             openInjectSettings: vi.fn(),
+            openPipeline: vi.fn(),
         };
         view = createResultsView(deps);
         document.body.replaceChildren(view.el);
@@ -100,6 +101,16 @@ describe('the Results view against stub deps', () => {
         await showAll();
         expect(tiles()).toEqual(['104', '10', '1', '4']);
         expect(text('.resultsTileLabel')).toEqual(['Merged on its own', 'Waited for you', 'Stopped by a rule', 'Failed']);
+    });
+
+    it('starts its heading with a button back to Pipeline, also with no repo linked', () => {
+        targets = [];
+        view.render();
+        const back = $('.resultsHead').firstElementChild;
+        expect(back.textContent).toBe('Pipeline');
+        expect(back.hidden).toBe(false);
+        back.click();
+        expect(deps.openPipeline).toHaveBeenCalledTimes(1);
     });
 
     it('gives each repo a row with its total, a bar and words that add up to it, in target order', async () => {
