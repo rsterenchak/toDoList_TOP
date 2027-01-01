@@ -2328,3 +2328,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 9ee420b4-cabb-41dd-8c34-b879d1a3616e -->
+
+- [ ] **[LOW]** Keep a task on Generating when you switch projects while its words are being written
+  - Type: bug
+  - Description: Tap Generate on a task, then open a project in another repo. About a minute and a half later the task reads Stuck with "The triage sweep didn't finish for this task", while the sweep is still going. The checks in `agentQueueStore.js` ask about `resolveDispatchTarget()`, the repo selected now, hear that nothing runs there, and write `failed` on the first project's rows.
+  - Behavior:
+    1. Every check of a sweep asks about the repo it was started in, until that sweep ends, whatever is selected meanwhile.
+    2. The task stays on Generating until the sweep ends, and is marked Stuck only when that sweep really ended without an answer.
+    3. The checks that follow a derive run and a refactor scan keep to their own repo in the same way.
+    4. A sweep started later in another repo is followed in that one.
+  - Implementation notes: keep the target when tracking starts, beside `_sweepProjectName`, and keep both when tracking is taken up again in `verifyThenReconcile`.
+  - Tests: in `agentSweepQueuedReconcile.test.js`, a stand-in that answers per repo: after a switch no row is written as failed while the first repo's run goes on, and it is once that run is gone. The same for the other two. The existing tests pass unchanged.
+  - Out of scope: the wording of the reason, the times, and starting a sweep.
+  - File: `toDoList_main/src/agentQueueStore.js`, `toDoList_main/tests/agentSweepQueuedReconcile.test.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: d2fffad5-6f6f-4d31-9e1e-c8d23f886f4b -->
