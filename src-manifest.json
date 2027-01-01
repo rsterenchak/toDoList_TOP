@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T09:54:11.563Z",
-  "sha": "b9a8300db3119b258af362ee651d33fd0429b03f",
+  "generatedAt": "2027-01-01T10:12:16.635Z",
+  "sha": "a5ab64dd9b6d358d24c99da21d4a0a400344cf81",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -809,11 +809,11 @@
       "selector": "#bulkDescActions",
       "label": "Bulk Desc Actions",
       "file": "main.js",
-      "line": 1578,
+      "line": 1582,
       "files": [
         {
           "file": "main.js",
-          "line": 1578
+          "line": 1582
         },
         {
           "file": "style.css",
@@ -2901,11 +2901,11 @@
       "selector": "#drawerFooter",
       "label": "Drawer Footer",
       "file": "main.js",
-      "line": 1993,
+      "line": 1997,
       "files": [
         {
           "file": "main.js",
-          "line": 1993
+          "line": 1997
         },
         {
           "file": "style.css",
@@ -2917,11 +2917,11 @@
       "selector": "#drawerFooterCount",
       "label": "Drawer Footer Count",
       "file": "main.js",
-      "line": 1998,
+      "line": 2002,
       "files": [
         {
           "file": "main.js",
-          "line": 1998
+          "line": 2002
         },
         {
           "file": "style.css",
@@ -2933,11 +2933,11 @@
       "selector": "#drawerFooterVersion",
       "label": "Drawer Footer Version",
       "file": "main.js",
-      "line": 1995,
+      "line": 1999,
       "files": [
         {
           "file": "main.js",
-          "line": 1995
+          "line": 1999
         },
         {
           "file": "style.css",
@@ -2949,11 +2949,11 @@
       "selector": "#drawerSettingsBtn",
       "label": "Drawer Settings Btn",
       "file": "main.js",
-      "line": 1931,
+      "line": 1935,
       "files": [
         {
           "file": "main.js",
-          "line": 1931
+          "line": 1935
         },
         {
           "file": "style.css",
@@ -2965,11 +2965,11 @@
       "selector": "#drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1949,
+      "line": 1953,
       "files": [
         {
           "file": "main.js",
-          "line": 1949
+          "line": 1953
         }
       ]
     },
@@ -2977,11 +2977,11 @@
       "selector": "#drawerSettingsBtnWrap",
       "label": "Drawer Settings Btn Wrap",
       "file": "main.js",
-      "line": 1988,
+      "line": 1992,
       "files": [
         {
           "file": "main.js",
-          "line": 1988
+          "line": 1992
         },
         {
           "file": "style.css",
@@ -2993,11 +2993,11 @@
       "selector": "#drawerStreamBtn",
       "label": "Drawer Stream Btn",
       "file": "main.js",
-      "line": 1912,
+      "line": 1916,
       "files": [
         {
           "file": "main.js",
-          "line": 1912
+          "line": 1916
         },
         {
           "file": "style.css",
@@ -4813,11 +4813,11 @@
       "selector": "#mobileSidebarClose",
       "label": "Mobile Sidebar Close",
       "file": "main.js",
-      "line": 1559,
+      "line": 1563,
       "files": [
         {
           "file": "main.js",
-          "line": 1559
+          "line": 1563
         },
         {
           "file": "style.css",
@@ -5433,11 +5433,11 @@
       "selector": "#pipelineAssistantBtn",
       "label": "Pipeline Assistant Btn",
       "file": "pipelineView.js",
-      "line": 905,
+      "line": 942,
       "files": [
         {
           "file": "pipelineView.js",
-          "line": 905
+          "line": 942
         },
         {
           "file": "style.css",
@@ -5449,11 +5449,11 @@
       "selector": "#pipelineAutoLine",
       "label": "Pipeline Auto Line",
       "file": "pipelineView.js",
-      "line": 546,
+      "line": 550,
       "files": [
         {
           "file": "pipelineView.js",
-          "line": 546
+          "line": 550
         }
       ]
     },
@@ -5461,11 +5461,11 @@
       "selector": "#pipelineFinishedTitle",
       "label": "Pipeline Finished Title",
       "file": "pipelineView.js",
-      "line": 898,
+      "line": 935,
       "files": [
         {
           "file": "pipelineView.js",
-          "line": 898
+          "line": 935
         }
       ]
     },
@@ -5473,11 +5473,11 @@
       "selector": "#pipelineReadyTitle",
       "label": "Pipeline Ready Title",
       "file": "pipelineView.js",
-      "line": 311,
+      "line": 315,
       "files": [
         {
           "file": "pipelineView.js",
-          "line": 311
+          "line": 315
         },
         {
           "file": "style.css",
@@ -5489,11 +5489,11 @@
       "selector": "#pipelineReposTitle",
       "label": "Pipeline Repos Title",
       "file": "pipelineView.js",
-      "line": 974,
+      "line": 1011,
       "files": [
         {
           "file": "pipelineView.js",
-          "line": 974
+          "line": 1011
         }
       ]
     },
@@ -5501,11 +5501,11 @@
       "selector": "#pipelineReviewBody",
       "label": "Pipeline Review Body",
       "file": "pipelineView.js",
-      "line": 779,
+      "line": 816,
       "files": [
         {
           "file": "pipelineView.js",
-          "line": 779
+          "line": 816
         },
         {
           "file": "style.css",
@@ -5517,11 +5517,11 @@
       "selector": "#pipelineView",
       "label": "Pipeline View",
       "file": "pipelineView.js",
-      "line": 185,
+      "line": 189,
       "files": [
         {
           "file": "pipelineView.js",
-          "line": 185
+          "line": 189
         },
         {
           "file": "style.css",
@@ -5533,11 +5533,11 @@
       "selector": "#pipelineWaitingTitle",
       "label": "Pipeline Waiting Title",
       "file": "pipelineView.js",
-      "line": 682,
+      "line": 719,
       "files": [
         {
           "file": "pipelineView.js",
-          "line": 682
+          "line": 719
         }
       ]
     },
@@ -5605,11 +5605,11 @@
       "selector": "#projChild",
       "label": "Proj Child",
       "file": "main.js",
-      "line": 2583,
+      "line": 2587,
       "files": [
         {
           "file": "main.js",
-          "line": 2583
+          "line": 2587
         },
         {
           "file": "sidebarFolders.js",
@@ -5641,11 +5641,11 @@
       "selector": "#projInput",
       "label": "Proj Input",
       "file": "main.js",
-      "line": 2591,
+      "line": 2595,
       "files": [
         {
           "file": "main.js",
-          "line": 2591
+          "line": 2595
         },
         {
           "file": "sidebarFolders.js",
@@ -7009,11 +7009,11 @@
       "selector": "#streamProjectsBtn",
       "label": "Stream Projects Btn",
       "file": "main.js",
-      "line": 4456,
+      "line": 4460,
       "files": [
         {
           "file": "main.js",
-          "line": 4456
+          "line": 4460
         },
         {
           "file": "style.css",
@@ -7177,11 +7177,11 @@
       "selector": "#taskRefreshBtn",
       "label": "Task Refresh Btn",
       "file": "main.js",
-      "line": 4428,
+      "line": 4432,
       "files": [
         {
           "file": "main.js",
-          "line": 4428
+          "line": 4432
         },
         {
           "file": "style.css",
@@ -7193,11 +7193,11 @@
       "selector": "#taskSortBtn",
       "label": "Task Sort Btn",
       "file": "main.js",
-      "line": 1596,
+      "line": 1600,
       "files": [
         {
           "file": "main.js",
-          "line": 1596
+          "line": 1600
         },
         {
           "file": "style.css",
@@ -7209,11 +7209,11 @@
       "selector": "#taskSortBtnMobile",
       "label": "Task Sort Btn Mobile",
       "file": "main.js",
-      "line": 1633,
+      "line": 1637,
       "files": [
         {
           "file": "main.js",
-          "line": 1633
+          "line": 1637
         },
         {
           "file": "style.css",
@@ -10325,11 +10325,11 @@
       "selector": ".bulkDescBtn",
       "label": "Bulk Desc Btn",
       "file": "main.js",
-      "line": 1597,
+      "line": 1601,
       "files": [
         {
           "file": "main.js",
-          "line": 1597
+          "line": 1601
         },
         {
           "file": "style.css",
@@ -10341,11 +10341,11 @@
       "selector": ".bulkDescCaret",
       "label": "Bulk Desc Caret",
       "file": "main.js",
-      "line": 1603,
+      "line": 1607,
       "files": [
         {
           "file": "main.js",
-          "line": 1603
+          "line": 1607
         },
         {
           "file": "style.css",
@@ -10357,11 +10357,11 @@
       "selector": ".bulkDescLabel",
       "label": "Bulk Desc Label",
       "file": "main.js",
-      "line": 1601,
+      "line": 1605,
       "files": [
         {
           "file": "main.js",
-          "line": 1601
+          "line": 1605
         }
       ]
     },
@@ -17457,11 +17457,11 @@
       "selector": ".drawerSettingsBtnLabel",
       "label": "Drawer Settings Btn Label",
       "file": "main.js",
-      "line": 1937,
+      "line": 1941,
       "files": [
         {
           "file": "main.js",
-          "line": 1937
+          "line": 1941
         },
         {
           "file": "style.css",
@@ -17473,11 +17473,11 @@
       "selector": ".drawerSettingsBtnUpdateDot",
       "label": "Drawer Settings Btn Update Dot",
       "file": "main.js",
-      "line": 1950,
+      "line": 1954,
       "files": [
         {
           "file": "main.js",
-          "line": 1950
+          "line": 1954
         },
         {
           "file": "style.css",
@@ -23069,11 +23069,11 @@
       "selector": ".projBadge",
       "label": "Proj Badge",
       "file": "main.js",
-      "line": 2603,
+      "line": 2607,
       "files": [
         {
           "file": "main.js",
-          "line": 2603
+          "line": 2607
         },
         {
           "file": "style.css",
@@ -23289,11 +23289,11 @@
       "selector": ".projQuestionCount",
       "label": "Proj Question Count",
       "file": "main.js",
-      "line": 3827,
+      "line": 3831,
       "files": [
         {
           "file": "main.js",
-          "line": 3827
+          "line": 3831
         },
         {
           "file": "style.css",
@@ -24177,11 +24177,11 @@
       "selector": ".refreshSplashGlyph",
       "label": "Refresh Splash Glyph",
       "file": "main.js",
-      "line": 4330,
+      "line": 4334,
       "files": [
         {
           "file": "main.js",
-          "line": 4330
+          "line": 4334
         },
         {
           "file": "template.html",
@@ -29069,11 +29069,11 @@
       "selector": ".swipeCompleteFlash",
       "label": "Swipe Complete Flash",
       "file": "main.js",
-      "line": 3541,
+      "line": 3545,
       "files": [
         {
           "file": "main.js",
-          "line": 3541
+          "line": 3545
         },
         {
           "file": "style.css",
@@ -29085,11 +29085,11 @@
       "selector": ".swipeCompleteFlashCheck",
       "label": "Swipe Complete Flash Check",
       "file": "main.js",
-      "line": 3546,
+      "line": 3550,
       "files": [
         {
           "file": "main.js",
-          "line": 3546
+          "line": 3550
         },
         {
           "file": "style.css",
@@ -29101,11 +29101,11 @@
       "selector": ".swipeCompleteFlashRipple",
       "label": "Swipe Complete Flash Ripple",
       "file": "main.js",
-      "line": 3544,
+      "line": 3548,
       "files": [
         {
           "file": "main.js",
-          "line": 3544
+          "line": 3548
         },
         {
           "file": "style.css",
@@ -29505,11 +29505,11 @@
       "selector": ".taskRefreshBtnGlyph",
       "label": "Task Refresh Btn Glyph",
       "file": "main.js",
-      "line": 4433,
+      "line": 4437,
       "files": [
         {
           "file": "main.js",
-          "line": 4433
+          "line": 4437
         },
         {
           "file": "style.css",
@@ -29537,11 +29537,11 @@
       "selector": ".taskSortBtnMobileGlyph",
       "label": "Task Sort Btn Mobile Glyph",
       "file": "main.js",
-      "line": 1644,
+      "line": 1648,
       "files": [
         {
           "file": "main.js",
-          "line": 1644
+          "line": 1648
         },
         {
           "file": "style.css",
@@ -34316,7 +34316,7 @@
     },
     {
       "path": "main.js",
-      "lines": 4897,
+      "lines": 4901,
       "imports": [
         "aboutVersionCue.js",
         "accessMode.js",
@@ -34551,7 +34551,7 @@
     },
     {
       "path": "pipelineView.js",
-      "lines": 1268,
+      "lines": 1305,
       "imports": [
         "inject.js",
         "pipelineBar.js",
