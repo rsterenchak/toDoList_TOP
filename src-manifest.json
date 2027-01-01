@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T09:07:52.880Z",
-  "sha": "153957f087a9ec0859fd6cb574e11469ead84217",
+  "generatedAt": "2027-01-01T09:28:59.267Z",
+  "sha": "b584280322a7b00e6d7596b9df27124c70e44e90",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -33829,7 +33829,7 @@
     },
     {
       "path": "agentQueueStore.js",
-      "lines": 2257,
+      "lines": 2279,
       "imports": [
         "listLogic.js",
         "supabaseClient.js"
