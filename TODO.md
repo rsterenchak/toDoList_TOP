@@ -2216,7 +2216,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 675724ca-0acd-417a-98ed-b3673217bc23 -->
 
-- [ ] **[MEDIUM]** Move the right task when one is dragged while a filter is on
+- [x] **[MEDIUM]** Move the right task when one is dragged while a filter is on — Completed: 2026-12-31
   - Type: bug
   - Description: Dragging a task counts only the rows that show (`draggableSiblings` in `dragDrop.js`), but `reorderToDo` applies those numbers to every task in the project. With a filter on, or with the finished tasks folded away, the wrong tasks move: with active A, B and D and in-progress C and E in the order A B C D E and the In progress filter on, dragging E above C leaves C and E as they are and swaps the hidden A and B. That order is then sent to every device. Dragging projects had the same fault and was fixed with `toFullReorderIndices` in `projectRow.js`.
   - Behavior:

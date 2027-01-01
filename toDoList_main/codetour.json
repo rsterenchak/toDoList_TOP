@@ -2523,7 +2523,7 @@
           "symbol": "onReorder",
           "parent": "attachToDoDrag",
           "match": [
-            "listLogic.reorderToDo(activeProject, fromIdx, toIdx);",
+            "listLogic.reorderToDo(activeProject, full[0], full[1]);",
             "reorderToDoDOM(activeProject);"
           ],
           "title": "Tasks: reorder the data, then the rows.",
