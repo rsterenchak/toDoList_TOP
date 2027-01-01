@@ -1821,7 +1821,7 @@
           "match": [
             "container.addEventListener('click', function (event) {",
             "if (label.getAttribute('data-status') === 'review') {",
-            "showStatusPopover(label, item, projectName, row);"
+            "showStatusPopover(label, item, projectName);"
           ],
           "title": "One listener handles every status badge.",
           "why": "Pipeline badges like Review or Asking open other views. A plain status badge opens the menu."
@@ -1839,14 +1839,14 @@
         },
         {
           "file": "todoStatus.js",
-          "symbol": "showStatusPopover",
+          "symbol": "changeStatus",
           "match": [
-            "listLogic.setToDoStatus(projectName, item, status);",
-            "refreshTodoStatusUI(toDoChild, item);",
+            "listLogic.setToDoStatus(live.project || openedIn, live.item, status);",
+            "refreshTodoStatusUI(row, live.item);",
             "reorderToDoDOM(projectName);"
           ],
           "title": "Picking one: save, repaint, re-sort.",
-          "why": "The choice goes through listLogic, the badge repaints, and the list re-sorts and re-filters."
+          "why": "The task is looked up first, since a sync may have replaced it while the menu was open."
         },
         {
           "file": "listLogic.js",
@@ -1921,7 +1921,7 @@
         },
         {
           "title": "Closing reaches the server",
-          "body": "Every close commits Repeat, which sends the whole row."
+          "body": "A chosen date or a changed Repeat is sent when the calendar closes. With neither, nothing is."
         },
         {
           "title": "Urgency is computed",
@@ -1944,7 +1944,7 @@
           "symbol": "showDueDatePopover",
           "match": [
             "{ label: 'Today',    offset: 0 },",
-            "setRowDateOffset(item, toDoChild, def.offset);",
+            "setRowDateOffset(task, row, def.offset);",
             "const repeatSection = buildRepeatSection(item);"
           ],
           "title": "Quick dates, a month grid and Repeat.",
@@ -1955,8 +1955,8 @@
           "symbol": "renderDuePopoverBody",
           "match": [
             "for (let i = 0; i < 42; i++) {",
-            "setItemDue(state.item, state.toDoChild,",
-            "hideDueDatePopover();"
+            "chooseDate(popover, function(task, row) {",
+            "setItemDue(task, row,"
           ],
           "title": "Six weeks of days, each a button.",
           "why": "Clicking a day writes that date to the task and closes the popover."
@@ -2009,12 +2009,12 @@
           "file": "dueDate.js",
           "symbol": "commitRecurrenceFromPopover",
           "match": [
-            "const next = state.getValue();",
-            "listLogic.setRecurrence(project, item, next);",
-            "updateRecurringGlyph(popoverState.toDoChild, item);"
+            "if (!isRepeatChanged && !state.isDateChosen) return;",
+            "listLogic.setRecurrence(live.project, live.item, next);",
+            "updateRecurringGlyph(findDrawnRow(live.item) || state.toDoChild, live.item);"
           ],
-          "title": "Closing the popover commits Repeat.",
-          "why": "Every close runs this. setRecurrence sends the whole row, so the new date reaches the server too."
+          "title": "Closing the popover sends what was chosen.",
+          "why": "setRecurrence sends the whole row, so the new date reaches the server too. Nothing chosen, nothing sent."
         }
       ]
     },
@@ -2047,7 +2047,7 @@
           "match": [
             "closeButtonToDo.addEventListener(\"click\", function() {",
             "showConfirmModal({",
-            "listLogic.removeToDoByItem(toDoName, item);"
+            "listLogic.removeToDoByItem(live.project, live.item);"
           ],
           "title": "The × button asks first.",
           "why": "A confirm modal names the task. Only after you confirm is it removed."
@@ -2056,8 +2056,8 @@
           "file": "toDoRow.js",
           "symbol": "buildToDoRow",
           "match": [
-            "const deletedIdx = priorRows.indexOf(toDoChild);",
-            "addAllToDo_DOM(listLogic.listItems(toDoName), toDoName);",
+            "let deletedIdx = priorRows.indexOf(toDoChild);",
+            "addAllToDo_DOM(listLogic.listItems(shownProject), shownProject);",
             "target.focus();"
           ],
           "title": "The list redraws and focus stays put.",
@@ -2093,8 +2093,8 @@
           "symbol": "onLeft",
           "parent": "attachToDoDrag",
           "match": [
-            "const originalIndex = items.indexOf(item);",
-            "listLogic.removeToDoByItem(projectName, item);",
+            "const originalIndex = listLogic.listItems(live.project).indexOf(item);",
+            "listLogic.removeToDoByItem(live.project, item);",
             "showUndoToast({"
           ],
           "title": "Swiping left skips the modal.",
@@ -2116,8 +2116,8 @@
           "symbol": "onUndo",
           "parent": "onLeft",
           "match": [
-            "listLogic.insertToDoAt(projectName, item, originalIndex);",
-            "addAllToDo_DOM(listLogic.listItems(projectName), projectName);"
+            "listLogic.insertToDoAt(home, item, originalIndex);",
+            "redrawList(findShownProject());"
           ],
           "title": "UNDO puts it back where it was.",
           "why": "The remembered slot is passed back to listLogic, then the list redraws."

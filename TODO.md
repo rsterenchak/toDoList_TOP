@@ -2186,7 +2186,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 01791149-d255-40f1-bb11-e7bb0ed68fac -->
 
-- [ ] **[HIGH]** Keep a change made in the calendar, the status menu or the delete box when a sync lands while it is open
+- [x] **[HIGH]** Keep a change made in the calendar, the status menu or the delete box when a sync lands while it is open — Completed: 2026-12-31
   - Type: bug
   - Description: A sync replaces every task object in the list. The due date calendar, the status menu and the "Delete?" box keep the object they were opened with, so a choice made after a sync goes to an object that is no longer in the list. The row shows nothing new, a delete does nothing (`removeToDoByItem` only warns), and the next edit sends the old value back. Closing the calendar is worse: `commitRecurrenceFromPopover` in `dueDate.js` runs on every close, Escape included, and sends the whole old task, so a tick or notes made on another device meanwhile are undone on the server. A sync starts on returning to the window, every five minutes and after the PIN, so this needs only a menu that is open at that moment.
   - Behavior:

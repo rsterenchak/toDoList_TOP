@@ -8,6 +8,7 @@
 // fine). Empty/blank values are normalized to '' on write.
 
 import { listLogic, sanitizeRecurrence } from './listLogic.js';
+import { findLiveTask, findDrawnRow } from './liveTask.js';
 
 
 // ── DATE HELPERS ──
@@ -206,7 +207,7 @@ const MONTH_FULL = [
 // Inline recurrence config attached to the bottom of the popover. Reads
 // the item's existing recurrence config (if any), exposes a pattern
 // dropdown, custom interval inputs, basis toggle, and an optional end
-// date. The collected config is committed to the data model when the
+// date. A config the user changed is committed to the data model when the
 // popover is dismissed, mirroring how the popover persists the date.
 
 const REPEAT_PATTERN_OPTIONS = [
@@ -364,58 +365,47 @@ function buildRepeatSection(item) {
 
     applyVisibility();
 
+    function getValue() {
+        const pattern = patternSelect.value;
+        if (!pattern) return null;
+        return {
+            pattern: pattern,
+            interval: parseInt(intervalInput.value, 10) || 1,
+            intervalUnit: unitSelect.value,
+            basis: basisCheckbox.checked ? 'completionDate' : 'dueDate',
+            endDate: endInput.value || null,
+        };
+    }
+
+    const openedWith = JSON.stringify(getValue());
     wrapper.__repeatState = {
-        item: item,
-        getValue: function() {
-            const pattern = patternSelect.value;
-            if (!pattern) return null;
-            return {
-                pattern: pattern,
-                interval: parseInt(intervalInput.value, 10) || 1,
-                intervalUnit: unitSelect.value,
-                basis: basisCheckbox.checked ? 'completionDate' : 'dueDate',
-                endDate: endInput.value || null,
-            };
-        }
+        getValue: getValue,
+        isChanged: function() { return JSON.stringify(getValue()) !== openedWith; },
     };
 
     return wrapper;
 }
 
-// Read the repeat section's current values out of the open popover and
-// write them through to the data model via listLogic.setRecurrence. Safe
-// to call even when the popover wasn't built with a repeat section
-// (older callers / tests).
+// Send what was chosen in the open popover: a repeat that differs from the one it
+// opened with, and a date chooseDate has just put in the task. With neither,
+// nothing is written, so a close never sends a task the user left alone.
 function commitRecurrenceFromPopover(popover) {
     const wrapper = popover.querySelector('.dueRepeatSection');
-    if (!wrapper || !wrapper.__repeatState) return;
-    const state = wrapper.__repeatState;
-    const item = state.item;
-    if (!item) return;
+    const state = popover.__state;
+    if (!wrapper || !wrapper.__repeatState || !state) return;
+    const repeat = wrapper.__repeatState;
+    const isRepeatChanged = repeat.isChanged();
+    if (!isRepeatChanged && !state.isDateChosen) return;
 
-    const next = state.getValue();
-
-    // Find the project this item belongs to so setRecurrence can persist.
-    // The popover state stores the row element, which carries its project
-    // name in data-value. Fall back to the item's recurrence pass-through
-    // (no persistence) if we somehow can't find the project — better to
-    // mutate the in-memory item than to lose the user's input outright.
-    let project = null;
-    const popoverState = popover.__state;
-    if (popoverState && popoverState.toDoChild) {
-        project = popoverState.toDoChild.dataset.value || null;
-    }
-
-    if (project) {
-        listLogic.setRecurrence(project, item, next);
-    } else {
-        item.recurrence = next ? sanitizeRecurrence(next) : null;
-    }
+    const live = findLiveTask(state.item, state.projectName);
+    if (!live.project) return;
+    // setRecurrence sends the whole task, the date included. With the repeat left
+    // alone the task keeps its own, which another device may have changed.
+    const next = isRepeatChanged ? repeat.getValue() : live.item.recurrence;
+    listLogic.setRecurrence(live.project, live.item, next);
 
     // Refresh the row glyph so the ↻ marker appears/disappears immediately.
-    if (popoverState && popoverState.toDoChild) {
-        updateRecurringGlyph(popoverState.toDoChild, item);
-    }
+    updateRecurringGlyph(findDrawnRow(live.item) || state.toDoChild, live.item);
 }
 
 
@@ -467,10 +457,9 @@ export function updateRecurringGlyph(toDoChild, item) {
 export function hideDueDatePopover() {
     const existing = document.getElementById('dueDatePopover');
     if (existing) {
-        // Commit the recurrence config to the todo before tearing down the
-        // popover. Closing the calendar — by selection, Escape, outside
-        // click, or scroll — is the persistence boundary, matching the
-        // task's "closing the popover commits the recurrence config" rule.
+        // Commit what was chosen before tearing down the popover. Closing the
+        // calendar — by selection, Escape, outside click, or scroll — is the
+        // persistence boundary, for the chosen date as well as the repeat.
         commitRecurrenceFromPopover(existing);
         if (existing.parentNode) existing.parentNode.removeChild(existing);
     }
@@ -552,6 +541,19 @@ function shiftDueFocus(popover, deltaDays) {
     renderDuePopoverBody(popover);
 }
 
+// Put a chosen date, or none, in the task as it is now, then close the popover,
+// which sends it. `write` gets that task and the row that shows it. A task that is
+// gone is left alone.
+function chooseDate(popover, write) {
+    const state = popover.__state;
+    const live = findLiveTask(state.item, state.projectName);
+    if (live.project) {
+        write(live.item, findDrawnRow(live.item) || state.toDoChild);
+        state.isDateChosen = true;
+    }
+    hideDueDatePopover();
+}
+
 function renderDuePopoverBody(popover) {
     const state = popover.__state;
     const body  = popover.querySelector('.dueGrid');
@@ -596,9 +598,10 @@ function renderDuePopoverBody(popover) {
 
         cell.addEventListener('click', function(event) {
             event.stopPropagation();
-            setItemDue(state.item, state.toDoChild,
-                cellDate.getMonth() + 1, cellDate.getDate(), cellDate.getFullYear());
-            hideDueDatePopover();
+            chooseDate(popover, function(task, row) {
+                setItemDue(task, row,
+                    cellDate.getMonth() + 1, cellDate.getDate(), cellDate.getFullYear());
+            });
         });
         body.appendChild(cell);
     }
@@ -649,8 +652,7 @@ export function showDueDatePopover(anchor, item, toDoChild) {
         btn.setAttribute('aria-label', 'Set due date: ' + def.label);
         btn.addEventListener('click', function(event) {
             event.stopPropagation();
-            setRowDateOffset(item, toDoChild, def.offset);
-            hideDueDatePopover();
+            chooseDate(popover, function(task, row) { setRowDateOffset(task, row, def.offset); });
         });
         quickRow.appendChild(btn);
     });
@@ -676,8 +678,7 @@ export function showDueDatePopover(anchor, item, toDoChild) {
     clear.textContent = 'Clear';
     clear.addEventListener('click', function(event) {
         event.stopPropagation();
-        setItemDue(item, toDoChild, null, null, null);
-        hideDueDatePopover();
+        chooseDate(popover, function(task, row) { setItemDue(task, row, null, null, null); });
     });
 
     const repeatSection = buildRepeatSection(item);
@@ -697,6 +698,8 @@ export function showDueDatePopover(anchor, item, toDoChild) {
     popover.__state = {
         item: item,
         toDoChild: toDoChild,
+        projectName: toDoChild.dataset.value || '',
+        isDateChosen: false,
         viewMonth: seed.getMonth(),
         viewYear:  seed.getFullYear(),
         selected:  parsed ? { m: parsed.m, d: parsed.d, y: parsed.y } : null,

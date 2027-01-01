@@ -30,6 +30,7 @@ import {
 } from './dueDate.js';
 import { showConfirmModal, showMissedDatesModal, showDescEditorModal } from './modals.js';
 import { showUndoToast } from './undoToast.js';
+import { findLiveTask, findDrawnRow } from './liveTask.js';
 import { updateCompletedSection } from './emptyState.js';
 import { ensureCompanion } from './companion.js';
 import {
@@ -4232,20 +4233,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     });
 }
 
-// Where a drawn row's task is now, as `{ item, project }`. A sync replaces the
-// item objects and another device can rename the project, both while the row is
-// still on screen. `project` is '' for a task that is gone.
-function findLiveTask(item, projectName) {
-    const names = [projectName].concat(listLogic.listProjectsArray());
-    for (let i = 0; i < names.length; i++) {
-        const live = (listLogic.listItems(names[i]) || []).find(function(it) {
-            return it === item || (!!it && !!item.id && it.id === item.id);
-        });
-        if (live) return { item: live, project: names[i] };
-    }
-    return { item: item, project: '' };
-}
-
 
 // ── NOTES EDITS ──
 // Keeps one edit of a notes field from overwriting what another device wrote.
@@ -5164,6 +5151,10 @@ export function buildToDoRow(item, toDoName) {
         showConfirmModal({
             message: 'Delete "' + label + '"? This cannot be undone.',
             onConfirm: function() {
+                const live = findLiveTask(item, toDoName);
+                if (!live.project) return;
+                const shownProject = findShownProject();
+
                 // Capture the deleted row's slot among `#toDoChild` siblings
                 // before splicing it out, so after re-render we can shift
                 // `.todo-active` to whatever row now occupies that slot —
@@ -5173,13 +5164,15 @@ export function buildToDoRow(item, toDoName) {
                 const priorRows = mainDiv
                     ? Array.prototype.slice.call(mainDiv.querySelectorAll('#toDoChild'))
                     : [];
-                const deletedIdx = priorRows.indexOf(toDoChild);
+                let deletedIdx = priorRows.indexOf(toDoChild);
+                // A sync has drawn the rows again since the box opened.
+                if (deletedIdx === -1) deletedIdx = priorRows.indexOf(findDrawnRow(live.item));
 
-                listLogic.removeToDoByItem(toDoName, item);
+                listLogic.removeToDoByItem(live.project, live.item);
 
                 while (mainDiv.firstChild) { mainDiv.removeChild(mainDiv.firstChild); }
 
-                addAllToDo_DOM(listLogic.listItems(toDoName), toDoName);
+                addAllToDo_DOM(listLogic.listItems(shownProject), shownProject);
 
                 if (deletedIdx >= 0) {
                     const newRows = Array.prototype.slice.call(
@@ -5495,6 +5488,24 @@ export function reorderToDoDOM(projectName) {
 }
 
 
+// The project whose rows are on screen, by the name it has now, or '' for none.
+// The rows keep the name they were drawn with, and the blank row heads every list.
+function findShownProject() {
+    const row = document.querySelector('#mainList #toDoChild');
+    if (!row) return '';
+    const name = row.dataset.value;
+    return listLogic.listItems(name) ? name : findLiveTask(row.__item, name).project;
+}
+
+// Draw the open project's rows afresh after a task left it or came back.
+function redrawList(projectName) {
+    const mainDiv = document.getElementById('mainList');
+    if (!mainDiv || !projectName) return;
+    while (mainDiv.firstChild) { mainDiv.removeChild(mainDiv.firstChild); }
+    addAllToDo_DOM(listLogic.listItems(projectName), projectName);
+}
+
+
 // Wire drag reordering on a todo row. Keeps `row.draggable` in sync with
 // the title state so blank placeholder rows never participate in reorder
 // math, and text selection inside the title input isn't hijacked by the
@@ -5547,43 +5558,43 @@ export function attachToDoDrag(toDoChild, toDoInput, project, swipeTargets) {
         onLeft: function() {
             const btn = swipeTargets.closeButtonToDo;
             if (!btn || btn.style.display === 'none') return;
-            const item = swipeTargets.item;
             // Resolve the live project name from the row — the closed-over
             // `project` value may be stale if the user navigated away and
             // back, but the row's data-value is kept in sync by selectProject.
             const projectName = toDoChild.dataset && toDoChild.dataset.value
                 ? toDoChild.dataset.value
                 : project;
-            if (!item || !projectName) {
+            if (!swipeTargets.item || !projectName) {
                 // Fall back to the existing confirm-modal path when we can't
                 // identify the item — keeps the safety net intact for any
                 // unexpected wiring instead of silently dropping the action.
                 btn.click();
                 return;
             }
-            const items = listLogic.listItems(projectName) || [];
-            const originalIndex = items.indexOf(item);
-            if (originalIndex === -1) return;
+            const live = findLiveTask(swipeTargets.item, projectName);
+            if (!live.project) return;
+            const item = live.item;
+            const originalIndex = listLogic.listItems(live.project).indexOf(item);
+            const projectId = listLogic.getProjectId(live.project);
 
             const label = (item.tit || '').trim() || 'todo';
 
-            listLogic.removeToDoByItem(projectName, item);
-
-            const mainDiv = document.getElementById('mainList');
-            if (mainDiv) {
-                while (mainDiv.firstChild) { mainDiv.removeChild(mainDiv.firstChild); }
-                addAllToDo_DOM(listLogic.listItems(projectName), projectName);
-            }
+            const shownProject = findShownProject();
+            listLogic.removeToDoByItem(live.project, item);
+            redrawList(shownProject);
 
             showUndoToast({
                 label: 'Deleted "' + label + '"',
                 onUndo: function() {
-                    listLogic.insertToDoAt(projectName, item, originalIndex);
-                    const md = document.getElementById('mainList');
-                    if (md) {
-                        while (md.firstChild) { md.removeChild(md.firstChild); }
-                        addAllToDo_DOM(listLogic.listItems(projectName), projectName);
+                    // The project can have been renamed since, and a sync can have
+                    // brought the task back.
+                    const home = listLogic.listProjectsArray().find(function(name) {
+                        return !!projectId && listLogic.getProjectId(name) === projectId;
+                    }) || live.project;
+                    if (!findLiveTask(item, home).project) {
+                        listLogic.insertToDoAt(home, item, originalIndex);
                     }
+                    redrawList(findShownProject());
                 }
             });
         }
