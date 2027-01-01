@@ -1403,18 +1403,27 @@ export function configureRunTrackers(deps) {
     _trackerDeps = (deps && typeof deps === 'object') ? deps : null;
 }
 
+// The selected project's target, read once when tracking starts. Every later check of
+// that run asks about the kept target, so opening a project in another repo can't make
+// a run that is still going look finished.
+function readDispatchTarget() {
+    return _trackerDeps ? _trackerDeps.resolveDispatchTarget() : null;
+}
+
 // Triage-sweep tracking state. `_sweepActive` is what the pill reads; `_sweepPoller`
 // is the interval handle; `_sweepSeenActive` records whether a poll has confirmed the
 // run in flight (so registration lag is distinguished from a finished run); the
 // deadlines bound the grace window and the hard cap; `_sweepProjectName` is the
 // project captured when tracking starts, so the post-finish reconcile targets THIS
 // project's rows rather than whatever board is on screen when the sweep settles.
+// `_sweepTarget` is that project's target, captured with it.
 let _sweepActive = false;
 let _sweepPoller = null;
 let _sweepSeenActive = false;
 let _sweepGraceDeadline = 0;
 let _sweepHardDeadline = 0;
 let _sweepProjectName = null;
+let _sweepTarget = null;
 
 // Pending reconcile-verification state (the quiet window between a settle and the row
 // reconcile). `_sweepVerifyTimer` is the chained timeout handle; `_sweepVerifyGen` is a
@@ -1427,13 +1436,14 @@ let _sweepVerifyGen = 0;
 // reconcile (derive rows leave `proposed` via Accept, not a stuck state).
 // `_deriveCorrelationId` is the id minted for the in-flight run, retained so a genuine
 // completion can look up the run's conclusion; set via setDeriveCorrelationId on
-// dispatch, cleared on stop.
+// dispatch, cleared on stop. `_deriveTarget` is the target the run was started in.
 let _deriveActive = false;
 let _derivePoller = null;
 let _deriveSeenActive = false;
 let _deriveGraceDeadline = 0;
 let _deriveHardDeadline = 0;
 let _deriveCorrelationId = null;
+let _deriveTarget = null;
 
 // Accessors — the board (and the coverage tab, next entry) observe the trackers
 // through these rather than the raw bindings, so a consumer reads the signal without
@@ -1458,14 +1468,17 @@ export function setDeriveCorrelationId(id) { _deriveCorrelationId = (id != null 
 // fireTriageSweep and the cross-device mount seed via seedSweepState), so the nav
 // "● Agent" dot lights the instant a sweep dispatches instead of waiting on the watch's
 // slow remote probe to observe the run once it registers.
-export function startSweepTracking(alreadyConfirmed) {
+// `origin` ({ projectName, target }) is passed when the sweep was started earlier and may
+// belong to a project that is no longer selected; without it the selected one is taken.
+export function startSweepTracking(alreadyConfirmed, origin) {
     const now = Date.now();
     // A fresh sweep supersedes any pending reconcile verification: the rows it would
     // have failed belong to the run we are now tracking again.
     cancelReconcileVerify();
     _sweepActive = true;
     _sweepSeenActive = !!alreadyConfirmed;
-    _sweepProjectName = resolveSelectedProjectName();
+    _sweepProjectName = origin ? origin.projectName : resolveSelectedProjectName();
+    _sweepTarget = origin ? origin.target : readDispatchTarget();
     _sweepGraceDeadline = now + SWEEP_GRACE_MS;
     _sweepHardDeadline = now + SWEEP_HARD_CAP_MS;
     if (!_sweepPoller) {
@@ -1508,9 +1521,10 @@ function pollSweepOnce() {
         finishSweep();
         return;
     }
-    const target = _trackerDeps ? _trackerDeps.resolveDispatchTarget() : null;
+    const target = _sweepTarget;
     Promise.resolve(_trackerDeps ? _trackerDeps.fetchActiveRuns(target, 'triage') : null).then(function (res) {
         if (!_sweepPoller && !_sweepActive) return; // torn down mid-flight
+        if (target !== _sweepTarget) return; // a sweep in another repo is tracked now
         if (!res || res.ok === false) return; // transient — retry next tick
         if (res.active) {
             _sweepSeenActive = true;
@@ -1536,6 +1550,7 @@ function pollSweepOnce() {
 // untouched.
 function finishSweep() {
     const projectName = _sweepProjectName;
+    const target = _sweepTarget;
     const wasActive = _sweepActive;
     stopSweepTracking();
     if (!wasActive) return;
@@ -1548,7 +1563,7 @@ function finishSweep() {
     // refreshAgentQueue already no-ops its notify when the swept project is no longer
     // the loaded one, so a mid-sweep project switch can't repaint the wrong board.
     if (_trackerDeps && _trackerDeps.refreshAgentQueue) _trackerDeps.refreshAgentQueue(projectName);
-    verifyThenReconcile(projectName);
+    verifyThenReconcile(projectName, target);
 }
 
 // Cancel a pending reconcile verification. Bumping the generation is what actually
@@ -1575,8 +1590,8 @@ function cancelReconcileVerify() {
 //   • any reading with a run in flight → that is the queued run promoted (or a long run
 //     the hard cap cut short). Resume tracking it and never reconcile — resuming keeps
 //     the pill honest and hands the reconcile back to the real completion. The captured
-//     project is restored afterwards so a mid-sweep navigation still reconciles the
-//     project the sweep was dispatched for, not whatever is on screen now.
+//     project and target are passed on so a mid-sweep navigation still follows and
+//     reconciles what the sweep was dispatched for, not whatever is on screen now.
 //   • at least one CONFIRMED inactive reading and nothing in flight by the deadline →
 //     genuinely abandoned; reconcile as before.
 //   • no successful reading at all (the Worker probe erroring for the whole window) →
@@ -1584,22 +1599,20 @@ function cancelReconcileVerify() {
 //     failed row is worse than a row that stays Triaging until the next sweep settles.
 // Only a live GitHub reading can resume tracking, so a wedged probe can never defeat
 // the hard cap by re-arming the poller forever.
-function verifyThenReconcile(projectName) {
+function verifyThenReconcile(projectName, target) {
     cancelReconcileVerify();
     const gen = _sweepVerifyGen;
     const deadline = Date.now() + SWEEP_RECONCILE_QUIET_MS;
     let sawInactive = false;
 
     function probeOnce() {
-        const target = _trackerDeps ? _trackerDeps.resolveDispatchTarget() : null;
         Promise.resolve(_trackerDeps ? _trackerDeps.fetchActiveRuns(target, 'triage') : null)
             .then(function (res) {
                 if (gen !== _sweepVerifyGen) return; // superseded — teardown, or a new sweep
                 if (res && res.ok !== false) {
                     if (res.active) {
                         _sweepVerifyTimer = null;
-                        startSweepTracking(true);
-                        _sweepProjectName = projectName; // keep the originating project
+                        startSweepTracking(true, { projectName: projectName, target: target });
                         return;
                     }
                     sawInactive = true;
@@ -1655,10 +1668,10 @@ async function reconcileStuckTriaging(projectName) {
 // completion. Fire-and-forget; a miss or transient error leaves the pill as the row
 // states dictate.
 export function seedSweepState() {
-    const target = _trackerDeps ? _trackerDeps.resolveDispatchTarget() : null;
-    Promise.resolve(_trackerDeps ? _trackerDeps.fetchActiveRuns(target, 'triage') : null).then(function (res) {
+    const origin = { projectName: resolveSelectedProjectName(), target: readDispatchTarget() };
+    Promise.resolve(_trackerDeps ? _trackerDeps.fetchActiveRuns(origin.target, 'triage') : null).then(function (res) {
         if (res && res.ok !== false && res.active) {
-            startSweepTracking(true);
+            startSweepTracking(true, origin);
         }
     });
 }
@@ -1678,6 +1691,7 @@ export function startDeriveTracking() {
     const now = Date.now();
     _deriveActive = true;
     _deriveSeenActive = false;
+    _deriveTarget = readDispatchTarget();
     _deriveGraceDeadline = now + SWEEP_GRACE_MS;
     _deriveHardDeadline = now + SWEEP_HARD_CAP_MS;
     if (!_derivePoller) {
@@ -1740,9 +1754,10 @@ function pollDeriveOnce() {
         stopDeriveTracking();
         return;
     }
-    const probeTarget = _trackerDeps ? _trackerDeps.resolveDispatchTarget() : null;
-    Promise.resolve(_trackerDeps ? _trackerDeps.fetchActiveRuns(probeTarget, 'derive') : null).then(function (res) {
+    const target = _deriveTarget;
+    Promise.resolve(_trackerDeps ? _trackerDeps.fetchActiveRuns(target, 'derive') : null).then(function (res) {
         if (!_derivePoller && !_deriveActive) return; // torn down mid-flight
+        if (target !== _deriveTarget) return; // a run in another repo is tracked now
         if (!res || res.ok === false) return; // transient — retry next tick
         if (res.active) {
             _deriveSeenActive = true;
@@ -1751,12 +1766,10 @@ function pollDeriveOnce() {
         }
         // active === false
         if (_deriveSeenActive) {
-            // A confirmed run has finished — capture its correlation id and target
-            // before settling to Idle, then fetch the run's conclusion so a silent
-            // failure surfaces, and refresh the queue so proposals land even if the
-            // realtime push lagged.
+            // A confirmed run has finished — capture its correlation id before settling
+            // to Idle, then fetch the run's conclusion so a silent failure surfaces, and
+            // refresh the queue so proposals land even if the realtime push lagged.
             const correlationId = _deriveCorrelationId;
-            const target = _trackerDeps ? _trackerDeps.resolveDispatchTarget() : null;
             stopDeriveTracking();
             finishDeriveRun(correlationId, target);
         } else if (Date.now() >= _deriveGraceDeadline) {
@@ -1802,18 +1815,22 @@ function finishDeriveRun(correlationId, target) {
 // the active_runs probe; `onStart(context)` runs as tracking begins and
 // `onSettle(context)` runs once when a tracked run reaches a terminal point
 // (confirmed finished, grace elapsed, or hard cap), each with the context captured
-// at start. Both hooks default to no-ops. Probes flow through the same injected
-// `_trackerDeps` the sweep/derive trackers use (fetchActiveRuns / resolveDispatchTarget).
+// at start. Both hooks default to no-ops. `targetFor(context)` names the target every
+// check of the run asks about, read once as tracking begins; it defaults to the selected
+// project's. Probes flow through the same injected `_trackerDeps` the sweep/derive
+// trackers use (fetchActiveRuns / resolveDispatchTarget).
 function makeRunTracker(opts) {
     const workflow = opts.workflow;
     const onStart = (typeof opts.onStart === 'function') ? opts.onStart : function () {};
     const onSettle = (typeof opts.onSettle === 'function') ? opts.onSettle : function () {};
+    const targetFor = (typeof opts.targetFor === 'function') ? opts.targetFor : readDispatchTarget;
     let active = false;
     let poller = null;
     let seenActive = false;
     let graceDeadline = 0;
     let hardDeadline = 0;
     let context = null;
+    let trackedTarget = null;
 
     function settle() {
         if (poller) { clearInterval(poller); poller = null; }
@@ -1826,9 +1843,10 @@ function makeRunTracker(opts) {
 
     function pollOnce() {
         if (Date.now() >= hardDeadline) { settle(); return; }
-        const target = _trackerDeps ? _trackerDeps.resolveDispatchTarget() : null;
+        const target = trackedTarget;
         Promise.resolve(_trackerDeps ? _trackerDeps.fetchActiveRuns(target, workflow) : null).then(function (res) {
             if (!poller && !active) return;          // torn down mid-flight
+            if (target !== trackedTarget) return;    // a run in another repo is tracked now
             if (!res || res.ok === false) return;    // transient — retry next tick
             if (res.active) {
                 seenActive = true;
@@ -1847,6 +1865,7 @@ function makeRunTracker(opts) {
             active = true;
             seenActive = false;
             context = (ctx === undefined ? null : ctx);
+            trackedTarget = targetFor(context);
             graceDeadline = now + SWEEP_GRACE_MS;
             hardDeadline = now + SWEEP_HARD_CAP_MS;
             if (!poller) poller = setInterval(pollOnce, SWEEP_POLL_MS);
@@ -1888,8 +1907,16 @@ function notifyScanChange() {
     _scanListeners.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } });
 }
 
+// The scanned repo's target. A scan is tracked only once its dispatch has answered, and
+// by then a project in another repo may be selected, so the repo decides.
+function scanTargetFor(repo) {
+    const selected = readDispatchTarget();
+    return (!repo || (selected && selected.repo === repo)) ? selected : { repo: repo };
+}
+
 const _scanTracker = makeRunTracker({
     workflow: 'scan',
+    targetFor: scanTargetFor,
     onStart: function () { notifyScanChange(); },
     onSettle: function () { notifyScanChange(); },
 });
