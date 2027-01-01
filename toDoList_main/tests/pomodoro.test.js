@@ -342,6 +342,87 @@ describe('pomodoro — alert layers', () => {
 });
 
 
+describe('pomodoro — a session restored after a reload', () => {
+    const T0 = new Date('2026-06-01T10:00:00Z').getTime();
+
+    beforeEach(() => {
+        clearPomodoroStorage();
+        // Only the tick's own timers: jsdom queues a timeout of its own for
+        // every localStorage write, which would show in getTimerCount().
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+        vi.setSystemTime(T0);
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        clearPomodoroStorage();
+    });
+
+    function restore(fields) {
+        localStorage.setItem(POMODORO_STATE_KEY, JSON.stringify(Object.assign({
+            mode: 'focus',
+            durations: DEFAULT_DURATIONS,
+            endTimestamp: null,
+            remainingMs: null,
+            soundEnabled: true,
+            volume: 0.6,
+        }, fields)));
+        const ctl = createPomodoro(document);
+        const seen = [];
+        ctl.subscribe(function(snap) { seen.push(snap); });
+        return { ctl, seen };
+    }
+
+    it('a running session counts on from where it should be', () => {
+        const { ctl, seen } = restore({ status: 'RUNNING', endTimestamp: T0 + 60_000 });
+        vi.advanceTimersByTime(1000);
+        expect(seen.length).toBeGreaterThan(0);
+        expect(seen[seen.length - 1].status).toBe('RUNNING');
+        expect(seen[seen.length - 1].remainingMs).toBe(59_000);
+        ctl.destroy();
+    });
+
+    it('a running session ends at its time and raises the alert once', () => {
+        const { ctl, seen } = restore({ status: 'RUNNING', endTimestamp: T0 + 60_000 });
+        vi.advanceTimersByTime(59_500);
+        expect(ctl.getState().status).toBe('RUNNING');
+        expect(document.body.classList.contains('pomodoro-alert')).toBe(false);
+        vi.advanceTimersByTime(5_000);
+        expect(ctl.getState().status).toBe('COMPLETE_UNACKED');
+        expect(document.body.classList.contains('pomodoro-alert')).toBe(true);
+        expect(seen.filter((s) => s.status === 'COMPLETE_UNACKED').length).toBe(1);
+        expect(JSON.parse(localStorage.getItem(POMODORO_STATE_KEY)).status).toBe('COMPLETE_UNACKED');
+        ctl.destroy();
+    });
+
+    it('destroy stops the tick of a restored session', () => {
+        const { ctl } = restore({ status: 'RUNNING', endTimestamp: T0 + 60_000 });
+        expect(vi.getTimerCount()).toBe(1);
+        ctl.destroy();
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('a paused session stays paused and does not tick', () => {
+        const { ctl, seen } = restore({ status: 'PAUSED', remainingMs: 30_000 });
+        expect(vi.getTimerCount()).toBe(0);
+        vi.advanceTimersByTime(60_000);
+        expect(seen).toEqual([]);
+        expect(ctl.getState().status).toBe('PAUSED');
+        expect(ctl.getState().remainingMs).toBe(30_000);
+        ctl.destroy();
+    });
+
+    it('a session that ran out while the app was closed is not running and does not tick', () => {
+        const { ctl, seen } = restore({ status: 'RUNNING', endTimestamp: T0 - 10_000 });
+        expect(vi.getTimerCount()).toBe(0);
+        vi.advanceTimersByTime(5_000);
+        expect(seen).toEqual([]);
+        expect(ctl.getState().status).toBe('IDLE');
+        expect(document.body.classList.contains('pomodoro-alert')).toBe(false);
+        ctl.destroy();
+    });
+});
+
+
 describe('pomodoro — main.js wiring', () => {
     const main = read('main.js');
     // The popover UI (build + wiring) folded out of component() into

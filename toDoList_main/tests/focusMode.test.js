@@ -8,6 +8,7 @@ import {
     DEFAULT_DURATIONS,
     POMODORO_STATE_KEY,
 } from '../src/pomodoro.js';
+import { createPomodoroSubscriber } from '../src/music.js';
 import {
     supportsDesktopFocusMode,
     createFocusMode,
@@ -995,6 +996,58 @@ describe('focus mode — pomodoro mode selector', () => {
         expect(btn.getAttribute('aria-label')).toBe('Resume short break');
         ensurePomodoro().reset();
         f.destroy();
+    });
+
+    it('a press after a finished session starts the next one in the mode showing and ends the alert', () => {
+        vi.useFakeTimers();
+        try {
+            const f = open();
+            const btn = q('.focusSessionBtn');
+            const pom = ensurePomodoro();
+            btn.click();
+            vi.advanceTimersByTime(DEFAULT_DURATIONS.focus * 1000 + 500);
+            expect(pom.getState().status).toBe('COMPLETE_UNACKED');
+            expect(document.body.classList.contains('pomodoro-alert')).toBe(true);
+
+            q('.focusPomoStep--next').click();
+            expect(btn.getAttribute('aria-label')).toBe('Start short break');
+            btn.click();
+            expect(pom.getState().status).toBe('RUNNING');
+            expect(pom.getState().mode).toBe('short');
+            expect(pom.getState().remainingMs).toBe(DEFAULT_DURATIONS.short * 1000);
+            expect(btn.getAttribute('aria-label')).toBe('Pause short break');
+            expect(document.body.classList.contains('pomodoro-alert')).toBe(false);
+
+            btn.click();
+            expect(pom.getState().status).toBe('PAUSED');
+            f.destroy();
+        } finally {
+            destroyPomodoro();
+            vi.useRealTimers();
+        }
+    });
+
+    it('a press after a finished session lets the music the alert paused go on', () => {
+        vi.useFakeTimers();
+        try {
+            const f = open();
+            const pom = ensurePomodoro();
+            const music = {
+                _handlePomodoroAlertStart: vi.fn(),
+                _handlePomodoroAlertEnd: vi.fn(),
+            };
+            pom.subscribe(createPomodoroSubscriber(pom, music));
+            q('.focusSessionBtn').click();
+            vi.advanceTimersByTime(DEFAULT_DURATIONS.focus * 1000 + 500);
+            expect(music._handlePomodoroAlertStart).toHaveBeenCalledTimes(1);
+            expect(music._handlePomodoroAlertEnd).not.toHaveBeenCalled();
+            q('.focusSessionBtn').click();
+            expect(music._handlePomodoroAlertEnd).toHaveBeenCalledTimes(1);
+            f.destroy();
+        } finally {
+            destroyPomodoro();
+            vi.useRealTimers();
+        }
     });
 
     it('lays the selector out as one 42px pill with label aria-live intact', () => {
