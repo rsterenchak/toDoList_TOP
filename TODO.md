@@ -2329,7 +2329,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 9ee420b4-cabb-41dd-8c34-b879d1a3616e -->
 
-- [ ] **[LOW]** Keep a task on Generating when you switch projects while its words are being written
+- [x] **[LOW]** Keep a task on Generating when you switch projects while its words are being written — Completed: 2027-01-01
   - Type: bug
   - Description: Tap Generate on a task, then open a project in another repo. About a minute and a half later the task reads Stuck with "The triage sweep didn't finish for this task", while the sweep is still going. The checks in `agentQueueStore.js` ask about `resolveDispatchTarget()`, the repo selected now, hear that nothing runs there, and write `failed` on the first project's rows.
   - Behavior:
