@@ -38,7 +38,7 @@ import { countEnabledRepos, enabledTargets } from './pipelineBar.js';
 import { parseDeckCard, buildEntryChips, EMPTY_TEXT, HINT_LOCKED } from './runDeck.js';
 import { describeRun, formatElapsed, selectShownRuns } from './runBanner.js';
 import { ACTIVE_RUN_CHANGE_EVENT } from './runState.js';
-import { createTargetsReadNote, SHIPPED_MARKERS_TTL_MS, TODO_RUN_STATUS_EVENT } from './inject.js';
+import { createTargetsReadNote, markerReadState, SHIPPED_MARKERS_TTL_MS, TODO_RUN_STATUS_EVENT } from './inject.js';
 
 const REPAINT_MS = 30 * 1000;
 const NOTHING_RUNNING_TEXT = 'Nothing running';
@@ -1069,6 +1069,10 @@ export function createPipelineView(deps) {
     // for once, also when it or its project only lands during the visit. The counts need
     // them, and so does noticing a merge made elsewhere, in the merged list and Needs you.
     const askedFor = new Set();
+    // When an ask for each of them last started a read, and whether one was dropped since
+    // coming back to the app, because the last read was too fresh.
+    const readAt = new Map();
+    let wasAskDropped = false;
 
     function refreshRepoMarkers(targets) {
         if (!deps.isActive()) {
@@ -1080,6 +1084,11 @@ export function createPipelineView(deps) {
             if (askedFor.has(key) || !deps.projectsForTarget(target.id).length) return;
             askedFor.add(key);
             deps.refreshTargetMarkers(target);
+            // An ask that is let through has its read out by now. 'none' is a repo that
+            // can't be read at all.
+            const state = markerReadState(target.repo);
+            if (state === 'reading') readAt.set(key, Date.now());
+            else if (state !== 'none') wasAskDropped = true;
         });
     }
 
@@ -1099,6 +1108,36 @@ export function createPipelineView(deps) {
             recheck = null;
             renderAskingAgain();
         }, SHIPPED_MARKERS_TTL_MS);
+    }
+
+    // The same for coming back to the app, since a pull request may have been merged
+    // meanwhile. Only when an ask was dropped as fresh, and not while the app is left.
+    let isAway = false;
+    let returnRecheck = null;
+    function askOnReturn(paint, sparesRecent) {
+        clearTimeout(returnRecheck);
+        returnRecheck = null;
+        wasAskDropped = false;
+        askedFor.forEach(function(key) {
+            if (sparesRecent && Date.now() - readAt.get(key) < SHIPPED_MARKERS_TTL_MS) wasAskDropped = true;
+            else askedFor.delete(key);
+        });
+        paint();
+        if (!wasAskDropped) return;
+        returnRecheck = setTimeout(function() {
+            returnRecheck = null;
+            if (!isAway) renderAskingAgain();
+        }, SHIPPED_MARKERS_TTL_MS);
+    }
+
+    // With GitHub in a window beside it the page is never hidden, so only the focus tells.
+    // After a hidden page the visibility change has asked already. A window can be entered
+    // every few seconds and a failed read need not count as fresh, so a repo read within
+    // the minute is left for the recheck.
+    function onWindowFocus() {
+        if (!isAway || document.visibilityState !== 'visible') return;
+        isAway = false;
+        if (deps.isActive()) askOnReturn(renderRepos, true);
     }
 
     // null while there is nothing to say, which is not the same as none ready.
@@ -1160,12 +1199,14 @@ export function createPipelineView(deps) {
 
     // Coming back to the app asks for TODO.md again, as a new visit does.
     function onVisibilityChange() {
-        const isBack = deps.isActive() && document.visibilityState === 'visible';
+        isAway = document.visibilityState !== 'visible';
+        const isBack = deps.isActive() && !isAway;
         if (isBack) {
-            askedFor.clear();
             askTimersAgain();
+            askOnReturn(renderRunning, false);
+        } else {
+            renderRunning();
         }
-        renderRunning();
         if (isBack) {
             retriesUsed = 0;
             markersProject = '';
@@ -1194,6 +1235,8 @@ export function createPipelineView(deps) {
     deps.onQueueChange(renderRuns);
     document.addEventListener(ACTIVE_RUN_CHANGE_EVENT, renderRuns);
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('blur', function() { isAway = true; });
+    window.addEventListener('focus', onWindowFocus);
     // On a cold start the rows can land before the projects they belong to do.
     document.addEventListener('listLogicHydrated', renderRunning);
     // Fires when a read of a repo's markers ends, well or badly.
