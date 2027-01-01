@@ -1026,6 +1026,8 @@ function component() {
         // post-create active-selection behave identically across both surfaces
         // — the dropdown just supplies the name instead of the sidebar drawer.
         onCreateProjectNamed: createProjectByName,
+        // Renaming the open project in the dropdown redraws it under its new name.
+        rebuildFromMemory,
     });
 
     // Single entry point for activating the project picker from the pill —

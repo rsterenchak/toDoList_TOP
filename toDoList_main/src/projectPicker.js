@@ -30,6 +30,7 @@ export function createProjectPicker(deps) {
         updateFooterCounts,
         applyProjectInitial,
         onCreateProjectNamed,
+        rebuildFromMemory,
     } = deps;
 
     function projectPickerIsOpen() {
@@ -537,6 +538,9 @@ export function createProjectPicker(deps) {
             }
             settled = true;
             teardown();
+            // The drawn task rows look their project up by the name they were
+            // drawn with, so the open project's list is drawn again.
+            if (projChild && projChild.classList.contains('selectedProject')) rebuildFromMemory();
             // Repaint: badges + the active pill name (when the renamed project
             // is active), then rebuild the dropdown rows. The dropdown stays
             // open and the row sits at its restored sort position, now with the

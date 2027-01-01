@@ -2202,7 +2202,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 2007add6-4b3d-4ec0-aaef-a3613fb17d41 -->
 
-- [ ] **[HIGH]** Save changes to tasks made after renaming the open project from the desktop project menu
+- [x] **[HIGH]** Save changes to tasks made after renaming the open project from the desktop project menu — Completed: 2026-12-31
   - Type: bug
   - Description: On the desktop, renaming the open project in the project menu (right-click, Rename) changes the name but leaves the drawn task rows with the old one. `commit()` in `projectPicker.js` updates the side bar row, the footer and the menu only. Every change made to a task after that looks up a project that no longer exists and is dropped: a tick, a new task and a due date are never saved and vanish at the next sync, and a delete empties the list on screen while the task stays. The rename in the side bar draws the list again and does not have this.
   - Behavior:
