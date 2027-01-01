@@ -2271,3 +2271,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/focusMode.js`, `toDoList_main/src/pomodoro.js`, `toDoList_main/tests/focusMode.test.js`, `toDoList_main/tests/pomodoro.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 04888b0e-fa13-4f9e-b82f-7cfa3d7807e1 -->
+
+- [ ] **[MEDIUM]** Move a run out of Stuck once its pull request has merged, also when the run ended red
+  - Type: bug
+  - Description: A run can merge its pull request and still end red, for example when a later step fails or a person merges by hand afterwards. Its row is written as `failed` without a look at the entry, and nothing looks again: `promoteMergedRows` in `agentQueueStore.js` reads only `no_change` rows. So Pipeline keeps a merged change under Stuck and offers a Retry for work that is done.
+  - Behavior:
+    1. When a run ends red and its entry is ticked on main, the row settles as shipped, as a green run's does.
+    2. A row already stored as `failed` whose entry is ticked moves to Finished when the ticks are next read, on opening the app and while it is open.
+    3. A failed row whose entry is not ticked, or that has no entry, stays Stuck with its reason.
+    4. A row that was retried and is running again is left alone.
+  - Implementation notes: the red branch of `reconcileDispatchRow` can ask the same proof the green one uses, first. Include `failed` rows with an `entry_id` in `promoteMergedRows` and in the refresh of ticks that `recheckSettledRows` does. Keep them out of `followPullRequest`, which stays for `no_change` rows.
+  - Tests: in `agentQueueStore.test.js`, one for each point, and that no pull request is looked up for a failed row. The existing tests pass unchanged.
+  - Out of scope: the hourly timer, which goes by GitHub's own result, and the look of the rows.
+  - File: `toDoList_main/src/agentQueueStore.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 62d3fcca-aa80-496f-91b4-50133f760f52 -->
