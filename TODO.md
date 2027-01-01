@@ -2301,7 +2301,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 3ba6fd24-0655-43e3-8036-2a71984a323d -->
 
-- [ ] **[LOW]** Put a retried run that just shipped at the top of Finished
+- [x] **[LOW]** Put a retried run that just shipped at the top of Finished — Completed: 2027-01-01
   - Type: bug
   - Description: Finished is sorted by when a run's row was made, and a retry reuses the old row. So a change that was Stuck for three days and ships after a Retry today is filed under three days ago. Below 1024px only five rows show, so the newest finished run is often hidden behind "Show all". `buildQueueRunRecords` in `claudeSheet.js` uses `created_at` only, and `agentQueueStore.js` notes that a row patched for a new run keeps its old one.
   - Behavior:
