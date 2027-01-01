@@ -2286,3 +2286,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/agentQueueStore.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 62d3fcca-aa80-496f-91b4-50133f760f52 -->
+
+- [ ] **[MEDIUM]** Clear a held pull request from Needs you when it was merged and the app opened again within a minute
+  - Type: bug
+  - Description: Under "Needs you", open another repo's held pull request, merge it on GitHub and come back. If that is less than a minute after the app last read that repo, its row keeps saying "Held for review" for as long as Pipeline stays open. Coming back does ask for the repo's TODO.md again, but `refreshShippedMarkers` drops the ask as fresh, and `askedFor` in `pipelineView.js` then stops any later one. `followRemoteChange` in the same file already asks once more after a minute for the same reason.
+  - Behavior:
+    1. After coming back to the app, a repo whose read was too fresh is read once more about a minute later, so a merge made meanwhile shows, in Needs you, in the ready counts and in Finished.
+    2. Leaving Pipeline or the app before then reads nothing extra.
+    3. Coming back to the window counts as well when the page was never hidden, as on a desktop with GitHub beside it.
+    4. However often the window is left and entered, no repo is read more than once a minute because of this.
+  - Tests: in `pipelineView.test.js`, with a clock: back after 45 seconds, one more ask comes a minute later and not two; back after the minute, none is left waiting; a window focus without a hidden page does the same. The existing tests pass unchanged.
+  - Out of scope: reading the repos on a timer while the app just stays open, and the minute itself.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 3ba6fd24-0655-43e3-8036-2a71984a323d -->
