@@ -2215,3 +2215,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/projectPicker.js`, `toDoList_main/src/main.js`, `toDoList_main/tests/projectPickerDropdown.test.js`, `toDoList_main/tests/projectContextMenu.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 675724ca-0acd-417a-98ed-b3673217bc23 -->
+
+- [ ] **[MEDIUM]** Move the right task when one is dragged while a filter is on
+  - Type: bug
+  - Description: Dragging a task counts only the rows that show (`draggableSiblings` in `dragDrop.js`), but `reorderToDo` applies those numbers to every task in the project. With a filter on, or with the finished tasks folded away, the wrong tasks move: with active A, B and D and in-progress C and E in the order A B C D E and the In progress filter on, dragging E above C leaves C and E as they are and swaps the hidden A and B. That order is then sent to every device. Dragging projects had the same fault and was fixed with `toFullReorderIndices` in `projectRow.js`.
+  - Behavior:
+    1. The dragged task lands directly before or after the visible task it was dropped beside. Hidden tasks keep their order among themselves.
+    2. With nothing hidden, a drag works as now, the blank row and the finished part of the list included.
+    3. The mouse and the touch drag behave the same.
+  - Implementation notes: turn the two visible positions into positions in the whole list, by the ids of the rows that show, in the row's `onReorder` in `toDoRow.js`. `dragDrop.js` is shared with the projects and need not change.
+  - Tests: the example above ends as A B E C D; the same with the dragged task moving down, with a folded Completed part, and with no filter. The existing tests pass unchanged.
+  - Out of scope: dragging while a sort is on, which stays off, and the order of projects.
+  - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/tests/dragWithFilter.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: ac8f204a-299b-43f8-a352-f7a7b3037ce1 -->
