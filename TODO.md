@@ -2185,3 +2185,19 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Verify: 1024x768, 1300x900 → /
   - Unattended: yes
   <!-- id: 01791149-d255-40f1-bb11-e7bb0ed68fac -->
+
+- [ ] **[HIGH]** Keep a change made in the calendar, the status menu or the delete box when a sync lands while it is open
+  - Type: bug
+  - Description: A sync replaces every task object in the list. The due date calendar, the status menu and the "Delete?" box keep the object they were opened with, so a choice made after a sync goes to an object that is no longer in the list. The row shows nothing new, a delete does nothing (`removeToDoByItem` only warns), and the next edit sends the old value back. Closing the calendar is worse: `commitRecurrenceFromPopover` in `dueDate.js` runs on every close, Escape included, and sends the whole old task, so a tick or notes made on another device meanwhile are undone on the server. A sync starts on returning to the window, every five minutes and after the PIN, so this needs only a menu that is open at that moment.
+  - Behavior:
+    1. A due date, a repeat, a status and a delete act on the task as it is in the list at that moment, found by its id and its present project, as `findLiveTask` in `toDoRow.js` already does for titles and notes. The row now on screen shows the change.
+    2. Closing the calendar without choosing anything sends nothing and changes nothing. Choosing a day, a quick date or Clear still saves the date, which today reaches the server only through that same close, and a changed repeat is still saved on close.
+    3. A change keeps what another device changed on the task meanwhile, such as its tick, notes or title.
+    4. If the task is gone by then, the choice does nothing and no error shows.
+    5. The swipe to delete and its Undo act on the live task too.
+  - Implementation notes: share `findLiveTask` rather than writing a second one. It can move to a small module, so that `dueDate.js` and `todoStatus.js` don't import `toDoRow.js`. Look at `setItemDue`: it only writes to the phone, and the close is what sends it.
+  - Tests: for each of the three, open it, replace the list's objects as a sync does with one changed field from elsewhere, then choose: the list, the row and the one write sent hold both changes. Opening and closing the calendar with Escape after such a sync writes nothing. A chosen day with no repeat is sent once. The existing tests pass unchanged, unless one expects a write on a close that changed nothing; say so in the pull request.
+  - Out of scope: how the sync itself works, the look of the menus, and the phone's task sheet where it already looks the task up.
+  - File: `toDoList_main/src/dueDate.js`, `toDoList_main/src/todoStatus.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/src/liveTask.js`, `toDoList_main/tests/liveTaskMenus.test.js`, `toDoList_main/tests/todoStatus.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 2007add6-4b3d-4ec0-aaef-a3613fb17d41 -->
