@@ -2417,3 +2417,31 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
     - A tap on Held opens Results, and Pipeline brings you back
   - Unattended: yes
   <!-- id: e35b7bfe-b6f3-4d11-bfa6-371a46ca0333 -->
+
+- [ ] **[MEDIUM]** Cut the view bar to Pipeline and Testing, and move the other views into Menu
+  - Type: feature
+  - Description: The bar has five tabs, and three of them are rarely the place to be: Results opens from Pipeline's Held fact, and Understanding and Structure are for reading a codebase. Leave Pipeline and Testing on the bar and put Results, Understanding and Structure beside Stream: in Menu on the desktop and in the project drawer on the phone. Every view stays exactly as it is, and nothing is deleted.
+    - Needs: "Show how many runs were held first, and for how long, on Pipeline" merged first. If Results has no "Pipeline" button in `.resultsHead`, stop without a change and say so.
+    - Behavior:
+      1. With an account, `fillViewSwitcher` in `main.js` fills the footer's switcher with PIPELINE and TESTING only, and `fillTabBar` in `mobileUtilitySheet.js` fills the phone's bar with Pipeline and Testing only. Without an account both are as today, Stream alone. The three pills and the three tabs are still built and keep their ids; they are just not placed, the way `#viewPillProjects` is not with an account. So `accessMode.js` and its CSS block need no change.
+      2. Desktop Menu (`settingsMenu.js`): under the Stream row come three more rows, "Results", "Understanding" and "Structure", each saying "Open" at its right end while its view is on screen and calling `applyActiveView` with its view, and then the divider. Only with an account.
+      3. Phone: three more buttons beside `#drawerStreamBtn` in the project drawer, `#drawerResultsBtn`, `#drawerUnderstandingBtn` and `#drawerStructureBtn`, built and hidden by the same rule as that one, each closing the drawer and opening its view, and at least 44px tall.
+      4. While one of those three views, or Stream, is on screen, no pill and no tab is marked as the current one, and the first pill is the tab stop, as today on Stream. The arrow keys walk the two pills, and Left from the first still goes to the version label.
+      5. A view stored as `results`, `understanding` or `structure` still opens after a reload, and every other way into those views works as before, the Held fact and Results' "Pipeline" button included.
+      6. On the phone the two tabs are centered, each a third of the bar wide. The Testing tab keeps its count, and the Pipeline tab its count and its running dot.
+      7. The no-repo marker that Understanding and Structure carried on their pills and tabs is not shown on the Menu rows or the drawer buttons. Both views keep their own empty state for a project with no repo.
+    - Acceptance criteria:
+      - With an account the footer shows two pills and the phone two tabs, at 469x669 and at 390x844 with no label cut off.
+      - Results, Understanding and Structure each open from Menu and from the drawer, and each says "Open" in Menu while it is on screen.
+      - Without an account the bar, Menu and the drawer are as today.
+      - `accessMode.test.js` passes unchanged.
+    - Tests: the ones that list the pills and the tabs (`footerViewDock.test.js`, `mobileTabBarSync.test.js`, `mobileUtilitySheet.test.js`, `viewSwitcherRovingArrowNav.test.js`, `understandingActiveView.test.js`, `agentTabAvailability.test.js`, `activeViewDefault.test.js`), `settingsMenuTools.test.js` for the three rows, and a new `drawerViewButtons.test.js` for the three drawer buttons with and without an account.
+    - `/` in CI is only the sign-in gate, so render the app with a stubbed session as PR 1247 did: Pipeline with the two tabs, Menu open on the desktop, the project drawer open on the phone, and Understanding on screen with no tab marked.
+    - Out of scope: removing any view or its code, Stream, what the three views show, `accessMode.js`, the README, `.github/` and `CLAUDE.md`. The retired Agent board must not be imported, mounted or linked.
+  - File: `toDoList_main/src/main.js`, `toDoList_main/src/mobileUtilitySheet.js`, `toDoList_main/src/settingsMenu.js`, `toDoList_main/src/viewSwitcher.js`, `toDoList_main/src/viewFocusNav.js`, `toDoList_main/src/style.css`, `toDoList_main/tests/footerViewDock.test.js`, `toDoList_main/tests/mobileTabBarSync.test.js`, `toDoList_main/tests/mobileUtilitySheet.test.js`, `toDoList_main/tests/viewSwitcherRovingArrowNav.test.js`, `toDoList_main/tests/understandingActiveView.test.js`, `toDoList_main/tests/agentTabAvailability.test.js`, `toDoList_main/tests/activeViewDefault.test.js`, `toDoList_main/tests/settingsMenuTools.test.js`, `toDoList_main/tests/drawerViewButtons.test.js`
+  - Verify: 1300x900, 1024x768, 469x669, 390x844 → /
+  - Try by hand:
+    - In Split View, the two tabs sit clear of the home indicator and both answer a tap
+    - Results, Understanding and Structure each open from the project drawer on the phone
+  - Unattended: yes
+  <!-- id: af7625c3-de51-483b-9652-96412bf3edb9 -->
