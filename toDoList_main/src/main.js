@@ -2671,10 +2671,14 @@ function component() {
                     titleInput.style.pointerEvents = "none";
                     titleInput.style.cursor = "default";
                     titleInput.blur();
+                    committingViaEnter = false;
                     return;
                 }
 
                 titleInput.blur();
+                // A field already left (the blur handler below sends its first
+                // name here) fires no blur to clear this.
+                committingViaEnter = false;
 
 
                 // CHECKER - name variable set to switch on/off when a project name match occurs - variable
@@ -2878,6 +2882,14 @@ function component() {
             this.style.background = "rgba(0, 0, 0, 0)";
             projChild.style.boxShadow = "none";
             projChild.style.background = "var(--bg-active)";
+
+            // The saved name can differ from the one last committed here: the
+            // project menu renames too, and Enter saves without outer spaces.
+            const names = listLogic.listProjectsArray();
+            if (firstTime !== 0 && names.indexOf(currentProperty) === -1
+                && names.indexOf(titleInput.value) !== -1) {
+                currentProperty = titleInput.value;
+            }
         });
 
         // Click-away while the input is still in its initial unsubmitted
@@ -2889,13 +2901,36 @@ function component() {
                 committingViaEnter = false;
                 return;
             }
-            // Once the row is committed, the only blur concern here is
-            // catching a cleared-input strand: revert to the last good
-            // name so the input stays in sync with the project's data key.
+            // Once the row is committed, leaving the field renames the project.
+            // An empty or listed name (its own included) puts the saved one back,
+            // so the input stays in sync with the project's data key. This doesn't
+            // go through Enter, which marks the project's own name as taken and
+            // adds the row's click listener again.
             if (firstTime !== 0) {
-                if (titleInput.value.trim().length === 0) {
+                const newName = titleInput.value.trim();
+                const names = listLogic.listProjectsArray();
+                if (newName.length === 0 || names.indexOf(newName) !== -1) {
                     titleInput.value = currentProperty;
                     titleInput.style.color = "";
+                    return;
+                }
+                // Deleted or renamed elsewhere since: nothing left to rename.
+                if (names.indexOf(currentProperty) === -1) return;
+
+                listLogic.editProject(currentProperty, newName);
+                currentProperty = newName;
+                titleInput.value = newName;
+                titleInput.style.color = "";
+                titleInput.style.pointerEvents = "none";
+                titleInput.style.cursor = "default";
+                applyProjectInitial(projChild, newName);
+
+                // The drawn tasks look their project up by the name they were
+                // drawn with.
+                if (projChild.classList.contains('selectedProject')) {
+                    clearToDos_global();
+                    addAllToDo_DOM(listLogic.listItems(newName), newName);
+                    focusBlankToDoInputIfDesktop();
                 }
                 return;
             }
