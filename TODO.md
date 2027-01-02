@@ -2686,7 +2686,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 203820a2-8020-4752-bed8-30d9b514a6b6 -->
 
-- [ ] **[MEDIUM]** Keep an import from the menu from failing halfway when the file names a repo that was removed
+- [x] **[MEDIUM]** Keep an import from the menu from failing halfway when the file names a repo that was removed — Completed: 2027-01-02
   - Type: bug
   - Description: Import an export from the menu while signed in, when one of its projects was linked to a repo that has since been removed from the app. `performImport` in `jsonImportExport.js` first deletes every project and task in the account and then sends the file's rows as they are. The server refuses the projects because one names a repo target that doesn't exist, so the import stops there with everything deleted. Dropping the same file on the app clears such a link first, since PR 1384.
   - Behavior:
