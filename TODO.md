@@ -2672,7 +2672,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 315d2d32-3a6b-46fb-acae-d36d52cb7190 -->
 
-- [ ] **[MEDIUM]** Keep the projects in their order after one was deleted
+- [x] **[MEDIUM]** Keep the projects in their order after one was deleted — Completed: 2027-01-02
   - Type: bug
   - Description: Delete a project near the top, then add or rename another one. At the next sync, or on the other device, projects swap places. Deleting leaves the stored positions of the others as they were, with a gap, while a new, renamed or recolored project is stored with its place in the list, which is now a number another project still holds (`removeProject`, `addProject` and `toProjectRowPayload` in `listLogic.js`).
   - Behavior:
