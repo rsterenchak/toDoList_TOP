@@ -8,13 +8,13 @@ export const changelog = [
         date: '2027-01-02',
         fixed: [
             'Delete on a new project whose name is already taken removes only that new row, never the project that has the name, and a project in the side bar always goes back to its own name when you leave its name field.',
+            'A task without a due date stays without one when you edit its title and press Enter; only a new task gets a date.',
         ],
     },
     {
         version: '1.1',
         date: '2027-01-01',
         fixed: [
-            'A new or renamed project can no longer take the place of one with the same name when a space is typed after it, and after a rename one tap opens the project without editing its name.',
             'A title edited in the task sheet on the phone now stays on the task when a sync comes in while the sheet is open, and no longer undoes what another device changed on it.',
             'A project renamed in the project menu keeps its new name and its tasks when you tap its name in the side bar afterwards.',
             'Notes typed in the task sheet on the phone are kept when the app is closed or put away with the sheet still open.',
