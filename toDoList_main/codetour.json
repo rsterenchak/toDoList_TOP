@@ -1256,8 +1256,8 @@
           "parent": "listLogic",
           "match": [
             "const merged = {};",
-            "items: [],",
-            "tit: t.title || '',"
+            "const project = projectFromRow(p);",
+            "merged[p.name].items.push(todoFromRow(t, localTodosById[t.id]));"
           ],
           "title": "Tasks are rebuilt from the server's rows.",
           "why": "The rows already carry the unsent record: applyUnsentTodos laid it over them just before this merge."
@@ -6804,7 +6804,7 @@
           "match": [
             "const before = describeCurrentState();",
             "' will be permanently overwritten.'",
-            "onConfirm: applyReplace,"
+            "onConfirm: startReplace,"
           ],
           "title": "The confirm says exactly what will be lost.",
           "why": "It names the todo and project counts, with a danger-styled Replace button."

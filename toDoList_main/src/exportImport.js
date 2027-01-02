@@ -7,8 +7,10 @@
 // the data is handed off to listLogic.replaceAllProjects which wipes and
 // rewrites the tree in one pass (no partial-overwrite states).
 
-import { listLogic, isoToDueString } from './listLogic.js';
+import { listLogic, projectFromRow, todoFromRow } from './listLogic.js';
 import { showConfirmModal } from './modals.js';
+import { hasAccount } from './accessMode.js';
+import { findTargetById, loadInjectTargets } from './inject.js';
 
 const EXPORT_VERSION = 1;
 
@@ -67,27 +69,10 @@ function projectsFromSupabaseRows(projectRows, todoRows) {
         const rows = (byProject[p.id] || []).slice().sort(function(a, b) {
             return (a.position || 0) - (b.position || 0);
         });
-        return {
+        return Object.assign(projectFromRow(p), {
             name: p.name,
-            color: typeof p.color === 'string' ? p.color : null,
-            stages: p.stages,
-            lifecycle: p.lifecycle,
-            items: rows.map(function(t) {
-                return {
-                    id: t.id,
-                    tit: t.title || '',
-                    desc: t.description || '',
-                    due: isoToDueString(t.due_date),
-                    pri: t.priority == null ? 1 : t.priority,
-                    pos: t.position == null ? 0 : t.position,
-                    completed: !!t.completed,
-                    status: t.status,
-                    recurrence: t.recurrence || null,
-                    entryId: t.entry_id || undefined,
-                    created_at: t.created_at || null,
-                };
-            }),
-        };
+            items: rows.map(function(t) { return todoFromRow(t); }),
+        });
     });
 }
 
@@ -130,7 +115,7 @@ export function parseAndValidateExport(rawText) {
 // Count current todos and projects for the destructive-overwrite confirm
 // message. Excludes blank placeholder rows from the todo total — the user
 // thinks of those as the empty input, not real items.
-function describeCurrentState() {
+export function describeCurrentState() {
     const projects = listLogic.listProjectsArray();
     let todoCount = 0;
     projects.forEach(function(name) {
@@ -140,6 +125,20 @@ function describeCurrentState() {
         });
     });
     return { projectCount: projects.length, todoCount: todoCount };
+}
+
+// The same two counts for the projects of a validated file.
+function describeFile(projects) {
+    let todoCount = 0;
+    projects.forEach(function(project) {
+        const items = (project && project.items) || [];
+        if (Array.isArray(items)) todoCount += items.filter(function(item) { return item && item.tit; }).length;
+    });
+    return { projectCount: projects.length, todoCount: todoCount };
+}
+
+export function countLabel(count, word) {
+    return count + ' ' + word + (count === 1 ? '' : 's');
 }
 
 
@@ -164,6 +163,18 @@ function showImportError(message) {
 }
 
 
+// Empty every repo link the account has no target for. The server refuses a
+// project that names a missing target, and its tasks with it. The targets are
+// read again first, since one may have been removed on another device; when that
+// read fails, the list this device last read decides.
+async function clearUnknownTargets(projects) {
+    if (hasAccount()) await loadInjectTargets();
+    projects.forEach(function(project) {
+        if (project && project.target_id && !findTargetById(project.target_id)) project.target_id = null;
+    });
+}
+
+
 function handleValidatedImport(projects, onAfterReplace, sourceLabel, flowOpts) {
 
     const opts = flowOpts || {};
@@ -177,25 +188,34 @@ function handleValidatedImport(projects, onAfterReplace, sourceLabel, flowOpts) 
         if (typeof onAfterReplace === 'function') onAfterReplace();
     };
 
+    // Only a file with a repo link waits for the targets.
+    const startReplace = function() {
+        const linked = projects.some(function(project) { return project && project.target_id; });
+        if (linked) clearUnknownTargets(projects).then(applyReplace);
+        else applyReplace();
+    };
+
     if (opts.silent === true) {
-        applyReplace();
+        startReplace();
         return;
     }
 
     const before = describeCurrentState();
-    const projectWord = before.projectCount === 1 ? 'project' : 'projects';
-    const todoWord = before.todoCount === 1 ? 'todo' : 'todos';
+    const inFile = describeFile(projects);
     const prefix = sourceLabel ? sourceLabel + '\n\n' : '';
     const msg = prefix
         + 'Replace all current todos with this file? Your existing '
-        + before.todoCount + ' ' + todoWord + ' across '
-        + before.projectCount + ' ' + projectWord + ' will be permanently overwritten.';
+        + countLabel(before.todoCount, 'todo') + ' across '
+        + countLabel(before.projectCount, 'project')
+        + ' will be permanently overwritten.'
+        + ' The file holds ' + countLabel(inFile.todoCount, 'todo') + ' across '
+        + countLabel(inFile.projectCount, 'project') + '.';
 
     showConfirmModal({
         message: msg,
         confirmLabel: 'Replace',
         danger: true,
-        onConfirm: applyReplace,
+        onConfirm: startReplace,
     });
 }
 

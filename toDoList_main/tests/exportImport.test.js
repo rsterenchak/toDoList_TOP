@@ -6,9 +6,13 @@
 // keeps the redesigned full-window perimeter rather than silently
 // regressing to a centered card or a no-op listener install.
 
-import { listLogic } from '../src/listLogic.js';
+import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
+import { listLogic, projectFromRow, todoFromRow } from '../src/listLogic.js';
+import { supabase } from '../src/supabaseClient.js';
 import {
     buildExportPayload,
+    importTodosFromString,
     parseAndValidateExport,
     attachDragDropImport,
 } from '../src/exportImport.js';
@@ -198,5 +202,129 @@ describe('exportImport — round-trip via replaceAllProjects', () => {
         expect(titles).toContain('One');
         expect(titles).toContain('Two');
         expect(listLogic.getProjectColor('Source')).toBe('red');
+    });
+});
+
+
+describe('exportImport — a signed-in export dropped on the app', () => {
+    const PROJECT = {
+        id: 'p1', user_id: 'user-1', name: 'Demo', color: 'red', position: 0, target_id: 'target-1',
+        stages: [{ id: 's1', label: 'Now', body: 'Ship it' }], lifecycle: 'iterative',
+        hide_dates: true, folder: 'Work',
+    };
+    const TODO = {
+        id: 't1', project_id: 'p1', title: 'Done work', description: 'Notes', due_date: '2026-12-31',
+        priority: '2', position: 1, completed: false, status: 'in_progress',
+        recurrence: { pattern: 'weekly', interval: 1, intervalUnit: 'week', basis: 'dueDate', endDate: null },
+        entry_id: 'entry-1', entry_reviewed_at: '2026-12-03T00:00:00Z', draft_seen_at: '2026-12-01T00:00:00Z',
+        shipped_at: '2026-12-02T00:00:00Z', created_at: '2026-11-30T00:00:00Z',
+    };
+    let tables;
+    let writes;
+
+    beforeEach(() => {
+        listLogic._reset();
+        localStorage.clear();
+        tables = { projects: [], todos: [], inject_targets: [{ id: 'target-1', repo: 'me/app', enabled: true }] };
+        writes = { projects: [], todos: [] };
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+            data: { session: { user: { id: 'user-1' } } }, error: null,
+        });
+        vi.spyOn(supabase, 'from').mockImplementation((table) => {
+            const query = answerInParts(Promise.resolve({ data: tables[table] || [], error: null }));
+            query.select = () => query;
+            query.eq = () => query;
+            query.delete = () => query;
+            query.insert = (row) => {
+                writes[table].push(row);
+                return Promise.resolve({ data: null, error: null });
+            };
+            return query;
+        });
+    });
+
+    afterEach(() => {
+        document.body.innerHTML = '';
+        vi.restoreAllMocks();
+        listLogic._reset();
+        localStorage.clear();
+    });
+
+    function drop(projects, todos) {
+        return new Promise((resolve) => {
+            importTodosFromString(JSON.stringify({ version: 1, projects, todos }), resolve, { silent: true });
+        });
+    }
+
+    it('keeps every field of a project and a task that a sync reads', async () => {
+        await drop([PROJECT], [TODO]);
+
+        const project = listLogic.snapshotProjects()[0];
+        const item = project.items.find((i) => i.tit);
+        expect(item).toMatchObject({
+            id: 't1', tit: 'Done work', desc: 'Notes', due: '12-31-2026', pri: '2', completed: false,
+            status: 'in_progress', recurrence: TODO.recurrence, entryId: 'entry-1',
+            entryReviewedAt: TODO.entry_reviewed_at, draftSeenAt: TODO.draft_seen_at,
+            shippedAt: TODO.shipped_at, created_at: TODO.created_at,
+        });
+        const { id, items, ...fields } = projectFromRow(PROJECT);
+        expect(project).toMatchObject({ name: 'Demo', ...fields });
+        expect(project).toMatchObject({ folder: 'Work', hideDates: true, target_id: 'target-1' });
+    });
+
+    it('sends the account every column back', async () => {
+        await drop([PROJECT], [TODO]);
+        await vi.waitFor(() => expect(writes.todos).toHaveLength(1));
+
+        const sent = writes.projects[0];
+        expect(sent).toEqual({ ...PROJECT, id: sent.id });
+        expect(writes.todos[0]).toEqual({ ...TODO, project_id: sent.id });
+    });
+
+    it('reads the same after the next sync', async () => {
+        await drop([PROJECT], [TODO]);
+        await vi.waitFor(() => expect(writes.todos).toHaveLength(1));
+        tables.projects = writes.projects;
+        tables.todos = writes.todos;
+        await listLogic.hydrateFromSupabase();
+
+        const project = listLogic.snapshotProjects()[0];
+        expect(project.items.find((i) => i.tit)).toEqual(todoFromRow(TODO));
+        expect(project).toMatchObject({ folder: 'Work', hideDates: true, target_id: 'target-1' });
+    });
+
+    it('leaves the repo link empty when the account has no such target', async () => {
+        tables.inject_targets = [];
+        await drop([PROJECT], [TODO]);
+        await vi.waitFor(() => expect(writes.projects).toHaveLength(1));
+
+        expect(listLogic.getProjectTargetId('Demo')).toBeNull();
+        expect(writes.projects[0].target_id).toBeNull();
+    });
+
+    it('imports an older file without the newer fields, with the defaults', async () => {
+        await drop([{ id: 'p1', name: 'Old' }], [{ id: 't1', project_id: 'p1', title: 'Plain' }]);
+
+        const project = listLogic.snapshotProjects()[0];
+        expect(project).toMatchObject({
+            color: null, folder: null, hideDates: false, target_id: null, lifecycle: 'iterative',
+        });
+        expect(project.stages.map((s) => s.label)).toEqual(['North star', 'Now', 'Next', 'Later']);
+        const item = project.items.find((i) => i.tit);
+        expect(item).toMatchObject({ desc: '', due: '', pri: 1, completed: false, status: 'active', recurrence: null });
+        expect(item.entryId).toBeUndefined();
+        expect(item.shippedAt).toBeUndefined();
+    });
+
+    it('asks with the number on the device and the number in the file', () => {
+        listLogic.addProject('Mine');
+        listLogic.addToDo('Mine', 'One');
+        listLogic.addToDo('Mine', 'Two');
+        importTodosFromString(JSON.stringify({ version: 1, projects: [PROJECT], todos: [TODO] }));
+
+        const text = document.getElementById('confirmModalBackdrop').textContent;
+        expect(text).toContain('Your existing 2 todos across 1 project will be permanently overwritten.');
+        expect(text).toContain('The file holds 1 todo across 1 project.');
     });
 });

@@ -2657,7 +2657,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 81b6123e-5180-45e9-ad35-d43bc6ec6bed -->
 
-- [ ] **[HIGH]** Keep every field when an export is dropped on the app, or offline projects move to an account
+- [x] **[HIGH]** Keep every field when an export is dropped on the app, or offline projects move to an account — Completed: 2027-01-02
   - Type: bug
   - Description: Drop an export made while signed in onto the app, and each task loses when it shipped and whether it was reviewed, and each project loses its folder, its repo and whether dates are hidden. So finished work shows as never run. `projectsFromSupabaseRows` in `exportImport.js` copies only some of the columns. The first sign-in on a device that was used offline does the same: `migration.js` sends the tasks without their status, entry and ship time, and the projects without stages, folder and hidden dates. And the question before an import from the menu says "Your current 12 projects" with the number in the file, not the number on the device.
   - Behavior:

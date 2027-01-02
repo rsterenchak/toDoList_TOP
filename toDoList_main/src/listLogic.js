@@ -65,7 +65,7 @@ export function isoToDueString(iso) {
 // can slip back to an `Object.assign({}, item, …)` shortcut that would
 // silently smuggle the in-memory field names into the network payload
 // and have Supabase drop them.
-function toTodoRowPayload(item, projectId) {
+export function toTodoRowPayload(item, projectId) {
     return {
         id: item.id,
         project_id: projectId,
@@ -121,7 +121,7 @@ function normalizeTodoStatus(value) {
     return TODO_STATUSES.indexOf(value) === -1 ? 'active' : value;
 }
 
-function toProjectRowPayload(entry, name, position) {
+export function toProjectRowPayload(entry, name, position) {
     return {
         id: entry.id,
         name: name,
@@ -247,6 +247,60 @@ function lifecycleFromRow(row) {
     return (row && typeof row.lifecycle === 'string' && row.lifecycle.length > 0)
         ? row.lifecycle
         : DEFAULT_LIFECYCLE;
+}
+
+
+// ── ROWS TO MEMORY ───────────────────────────────────────────────────
+// The counterparts of toProjectRowPayload and toTodoRowPayload, used by every
+// sync (hydrateFromSupabase) and by an import of a signed-in export, so an
+// import keeps every field a sync reads.
+
+// A project row as an in-memory entry, with no tasks in it yet.
+export function projectFromRow(p) {
+    return {
+        id: p.id,
+        items: [],
+        color: p.color || null,
+        sortByDue: false,
+        hideDates: !!p.hide_dates,
+        folder: normalizeProjectFolder(p.folder),
+        target_id: p.target_id || null,
+        stages: stagesFromRow(p),
+        lifecycle: lifecycleFromRow(p),
+    };
+}
+
+// A todo row as an in-memory item. `known` is the item this device already
+// holds for the row, if any.
+export function todoFromRow(t, known) {
+    const local = known || {};
+    return {
+        id: t.id,
+        tit: t.title || '',
+        desc: t.description || '',
+        due: isoToDueString(t.due_date),
+        pri: t.priority == null ? 1 : t.priority,
+        pos: t.position == null ? 0 : t.position,
+        completed: !!t.completed,
+        status: normalizeTodoStatus(t.status),
+        recurrence: t.recurrence || null,
+        // The injected-entry marker id, for the run-status glyph. A null column
+        // (the server predates the migration) keeps the locally-known id, which
+        // the next mutation pushes up; the draft and ship stamps below do too.
+        entryId: t.entry_id || local.entryId || undefined,
+        // The acknowledgement timestamp. Unlike the stamps around it, a null
+        // here is an accept undone on another device, so it clears the local
+        // value; that is kept only when the row has no such column. An unsent
+        // accept or undo is already laid over `t`.
+        entryReviewedAt: (t.entry_reviewed_at === undefined
+            ? local.entryReviewedAt
+            : t.entry_reviewed_at) || undefined,
+        // First look at a draft: keeps the DRAFTED badge cleared cross-device.
+        draftSeenAt: t.draft_seen_at || local.draftSeenAt || undefined,
+        // Ship time: the REVIEW/DONE phase survives a TODO.md rewrite with it.
+        shippedAt: t.shipped_at || local.shippedAt || undefined,
+        created_at: t.created_at || null,
+    };
 }
 
 
@@ -3961,6 +4015,9 @@ export const listLogic = (function () {
     // to safe defaults on missing fields so a slightly-off import file can't
     // brick the app. Returns the count of projects that were written.
     //
+    // An entry's `target_id` is kept as given: the caller clears one that the
+    // account has no target for (exportImport.js), which the server would refuse.
+    //
     // `opts.fromSync: true` flags the replace as reconciliation work the
     // Supabase backend already knows about, so per-row persistMutation
     // mirror writes are suppressed.
@@ -4011,11 +4068,12 @@ export const listLogic = (function () {
             const sortByDue = typeof entry.sortByDue === 'boolean' ? entry.sortByDue : false;
             const hideDates = typeof entry.hideDates === 'boolean' ? entry.hideDates : false;
             const folder = normalizeProjectFolder(entry.folder);
+            const targetId = (typeof entry.target_id === 'string' && entry.target_id) || null;
             const lifecycle = (typeof entry.lifecycle === 'string' && entry.lifecycle.length > 0)
                 ? entry.lifecycle
                 : DEFAULT_LIFECYCLE;
             const stages = normalizeStages(entry.stages, lifecycle);
-            allProjects[name] = { id: genId(), items: items, color: color, sortByDue: sortByDue, hideDates: hideDates, folder: folder, target_id: null, stages: stages, lifecycle: lifecycle };
+            allProjects[name] = { id: genId(), items: items, color: color, sortByDue: sortByDue, hideDates: hideDates, folder: folder, target_id: targetId, stages: stages, lifecycle: lifecycle };
             sortCompletedInPlace(allProjects[name].items);
         });
 
@@ -4039,7 +4097,10 @@ export const listLogic = (function () {
                     entry.items.forEach(function(it, itemIdx) {
                         if (!it || it.tit === '') return;
                         it.pos = itemIdx;
-                        todoRows.push(toTodoRowPayload(it, entry.id));
+                        const row = toTodoRowPayload(it, entry.id);
+                        // The server would otherwise date the task to the import.
+                        if (!isNaN(Date.parse(it.created_at))) row.created_at = it.created_at;
+                        todoRows.push(row);
                     });
                 });
                 if (projectRows.length > 0) {
@@ -4527,6 +4588,8 @@ export const listLogic = (function () {
                     if (payload.draft_seen_at) row.draft_seen_at = payload.draft_seen_at;
                     // Same contract for the ship timestamp.
                     if (payload.shipped_at) row.shipped_at = payload.shipped_at;
+                    // Only an import sends one; the server dates any other new row.
+                    if (payload.created_at) row.created_at = payload.created_at;
                 } else {
                     return;
                 }
@@ -4841,40 +4904,21 @@ export const listLogic = (function () {
                 const localUpdatedAt = (localEntry && localEntry.updated_at)
                     ? Date.parse(localEntry.updated_at)
                     : 0;
-                let chosenColor = p.color;
-                // Stages/lifecycle ride the project row's whole-row LWW just
-                // like color: adopt the remote values (backfilling the SDLC
-                // default when the server row predates the columns and
-                // returns null), but keep the local copy when the local
-                // entry is the newer write.
-                let chosenStages = stagesFromRow(p);
-                let chosenLifecycle = lifecycleFromRow(p);
-                // hideDates rides the whole-row LWW like color: adopt the
-                // remote value, but keep the local copy when the local entry
+                // Every field rides the project row's whole-row LWW: adopt the
+                // remote values, but keep the local copy when the local entry
                 // is the newer write.
-                let chosenHideDates = !!p.hide_dates;
-                // folder rides the same whole-row LWW.
-                let chosenFolder = normalizeProjectFolder(p.folder);
+                const project = projectFromRow(p);
+                project.sortByDue = !!(localEntry && localEntry.sortByDue);
                 if (localEntry && localUpdatedAt > remoteUpdatedAt) {
-                    chosenColor = localEntry.color;
+                    project.color = localEntry.color || null;
                     if (Array.isArray(localEntry.stages) && localEntry.stages.length > 0) {
-                        chosenStages = localEntry.stages;
+                        project.stages = localEntry.stages;
                     }
-                    if (localEntry.lifecycle) chosenLifecycle = localEntry.lifecycle;
-                    chosenHideDates = !!localEntry.hideDates;
-                    chosenFolder = normalizeProjectFolder(localEntry.folder);
+                    if (localEntry.lifecycle) project.lifecycle = localEntry.lifecycle;
+                    project.hideDates = !!localEntry.hideDates;
+                    project.folder = normalizeProjectFolder(localEntry.folder);
                 }
-                merged[p.name] = {
-                    id: p.id,
-                    items: [],
-                    color: chosenColor || null,
-                    sortByDue: !!(localEntry && localEntry.sortByDue),
-                    hideDates: chosenHideDates,
-                    folder: chosenFolder,
-                    target_id: p.target_id || null,
-                    stages: chosenStages,
-                    lifecycle: chosenLifecycle,
-                };
+                merged[p.name] = project;
                 const rows = todosByProjectId[p.id] || [];
                 rows.forEach(function(t) {
                     // Added here and not on the server yet: keep the live
@@ -4883,49 +4927,7 @@ export const listLogic = (function () {
                         merged[p.name].items.push(localTodosById[t.id]);
                         return;
                     }
-                    merged[p.name].items.push({
-                        id: t.id,
-                        tit: t.title || '',
-                        desc: t.description || '',
-                        due: isoToDueString(t.due_date),
-                        pri: t.priority == null ? 1 : t.priority,
-                        pos: t.position == null ? 0 : t.position,
-                        completed: !!t.completed,
-                        status: normalizeTodoStatus(t.status),
-                        recurrence: t.recurrence || null,
-                        // Round-trip the injected-entry marker id so the row's
-                        // run-status glyph resolves cross-device. When the
-                        // column is null (server predates the migration), fall
-                        // back to a locally-known id so pre-migration rows keep
-                        // their glyph through the transition and push it up on
-                        // the next mutation; still undefined when neither has it.
-                        entryId: t.entry_id
-                            || (localTodosById[t.id] && localTodosById[t.id].entryId)
-                            || undefined,
-                        // Round-trip the acknowledgement timestamp. Unlike the
-                        // stamps around it, a null here is an accept undone on
-                        // another device, so it clears the local value; that is
-                        // kept only when the row has no such column. An unsent
-                        // accept or undo is already laid over `t`.
-                        entryReviewedAt: (t.entry_reviewed_at === undefined
-                            ? localTodosById[t.id] && localTodosById[t.id].entryReviewedAt
-                            : t.entry_reviewed_at)
-                            || undefined,
-                        // Round-trip the draft first-look timestamp so the derived
-                        // DRAFTED badge stays cleared cross-device. Falls back to a
-                        // locally-known value when the server column is null.
-                        draftSeenAt: t.draft_seen_at
-                            || (localTodosById[t.id] && localTodosById[t.id].draftSeenAt)
-                            || undefined,
-                        // Round-trip the ship timestamp so the derived REVIEW/DONE
-                        // phase holds cross-device and survives a TODO.md rewrite.
-                        // Falls back to a locally-known value when the server column
-                        // is null (server predates the migration).
-                        shippedAt: t.shipped_at
-                            || (localTodosById[t.id] && localTodosById[t.id].shippedAt)
-                            || undefined,
-                        created_at: t.created_at || null,
-                    });
+                    merged[p.name].items.push(todoFromRow(t, localTodosById[t.id]));
                 });
                 // Carry over todos this session created whose INSERT the
                 // SELECT above hasn't caught up with yet. Without this, a
