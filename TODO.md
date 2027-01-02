@@ -2597,3 +2597,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/modelsPanel.js`, `toDoList_main/tests/modelsPanel.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: d8f4d03f-1f14-4130-ba3a-2e9e32a3df93 -->
+
+- [ ] **[LOW]** Let the keys in the date picker's Repeat boxes work on the box, not on the calendar
+  - Type: bug
+  - Description: On the desktop, open a task's date, turn to Repeat and put the cursor in "every 2 weeks" or the end date. The arrow keys move the day picked in the calendar instead of the cursor or the number, they don't change the choice in the Repeat lists, and Enter picks the marked day and closes the picker. `onDuePopoverKeydown` in `dueDate.js` takes the arrows and Enter for the calendar wherever the focus is in the picker; only Backspace leaves the boxes alone.
+  - Behavior:
+    1. In a box or a list of the picker, the arrows do what the browser does there and the marked day stays.
+    2. Enter in a box doesn't pick a day. Enter on a button of the picker presses that button.
+    3. With the focus on the calendar's days or on nothing, the arrows and Enter work as now.
+    4. Escape and Backspace stay as they are.
+  - Implementation notes: reuse the test that Backspace already makes (`insideEditable`) for the arrows and Enter, and let Enter through on a focused button that isn't a day.
+  - Tests: in a new `dueDateRepeatKeys.test.js`: each arrow and Enter in the number box, the end date and a list leaves the marked day and the task's date alone and isn't stopped; on the calendar they still move and pick. The existing tests pass unchanged.
+  - Out of scope: the look of the picker, and the keys in the phone's sheet.
+  - File: `toDoList_main/src/dueDate.js`, `toDoList_main/tests/dueDateRepeatKeys.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 52195b02-ce39-4c12-811e-4e22116ac862 -->
