@@ -7,11 +7,11 @@ export const changelog = [
         version: '1.1',
         date: '2027-01-02',
         fixed: [
-            'Delete on a new project whose name is already taken removes only that new row, never the project that has the name, and a project in the side bar always goes back to its own name when you leave its name field.',
             'A task without a due date stays without one when you edit its title and press Enter; only a new task gets a date.',
             'Works on a check that only the simulator had passed now counts as your pass on the phone with one press, where it used to take the mark back.',
             'The Pipeline view says how long a pull request has really been held, and counts a merge as missing from the newest build only when no build holds it.',
             'Signing in again after signing out brings your projects back at once, where the app used to stay empty until you reloaded the page.',
+            'The Models panel names the model a repo really uses right after you pick Inherit, or after the model for all repos changes, where it used to name the old one until you opened it again.',
         ],
     },
 ];

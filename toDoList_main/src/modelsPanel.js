@@ -790,9 +790,10 @@ export function openModelsPanel(anchorEl) {
     //
     // Which part of the payload a write touches follows what its scope renders
     // from: REPO edits the resolved `surfaces` map, GLOBAL edits the raw
-    // `global` layer. The repo is the ACTIVE workspace repo either way — `scope`
-    // alone tells the Worker which registry row to land on, and naming the `'*'`
-    // sentinel instead would be refused as off-allowlist.
+    // `global` layer and then the repo's row above it, which may inherit from it.
+    // The repo is the ACTIVE workspace repo either way — `scope` alone tells the
+    // Worker which registry row to land on, and naming the `'*'` sentinel instead
+    // would be refused as off-allowlist.
     function applyPick(surface, model) {
         if (scope === 'global') {
             const models = globalLayer().models;
@@ -803,20 +804,34 @@ export function openModelsPanel(anchorEl) {
             // pick with an empty id.
             if (model === null) delete models[surface];
             else models[surface] = model;
+            resolveRepoRow(surface, repoPick(surface));
             return function() {
                 if (had) models[surface] = before;
                 else delete models[surface];
+                resolveRepoRow(surface, repoPick(surface));
             };
         }
+        const before = repoPick(surface);
+        resolveRepoRow(surface, model === null ? '' : model);
+        return function() { resolveRepoRow(surface, before); };
+    }
+
+    // The repo's own pick for a surface, or '' while it inherits.
+    function repoPick(surface) {
+        return pinnedAtScope(settings, surface, 'repo');
+    }
+
+    // Write what a surface resolves to for the repo: its own pick, then the model
+    // set for all repos, then the built-in default. A default row holds no value,
+    // as in the Worker's answer, because the catalog's `defaults` name it. Undoing
+    // a pick comes through here too: the other layer may have changed while the
+    // save was on its way, so the row from before the pick could be wrong by then.
+    function resolveRepoRow(surface, own) {
         const surfaces = settings.surfaces || (settings.surfaces = {});
-        const before = surfaces[surface] ? Object.assign({}, surfaces[surface]) : undefined;
-        surfaces[surface] = model === null
-            ? { value: '', source: '' }
-            : { value: model, source: scope };
-        return function() {
-            if (before === undefined) delete surfaces[surface];
-            else surfaces[surface] = before;
-        };
+        const forAllRepos = readScopeLayer(settings, 'global').models[surface];
+        if (own) surfaces[surface] = { value: own, source: 'repo' };
+        else if (forAllRepos) surfaces[surface] = { value: forAllRepos, source: 'global' };
+        else surfaces[surface] = { value: '', source: 'default' };
     }
 
     function applyAutoMerge(next) {
