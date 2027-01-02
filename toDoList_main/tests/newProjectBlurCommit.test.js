@@ -1,6 +1,35 @@
+import { vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+
+const sent = vi.hoisted(() => []);
+
+vi.mock('../src/supabaseClient.js', () => {
+    const ok = () => Promise.resolve({ data: [], error: null });
+    // Any call on a query returns the query; awaiting it gives an empty answer.
+    const query = (table) => new Proxy({}, {
+        get(_, method) {
+            if (method === 'then') return (done, fail) => ok().then(done, fail);
+            return (payload) => {
+                if (['insert', 'upsert', 'update', 'delete'].includes(method)) sent.push({ table, method, payload });
+                return query(table);
+            };
+        },
+    });
+    const channel = { on: () => channel, subscribe: () => channel };
+    return {
+        supabase: {
+            auth: {
+                getSession: () => Promise.resolve({ data: { session: { user: { id: 'user-1' } } } }),
+                onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+            },
+            from: query,
+            channel: () => channel,
+            removeChannel: () => {},
+        },
+    };
+});
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(here, '../src');
@@ -107,5 +136,138 @@ describe('new project commits or discards on blur', () => {
         // before attempting to commit again.
         const earlyReturn = /if\s*\([^)]*(committ|enter|skip|handled)[^)]*\)\s*\{[^}]*return/i.test(blurBody);
         expect(earlyReturn).toBe(true);
+    });
+});
+
+// A new project refused for its taken name keeps its row, with the other project's
+// name in red. Delete on that row used to ask for, and delete, the real project.
+// The real page is mounted; rows are made with the real "+" button.
+describe('Delete on a new project refused for its taken name', () => {
+    // Every project row has its own #projInput. jsdom answers a scoped '#id' lookup
+    // with the document's first match, where a browser stays in scope, so send those
+    // through the attribute form.
+    const scopedQuery = Element.prototype.querySelector;
+
+    const $ = (id) => document.getElementById(id);
+    const settle = () => new Promise((done) => setTimeout(done, 20));
+    const rows = () => Array.from(document.querySelectorAll('#projChild'));
+    const titlesIn = (name) => (listLogic.listItems(name) || []).map((item) => item.tit);
+    const titlesOnScreen = () => Array.from(document.querySelectorAll('#toDoChild'), (row) => row.__item.tit);
+
+    let listLogic;
+    let refused;
+    let id;
+
+    // Make a project with the "+" button, leaving the field with Enter or by blur.
+    function create(name, leave) {
+        $('projButton').click();
+        const field = rows().pop().querySelector('#projInput');
+        field.value = name;
+        if (leave === 'blur') field.blur();
+        else field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        return field;
+    }
+
+    function pickInMenu(row, label) {
+        row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+        const items = Array.from(document.querySelectorAll('#projContextMenu [role="menuitem"]'));
+        items.find((item) => item.textContent === label).click();
+    }
+
+    function pressDelete(row) {
+        row.focus();
+        row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+    }
+
+    const deleteBy = {
+        'its menu': (row) => pickInMenu(row, 'Delete'),
+        'the Delete key': pressDelete,
+    };
+
+    beforeAll(async () => {
+        localStorage.setItem('todoapp_onboardingComplete', 'true');
+        Element.prototype.querySelector = function(selector) {
+            return scopedQuery.call(this, selector.replace(/^#([\w-]+)$/, '[id="$1"]'));
+        };
+        ({ listLogic } = await import('../src/listLogic.js'));
+        const main = await import('../src/main.js');
+        document.body.appendChild(main.component());
+    });
+
+    afterAll(() => {
+        Element.prototype.querySelector = scopedQuery;
+    });
+
+    beforeEach(async () => {
+        listLogic._reset();
+        $('sideMa').replaceChildren();
+        $('mainList').replaceChildren();
+        $('projButton').style.pointerEvents = 'auto';
+        create('Groceries');
+        listLogic.addToDo('Groceries', 'Milk');
+        create('Other');
+        listLogic.addToDo('Other', 'theirs');
+        rows()[0].click();
+        await settle();
+        id = listLogic.getProjectId('Groceries');
+        sent.length = 0;
+    });
+
+    afterEach(() => {
+        const dialog = $('confirmModalCancel');
+        if (dialog) dialog.click();
+    });
+
+    async function expectOnlyTheRowGone() {
+        await settle();
+        expect($('confirmModal')).toBeNull();
+        expect(refused.isConnected).toBe(false);
+        expect(rows().map((row) => row.querySelector('#projInput').value)).toEqual(['Groceries', 'Other']);
+        expect(listLogic.listProjectsArray()).toEqual(['Groceries', 'Other']);
+        expect(listLogic.getProjectId('Groceries')).toBe(id);
+        expect(titlesIn('Groceries')).toContain('Milk');
+        expect(sent).toEqual([]);
+        // The open project is still the open one.
+        expect(rows()[0].classList.contains('selectedProject')).toBe(true);
+        expect(titlesOnScreen()).toContain('Milk');
+        // "+" is awake and makes a project again.
+        expect($('projButton').style.pointerEvents).toBe('auto');
+        create('Chores');
+        expect(listLogic.listProjectsArray()).toEqual(['Groceries', 'Other', 'Chores']);
+    }
+
+    describe.each(Object.keys(deleteBy))('by %s', (way) => {
+        it.each([
+            ['Groceries', 'Enter'], ['Groceries', 'blur'], [' Groceries ', 'Enter'],
+        ])('takes only its row away when "%s" was left with %s', async (name, leave) => {
+            refused = create(name, leave).closest('#projChild');
+            expect(refused.querySelector('#projInput').style.color).toBe('red');
+            expect($('projButton').style.pointerEvents).toBe('none');
+            deleteBy[way](refused);
+            await expectOnlyTheRowGone();
+        });
+
+        it('asks for the new project once it got a free name', async () => {
+            const field = create('Groceries');
+            refused = field.closest('#projChild');
+            field.focus();
+            field.value = 'Chores';
+            field.blur();
+            deleteBy[way](refused);
+            expect($('confirmModal').textContent).toContain('Delete project "Chores"?');
+            $('confirmModalConfirm').click();
+            await settle();
+            expect(refused.isConnected).toBe(false);
+            expect(listLogic.listProjectsArray()).toEqual(['Groceries', 'Other']);
+            expect(titlesIn('Groceries')).toContain('Milk');
+        });
+    });
+
+    it('takes only its row away after Edit was picked in its menu', async () => {
+        refused = create('Groceries').closest('#projChild');
+        pickInMenu(refused, 'Edit');
+        expect(document.activeElement).toBe(refused.querySelector('#projInput'));
+        deleteBy['its menu'](refused);
+        await expectOnlyTheRowGone();
     });
 });

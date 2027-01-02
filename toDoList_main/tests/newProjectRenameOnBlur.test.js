@@ -52,6 +52,7 @@ Element.prototype.querySelector = function(selector) {
 };
 
 let listLogic;
+let rebuildFromMemory;
 let editProject;
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
@@ -84,6 +85,7 @@ function retype(field, name) {
 beforeAll(async () => {
     ({ listLogic } = await import('../src/listLogic.js'));
     const main = await import('../src/main.js');
+    ({ rebuildFromMemory } = main);
     document.body.appendChild(main.component());
 });
 
@@ -333,5 +335,111 @@ describe('a new project\'s field and Enter', () => {
 
         rowOf(field).click();
         expect(document.activeElement).toBe(field);
+    });
+});
+
+// Rows come in two kinds with their own listeners: made with "+" in this visit, or
+// drawn from storage when the app opens.
+describe.each(['made in this visit', 'drawn at start'])('the name field of a row %s', (kind) => {
+    let field;
+
+    const other = () => document.querySelector('#projChild');
+
+    beforeEach(async () => {
+        field = create('Groceries');
+        listLogic.addToDo('Groceries', 'Milk');
+        await settle();
+        if (kind === 'drawn at start') {
+            rebuildFromMemory();
+            field = document.querySelectorAll('#projInput')[1];
+            expect(field.value).toBe('Groceries');
+            // jsdom doesn't find the open project's row here, so open it again.
+            rowOf(field).click();
+            await settle();
+        }
+        sent.length = 0;
+    });
+
+    function pickDelete() {
+        rowOf(field).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+        Array.from(document.querySelectorAll('#projContextMenu [role="menuitem"]'))
+            .find((item) => item.textContent === 'Delete').click();
+    }
+
+    it.each(['Other', ' Other '])('keeps "%s", another project\'s name, open in red after Enter and drops it on leaving', async (taken) => {
+        retype(field, taken);
+        pressEnter(field);
+        expect(field.style.color).toBe('red');
+        expect(field.value).toBe(taken);
+        expect(document.activeElement).toBe(field);
+
+        // Tapping another project leaves the field.
+        other().click();
+        await settle();
+        expect(field.value).toBe('Groceries');
+        expect(field.style.color).toBe('');
+        expect(titlesOnScreen()).toContain('theirs');
+
+        rowOf(field).click();
+        await settle();
+        expect(titlesOnScreen()).toContain('Milk');
+        expect(titlesOnScreen()).not.toContain('theirs');
+        expect(storedNames()).toEqual(['Other', 'Groceries']);
+        expect(editProject).not.toHaveBeenCalled();
+        expect(sent).toEqual([]);
+    });
+
+    it.each(['Enter', 'blur'])('saves a free name typed after a refused one once, by %s', async (leave) => {
+        retype(field, 'Other');
+        pressEnter(field);
+        field.value = 'Shopping ';
+        if (leave === 'Enter') pressEnter(field);
+        field.blur();
+        await settle();
+        expect(field.value).toBe('Shopping');
+        expect(field.style.color).toBe('');
+        expect(editProject).toHaveBeenCalledTimes(1);
+        expect(sentNames()).toEqual(['Shopping']);
+
+        other().click();
+        rowOf(field).click();
+        await settle();
+        expect(titlesOnScreen()).toContain('Milk');
+    });
+
+    it.each(['Enter', 'blur'])('drops spaces typed around its own name, left with %s', async (leave) => {
+        retype(field, ' Groceries ');
+        if (leave === 'Enter') pressEnter(field);
+        field.blur();
+        expect(field.value).toBe('Groceries');
+
+        other().click();
+        rowOf(field).click();
+        await settle();
+        expect(titlesOnScreen()).toContain('Milk');
+        expect(editProject).not.toHaveBeenCalled();
+        expect(sent).toEqual([]);
+    });
+
+    it('does not stand in the way of Delete, which takes the row\'s own project', async () => {
+        retype(field, 'Other');
+        pressEnter(field);
+        expect(field.style.color).toBe('red');
+        pickDelete();
+        expect(document.getElementById('confirmModal').textContent)
+            .toContain('Delete project "Groceries" and its 1 todo item?');
+        document.getElementById('confirmModalConfirm').click();
+        await settle();
+        expect(storedNames()).toEqual(['Other']);
+        expect(titlesIn('Other')).toContain('theirs');
+    });
+
+    it('lets Delete take the project under the name it was renamed to', async () => {
+        retype(field, 'Shopping');
+        field.blur();
+        pickDelete();
+        document.getElementById('confirmModalConfirm').click();
+        await settle();
+        expect(storedNames()).toEqual(['Other']);
     });
 });

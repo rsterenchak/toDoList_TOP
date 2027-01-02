@@ -83,6 +83,7 @@ import {
     attachProjectInjectIndicator,
     attachProjectRunSpinner,
     deleteProjectFlow,
+    rowProjectName,
 } from './projectRow.js';
 import { createProjectPicker } from './projectPicker.js';
 import { createProjectByName, selectProjectRow, routeCreatedRepoProject } from './projectCreate.js';
@@ -2465,7 +2466,7 @@ function component() {
                 // delete key) keeps its from-anywhere behavior.
                 if (e.key === 'Backspace' && e.target !== focusedProjRow) return;
                 const projInput = focusedProjRow.querySelector('#projInput');
-                deleteProjectFlow(focusedProjRow, projInput ? projInput.value : '');
+                deleteProjectFlow(focusedProjRow, projInput ? rowProjectName(focusedProjRow, projInput) : '');
                 e.preventDefault();
                 return;
             }
@@ -2615,6 +2616,9 @@ function component() {
 
         projChild.classList.add("unselectedProject");
         projChild.id = "projChild";
+        // Until addProject has made one, the row stands for no project, whatever
+        // name its field shows (see rowProjectName).
+        projChild.dataset.noProject = 'true';
         // tabindex makes the row reachable by the global ArrowLeft shortcut
         // and by arrow-key navigation in the sideMa keydown handler.
         projChild.setAttribute('tabindex', '0');
@@ -2710,6 +2714,14 @@ function component() {
                     return;
                 }
 
+                // A rename to another project's name: red, and the field stays
+                // open to correct it. Leaving it puts the saved name back.
+                if (firstTime !== 0 && projectsList.indexOf(trimmedText) !== -1) {
+                    titleInput.style.color = 'red';
+                    committingViaEnter = false;
+                    return;
+                }
+
                 titleInput.blur();
                 // A field already left (the blur handler below sends its first
                 // name here) fires no blur to clear this.
@@ -2760,6 +2772,7 @@ function component() {
 
                     // - send title to addProject() in listLogic.js to add property to allProjects array
                     projectItems = listLogic.addProject(trimmedText);
+                    delete projChild.dataset.noProject;
 
                     projectArray = projectItems.array;
                     projectName = projectItems.string;
@@ -2937,7 +2950,7 @@ function component() {
             // Once the row is committed, leaving the field renames the project.
             // An empty or listed name (its own included) puts the saved one back,
             // so the input stays in sync with the project's data key. This doesn't
-            // go through Enter, which leaves a taken name in the field, in red.
+            // go through Enter, which keeps a taken name in the open field, in red.
             if (firstTime !== 0) {
                 const newName = titleInput.value.trim();
                 const names = listLogic.listProjectsArray();
@@ -4009,8 +4022,9 @@ function restoreFromStorage(opts) {
                 return;
             }
 
-            // no-op if name hasn't changed
+            // no-op if name hasn't changed, apart from spaces around it
             if (newName === currentProperty) {
+                titleInput.value = currentProperty;
                 titleInput.style.color = "";
                 titleInput.style.pointerEvents = "none";
                 titleInput.style.cursor = "default";
@@ -4079,12 +4093,12 @@ function restoreFromStorage(opts) {
             // the row stays in sync with its data key. Without this, clicking
             // away from a cleared input strands the project — the title shows
             // nothing, and the next click reads "" as the lookup key.
-            if (newName.length === 0) {
+            // Spaces around the project's own name go the same way.
+            if (newName.length === 0 || newName === currentProperty) {
                 titleInput.value = currentProperty;
                 titleInput.style.color = "";
                 return;
             }
-            if (newName === currentProperty) return;
 
             // check for duplicate names (excluding self)
             const existing = listLogic.listProjectsArray();
@@ -4099,6 +4113,7 @@ function restoreFromStorage(opts) {
             titleInput.style.color = "";
             listLogic.editProject(currentProperty, newName);
             currentProperty = newName;
+            titleInput.value = newName;
             applyProjectInitial(projChild, newName);
 
             // re-render todos if this project is selected
