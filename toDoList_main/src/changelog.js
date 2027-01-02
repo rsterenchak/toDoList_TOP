@@ -7,11 +7,11 @@ export const changelog = [
         version: '1.1',
         date: '2027-01-02',
         fixed: [
-            'Every task and every run loads and is part of an export once you have more than 1,000 of them, where the ones past that used to go missing.',
             'A change you make to a task or project on another device is taken in after the connection dropped for a moment, where this device could ignore it and write its old version back.',
             'Dropping an export on the app, or signing in after offline use, keeps every field of your tasks and projects, and the question before an import counts what is on the device and what is in the file.',
             'Projects keep their order after you delete one, also when you then add, rename or recolor another, where two of them could swap places at the next sync or on another device.',
             'Importing an export from the menu works when one of its projects was linked to a repo you have since removed, where the import used to stop with your data already deleted.',
+            'A project you make while offline stays at the end of the list after it syncs, here and on your other devices, where it could jump to the top.',
         ],
     },
 ];
