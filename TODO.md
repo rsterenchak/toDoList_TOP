@@ -2552,3 +2552,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/testingView.js`, `toDoList_main/src/testChecks.js`, `toDoList_main/tests/testingView.test.js`, `toDoList_main/tests/testChecks.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: dd3534c5-2eff-4a3e-b788-cbea291a0401 -->
+
+- [ ] **[MEDIUM]** Show how long a pull request has really been held, and count as unbuilt only what no build holds
+  - Type: bug
+  - Description: Two lines of the repo standing on Pipeline can be wrong. "Held, oldest 5 min" counts from the last time the run's row was written (`listWaiting` in `main.js` passes `updated_at` as `endedAt`), so a pull request held overnight starts again at a minute when the app next notices it. And "3 merged after it" beside the newest build asks only whether that newest build holds each merge (`readBuild` in `repoStanding.js`), so a merge recorded with an earlier build, but not listed with the newest, counts as not built.
+  - Behavior:
+    1. A held pull request's age counts from when its run ended, wherever the repo's run history holds that run. Otherwise it counts as now.
+    2. The age is the same after a reload and after the row is written again.
+    3. A merge that any recorded build of the repo holds is not counted as merged after the newest build. With none left, the line reads "holds every merge".
+    4. With no run history yet, and with no build recorded, both lines read as now.
+  - Implementation notes: let `listWaiting` also give the row's pull request number. In `collectStanding` in `pipelineView.js`, match it to a pull request in the run history already read for that repo and use that run's `ended_at`; with several runs on one pull request, the latest that has ended. Start no extra read. `isInBuild` from `testChecks.js` takes one build, so ask it for each build in `input.builds`, as `readBuild` in `testChecks.js` does.
+  - Tests: in `repoStanding.test.js`, a merge held by an older build only is not counted, and one that no build holds is. In `pipelineView.test.js`, a held row whose run is in the history takes that run's end, and one that isn't keeps its own time. In `pipelineViewWiring.test.js`, `listWaiting` gives the number. The existing tests pass unchanged.
+  - Out of scope: the week's figures, the words of the lines, and how a build is recorded.
+  - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/repoStanding.js`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/repoStanding.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: aa2e43d0-d924-45c4-8b12-26e63ac633be -->
