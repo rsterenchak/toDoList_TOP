@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
+import { listLogic } from '../src/listLogic.js';
+import { buildToDoRow, openDescEditorForTodoId } from '../src/toDoRow.js';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(here, '../src');
 
@@ -15,9 +18,9 @@ function read(relative) {
 // markdown drafting; the modal replaces it on touch with a 16px monospace
 // textarea, a Copy-as-TODO.md-entry action, and a confirmation-gated Clear.
 //
-// Source-inspection only — buildToDoRow + the modal flow are too heavily
-// wired to instantiate end-to-end here, mirroring the existing
-// mobileTapToViewEdit / mobileTaskInteractions / mobileTitleWrapSpan style.
+// Mostly source-inspection, mirroring the existing mobileTapToViewEdit /
+// mobileTaskInteractions / mobileTitleWrapSpan style. The last block opens the
+// real sheet from a real row.
 
 describe('mobile desc editor modal — modals.js export and shell', () => {
 
@@ -753,5 +756,140 @@ describe('mobile desc editor modal — copy feedback label', () => {
         const tMatch = fn.match(/setTimeout\([^,]+,\s*(\d+)\s*\)/);
         expect(tMatch).toBeTruthy();
         expect(parseInt(tMatch[1], 10)).toBeGreaterThanOrEqual(1100);
+    });
+});
+
+
+// Bug symptom: notes typed in the sheet were gone when iOS closed the app in the
+// background with the sheet still open. Each letter only went on the task in
+// memory; saving and sending waited for the sheet to close.
+describe('mobile desc editor modal — leaving the app with the sheet open', () => {
+
+    const PROJECT = 'Phone sheet';
+    let visibility;
+    let sent;
+    let writes;
+
+    function storedNotes(title) {
+        const project = JSON.parse(localStorage.getItem('allProjects'))[PROJECT];
+        return project.items.find((i) => i.tit === title).desc;
+    }
+
+    function openSheet(title) {
+        const item = listLogic.listItems(PROJECT).find((i) => i.tit === title);
+        openDescEditorForTodoId(item.id);
+        return document.getElementById('descEditorModalTextarea');
+    }
+
+    function type(field, text) {
+        field.value = text;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function setVisibility(state) {
+        visibility.mockReturnValue(state);
+        document.dispatchEvent(new Event('visibilitychange'));
+    }
+
+    // Both events come with the page hidden.
+    const leaveBy = {
+        visibilitychange: () => setVisibility('hidden'),
+        pagehide: () => {
+            visibility.mockReturnValue('hidden');
+            window.dispatchEvent(new Event('pagehide'));
+        },
+    };
+
+    beforeEach(() => {
+        document.body.innerHTML = '<div id="mainList"></div>';
+        visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+        listLogic.addProject(PROJECT);
+        listLogic.addToDo(PROJECT, 'Call the plumber');
+        listLogic.addToDo(PROJECT, 'Water the plants');
+        listLogic.listItems(PROJECT).filter((i) => i.tit).forEach((i) => {
+            document.getElementById('mainList').appendChild(buildToDoRow(i, PROJECT));
+        });
+        listLogic.saveToStorage();
+        sent = [];
+        vi.spyOn(listLogic, 'editToDoItem').mockImplementation((project, item) => {
+            sent.push(item.tit + ': ' + item.desc);
+        });
+        writes = vi.spyOn(Storage.prototype, 'setItem');
+    });
+
+    afterEach(() => {
+        const closeX = document.getElementById('descEditorModalClose');
+        if (closeX) closeX.click();
+        vi.restoreAllMocks();
+        listLogic.removeProject(PROJECT);
+        document.body.innerHTML = '';
+    });
+
+    Object.keys(leaveBy).forEach((how) => {
+        it('saves and sends typed notes once, and leaves the sheet as it was (' + how + ')', async () => {
+            const field = openSheet('Call the plumber');
+            await new Promise((done) => setTimeout(done, 0));
+            type(field, 'Ask about `the` boiler\n  - and the tap ');
+            field.setSelectionRange(4, 9);
+            expect(storedNotes('Call the plumber')).toBe('');
+
+            leaveBy[how]();
+            expect(storedNotes('Call the plumber')).toBe('Ask about `the` boiler\n  - and the tap ');
+            expect(sent).toEqual(['Call the plumber: Ask about `the` boiler\n  - and the tap ']);
+
+            setVisibility('visible');
+            expect(document.getElementById('descEditorModalTextarea')).toBe(field);
+            expect(document.activeElement).toBe(field);
+            expect(field.value).toBe('Ask about `the` boiler\n  - and the tap ');
+            expect([field.selectionStart, field.selectionEnd]).toEqual([4, 9]);
+
+            // Typing goes on, and closing sends the rest.
+            type(field, 'Ask about the sink');
+            document.getElementById('descEditorModalClose').click();
+            expect(storedNotes('Call the plumber')).toBe('Ask about the sink');
+            expect(sent.slice(1)).toEqual(['Call the plumber: Ask about the sink']);
+        });
+
+        it('writes and sends nothing when nothing was typed (' + how + ')', () => {
+            openSheet('Call the plumber');
+            writes.mockClear();
+            leaveBy[how]();
+            expect(writes).not.toHaveBeenCalled();
+            expect(sent).toEqual([]);
+        });
+
+        it('saves nothing once the sheet is closed (' + how + ')', () => {
+            const field = openSheet('Call the plumber');
+            document.getElementById('descEditorModalClose').click();
+            field.value = 'Too late';
+            writes.mockClear();
+            leaveBy[how]();
+            expect(writes).not.toHaveBeenCalled();
+            expect(sent).toEqual([]);
+        });
+
+        it('a sheet replaced by another one keeps its notes and stops listening (' + how + ')', () => {
+            const first = openSheet('Call the plumber');
+            type(first, 'Before nine');
+            const second = openSheet('Water the plants');
+            expect(storedNotes('Call the plumber')).toBe('Before nine');
+            expect(document.querySelectorAll('#descEditorModalBackdrop').length).toBe(1);
+
+            first.value = 'Too late';
+            type(second, 'Only the fern');
+            leaveBy[how]();
+            expect(storedNotes('Call the plumber')).toBe('Before nine');
+            expect(sent).toEqual(['Call the plumber: Before nine', 'Water the plants: Only the fern']);
+        });
+    });
+
+    it('sends once when both events come, and nothing while the page is visible', () => {
+        const field = openSheet('Call the plumber');
+        type(field, 'Before nine');
+        setVisibility('visible');
+        expect(sent).toEqual([]);
+        leaveBy.visibilitychange();
+        leaveBy.pagehide();
+        expect(sent).toEqual(['Call the plumber: Before nine']);
     });
 });

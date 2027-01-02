@@ -327,6 +327,9 @@ const PHASE_EYEBROW_LABELS = Object.freeze({
     accept: 'Review',
 });
 
+// Closes the sheet that is open, or null.
+let closeOpenDescEditor = null;
+
 export function showDescEditorModal(item, options) {
 
     if (!item) return;
@@ -344,8 +347,8 @@ export function showDescEditorModal(item, options) {
         document.dispatchEvent(new CustomEvent(TODO_RUN_STATUS_EVENT));
     }
 
-    const prior = document.getElementById('descEditorModalBackdrop');
-    if (prior && prior.parentNode) prior.parentNode.removeChild(prior);
+    // A sheet this one replaces saves its notes and stops listening, as on any close.
+    if (closeOpenDescEditor) closeOpenDescEditor();
 
     const backdrop = document.createElement('div');
     backdrop.id = 'descEditorModalBackdrop';
@@ -1332,6 +1335,14 @@ export function showDescEditorModal(item, options) {
         if (event.target !== textarea) persist();
     }, true);
 
+    // A page that is hidden may never come back, so the notes are saved then, with
+    // the sheet left open. `pagehide` covers closing; phones may fire only the other.
+    function persistWhenHidden() {
+        if (document.visibilityState === 'hidden') persist();
+    }
+    window.addEventListener('pagehide', persist);
+    document.addEventListener('visibilitychange', persistWhenHidden);
+
     // Save is implicit on any close — no separate Save button — then focus
     // returns to whatever opened the editor.
     function onDescEditorClose() {
@@ -1339,6 +1350,9 @@ export function showDescEditorModal(item, options) {
         // nothing attached — both the run-status event and the agent-queue store.
         document.removeEventListener(TODO_RUN_STATUS_EVENT, onRailPhaseChange);
         if (typeof unsubscribeQueueChange === 'function') unsubscribeQueueChange();
+        window.removeEventListener('pagehide', persist);
+        document.removeEventListener('visibilitychange', persistWhenHidden);
+        closeOpenDescEditor = null;
         persist();
         if (previouslyFocused &&
             typeof previouslyFocused.focus === 'function' &&
@@ -1352,6 +1366,7 @@ export function showDescEditorModal(item, options) {
         closeButtons: [closeX],
         onClose: onDescEditorClose
     });
+    closeOpenDescEditor = closeDescEditor;
 
     copyBtn.addEventListener('click', function() {
         const text = textarea.value;
