@@ -2627,7 +2627,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 0f9116d7-2a80-4013-a444-9cbcfedbdf38 -->
 
-- [ ] **[HIGH]** Load every task and every run once there are more than 1,000 of them
+- [x] **[HIGH]** Load every task and every run once there are more than 1,000 of them — Completed: 2027-01-02
   - Type: bug
   - Description: Supabase answers a read with 1,000 rows at most and says nothing about the rest. The app reads all tasks and all run rows in one go, so past 1,000 tasks the ones at the end stop showing after a sync, on every device, and an export leaves them out, which makes a restore from it lose them. Past 1,000 run rows, tasks lose their held, running or finished state. On Jan 2 there were 604 tasks and 315 run rows, growing by about 130 of each a week, so the first gap comes in about three weeks.
   - Behavior:

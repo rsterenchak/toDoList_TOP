@@ -18,6 +18,7 @@
 // later deletes.
 
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 import { listLogic } from '../src/listLogic.js';
 import { supabase } from '../src/supabaseClient.js';
@@ -57,10 +58,10 @@ function mockBackend(remote) {
             update: function() { return builder; },
             delete: function() { return builder; },
             order: function() {
-                return Promise.resolve({
+                return answerInParts(Promise.resolve({
                     data: table === 'projects' ? remote.projects : remote.todos,
                     error: null,
-                });
+                }));
             },
             insert: function(row) {
                 inserts.push({ table: table, row: row });

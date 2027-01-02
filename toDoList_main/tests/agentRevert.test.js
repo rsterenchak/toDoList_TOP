@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The Agent view's Shipped cards carry a Revert control (mockup Option A — it
 // shares the card footer with the merged-PR label). Tapping it rolls the shipped
@@ -17,7 +18,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: () => Promise.resolve({ data: queueRows, error: queueError }),
+                eq: () => answerInParts(Promise.resolve({ data: queueRows, error: queueError })),
             }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
             update: (patch) => ({

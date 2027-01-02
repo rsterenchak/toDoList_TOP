@@ -1,3 +1,4 @@
+import { answerInParts } from './answerInParts.js';
 import { listLogic, nextDueDate, sanitizeRecurrence, sortItemsByDueForRender, sortItemsByStatusForRender } from '../src/listLogic.js';
 import { setItemDue } from '../src/dueDate.js';
 import { buildToDoRow, openDescEditorForTodoId } from '../src/toDoRow.js';
@@ -4519,7 +4520,7 @@ describe('listLogic — an added task keeps its place through a sync', () => {
             order: () => {
                 const data = table === 'todos' ? rows.slice().reverse() : [PROJECT];
                 data.sort((a, b) => a.position - b.position);
-                return Promise.resolve({ data: JSON.parse(JSON.stringify(data)), error: null });
+                return answerInParts(Promise.resolve({ data: JSON.parse(JSON.stringify(data)), error: null }));
             },
             insert: (r) => {
                 if (table === 'todos') rows.push(r);

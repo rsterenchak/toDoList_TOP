@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The Agent view's Stuck cards (`failed` / `no_change`) carry a "Retry" action —
 // re-dispatch the task's existing entry through the run pipeline, reusing the
@@ -28,7 +29,7 @@ vi.mock('../src/supabaseClient.js', () => ({
                 // which errors rather than returning a row when nothing matches.
                 eq: (col, val) => {
                     const rows = queueRows;
-                    const p = Promise.resolve({ data: rows, error: queueError });
+                    const p = answerInParts(Promise.resolve({ data: rows, error: queueError }));
                     p.single = () => {
                         if (queueError) return Promise.resolve({ data: null, error: queueError });
                         const hit = rows.find((r) => String(r.id) === String(val));

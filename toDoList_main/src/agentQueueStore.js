@@ -18,6 +18,7 @@
 // listeners, which repaint from cache.
 
 import { supabase } from './supabaseClient.js';
+import { readAllRows } from './readAllRows.js';
 import { listLogic } from './listLogic.js';
 
 // The terminal `agent_queue` state that means a dispatched run merged. A row
@@ -253,7 +254,7 @@ export function getAllQueueRows() {
 // (`listLogic.getProjectId`), so an unresolvable id contributes nothing and
 // reads as zero downstream rather than raising. Reads the all-rows cache
 // synchronously; degrades to `{}` when it is empty (e.g. under the stub client,
-// where the all-fetch resolves to `[]`) and never throws — the switcher's render
+// where the all-fetch fails) and never throws — the switcher's render
 // leans on this so a broken count source can never abort its project list.
 export function getWaitingQuestionCounts() {
     const counts = {};
@@ -300,10 +301,11 @@ function isSessionReadable() {
     }
 }
 
-// Run one read of agent_queue. Resolves to its rows, or to null when it failed: on an
-// error, a throw, no answer within QUEUE_READ_LIMIT_MS, or an empty answer while the
-// session can't be read. Never rejects. `buildQuery` returns the query, so a throw from
-// a client without that chain (the stub's .select() has no .eq) counts as failed too.
+// Run one read of agent_queue, in as many parts as it takes. Resolves to its rows, or to
+// null when it failed: on an error, a throw, no answer within QUEUE_READ_LIMIT_MS, or an
+// empty answer while the session can't be read. Never rejects. `buildQuery` returns the
+// query, so a throw from a client without that chain (the stub's .select() has no .eq)
+// counts as failed too.
 function readQueue(buildQuery) {
     return new Promise(function (resolve) {
         const limit = setTimeout(function () { resolve(null); }, QUEUE_READ_LIMIT_MS);
@@ -312,16 +314,12 @@ function readQueue(buildQuery) {
             resolve(rows);
         }
         const sessionReadable = isSessionReadable();
-        try {
-            Promise.resolve(buildQuery()).then(function (res) {
-                if (res && res.error) { settle(null); return; }
-                const rows = (res && res.data) || [];
-                if (rows.length) { settle(rows); return; }
-                sessionReadable.then(function (readable) { settle(readable ? rows : null); });
-            }, function () { settle(null); });
-        } catch (e) {
-            settle(null);
-        }
+        readAllRows(buildQuery).then(function (res) {
+            if (res.error) { settle(null); return; }
+            const rows = res.data;
+            if (rows.length) { settle(rows); return; }
+            sessionReadable.then(function (readable) { settle(readable ? rows : null); });
+        }, function () { settle(null); });
     });
 }
 
@@ -340,7 +338,7 @@ function fetchQueueStates(projectId) {
     });
 }
 
-// Query agent_queue for EVERY project's rows in a single round trip. RLS already
+// Query agent_queue for EVERY project's rows in one read. RLS already
 // scopes the table to the user, so a select with no `project_id` filter returns
 // all of the user's rows. Resolves to null when the read failed, as fetchQueueRows does.
 export function fetchAllQueueRows() {
@@ -386,14 +384,14 @@ export function reconcileShippedStamps(rows) {
 // Used for the switcher's initial paint; realtime pushes refresh it alongside the
 // selected-project cache.
 export function loadAllQueueRows() {
-    return readAllRows().then(function (loaded) {
+    return readEveryProjectsRows().then(function (loaded) {
         noteLoad(loaded);
         return getAllQueueRows();
     });
 }
 
 // Resolves to whether the read succeeded.
-function readAllRows() {
+function readEveryProjectsRows() {
     return fetchAllQueueRows().then(function (rows) {
         if (rows) _allRows = rows;
         return !!rows;
@@ -494,7 +492,7 @@ function recoverLoads() {
     const prevAllRows = getAllQueueRows();
     Promise.all([
         readProjectRows(resolveSelectedProjectName()),
-        readAllRows(),
+        readEveryProjectsRows(),
     ]).then(function (loaded) {
         _isRecovering = false;
         if (loaded.includes(false)) _loadFailed = true;

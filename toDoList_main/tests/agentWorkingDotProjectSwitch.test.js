@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression coverage for the nav "● Agent" dot hanging on the previous
 // project's state across a project switch. The persistent working watch
@@ -19,7 +20,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: () => Promise.resolve({ data: queueRows, error: null }),
+                eq: () => answerInParts(Promise.resolve({ data: queueRows, error: null })),
             }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
             update: (patch) => ({

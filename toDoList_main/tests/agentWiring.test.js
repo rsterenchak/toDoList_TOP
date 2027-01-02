@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The mockup flow, the assignment / coverage subsystem, and the triage-sweep /
 // derive run trackers are configured by injected board-side callbacks. That
@@ -20,8 +21,8 @@ const mockDb = vi.hoisted(() => ({ rows: [] }));
 vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
-            select: () => Object.assign(Promise.resolve({ data: mockDb.rows, error: null }), {
-                eq: () => Promise.resolve({ data: [], error: null }),
+            select: () => Object.assign(answerInParts(Promise.resolve({ data: mockDb.rows, error: null })), {
+                eq: () => answerInParts(Promise.resolve({ data: [], error: null })),
             }),
             update: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),

@@ -1,4 +1,5 @@
 import { vi, beforeEach, afterEach, describe, it, expect } from 'vitest';
+import { serveRows } from './answerInParts.js';
 
 // The shared agent-queue store owns the project-scoped `agent_queue` cache, the
 // realtime channel, the unsent-answer draft map, and the triage in-flight guard —
@@ -18,17 +19,15 @@ vi.mock('../src/supabaseClient.js', () => ({
         auth: { getSession: () => session() },
         from: () => ({
             select: () => (outage ? {
-                then: (...args) => { reads += 1; return outage().then(...args); },
-                eq: () => { reads += 1; return outage(); },
-            } : {
-                // The unfiltered read, which feeds the all-projects cache.
-                data: allRows,
-                error: null,
+                eq() { return this; },
+                order() { return this; },
+                range: () => { reads += 1; return outage(); },
+            } : Object.assign(serveRows(allRows), { // the unfiltered read, which feeds the all-projects cache
                 eq: () => {
                     queueFetches += 1;
-                    return Promise.resolve({ data: queueRows, error: null });
+                    return serveRows(queueRows);
                 },
-            }),
+            })),
         }),
         channel: () => ({
             on() { return this; },
@@ -303,6 +302,26 @@ describe('fetchQueueRows', () => {
         queueRows = [{ id: 'z' }];
         const rows = await fetchQueueRows('pid');
         expect(rows).toEqual([{ id: 'z' }]);
+    });
+});
+
+describe('more than 1,000 rows', () => {
+    const many = (count) => Array.from({ length: count }, (_, i) => ({ id: 'q' + i, todo_id: 't' + i, state: 'shipped' }));
+
+    it('loads the last rows of every project, so a run past the first 1,000 keeps its state', async () => {
+        listLogic.addProject('Alpha');
+        allRows = many(1200).concat({ id: 'late', project_id: listLogic.getProjectId('Alpha'), todo_id: 't-late', state: 'running' });
+        await loadAllQueueRows();
+        expect(getAllQueueRows()).toHaveLength(1201);
+        expect(getInFlightRuns().map((run) => run.todoId)).toEqual(['t-late']);
+    });
+
+    it('loads the last rows of one project', async () => {
+        listLogic.addProject('Alpha');
+        queueRows = many(1200).concat({ id: 'late', todo_id: 't-late', state: 'no_change' });
+        await loadQueueRows('Alpha');
+        expect(getQueueRows()).toHaveLength(1201);
+        expect(getQueueRowForTodo('t-late').state).toBe('no_change');
     });
 });
 

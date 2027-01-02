@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression: the `public:agent_queue` realtime channel replays nothing when it
 // reconnects, so every push that landed while the socket was down is lost — a task
@@ -21,8 +22,8 @@ let statusCb = null;
 vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
-            select: () => ({
-                eq: (col, val) => Promise.resolve({ data: rowsByProjectId[val] || [], error: null }),
+            select: () => Object.assign(answerInParts(Promise.resolve({ data: [], error: null })), {
+                eq: (col, val) => answerInParts(Promise.resolve({ data: rowsByProjectId[val] || [], error: null })),
             }),
             update: (patch) => ({ eq: () => Promise.resolve({ data: [patch], error: null }) }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
@@ -51,7 +52,7 @@ function setSelected(name) {
         '<div class="selectedProject"><input id="projInput" value="' + name + '"></div>';
 }
 // Let the two chained reloads (selected-project + all-projects) settle.
-async function flush(n = 6) {
+async function flush(n = 12) {
     for (let i = 0; i < n; i++) await Promise.resolve();
 }
 function states() {

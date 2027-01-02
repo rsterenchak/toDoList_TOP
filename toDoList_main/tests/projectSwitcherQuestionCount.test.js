@@ -1,4 +1,5 @@
 import { vi, beforeEach, afterEach, describe, it, expect } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -28,7 +29,7 @@ vi.mock('../src/supabaseClient.js', () => ({
         from: () => ({
             // The all-projects fetch is an unfiltered `.select('*')` (no `.eq`);
             // return a Promise that resolves to the current fake rows.
-            select: () => Promise.resolve({ data: allRows, error: null }),
+            select: () => answerInParts(Promise.resolve({ data: allRows, error: null })),
         }),
         channel: () => ({
             on() { return this; },

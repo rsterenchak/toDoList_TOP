@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The Agent view can fire the triage sweep from inside the tab: a project-level
 // Run button in the header dispatches claude-triage.yml for the active project,
@@ -19,7 +20,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: () => Promise.resolve({ data: queueRows, error: queueError }),
+                eq: () => answerInParts(Promise.resolve({ data: queueRows, error: queueError })),
             }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
             update: (patch) => ({

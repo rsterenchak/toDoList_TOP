@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression coverage for the nav "● Agent" dot lagging 30-45s behind a triage
 // sweep dispatch. The persistent working watch (startAgentWorkingWatch) toggles
@@ -19,7 +20,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: () => Promise.resolve({ data: queueRows, error: null }),
+                eq: () => answerInParts(Promise.resolve({ data: queueRows, error: null })),
             }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
             update: (patch) => ({

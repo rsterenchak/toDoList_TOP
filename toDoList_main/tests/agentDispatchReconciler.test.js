@@ -1,4 +1,5 @@
 import { vi, beforeEach, afterEach, describe, it, expect } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression coverage for the persistent, mount-INDEPENDENT dispatch reconciler
 // that now lives in the agent-queue store. It was extracted out of agentView.js,
@@ -16,8 +17,8 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => {
-                const result = Promise.resolve({ data: mockDb.rows, error: null });
-                result.eq = () => Promise.resolve({ data: [], error: null });
+                const result = answerInParts(Promise.resolve({ data: mockDb.rows, error: null }));
+                result.eq = () => answerInParts(Promise.resolve({ data: [], error: null }));
                 return result;
             },
         }),

@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The AGENT view mounts a read-only assignment-context card at the top of the
 // board. It reads `assignment.md` (the sibling of the routed repo's TODO.md)
@@ -19,7 +20,7 @@ vi.mock('../src/supabaseClient.js', () => ({
             select: () => ({
                 eq: () => {
                     queueSelectCalls++;
-                    return Promise.resolve({ data: queueRows, error: queueError });
+                    return answerInParts(Promise.resolve({ data: queueRows, error: queueError }));
                 },
             }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),

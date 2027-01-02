@@ -303,6 +303,7 @@ describe('renaming the open project in the menu', () => {
             is: () => builder,
             limit: () => builder,
             order: () => builder,
+            range: () => builder,
             then: (resolve, reject) => Promise.resolve({ data: rows(), error: null }).then(resolve, reject),
             insert: (r) => { req.op = 'insert'; req.row = r; return answer(req); },
             update: (r) => { req.op = 'update'; req.row = r; return builder; },

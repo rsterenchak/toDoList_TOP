@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // A run started from the run deck, "Run this entry" or the post-inject prompt was
 // recorded only in this browser, so the Worker had no agent_queue row to hang the
@@ -14,8 +15,8 @@ vi.mock('../src/supabaseClient.js', () => {
     function queueTable() {
         return {
             select: () => {
-                const all = ok(db.rows.map((r) => ({ ...r })));
-                all.eq = (col, val) => ok(db.rows.filter((r) => r[col] === val).map((r) => ({ ...r })));
+                const all = answerInParts(ok(db.rows.map((r) => ({ ...r }))));
+                all.eq = (col, val) => answerInParts(ok(db.rows.filter((r) => r[col] === val).map((r) => ({ ...r }))));
                 return all;
             },
             insert: (row) => {

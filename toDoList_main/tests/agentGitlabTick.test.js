@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // GitLab lane, part 2 — the "committed to GitLab" submission tick. Each shipped
 // aspect's expansion gains a "Committed to GitLab" checkbox and the manual
@@ -16,7 +17,7 @@ let submissionRows = [];
 
 function queueTable() {
     return {
-        select: () => ({ eq: () => Promise.resolve({ data: queueRows, error: null }) }),
+        select: () => ({ eq: () => answerInParts(Promise.resolve({ data: queueRows, error: null })) }),
         insert: (row) => Promise.resolve({ data: [row], error: null }),
         update: (patch) => ({ eq: () => Promise.resolve({ data: [patch], error: null }) }),
         delete: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),

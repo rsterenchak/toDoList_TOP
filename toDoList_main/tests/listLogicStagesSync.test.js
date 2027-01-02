@@ -14,6 +14,7 @@
 //      UPDATE and applies live (with the same null→Iterative backfill).
 
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 import { listLogic } from '../src/listLogic.js';
 import { supabase } from '../src/supabaseClient.js';
@@ -38,10 +39,10 @@ function mockBackend(remoteProjects, remoteTodos) {
             select: function() { return builder; },
             eq: function() { return builder; },
             order: function() {
-                return Promise.resolve({
+                return answerInParts(Promise.resolve({
                     data: table === 'projects' ? remoteProjects : remoteTodos,
                     error: null,
-                });
+                }));
             },
             insert: function(row) {
                 writes.insert.push({ table: table, row: row });

@@ -15,6 +15,7 @@
 // and import replaces the tree through listLogic.replaceAllProjects.
 
 import { supabase } from './supabaseClient.js';
+import { readAllRows } from './readAllRows.js';
 import { showConfirmModal } from './modals.js';
 import { listLogic } from './listLogic.js';
 import { hasAccount } from './accessMode.js';
@@ -165,18 +166,22 @@ export async function exportToJson() {
         }
         const userId = session.user.id;
 
-        const projRes = await supabase
-            .from('projects')
-            .select('*')
-            .eq('user_id', userId);
+        const projRes = await readAllRows(function() {
+            return supabase
+                .from('projects')
+                .select('*')
+                .eq('user_id', userId);
+        });
 
         // DO NOT add user_id to todos queries — see
         // tests/listLogicSchema.test.js. The todos table has no user_id
         // column; per-user access is enforced by RLS via a sub-select
         // against the parent project.
-        const todoRes = await supabase
-            .from('todos')
-            .select('*');
+        const todoRes = await readAllRows(function() {
+            return supabase
+                .from('todos')
+                .select('*');
+        });
 
         if ((projRes && projRes.error) || (todoRes && todoRes.error)) {
             showToast('Export failed — try again');
