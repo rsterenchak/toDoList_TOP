@@ -2583,7 +2583,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 03a65041-c415-40d7-bbef-613c06865e7e -->
 
-- [ ] **[MEDIUM]** Name the model a repo really uses after Inherit, or after the model for all repos changed
+- [x] **[MEDIUM]** Name the model a repo really uses after Inherit, or after the model for all repos changed — Completed: 2027-01-02
   - Type: bug
   - Description: In the Models panel, set a model for all repos and another for this repo, then pick Inherit under this repo. The row names the built-in default, not the model set for all repos that the run will use. `applyPick` in `modelsPanel.js` stores an empty value with no source, and `resolveSurfaceChip` then falls back to the default. It is the same the other way: change or clear the model for all repos, switch to this repo, and a row that inherits still names the old one. The setting itself is saved correctly, and reopening the panel shows it right.
   - Behavior:
