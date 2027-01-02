@@ -2626,3 +2626,33 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/dispatchDraft.js`, `toDoList_main/tests/dispatchDraftDeriveTodo.test.js`, `toDoList_main/tests/dispatchDraftTracksRun.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 0f9116d7-2a80-4013-a444-9cbcfedbdf38 -->
+
+- [ ] **[HIGH]** Load every task and every run once there are more than 1,000 of them
+  - Type: bug
+  - Description: Supabase answers a read with 1,000 rows at most and says nothing about the rest. The app reads all tasks and all run rows in one go, so past 1,000 tasks the ones at the end stop showing after a sync, on every device, and an export leaves them out, which makes a restore from it lose them. Past 1,000 run rows, tasks lose their held, running or finished state. On Jan 2 there were 604 tasks and 315 run rows, growing by about 130 of each a week, so the first gap comes in about three weeks.
+  - Behavior:
+    1. A sync, the run states and an export hold every row, however many there are.
+    2. When one part of a read fails, the whole read counts as failed, as a failed read does now: nothing is removed here and the export says it failed.
+    3. Under 1,000 rows there is still one request per table.
+    4. The order of the tasks stays as it is.
+  - Implementation notes: one small helper that reads a table in parts of 1,000 with `.range()` until a part comes back shorter, sorted by `id` last so that no row is missed or doubled between parts. Use it for the projects and tasks in `hydrateFromSupabase`, for `fetchAllQueueRows`, `fetchQueueRows` and `fetchQueueStates`, and in the export. Add no `user_id` to the task queries. Change nothing in the database and nothing that is written.
+  - Tests: in a new `readAllRows.test.js`: 2,500 rows come back whole and once each, a failed second part fails the read, and 10 rows take one request. In `jsonImportExport.test.js` and `agentQueueStore.test.js`, the export and the run states hold rows past the first 1,000. Test stand-ins for these queries may need `.range()`; say so in the pull request. The other existing tests pass unchanged.
+  - Out of scope: clearing out old tasks, and loading only part of the list.
+  - File: `toDoList_main/src/readAllRows.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/src/agentQueueStore.js`, `toDoList_main/src/jsonImportExport.js`, `toDoList_main/tests/readAllRows.test.js`, `toDoList_main/tests/jsonImportExport.test.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 0e1d47c0-2479-4182-a14e-30fbd0214dae -->
+
+- [ ] **[HIGH]** Take in the other device's change to a task this device wrote earlier
+  - Type: bug
+  - Description: Edit a task on the phone while the live updates are down for a moment, as after a lock or in a tunnel, and later change the same task on the desktop. The phone ignores the desktop's change, and its next edit of that task writes the old values back over it. Every write puts the task's id in `_selfEchoIds` in `listLogic.js`, and only the live update that answers it takes the id out. When that answer never comes, the id stays for as long as the app is open and swallows the next real change, whenever that is. Projects go the same way.
+  - Behavior:
+    1. An id this device wrote is ignored once, and only within 30 seconds of the write. A change that comes later is taken in.
+    2. This device's own answers are still ignored, so the list doesn't jump while typing.
+    3. Each new write to the same task starts its 30 seconds again.
+    4. Deletes, unsent changes and signing out work as now.
+  - Implementation notes: keep the time of the write with each id, as `_localDeletes` with `LOCAL_DELETE_TTL_MS` does, and check it in both realtime handlers. Drop ids that ran out so that the list doesn't grow. What is stored and what is sent stay the same.
+  - Tests: in a new `selfEchoExpiry.test.js`: a write whose answer never comes, then a change from elsewhere after 30 seconds, for a task and for a project: the change is in memory and in storage, and the next edit sends the new values. An answer within the 30 seconds is ignored once. The existing tests pass unchanged.
+  - Out of scope: two devices changing one task at the same moment.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/selfEchoExpiry.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 81b6123e-5180-45e9-ad35-d43bc6ec6bed -->
