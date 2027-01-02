@@ -2523,3 +2523,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/projectRow.js`, `toDoList_main/tests/newProjectBlurCommit.test.js`, `toDoList_main/tests/newProjectRenameOnBlur.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 7d750080-68ad-4cad-b064-82872f7fa035 -->
+
+- [ ] **[MEDIUM]** Leave a task without a date alone when its title is edited with Enter
+  - Type: bug
+  - Description: Open the title of a task that has no due date, change a word and press Enter. The task now has today as its due date, so it turns up under Today and counts as overdue tomorrow. The Enter handler in `toDoRow.js` fills in a date for every row that has none, where only a new task should get one. Leaving the field instead of pressing Enter sets no date.
+  - Behavior:
+    1. Enter in the title of a task that was already saved leaves its date as it is, set or empty, on the phone and on the desktop.
+    2. Enter on a new task sets the date as now: the picked Today or Tomorrow or a date from the calendar, otherwise today. That also holds when the field was left and entered again before Enter.
+    3. A new title still saves and sends once, and Enter without a change sends nothing.
+  - Implementation notes: the handler already tells a new title from an edit (`isNewTitle`, by the row's `originalBlank` mark), but deletes the mark before the date is set, so keep the answer and use it for both date steps. Check that an old task edited while the list has no blank row above it isn't taken for a new one; if `isFirstCommit` says so there, decide by the row's own mark.
+  - Tests: in `mobileInlineExpandCreate.test.js` or a new `titleEnterKeepsDate.test.js`: Enter on a saved task without a date at a phone's and a desktop's width leaves the date empty and sends no date; a new task still gets today; an edit with a date keeps it. The existing tests pass unchanged.
+  - Out of scope: tasks that already got a date this way, and the date chips.
+  - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/mobileInlineExpandCreate.test.js`, `toDoList_main/tests/titleEnterKeepsDate.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 53f1242e-8fc3-425f-a526-64d4f5126844 -->
