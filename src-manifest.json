@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T12:25:08.921Z",
-  "sha": "3f3cdd0a5c9c112c9663ba071d0851a49163839d",
+  "generatedAt": "2027-01-02T12:44:17.780Z",
+  "sha": "e07d20510498faa1de332e93183362d2584336ab",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -3383,11 +3383,11 @@
       "selector": "#importDropOverlay",
       "label": "Import Drop Overlay",
       "file": "exportImport.js",
-      "line": 287,
+      "line": 291,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 287
+          "line": 291
         },
         {
           "file": "style.css",
@@ -3399,11 +3399,11 @@
       "selector": "#importDropOverlayIcon",
       "label": "Import Drop Overlay Icon",
       "file": "exportImport.js",
-      "line": 300,
+      "line": 304,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 300
+          "line": 304
         },
         {
           "file": "style.css",
@@ -3415,11 +3415,11 @@
       "selector": "#importDropOverlayInner",
       "label": "Import Drop Overlay Inner",
       "file": "exportImport.js",
-      "line": 293,
+      "line": 297,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 293
+          "line": 297
         },
         {
           "file": "style.css",
@@ -3431,11 +3431,11 @@
       "selector": "#importDropOverlayLabel",
       "label": "Import Drop Overlay Label",
       "file": "exportImport.js",
-      "line": 312,
+      "line": 316,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 312
+          "line": 316
         },
         {
           "file": "style.css",
@@ -3447,11 +3447,11 @@
       "selector": "#importDropOverlaySubline",
       "label": "Import Drop Overlay Subline",
       "file": "exportImport.js",
-      "line": 317,
+      "line": 321,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 317
+          "line": 321
         },
         {
           "file": "style.css",
@@ -4399,11 +4399,11 @@
       "selector": "#jsonImportExportToast",
       "label": "Json Import Export Toast",
       "file": "jsonImportExport.js",
-      "line": 97,
+      "line": 99,
       "files": [
         {
           "file": "jsonImportExport.js",
-          "line": 97
+          "line": 99
         },
         {
           "file": "style.css",
@@ -34224,7 +34224,7 @@
     },
     {
       "path": "exportImport.js",
-      "lines": 372,
+      "lines": 376,
       "imports": [
         "accessMode.js",
         "inject.js",
@@ -34324,7 +34324,7 @@
     },
     {
       "path": "jsonImportExport.js",
-      "lines": 367,
+      "lines": 374,
       "imports": [
         "accessMode.js",
         "exportImport.js",
