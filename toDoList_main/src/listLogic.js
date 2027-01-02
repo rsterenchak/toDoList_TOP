@@ -703,6 +703,7 @@ export const listLogic = (function () {
         let before = Object.keys(allProjects).length;
         let projectDes = projectName;
         const doomed = allProjects[projectDes];
+        const doomedAt = Object.keys(allProjects).indexOf(projectDes);
 
         delete allProjects[projectDes];
 
@@ -722,6 +723,19 @@ export const listLogic = (function () {
                 payload: { id: doomed.id },
             });
         }
+        if (!doomed) return;
+        // Every project below the deleted one moved up. Send its new place: a
+        // new or edited project is stored with its index in the list, which
+        // would otherwise be a place one of these still holds.
+        Object.keys(allProjects).forEach(function(k, idx) {
+            const entry = allProjects[k];
+            if (idx < doomedAt || !entry || !entry.id) return;
+            persistMutation({
+                op: 'update',
+                table: 'projects',
+                payload: toProjectRowPayload(entry, k, idx),
+            });
+        });
     }
 
 
