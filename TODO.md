@@ -2598,7 +2598,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: d8f4d03f-1f14-4130-ba3a-2e9e32a3df93 -->
 
-- [ ] **[LOW]** Let the keys in the date picker's Repeat boxes work on the box, not on the calendar
+- [x] **[LOW]** Let the keys in the date picker's Repeat boxes work on the box, not on the calendar — Completed: 2027-01-02
   - Type: bug
   - Description: On the desktop, open a task's date, turn to Repeat and put the cursor in "every 2 weeks" or the end date. The arrow keys move the day picked in the calendar instead of the cursor or the number, they don't change the choice in the Repeat lists, and Enter picks the marked day and closes the picker. `onDuePopoverKeydown` in `dueDate.js` takes the arrows and Enter for the calendar wherever the focus is in the picker; only Backspace leaves the boxes alone.
   - Behavior:

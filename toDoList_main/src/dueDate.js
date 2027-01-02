@@ -489,37 +489,41 @@ function onDuePopoverKeydown(event) {
         hideDueDatePopover();
         return;
     }
-    if (event.key === 'Backspace') {
+    const isBackspace = event.key === 'Backspace';
+    const isNav = event.key === 'ArrowLeft' || event.key === 'ArrowRight' ||
+                  event.key === 'ArrowUp'   || event.key === 'ArrowDown' ||
+                  event.key === 'Enter';
+    if (!isBackspace && !isNav) return;
+    // Skip when focus is inside an editable control within the popover
+    // (interval input, end-date input, pattern/unit selects) — those need
+    // these keys to edit the text, move the cursor or change the selected
+    // option. Outside the popover entirely, fall through so the keys retain
+    // their normal browser meaning.
+    const ae = document.activeElement;
+    const insideEditable = !!(ae && popover.contains(ae) &&
+        (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' ||
+         ae.tagName === 'SELECT' || ae.isContentEditable));
+    if (insideEditable) return;
+    if (!popover.contains(ae) && ae !== document.body) return;
+    if (isBackspace) {
         // Close the popover without applying any pending date change so
         // keyboard users can cancel out of the calendar without reaching
-        // for Escape. Skip when focus is inside an editable control within
-        // the popover (interval input, end-date input, pattern/unit selects)
-        // — those still need Backspace to delete characters or change the
-        // selected option. Outside the popover entirely, fall through so
-        // Backspace retains its normal browser meaning.
-        const ae = document.activeElement;
-        const insideEditable = !!(ae && popover.contains(ae) &&
-            (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' ||
-             ae.tagName === 'SELECT' || ae.isContentEditable));
-        if (insideEditable) return;
-        if (!popover.contains(ae) && ae !== document.body) return;
+        // for Escape.
         event.preventDefault();
         event.stopPropagation();
         hideDueDatePopover();
         return;
     }
-    const isNav = event.key === 'ArrowLeft' || event.key === 'ArrowRight' ||
-                  event.key === 'ArrowUp'   || event.key === 'ArrowDown' ||
-                  event.key === 'Enter';
-    if (!isNav) return;
-    if (!popover.contains(document.activeElement) &&
-        document.activeElement !== document.body) return;
+    const isOnButton = ae.tagName === 'BUTTON' && !ae.classList.contains('dueDay');
+    if (event.key === 'Enter' && isOnButton) return; // the browser presses it
     event.preventDefault();
     if (event.key === 'Enter') {
         const focused = popover.querySelector('.dueDay.dueDay-focused');
         if (focused) focused.click();
         return;
     }
+    // Leave the button for the calendar, so the next Enter picks the marked day.
+    if (isOnButton) popover.focus({ preventScroll: true });
     const delta = event.key === 'ArrowLeft' ? -1 :
                   event.key === 'ArrowRight' ?  1 :
                   event.key === 'ArrowUp'   ? -7 : 7;
