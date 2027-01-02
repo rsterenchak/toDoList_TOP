@@ -2492,7 +2492,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: f1a12e67-fba0-44a8-b776-e9c2dbb74b3e -->
 
-- [ ] **[HIGH]** Keep notes typed in the phone's task sheet when the app is closed with the sheet open
+- [x] **[HIGH]** Keep notes typed in the phone's task sheet when the app is closed with the sheet open — Completed: 2027-01-01
   - Type: bug
   - Description: On the phone, open a task, type notes, then leave the app with the sheet still open. When iOS closes the app in the background, which it does often, the notes are gone at the next opening. Each letter goes only to the task in memory; `persist()` in the sheet in `modals.js` saves and sends them when the sheet closes or another control in it is tapped. A title being edited in the list is already saved when the app goes to the background (`saveOpenTitle` in `toDoRow.js`).
   - Behavior:
