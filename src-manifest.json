@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T09:57:14.898Z",
-  "sha": "63e4784a6dbabca0ec7faf53e78a8d4fc017fd94",
+  "generatedAt": "2027-01-02T10:15:14.328Z",
+  "sha": "320cec917d8a88375dfc4ca2e32b10e50279637f",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -3022,11 +3022,11 @@
       "selector": "#dueDatePopover",
       "label": "Due Date Popover",
       "file": "dueDate.js",
-      "line": 615,
+      "line": 619,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 615
+          "line": 619
         },
         {
           "file": "style.css",
@@ -14794,11 +14794,11 @@
       "selector": ".completedCaret",
       "label": "Completed Caret",
       "file": "dueDate.js",
-      "line": 632,
+      "line": 636,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 632
+          "line": 636
         },
         {
           "file": "emptyState.js",
@@ -17642,11 +17642,11 @@
       "selector": ".dueClearBtn",
       "label": "Due Clear Btn",
       "file": "dueDate.js",
-      "line": 677,
+      "line": 681,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 677
+          "line": 681
         },
         {
           "file": "style.css",
@@ -17658,11 +17658,11 @@
       "selector": ".dueDay",
       "label": "Due Day",
       "file": "dueDate.js",
-      "line": 579,
+      "line": 583,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 579
+          "line": 583
         },
         {
           "file": "style.css",
@@ -17674,11 +17674,11 @@
       "selector": ".dueGrid",
       "label": "Due Grid",
       "file": "dueDate.js",
-      "line": 672,
+      "line": 676,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 672
+          "line": 676
         },
         {
           "file": "style.css",
@@ -17690,11 +17690,11 @@
       "selector": ".dueHeader",
       "label": "Due Header",
       "file": "dueDate.js",
-      "line": 622,
+      "line": 626,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 622
+          "line": 626
         },
         {
           "file": "style.css",
@@ -17706,11 +17706,11 @@
       "selector": ".dueMonthTitle",
       "label": "Due Month Title",
       "file": "dueDate.js",
-      "line": 634,
+      "line": 638,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 634
+          "line": 638
         },
         {
           "file": "style.css",
@@ -17722,11 +17722,11 @@
       "selector": ".dueNav",
       "label": "Due Nav",
       "file": "dueDate.js",
-      "line": 628,
+      "line": 632,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 628
+          "line": 632
         },
         {
           "file": "style.css",
@@ -17802,11 +17802,11 @@
       "selector": ".dueQuickDates",
       "label": "Due Quick Dates",
       "file": "dueDate.js",
-      "line": 641,
+      "line": 645,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 641
+          "line": 645
         },
         {
           "file": "style.css",
@@ -17962,11 +17962,11 @@
       "selector": ".dueWeekday",
       "label": "Due Weekday",
       "file": "dueDate.js",
-      "line": 665,
+      "line": 669,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 665
+          "line": 669
         },
         {
           "file": "style.css",
@@ -17978,11 +17978,11 @@
       "selector": ".dueWeekdays",
       "label": "Due Weekdays",
       "file": "dueDate.js",
-      "line": 662,
+      "line": 666,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 662
+          "line": 666
         },
         {
           "file": "style.css",
@@ -23898,11 +23898,11 @@
       "selector": ".quickDateBtn",
       "label": "Quick Date Btn",
       "file": "dueDate.js",
-      "line": 649,
+      "line": 653,
       "files": [
         {
           "file": "dueDate.js",
-          "line": 649
+          "line": 653
         },
         {
           "file": "style.css",
@@ -34186,7 +34186,7 @@
     },
     {
       "path": "dueDate.js",
-      "lines": 758,
+      "lines": 762,
       "imports": [
         "listLogic.js",
         "liveTask.js"
