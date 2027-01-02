@@ -2915,6 +2915,7 @@ function component() {
 
         // ****** Focus/Shadow LISTENERS ******
         titleInput.addEventListener("focus", function() {
+            if (firstTime !== 0) currentProperty = savedRowName(titleInput, currentProperty);
             if (titleInput.style.pointerEvents === "none") {
                 titleInput.blur();
                 return;
@@ -2922,14 +2923,6 @@ function component() {
             this.style.background = "rgba(0, 0, 0, 0)";
             projChild.style.boxShadow = "none";
             projChild.style.background = "var(--bg-active)";
-
-            // The saved name can differ from the one last committed here: the
-            // project menu renames too.
-            const names = listLogic.listProjectsArray();
-            if (firstTime !== 0 && names.indexOf(currentProperty) === -1
-                && names.indexOf(titleInput.value) !== -1) {
-                currentProperty = titleInput.value;
-            }
         });
 
         // Click-away while the input is still in its initial unsubmitted
@@ -4063,6 +4056,7 @@ function restoreFromStorage(opts) {
         });
 
         titleInput.addEventListener("focus", function() {
+            currentProperty = savedRowName(titleInput, currentProperty);
             if (titleInput.style.pointerEvents === "none") {
                 titleInput.blur();
                 return;
@@ -4869,6 +4863,16 @@ export function releaseGhostForSignOut() {
     if (isSheetPossessed()) togglePossession();
     ghostSignedOut = true;
     destroyCompanion();
+}
+
+
+// The name a side bar row's project is saved under, read when its name field gets
+// the focus, before anything there compares or reverts to it. The row's own record
+// of it (`known`) can be behind: the project menu renames too, and writes the new
+// name into the field. A red field holds a refused name, another project's.
+function savedRowName(field, known) {
+    const isSaved = listLogic.listProjectsArray().indexOf(field.value) !== -1;
+    return isSaved && field.style.color !== 'red' ? field.value : known;
 }
 
 

@@ -1060,13 +1060,13 @@ export const listLogic = (function () {
     // @category: user-mutation-only
     function editProject(currentProperty, newProperty) {
 
-        // Reject empty/whitespace renames — a '' key collides with the
-        // blank-placeholder semantics in todos and breaks every name-keyed
-        // lookup in the UI (selection, render, color, length). Reject another
-        // project's name too: the rename would replace that project.
+        // Reject empty/whitespace renames — a '' key breaks every name-keyed
+        // lookup in the UI. Reject another project's name too: the rename would
+        // replace that project. And an old name no project has: that would store
+        // an entry with nothing in it, which breaks the next sync.
         const trimmed = (newProperty || '').trim();
         const keys = Object.keys(allProjects);
-        if (trimmed.length === 0
+        if (trimmed.length === 0 || keys.indexOf(currentProperty) === -1
             || (trimmed !== currentProperty && keys.indexOf(trimmed) !== -1)) {
             return {
                 array: allProjects[currentProperty] ? allProjects[currentProperty].items : undefined,

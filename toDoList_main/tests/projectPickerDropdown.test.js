@@ -286,6 +286,7 @@ describe('renaming the open project in the menu', () => {
 
     async function answer(req) {
         if (req.table === 'todos') server.sent.push(req);
+        if (req.table === 'projects') server.sentProjects.push(req);
         const table = server[req.table] || [];
         if (req.op === 'insert') table.push(Object.assign({ created_at: '2026-12-02T00:00:00Z' }, req.row));
         if (req.op === 'update') table.forEach((r) => { if (r.id === req.id) Object.assign(r, req.row); });
@@ -396,6 +397,7 @@ describe('renaming the open project in the menu', () => {
                 task('x', 'Xi', 1, 'proj-2'),
             ],
             sent: [],
+            sentProjects: [],
         };
         await listLogic.hydrateFromSupabase();
         await settle();
@@ -404,6 +406,7 @@ describe('renaming the open project in the menu', () => {
         await settle();
         expect(document.querySelector('.selectedProject #projInput').value).toBe('Open one');
         server.sent.length = 0;
+        server.sentProjects.length = 0;
     });
 
     afterEach(() => {
@@ -523,5 +526,99 @@ describe('renaming the open project in the menu', () => {
         expect(item('Xi')).toBeTruthy();
         expect(document.getElementById('mobileProjName').textContent).toBe('Open one');
         expect(menuIsOpen()).toBe(true);
+    });
+
+    // The side bar row used to keep the name from before the menu's rename. Its own
+    // name field then put the old name back, or renamed a project that was gone.
+    describe('and then using the name field in the side bar', () => {
+        const sideBarFields = () => Array.from(document.querySelectorAll('#sideMa #projInput'));
+        const fieldOf = (name) => sideBarFields().find((field) => field.value === name);
+        const sentNames = () => server.sentProjects.map((req) => req.row.name);
+
+        // Open the project from the side bar, then tap its name.
+        async function editName(name) {
+            const field = fieldOf(name);
+            const row = field.closest('#projChild');
+            if (!row.classList.contains('selectedProject')) row.click();
+            await settle();
+            row.click();
+            expect(document.activeElement).toBe(field);
+            return field;
+        }
+
+        async function leave(field, how) {
+            if (how === 'Enter') pressEnter(field);
+            else field.blur();
+            await settle();
+        }
+
+        beforeEach(async () => {
+            await rename('Other', 'Renamed');
+            expect(sentNames()).toEqual(['Renamed']);
+            server.sentProjects.length = 0;
+        });
+
+        describe.each(['Enter', 'blur'])('left with %s', (how) => {
+            it.each(['Renamed', '', '  '])('keeps the new name when the field holds "%s"', async (left) => {
+                const field = await editName('Renamed');
+                field.value = left;
+                await leave(field, how);
+
+                expect(field.value).toBe('Renamed');
+                expect(listLogic.listProjectsArray()).toEqual(['Open one', 'Renamed']);
+                expect(sentNames()).toEqual([]);
+
+                // The next tap still opens the project with its tasks.
+                fieldOf('Open one').closest('#projChild').click();
+                await settle();
+                field.closest('#projChild').click();
+                await settle();
+                expect(drawnRows().map((r) => r.__item.tit)).toContain('Xi');
+            });
+
+            it('renames the project, with its tasks, and sends it once', async () => {
+                const field = await editName('Renamed');
+                field.value = 'Third';
+                await leave(field, how);
+
+                expect(field.value).toBe('Third');
+                expect(listLogic.listProjectsArray()).toEqual(['Open one', 'Third']);
+                expect(item('Xi', 'Third').id).toBe('x');
+                expect(drawnRows().map((r) => r.__item.tit)).toContain('Xi');
+                expect(server.sentProjects.map((req) => [req.id, req.row.name])).toEqual([['proj-2', 'Third']]);
+            });
+
+            it('leaves a new project that took the old name alone', async () => {
+                document.getElementById('projButton').click();
+                const made = sideBarFields().pop();
+                made.value = 'Other';
+                pressEnter(made);
+                await settle();
+                server.sentProjects.length = 0;
+
+                const field = await editName('Renamed');
+                field.value = 'Third';
+                await leave(field, how);
+                const names = listLogic.listProjectsArray();
+                const sent = server.sentProjects.map((req) => [req.id, req.row.name]);
+                // A project made here outlives the next test's sync.
+                listLogic.removeProject('Other');
+                await settle();
+
+                expect(names).toEqual(['Open one', 'Third', 'Other']);
+                expect(item('Xi', 'Third').id).toBe('x');
+                expect(sent).toEqual([['proj-2', 'Third']]);
+            });
+        });
+
+        it('keeps the new name when the Tab key passes over the field', async () => {
+            const field = fieldOf('Renamed');
+            field.focus();
+            await settle();
+
+            expect(field.value).toBe('Renamed');
+            expect(listLogic.listProjectsArray()).toEqual(['Open one', 'Renamed']);
+            expect(sentNames()).toEqual([]);
+        });
     });
 });
