@@ -2507,3 +2507,19 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/modals.js`, `toDoList_main/tests/mobileDescEditorModal.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 3d5ae333-b168-4303-96c9-bc98e42418ef -->
+
+- [ ] **[HIGH]** Make Delete on a refused new project drop only its row, never the project with the same name
+  - Type: bug
+  - Description: With a project "Groceries" in the list, press "+", type "Groceries" and press Enter. The name turns red and the row stays. Delete in that row's menu asks to delete "Groceries" with its tasks and, on a yes, deletes the real project, because `onDelete` in `projectRow.js` takes the name from the field. Until the row gets a free name, "+" stays dead. Two more rows end up with a name that isn't theirs, since the list is opened by the field's text: a project made in this visit keeps a taken name in red after Enter on a rename, so a tap on it opens the other project; and one drawn at start keeps an outer space typed after its own name, so the next tap on it opens an empty list.
+  - Behavior:
+    1. Delete on a row that never got a project, by its menu or by the Delete key, takes only that row away without a question, and "+" works again. No project is touched.
+    2. Delete on any other row asks for and deletes the project that row stands for, also while a refused name stands in its field.
+    3. Enter on a rename to a taken name turns the field red and keeps it open, in rows made in this visit as in rows drawn at start. Leaving the field puts the saved name back.
+    4. Leaving the field with the project's own name and outer spaces puts the saved name back without the spaces, and the next tap opens its tasks.
+    5. A free name still saves and sends once, by Enter and by leaving the field.
+  - Implementation notes: mark on the row itself that it has no project yet, and clear that mark when `addProject` has made one. `deleteProjectFlow` already drops a row without a name and wakes "+", so use that path. The project menu in `projectPicker.js` calls it with a real name and stays as it is.
+  - Tests: in `newProjectBlurCommit.test.js`, a refused new row deleted from its menu leaves the real project with its tasks and id, sends nothing, and "+" works. In `newProjectRenameOnBlur.test.js`, a taken name with Enter then leaving the field brings the old name back and a tap opens its own tasks, and the outer space on a row drawn at start. A test that expects the red name to stay after the field is left expects the old rule; change it and say so in the pull request. The other existing tests pass unchanged.
+  - Out of scope: names that differ only in capitals, and renaming in the project menu or the phone sheet.
+  - File: `toDoList_main/src/main.js`, `toDoList_main/src/projectRow.js`, `toDoList_main/tests/newProjectBlurCommit.test.js`, `toDoList_main/tests/newProjectRenameOnBlur.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 7d750080-68ad-4cad-b064-82872f7fa035 -->
