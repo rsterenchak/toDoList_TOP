@@ -2508,7 +2508,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 3d5ae333-b168-4303-96c9-bc98e42418ef -->
 
-- [ ] **[HIGH]** Make Delete on a refused new project drop only its row, never the project with the same name
+- [x] **[HIGH]** Make Delete on a refused new project drop only its row, never the project with the same name — Completed: 2027-01-02
   - Type: bug
   - Description: With a project "Groceries" in the list, press "+", type "Groceries" and press Enter. The name turns red and the row stays. Delete in that row's menu asks to delete "Groceries" with its tasks and, on a yes, deletes the real project, because `onDelete` in `projectRow.js` takes the name from the field. Until the row gets a free name, "+" stays dead. Two more rows end up with a name that isn't theirs, since the list is opened by the field's text: a project made in this visit keeps a taken name in red after Enter on a rename, so a tap on it opens the other project; and one drawn at start keeps an outer space typed after its own name, so the next tap on it opens an empty list.
   - Behavior:
