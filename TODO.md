@@ -2461,7 +2461,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 5e4882ce-ba9a-4d7b-b688-82d3ee530c0f -->
 
-- [ ] **[MEDIUM]** Save a title edited in the phone's task sheet on the task as it is now, not as it was when the sheet opened
+- [x] **[MEDIUM]** Save a title edited in the phone's task sheet on the task as it is now, not as it was when the sheet opened — Completed: 2027-01-01
   - Type: bug
   - Description: On the phone, open a task, let a sync come in while its sheet is open, then change the title with the pencil. The sync replaced every task object, and the sheet still holds the old one: `commitTitle()` in `modals.js` and `onTitleSave` in `openDescEditorForRow` in `toDoRow.js` put the new title on that copy and send the whole copy. So the list goes back to the old title at the next repaint, and the status, date, notes or tick another device changed meanwhile are sent back to their old values. The notes in the same sheet already go to the live task.
   - Behavior:

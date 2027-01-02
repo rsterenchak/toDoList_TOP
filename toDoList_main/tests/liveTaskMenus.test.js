@@ -1,5 +1,6 @@
-// A choice made in the calendar, the status menu or the delete box reaches the
-// task that is in the list now, also when a sync landed while it was open.
+// A choice made in the calendar, the status menu or the delete box, and a title
+// edited in the phone's task sheet, reaches the task that is in the list now, also
+// when a sync landed while it was open.
 //
 // Bug symptom: a sync makes every task object anew. The three kept the object
 // they were opened with, so a choice went to an object no longer in the list, and
@@ -197,6 +198,28 @@ function swipeLeft(target) {
     touch('touchmove', 20);
     touch('touchend', 20);
     window.matchMedia = realMatchMedia;
+}
+
+// Tap the title in the phone's task sheet and type another one.
+function typeTitle(text) {
+    click('#descEditorModalTitleText');
+    document.getElementById('descEditorModalTitleInput').value = text;
+}
+
+// Leave the sheet's title field, as tapping elsewhere does.
+function leaveTitle() {
+    document.getElementById('descEditorModalTitleInput').dispatchEvent(new Event('blur'));
+}
+
+function sheetTitle() {
+    return document.getElementById('descEditorModalTitleText').textContent;
+}
+
+function storedTask(id) {
+    listLogic.flushPendingSave();
+    return Object.values(JSON.parse(localStorage.getItem('allProjects')))
+        .flatMap(function(p) { return p.items; })
+        .find(function(i) { return i.id === id; });
 }
 
 beforeEach(async function() {
@@ -486,5 +509,123 @@ describe('the swipe to delete', () => {
         await settle();
         expect(item('b').tit).toBe('Beta');
         expect(shownIds()).toEqual(['x']);
+    });
+});
+
+
+describe("the title in the phone's task sheet", () => {
+    it('saves a new title on the task a sync made, and keeps what the sync brought', async () => {
+        rows.openDescEditorForTodoId('a');
+        Object.assign(find('a'), {
+            status: 'in_progress', due_date: '2099-11-05', completed: true, description: 'From the phone',
+        });
+        await sync();
+        typeTitle('Alpha two');
+        leaveTitle();
+        await settle();
+
+        const kept = { status: 'in_progress', due: '11-5-2099', completed: true, desc: 'From the phone' };
+        expect(item('a')).toMatchObject(Object.assign({ tit: 'Alpha two' }, kept));
+        expect(storedTask('a')).toMatchObject(Object.assign({ tit: 'Alpha two' }, kept));
+        expect(server.requests.map(function(r) { return r.op + ' ' + r.id; })).toEqual(['update a']);
+        expect(server.requests[0].row).toMatchObject({
+            title: 'Alpha two', status: 'in_progress', due_date: '2099-11-05', completed: true,
+            description: 'From the phone',
+        });
+        expect(sheetTitle()).toBe('Alpha two');
+        expect(part('a', '[id="toDoInput"]').value).toBe('Alpha two');
+        expect(part('a', '[id="toDoTitleDisplay"]').textContent).toBe('Alpha two');
+    });
+
+    it('does the same when the sync lands while the field is open, with Enter', async () => {
+        rows.openDescEditorForTodoId('a');
+        typeTitle('Alpha two');
+        find('a').status = 'in_progress';
+        await sync();
+        document.getElementById('descEditorModalTitleInput')
+            .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        leaveTitle();
+        await settle();
+        expect(server.requests).toHaveLength(1);
+        expect(find('a')).toMatchObject({ title: 'Alpha two', status: 'in_progress' });
+        expect(part('a', '[id="toDoTitleDisplay"]').textContent).toBe('Alpha two');
+    });
+
+    it('writes nothing when the field is left unchanged, also after a title from another device', async () => {
+        rows.openDescEditorForTodoId('a');
+        click('#descEditorModalTitleText');
+        find('a').title = 'Alpha from elsewhere';
+        await sync();
+        leaveTitle();
+        await settle();
+        expect(server.requests).toEqual([]);
+        expect(item('a').tit).toBe('Alpha from elsewhere');
+        expect(sheetTitle()).toBe('Alpha from elsewhere');
+
+        // The field opens with the title the task has now.
+        click('#descEditorModalTitleText');
+        expect(document.getElementById('descEditorModalTitleInput').value).toBe('Alpha from elsewhere');
+        leaveTitle();
+        await settle();
+        expect(server.requests).toEqual([]);
+    });
+
+    it('saves nothing when the task, or its project, is gone', async () => {
+        rows.openDescEditorForTodoId('a');
+        server.todos = server.todos.filter(function(t) { return t.id !== 'a'; });
+        await sync();
+        typeTitle('Alpha two');
+        leaveTitle();
+        await settle();
+        expect(server.requests).toEqual([]);
+        expect(storedTask('a')).toBeUndefined();
+        expect(shownIds()).toEqual(['b', 'c']);
+        expect(sheetTitle()).toBe('Alpha');
+
+        rows.openDescEditorForTodoId('b');
+        server.projects.shift();
+        server.todos = server.todos.filter(function(t) { return t.project_id !== 'proj-1'; });
+        await sync('Other');
+        typeTitle('Beta two');
+        leaveTitle();
+        await settle();
+        expect(server.requests).toEqual([]);
+        expect(shownIds()).toEqual(['x']);
+    });
+
+    it('finds the task when another device renamed its project', async () => {
+        rows.openDescEditorForTodoId('a');
+        server.projects[0].name = 'Renamed';
+        await sync('Renamed');
+        typeTitle('Alpha two');
+        leaveTitle();
+        await settle();
+        expect(taskIn('Renamed', 'a').tit).toBe('Alpha two');
+        expect(server.requests).toHaveLength(1);
+        expect(find('a')).toMatchObject({ title: 'Alpha two', project_id: 'proj-1' });
+        expect(part('a', '[id="toDoTitleDisplay"]').textContent).toBe('Alpha two');
+    });
+
+    it('keeps the old title of a repeating task, with and without a sync', async () => {
+        find('b').recurrence = { pattern: 'daily' };
+        server.todos.push(row('b-done', 'Beta', 4, { completed: true, due_date: '2026-12-19' }));
+        await sync();
+        rows.openDescEditorForTodoId('b');
+        typeTitle('Beta two');
+        leaveTitle();
+        await settle();
+        const past = [{ tit: 'Beta', until: '12-19-2026' }];
+        expect(server.requests).toHaveLength(1);
+        expect(server.requests[0].row.recurrence.pastTitles).toEqual(past);
+
+        find('b').title = 'Beta';
+        find('b').recurrence = { pattern: 'daily' };
+        await sync();
+        typeTitle('Beta three');
+        leaveTitle();
+        await settle();
+        expect(server.requests).toHaveLength(2);
+        expect(server.requests[1].row).toMatchObject({ title: 'Beta three', recurrence: { pastTitles: past } });
+        expect(item('b').recurrence.pastTitles).toEqual(past);
     });
 });

@@ -7,11 +7,11 @@ export const changelog = [
         version: '1.1',
         date: '2027-01-01',
         fixed: [
-            'A run that ships after a retry now shows at the top of Finished, instead of under the day it was first started.',
             'After an unattended run fails, the next entry on Pipeline says it starts once a later run has succeeded, instead of giving a time that keeps moving.',
             'A task stays on Generating when you open a project in another repo while its words are being written, instead of turning Stuck.',
             'Tasks added with "Capture several tasks" stay below your open tasks in the order you typed them, instead of jumping to the top at the next sync.',
             'A new or renamed project can no longer take the place of one with the same name when a space is typed after it, and after a rename one tap opens the project without editing its name.',
+            'A title edited in the task sheet on the phone now stays on the task when a sync comes in while the sheet is open, and no longer undoes what another device changed on it.',
         ],
     },
 ];

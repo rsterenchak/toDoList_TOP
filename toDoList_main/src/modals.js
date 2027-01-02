@@ -420,9 +420,15 @@ export function showDescEditorModal(item, options) {
     // toDoRow.js's toDoInput blur handler. The renameHandledByEnter flag
     // mirrors the projChild rename in main.js so Enter's commit path and the
     // ensuing blur don't both run the same handler.
+    //
+    // A sync can replace `item` while the sheet is open, so the title is read from
+    // and written to the task as it is now.
     let titleRenameHandledByEnter = false;
+    // The field's text when the edit started; the same text again is no change.
+    let titleAtStart = '';
     function enterTitleEditMode() {
-        titleInput.value = item.tit || '';
+        titleInput.value = findLive().item.tit || '';
+        titleAtStart = titleInput.value.trim();
         titleText.style.display = 'none';
         titleEdit.style.display = 'none';
         titleInput.style.display = '';
@@ -432,22 +438,25 @@ export function showDescEditorModal(item, options) {
         } catch (e) { /* defensive */ }
     }
     function exitTitleEditMode() {
+        titleText.textContent = findLive().item.tit || 'Description';
         titleInput.style.display = 'none';
         titleText.style.display = '';
         titleEdit.style.display = '';
     }
     function commitTitle() {
         const newVal = titleInput.value.trim();
-        const prior = item.tit || '';
-        if (newVal.length === 0 || newVal === prior) {
+        const live = findLive();
+        const prior = live.item.tit || '';
+        // A task deleted meanwhile has no project.
+        if (newVal.length === 0 || newVal === titleAtStart || newVal === prior || !live.project) {
             titleInput.value = prior;
             exitTitleEditMode();
             return;
         }
+        live.item.tit = newVal;
         item.tit = newVal;
-        titleText.textContent = newVal;
         listLogic.saveToStorage();
-        if (typeof opts.onTitleSave === 'function') opts.onTitleSave(newVal);
+        if (typeof opts.onTitleSave === 'function') opts.onTitleSave(newVal, prior);
         exitTitleEditMode();
     }
     titleText.addEventListener('click', enterTitleEditMode);
@@ -466,7 +475,7 @@ export function showDescEditorModal(item, options) {
             // doesn't also fire and tear the modal down.
             event.preventDefault();
             event.stopPropagation();
-            titleInput.value = item.tit || '';
+            titleInput.value = findLive().item.tit || '';
             exitTitleEditMode();
         }
     });
