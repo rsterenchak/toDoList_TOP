@@ -271,6 +271,19 @@ function adoptSession() {
     return false;
 }
 
+// Set when a page that had started loses its session. The sign-out empties the
+// lists and stops the live updates, and bootApp is latched, so only a reload
+// can bring a later session's projects up.
+let signedOutAfterBoot = false;
+
+// Shares adoptSession's latch: Supabase can report the same session again
+// before the page is gone, and that must not ask for a second reload.
+function reloadAfterSignOut() {
+    if (reloadingForAccount) return;
+    reloadingForAccount = true;
+    switchToAccountAndReload();
+}
+
 // No session: an offline device boots straight into local mode, anyone else
 // gets the sign-in gate.
 function bootWithoutSession() {
@@ -301,7 +314,10 @@ supabase.auth.getSession().then(function(result) {
 supabase.auth.onAuthStateChange(function(_event, session) {
     if (session) {
         if (adoptSession()) return;
-        hideAuthModal();
+        // After a sign-out the gate stays up until the reload, so the emptied
+        // app behind it is never shown.
+        if (signedOutAfterBoot) reloadAfterSignOut();
+        else hideAuthModal();
         bootApp(session.user && session.user.id);
         if (ghostMountable) ensureGhostForSession();
     } else {
@@ -309,6 +325,7 @@ supabase.auth.onAuthStateChange(function(_event, session) {
         // Offline mode has no session to lose — the listener's initial
         // no-session call must not raise the gate over the local shell.
         if (getAccessMode() === 'local') return;
+        if (booted) signedOutAfterBoot = true;
         // Sign-out (or initial-load with no session). Re-render the
         // modal so the chrome behind it stays gated, and let
         // listLogic tear down its realtime subscriptions + clear

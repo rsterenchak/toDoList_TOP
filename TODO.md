@@ -2568,7 +2568,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: aa2e43d0-d924-45c4-8b12-26e63ac633be -->
 
-- [ ] **[MEDIUM]** Bring the projects back when someone signs in again after signing out
+- [x] **[MEDIUM]** Bring the projects back when someone signs in again after signing out — Completed: 2027-01-02
   - Type: bug
   - Description: Sign out, then sign in again without reloading. The sign-in screen goes away over an app with no projects and no sync, and it stays that way until the page is reloaded. Signing out empties the lists and stops the live updates (`handleSignOut` in `listLogic.js`), and the start that would load them again runs only once per page (`bootApp` in `index.js` returns at once when `booted` is set).
   - Behavior:

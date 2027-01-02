@@ -11,13 +11,7 @@ export const changelog = [
             'A task without a due date stays without one when you edit its title and press Enter; only a new task gets a date.',
             'Works on a check that only the simulator had passed now counts as your pass on the phone with one press, where it used to take the mark back.',
             'The Pipeline view says how long a pull request has really been held, and counts a merge as missing from the newest build only when no build holds it.',
-        ],
-    },
-    {
-        version: '1.1',
-        date: '2027-01-01',
-        fixed: [
-            'Notes typed in the task sheet on the phone are kept when the app is closed or put away with the sheet still open.',
+            'Signing in again after signing out brings your projects back at once, where the app used to stay empty until you reloaded the page.',
         ],
     },
 ];
