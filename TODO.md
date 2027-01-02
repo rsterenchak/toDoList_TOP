@@ -2641,3 +2641,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/readAllRows.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/src/agentQueueStore.js`, `toDoList_main/src/jsonImportExport.js`, `toDoList_main/tests/readAllRows.test.js`, `toDoList_main/tests/jsonImportExport.test.js`, `toDoList_main/tests/agentQueueStore.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 0e1d47c0-2479-4182-a14e-30fbd0214dae -->
+
+- [ ] **[HIGH]** Take in the other device's change to a task this device wrote earlier
+  - Type: bug
+  - Description: Edit a task on the phone while the live updates are down for a moment, as after a lock or in a tunnel, and later change the same task on the desktop. The phone ignores the desktop's change, and its next edit of that task writes the old values back over it. Every write puts the task's id in `_selfEchoIds` in `listLogic.js`, and only the live update that answers it takes the id out. When that answer never comes, the id stays for as long as the app is open and swallows the next real change, whenever that is. Projects go the same way.
+  - Behavior:
+    1. An id this device wrote is ignored once, and only within 30 seconds of the write. A change that comes later is taken in.
+    2. This device's own answers are still ignored, so the list doesn't jump while typing.
+    3. Each new write to the same task starts its 30 seconds again.
+    4. Deletes, unsent changes and signing out work as now.
+  - Implementation notes: keep the time of the write with each id, as `_localDeletes` with `LOCAL_DELETE_TTL_MS` does, and check it in both realtime handlers. Drop ids that ran out so that the list doesn't grow. What is stored and what is sent stay the same.
+  - Tests: in a new `selfEchoExpiry.test.js`: a write whose answer never comes, then a change from elsewhere after 30 seconds, for a task and for a project: the change is in memory and in storage, and the next edit sends the new values. An answer within the 30 seconds is ignored once. The existing tests pass unchanged.
+  - Out of scope: two devices changing one task at the same moment.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/selfEchoExpiry.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 81b6123e-5180-45e9-ad35-d43bc6ec6bed -->
