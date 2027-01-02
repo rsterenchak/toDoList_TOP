@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T08:50:52.973Z",
-  "sha": "67a9717eb66ba96b48e754b76a2a535e2435d244",
+  "generatedAt": "2027-01-02T09:04:05.582Z",
+  "sha": "94d4e7cc831977f7070d9c847d730fb11ffe9d40",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -7310,11 +7310,11 @@
       "selector": "#testingNoteField",
       "label": "Testing Note Field",
       "file": "testingView.js",
-      "line": 326,
+      "line": 328,
       "files": [
         {
           "file": "testingView.js",
-          "line": 326
+          "line": 328
         }
       ]
     },
@@ -34990,7 +34990,7 @@
     },
     {
       "path": "testChecks.js",
-      "lines": 294,
+      "lines": 296,
       "imports": [
         "accessMode.js",
         "entryParse.js",
@@ -35001,7 +35001,7 @@
     },
     {
       "path": "testingView.js",
-      "lines": 619,
+      "lines": 621,
       "imports": [
         "inject.js",
         "testChecks.js",
