@@ -2699,7 +2699,7 @@
           "symbol": "onDelete",
           "parent": "attachProjectContextMenu",
           "match": [
-            "deleteProjectFlow(projChild, titleInput.value);"
+            "deleteProjectFlow(projChild, rowProjectName(projChild, titleInput));"
           ],
           "title": "Delete in the context menu starts the flow.",
           "why": "This follows deleting a project from its right-click or long-press menu on this device."
@@ -2887,7 +2887,7 @@
           "file": "main.js",
           "symbol": "restoreFromStorage",
           "match": [
-            "titleInput.value = newName;",
+            "// if this project is selected, re-render its todos under the new name",
             "if (projChild.classList.contains('selectedProject')) {",
             "addToDos_restore(items, newName);"
           ],

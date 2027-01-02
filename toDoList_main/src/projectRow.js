@@ -402,13 +402,25 @@ function selectProjectRow(projChild, titleInput) {
 // Drop a project into the rename / edit-name flow: select it if needed, then
 // make its title input editable and focused with its text selected. Shared by
 // the sidebar context menu's Edit item and the desktop project-picker
-// dropdown's Rename item so both surfaces produce identical results.
+// dropdown's Rename item so both surfaces produce identical results. A row with
+// no project yet has nothing to select, so only its field opens.
 export function beginProjectRename(projChild, titleInput) {
-    selectProjectRow(projChild, titleInput);
+    if (rowProjectName(projChild, titleInput)) selectProjectRow(projChild, titleInput);
     titleInput.style.pointerEvents = 'auto';
     titleInput.style.cursor = 'text';
     titleInput.focus();
     if (typeof titleInput.select === 'function') titleInput.select();
+}
+
+
+// The name of the project a row stands for, which its field may not show: a name
+// that was refused or not saved yet can stand there. Empty for a new row that never
+// got a project (main.js marks it `noProject`). main.js keeps the saved name on the
+// row as `data-project-name`.
+export function rowProjectName(projChild, titleInput) {
+    if (projChild.dataset.noProject) return '';
+    const saved = projChild.dataset.projectName;
+    return listLogic.listProjectsArray().includes(saved) ? saved : titleInput.value;
 }
 
 
@@ -419,7 +431,7 @@ export function attachProjectContextMenu(projChild, titleInput) {
     }
 
     function onDelete() {
-        deleteProjectFlow(projChild, titleInput.value);
+        deleteProjectFlow(projChild, rowProjectName(projChild, titleInput));
     }
 
     function onColorSelect(colorKey) {
