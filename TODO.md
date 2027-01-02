@@ -2567,3 +2567,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/pipelineView.js`, `toDoList_main/src/main.js`, `toDoList_main/src/repoStanding.js`, `toDoList_main/tests/pipelineView.test.js`, `toDoList_main/tests/pipelineViewWiring.test.js`, `toDoList_main/tests/repoStanding.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: aa2e43d0-d924-45c4-8b12-26e63ac633be -->
+
+- [ ] **[MEDIUM]** Bring the projects back when someone signs in again after signing out
+  - Type: bug
+  - Description: Sign out, then sign in again without reloading. The sign-in screen goes away over an app with no projects and no sync, and it stays that way until the page is reloaded. Signing out empties the lists and stops the live updates (`handleSignOut` in `listLogic.js`), and the start that would load them again runs only once per page (`bootApp` in `index.js` returns at once when `booted` is set).
+  - Behavior:
+    1. A session that arrives after a sign-out on a page that had already started reloads the page once, and the app comes up as after any opening.
+    2. The same holds when another account signs in: it sees only its own projects.
+    3. The first sign-in on a freshly opened page doesn't reload. Nor does a refreshed session, a second event for the same session, or coming back to the app.
+    4. Offline mode without an account starts and stays as now.
+  - Implementation notes: in `index.js`, remember in the no-session branch of `onAuthStateChange` that a started page was signed out, and check it before `bootApp` in the branch with a session. `adoptSession()` shows how a reload is kept to one. Keep `auth.js` as it is.
+  - Tests: in a new `signInAfterSignOut.test.js`, or beside the index tests that exist: start with a session, sign out, and a new session reloads once; a first session after a start without one does not; two session events in a row reload at most once. The existing tests pass unchanged.
+  - Out of scope: changes made while offline that were never sent, and the sign-in screen.
+  - File: `toDoList_main/src/index.js`, `toDoList_main/tests/signInAfterSignOut.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 03a65041-c415-40d7-bbef-613c06865e7e -->
