@@ -4109,12 +4109,16 @@ export const listLogic = (function () {
     // fails also stays in the unsent record below, and the next hydrate sends
     // it again; a failed project write is only logged.
     //
-    // Self-echo tracking: every id this client writes goes into the
-    // _selfEchoIds set so the realtime subscription can ignore the
-    // matching INSERT/UPDATE/DELETE events it sees flow back through
+    // Self-echo tracking: every id this client writes goes into
+    // _selfEchoIds (id → time of the write) so the realtime subscription can
+    // ignore the matching INSERT/UPDATE/DELETE events it sees flow back through
     // Postgres's logical replication. Without this filter, the client
     // would re-apply its own writes and bounce its own optimistic state.
-    const _selfEchoIds = new Set();
+    // An id runs out after SELF_ECHO_TTL_MS: an echo lost while live updates
+    // were down never takes it out, and it would swallow the next change
+    // another device makes to that row.
+    const _selfEchoIds = new Map();
+    const SELF_ECHO_TTL_MS = 30000;
 
     // Ids of todos and projects this tab deleted, id → time of the delete.
     // _selfEchoIds drops one echo per id, so of several quick writes to a row
@@ -4157,7 +4161,17 @@ export const listLogic = (function () {
 
     function noteSelfEcho(id) {
         if (!id) return;
-        _selfEchoIds.add(id);
+        _selfEchoIds.set(id, Date.now());
+    }
+
+    // Forget the ids whose echo is overdue. Runs before every look-up in the
+    // realtime handlers, and on every write so the map doesn't grow while live
+    // updates are down.
+    function dropExpiredSelfEchoes() {
+        const now = Date.now();
+        _selfEchoIds.forEach(function(at, id) {
+            if (now - at >= SELF_ECHO_TTL_MS) _selfEchoIds.delete(id);
+        });
     }
 
     // Register/retire a pending todo INSERT. Called at the very top of
@@ -4413,6 +4427,7 @@ export const listLogic = (function () {
             if (!session) return;
             const userId = session.user.id;
             if (!_lastUserId) _lastUserId = userId;
+            dropExpiredSelfEchoes();
             if (write && !write.userId) recordTodoWrite(req, write, userId);
 
             let op = req.op;
@@ -5022,8 +5037,8 @@ export const listLogic = (function () {
     // Subscribe to realtime change streams on the user's projects and
     // todos tables. Two channels — one per table — so a temporary glitch
     // on one stream doesn't take down both. Self-echo filtering happens
-    // via _selfEchoIds: any id that this client wrote recently is in the
-    // set, and the corresponding event is dropped without re-applying.
+    // via _selfEchoIds: any id that this client wrote in the last 30 seconds
+    // is in there, and the corresponding event is dropped without re-applying.
     function subscribeToRealtime() {
         if (_realtimeChannels.length > 0) return;
         if (!supabase || typeof supabase.channel !== 'function') return;
@@ -5107,6 +5122,7 @@ export const listLogic = (function () {
         if (!evt) return;
         const row = realtimeRow(evt);
         if (!row || !row.id) return;
+        dropExpiredSelfEchoes();
         if (_selfEchoIds.has(row.id)) {
             _selfEchoIds.delete(row.id);
             return;
@@ -5203,6 +5219,7 @@ export const listLogic = (function () {
         if (!evt) return;
         const row = realtimeRow(evt);
         if (!row || !row.id) return;
+        dropExpiredSelfEchoes();
         if (_selfEchoIds.has(row.id)) {
             _selfEchoIds.delete(row.id);
             return;
