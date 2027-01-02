@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { readStanding } from '../src/repoStanding.js';
 
 // testChecks.js: the merged changes that have checks to try by hand, the build that
 // holds each, the marks set on them, and how those are kept on the device and sent to
@@ -336,6 +337,35 @@ describe('saving a mark', () => {
         await mod.restoreMark(change, change.checks[0]);
         expect(db.test_checks[0].tested_on).toBe('simulator');
         expect(check().testedOn).toBe('simulator');
+    });
+
+    test('Works on a simulator\'s pass makes it the phone\'s, for the repo standing too, and a restore puts the old row back', async () => {
+        const before = { result: 'works', note: 'ran', build: '2', marked_at: day(2), tested_on: 'simulator', handled_at: null };
+        db.test_checks = [{ id: '1', repo: REPO, entry_id: 'entry-A', title: 'A', body: 'one', ...before }];
+        db.app_builds = [build(4, day(3))];
+        await mod.loadTestChecks();
+        const change = mod.listChanges(tasks)[0];
+        const shares = () => readStanding({
+            runs: [], ready: 0, waiting: [], heldWeek: null, shipped: [], builds: [], checks: mod.listRepoChecks(tasks, REPO), reviewCount: 0,
+        }, Date.now()).tested.shares;
+        expect(shares()).toMatchObject({ phone: 0, simulator: 1 });
+
+        const pressedAt = Date.now();
+        await mark({ result: 'works', note: '' });
+        expect(db.test_checks[0]).toMatchObject({ result: 'works', note: '', build: '4', tested_on: 'phone' });
+        expect(Date.parse(db.test_checks[0].marked_at)).toBeGreaterThanOrEqual(pressedAt);
+        expect(shares()).toMatchObject({ phone: 1, simulator: 0 });
+
+        await mod.restoreMark(change, change.checks[0]);
+        expect(db.test_checks[0]).toMatchObject(before);
+        expect(shares()).toMatchObject({ phone: 0, simulator: 1 });
+    });
+
+    test('Works on the phone\'s own pass keeps its build and time', async () => {
+        db.test_checks = [{ id: '1', repo: REPO, entry_id: 'entry-A', title: 'A', body: 'one', result: 'works', build: '2', marked_at: day(2), tested_on: 'phone' }];
+        await mod.loadTestChecks();
+        await mark({ result: 'works' });
+        expect(db.test_checks[0]).toMatchObject({ build: '2', marked_at: day(2), tested_on: 'phone' });
     });
 
     test('a note after a new result that was not sent yet still clears handled_at', async () => {

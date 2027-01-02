@@ -2538,7 +2538,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 53f1242e-8fc3-425f-a526-64d4f5126844 -->
 
-- [ ] **[MEDIUM]** Let Works on a check that only the simulator passed count as the phone's pass
+- [x] **[MEDIUM]** Let Works on a check that only the simulator passed count as the phone's pass — Completed: 2027-01-02
   - Type: bug
   - Description: A check that passed in the simulator is marked Works with "simulator" beside it. Try it on the phone and press Works: the mark is taken back instead, because `mark()` in `testingView.js` reads a press on the result a check already has as taking it back, without asking where it was tested. So a phone pass needs two presses, and one press leaves the check as not tried.
   - Behavior:
