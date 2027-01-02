@@ -2678,7 +2678,6 @@ function component() {
             // querySelect all the projChild elements, change their classes to unselectedProject
             var projOnChild = document.querySelector('.selectedProject');
 
-            let enteredText = "";
             let trimmedText = "";
             let projectItems = [];
 
@@ -2688,18 +2687,20 @@ function component() {
 
                 console.log("Clicked Enter");
 
-                enteredText = titleInput.value;
-                newProperty = titleInput.value;
+                // Names are saved without outer spaces, so compare them that way too.
+                trimmedText = titleInput.value.trim();
+                newProperty = trimmedText;
 
-                // console.log("You entered: " + enteredText);
+                // console.log("You entered: " + trimmedText);
                 committingViaEnter = true;
 
-                // Empty rename on an already-committed project: refuse to
-                // commit and revert the input to its last good name. Without
-                // this, the input keeps the empty value visually while the
-                // data still lives under currentProperty — re-selecting the
-                // project then reads "" and fails to render any todos.
-                if (firstTime !== 0 && enteredText.trim().length === 0) {
+                // Empty rename on an already-committed project, or one to its
+                // own name: refuse to commit and revert the input to its last
+                // good name. Without this, the input keeps the empty value
+                // visually while the data still lives under currentProperty —
+                // re-selecting the project then reads "" and fails to render
+                // any todos.
+                if (firstTime !== 0 && (trimmedText.length === 0 || trimmedText === currentProperty)) {
                     titleInput.value = currentProperty;
                     titleInput.style.color = "";
                     titleInput.style.pointerEvents = "none";
@@ -2714,11 +2715,14 @@ function component() {
                 // name here) fires no blur to clear this.
                 committingViaEnter = false;
 
+                // Spaces alone are no name: bring the placeholder back.
+                if (trimmedText.length === 0) titleInput.value = "";
+
 
                 // CHECKER - name variable set to switch on/off when a project name match occurs - variable
                 while(count < projectsList.length){
 
-                    if(projectsList[count] === enteredText){
+                    if(projectsList[count] === trimmedText){
 
 
                         exists = 1;
@@ -2738,12 +2742,10 @@ function component() {
 
 
             // if title entered has a length > 0 characters & there are no project name matches
-            if ((enteredText.length > 0) && (exists === 0)){
+            if ((trimmedText.length > 0) && (exists === 0)){
 
                 // projChild.style.backgroundColor = "none";
                 titleInput.style.color = '';
-
-                trimmedText = enteredText.trim();
 
                 titleInput.textContent = trimmedText;
                 titleInput.value = trimmedText;
@@ -2752,8 +2754,9 @@ function component() {
                 titleInput.style.cursor = "default";
 
 
+                const isNewProject = firstTime === 0;
 
-                if(firstTime === 0){
+                if(isNewProject){
 
                     // - send title to addProject() in listLogic.js to add property to allProjects array
                     projectItems = listLogic.addProject(trimmedText);
@@ -2828,8 +2831,11 @@ function component() {
 
                 // *** LISTENERS ***
 
-                // when element is clicked change selection to that element
-                projChild.addEventListener("click", function(event){
+                // when element is clicked change selection to that element.
+                // Added once: a rename comes through here too, and a second
+                // listener would take the tap that opens the project as the
+                // one that edits its name.
+                if (isNewProject) projChild.addEventListener("click", function(event){
 
                     console.log("called project selection");
 
@@ -2918,7 +2924,7 @@ function component() {
             projChild.style.background = "var(--bg-active)";
 
             // The saved name can differ from the one last committed here: the
-            // project menu renames too, and Enter saves without outer spaces.
+            // project menu renames too.
             const names = listLogic.listProjectsArray();
             if (firstTime !== 0 && names.indexOf(currentProperty) === -1
                 && names.indexOf(titleInput.value) !== -1) {
@@ -2938,8 +2944,7 @@ function component() {
             // Once the row is committed, leaving the field renames the project.
             // An empty or listed name (its own included) puts the saved one back,
             // so the input stays in sync with the project's data key. This doesn't
-            // go through Enter, which marks the project's own name as taken and
-            // adds the row's click listener again.
+            // go through Enter, which leaves a taken name in the field, in red.
             if (firstTime !== 0) {
                 const newName = titleInput.value.trim();
                 const names = listLogic.listProjectsArray();

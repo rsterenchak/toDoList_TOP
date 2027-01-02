@@ -1157,23 +1157,31 @@ describe('listLogic — duplicate project protection', () => {
         listLogic._reset();
     });
 
-    it.skip('addProject does not silently overwrite an existing project with the same name', () => {
-        // Seed a project with real todos.
+    it('addProject leaves an existing project with the same name as it is', () => {
         listLogic.addProject('Groceries');
         listLogic.addToDo('Groceries', 'Milk');
         listLogic.addToDo('Groceries', 'Bread');
-        const beforeTitles = listLogic.listItems('Groceries').map(i => i.tit);
-        expect(beforeTitles).toContain('Milk');
-        expect(beforeTitles).toContain('Bread');
+        const before = localStorage.getItem('allProjects');
+        // Every write to the server starts by asking for the session.
+        const session = vi.spyOn(supabase.auth, 'getSession');
 
-        // Call addProject again with the same name. The current implementation
-        // will silently overwrite the array — this test pins the bug so a
-        // future fix (return early, throw, or merge) has a regression check.
-        listLogic.addProject('Groceries');
+        for (const name of ['Groceries', ' Groceries ']) {
+            const result = listLogic.addProject(name);
+            expect(result.string).toBe('Groceries');
+            expect(result.array).toBe(listLogic.listItems('Groceries'));
+        }
 
-        const afterTitles = listLogic.listItems('Groceries').map(i => i.tit);
-        expect(afterTitles).toContain('Milk');
-        expect(afterTitles).toContain('Bread');
+        expect(session).not.toHaveBeenCalled();
+        session.mockRestore();
+        // The stored copy holds the project's id, tasks and place in the list.
+        expect(localStorage.getItem('allProjects')).toBe(before);
+        const titles = listLogic.listItems('Groceries').map(i => i.tit);
+        expect(titles).toEqual(expect.arrayContaining(['Milk', 'Bread']));
+    });
+
+    it('addProject accepts a name every object has a member for', () => {
+        listLogic.addProject('constructor');
+        expect(listLogic.listProjectsArray()).toEqual(['constructor']);
     });
 });
 
@@ -1183,25 +1191,26 @@ describe('listLogic — editProject edge cases', () => {
         listLogic._reset();
     });
 
-    it.skip('editProject does not silently clobber a project when renaming onto an existing name', () => {
-        // Both projects have distinct todos.
+    it('editProject leaves both projects as they are when the new name is taken', () => {
         listLogic.addProject('Groceries');
         listLogic.addToDo('Groceries', 'Milk');
-
         listLogic.addProject('Chores');
         listLogic.addToDo('Chores', 'Vacuum');
+        const before = localStorage.getItem('allProjects');
+        const session = vi.spyOn(supabase.auth, 'getSession');
 
-        // Rename Groceries -> Chores. The current implementation will blow
-        // away Chores' todos. This test pins that silent-corruption bug.
-        listLogic.editProject('Groceries', 'Chores');
+        for (const name of ['Chores', ' Chores ']) {
+            const result = listLogic.editProject('Groceries', name);
+            expect(result.string).toBe('Groceries');
+            expect(result.array).toBe(listLogic.listItems('Groceries'));
+        }
 
-        const chores = listLogic.listItems('Chores');
-        const choreTitles = chores ? chores.map(i => i.tit) : [];
-
-        // At minimum, "Vacuum" should still exist somewhere reachable —
-        // either by surviving the rename or by a merge. A silent wipe is
-        // the bug this test is designed to catch.
-        expect(choreTitles).toContain('Vacuum');
+        expect(session).not.toHaveBeenCalled();
+        session.mockRestore();
+        expect(localStorage.getItem('allProjects')).toBe(before);
+        expect(listLogic.listProjectsArray()).toEqual(['Groceries', 'Chores']);
+        expect(listLogic.listItems('Groceries').map(i => i.tit)).toContain('Milk');
+        expect(listLogic.listItems('Chores').map(i => i.tit)).toContain('Vacuum');
     });
 
     it.skip('editProject on a nonexistent project does not leave undefined in the data model', () => {
