@@ -2671,3 +2671,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/exportImport.js`, `toDoList_main/src/jsonImportExport.js`, `toDoList_main/src/migration.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/tests/exportImport.test.js`, `toDoList_main/tests/migration.test.js`, `toDoList_main/tests/jsonImportExport.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 315d2d32-3a6b-46fb-acae-d36d52cb7190 -->
+
+- [ ] **[MEDIUM]** Keep the projects in their order after one was deleted
+  - Type: bug
+  - Description: Delete a project near the top, then add or rename another one. At the next sync, or on the other device, projects swap places. Deleting leaves the stored positions of the others as they were, with a gap, while a new, renamed or recolored project is stored with its place in the list, which is now a number another project still holds (`removeProject`, `addProject` and `toProjectRowPayload` in `listLogic.js`).
+  - Behavior:
+    1. After a delete, a new project comes last and stays last, here and on other devices.
+    2. Renaming or recoloring a project after a delete leaves the order as it is everywhere.
+    3. Dragging projects and folders works as now.
+  - Implementation notes: after a delete, send the new place of each project that moved up, the way `reorderProject` sends its places. Send nothing for those before the deleted one. Lists that already hold double places come right at the next delete or drag.
+  - Tests: in `listLogic.test.js`: delete the second of five, add one and rename one, then load what was sent as a sync does: the order is the same as on screen. Deleting the last one sends no places. The existing tests pass unchanged.
+  - Out of scope: the order of tasks.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogic.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 203820a2-8020-4752-bed8-30d9b514a6b6 -->
