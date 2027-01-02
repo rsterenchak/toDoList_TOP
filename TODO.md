@@ -2476,3 +2476,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/modals.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/liveTaskMenus.test.js`, `toDoList_main/tests/mobileDescEditorModal.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 248a4961-d550-4555-804e-5d3e5e68cadd -->
+
+- [ ] **[MEDIUM]** Let the side bar know a project's new name after the project menu renamed it
+  - Type: bug
+  - Description: On the desktop, rename a project that isn't open in the project menu (right-click, Rename). Its side bar row shows the new name but still remembers the old one as `currentProperty` in `restoreFromStorage` in `main.js`. Open that project, tap its name and leave the field without a change: the row sees a taken name and puts the old name back, and the next tap on it opens an empty list. Typing another name there is worse: `editProject` in `listLogic.js` finds no project under the old name and stores an entry with nothing in it, the rename is lost, and syncing fails until the page is loaded again.
+  - Behavior:
+    1. After a rename in the menu, the side bar row of that project keeps the new name when its field is left unchanged or emptied.
+    2. Another name typed in the side bar after that renames the project, which keeps its tasks, and is sent once.
+    3. `editProject` with an old name no project has changes, stores and sends nothing.
+    4. Rows of projects made in this visit, and the rename of the open project, work as now.
+  - Implementation notes: the rows of projects made in this visit already read the saved name again when their field gets the focus. Give the rows drawn when the app opens the same check, in one shared helper if that stays small.
+  - Tests: draw two projects from storage, rename the one that isn't open in the menu, then open it and leave its name field unchanged, and do it again with another name: the name, the tasks and what is sent are right each time. `editProject` with an unknown name leaves the projects as they are. The existing tests pass unchanged.
+  - Out of scope: the menu's own rename field, the phone's project sheet, and the order of the projects.
+  - File: `toDoList_main/src/main.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/tests/projectPickerDropdown.test.js`, `toDoList_main/tests/listLogic.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: f1a12e67-fba0-44a8-b776-e9c2dbb74b3e -->
