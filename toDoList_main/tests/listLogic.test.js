@@ -97,6 +97,28 @@ describe('listLogic — projects', () => {
             .toEqual(['First', 'Middle', 'Gamma']);
     });
 
+    // It used to store an entry with nothing in it, which broke every later sync.
+    it.each(['New', 'Gone', 'Alpha'])('editProject with a name no project has changes nothing (to "%s")', (newName) => {
+        listLogic.addProject('Alpha');
+        listLogic.addToDo('Alpha', 'Milk');
+        listLogic.addProject('Beta');
+        listLogic.flushPendingSave();
+        localStorage.removeItem('allProjects');
+        // Every write to the server asks for the session first.
+        const getSession = vi.spyOn(supabase.auth, 'getSession');
+
+        const result = listLogic.editProject('Gone', newName);
+        listLogic.flushPendingSave();
+        const asked = getSession.mock.calls.length;
+        getSession.mockRestore();
+
+        expect(result).toEqual({ array: undefined, string: 'Gone' });
+        expect(listLogic.listProjectsArray()).toEqual(['Alpha', 'Beta']);
+        expect(listLogic.listItems('Alpha').map(i => i.tit)).toContain('Milk');
+        expect(localStorage.getItem('allProjects')).toBeNull();
+        expect(asked).toBe(0);
+    });
+
     it('projectLength returns 0 for a missing project', () => {
         expect(listLogic.projectLength('DoesNotExist')).toBe(0);
     });
