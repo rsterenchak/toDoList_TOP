@@ -935,3 +935,174 @@ describe('models panel — panel behaviour', () => {
         expect(document.getElementById('modelsPanelBackdrop')).toBeFalsy();
     });
 });
+
+// A pick changes one layer, and the rows of the repo have to be worked out again
+// from both layers, or the panel names a model the run won't use until it is
+// opened again. `stored` plays the registry: a read answers with what the Worker
+// would resolve from it, and a save that succeeds writes to it.
+describe('models panel — rows after a pick', () => {
+    const SURFACES = ['run', 'triage', 'escalate', 'derive', 'scan', 'chat', 'deep', 'mockup'];
+    let stored;
+
+    function answerFromStored() {
+        const surfaces = {};
+        SURFACES.forEach((surface) => {
+            if (stored.repo[surface]) surfaces[surface] = { value: stored.repo[surface], source: 'repo' };
+            else if (stored.global[surface]) surfaces[surface] = { value: stored.global[surface], source: 'global' };
+            else surfaces[surface] = { value: '', source: 'default' };
+        });
+        return {
+            ok: true,
+            surfaces: surfaces,
+            global: { models: Object.assign({}, stored.global), autoMerge3p: false },
+            repo_overrides: { models: Object.assign({}, stored.repo), autoMerge3p: false },
+            autoMerge3p: false,
+        };
+    }
+
+    function showScope(scope) {
+        document.querySelectorAll('.modelsScopeSeg')[scope === 'global' ? 1 : 0].click();
+    }
+
+    async function pick(surface, label) {
+        rowBySurface(surface).click();
+        [...document.querySelectorAll('.modelsPickerRow')]
+            .find((r) => r.querySelector('.modelsPickerLabel').textContent === label)
+            .click();
+        await flush();
+    }
+
+    function shown(surface) {
+        const row = rowBySurface(surface);
+        const tag = row.querySelector('.modelsRowSource');
+        return {
+            text: row.querySelector('.modelsRowChip').textContent,
+            tag: tag ? tag.textContent : '',
+            api: !!row.querySelector('.modelsRowBadge'),
+        };
+    }
+
+    // Both scopes as they are on screen, leaving the repo's own showing.
+    function bothViews() {
+        showScope('global');
+        const globalView = document.getElementById('modelsPanelBody').innerHTML;
+        showScope('repo');
+        return { repo: document.getElementById('modelsPanelBody').innerHTML, global: globalView };
+    }
+
+    async function expectSameAfterReopening() {
+        const before = bothViews();
+        document.getElementById('modelsPanelClose').click();
+        await openPanel();
+        expect(bothViews()).toEqual(before);
+    }
+
+    beforeEach(() => {
+        document.body.innerHTML = '';
+        activeRepo = 'rsterenchak/toDoList_TOP';
+        stored = {
+            global: { run: 'claude-sonnet-5', triage: 'claude-sonnet-5' },
+            repo: { run: 'claude-opus-4-8', derive: 'claude-opus-4-8' },
+        };
+        fetchModelCatalog.mockReset().mockResolvedValue(CATALOG_WITH_DEFAULTS);
+        fetchModelSettings.mockReset().mockImplementation(async () => answerFromStored());
+        saveModelSetting.mockReset().mockImplementation(async (o) => {
+            if (o.model === null) delete stored[o.scope][o.surface];
+            else stored[o.scope][o.surface] = o.model;
+            return { ok: true };
+        });
+        showInjectToast.mockReset();
+    });
+
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('names the model set for all repos after Inherit under a repo', async () => {
+        await openPanel();
+        await pick('run', 'Inherit');
+        expect(shown('run')).toEqual({ text: 'claude-sonnet-5', tag: 'global', api: false });
+        expect(fetchModelSettings).toHaveBeenCalledTimes(1);
+        await expectSameAfterReopening();
+    });
+
+    it('names the built-in default after Inherit when no model is set for all repos', async () => {
+        await openPanel();
+        await pick('derive', 'Inherit');
+        expect(shown('derive')).toEqual({ text: 'claude-sonnet-5', tag: 'default', api: false });
+        await expectSameAfterReopening();
+    });
+
+    it('shows a repo that inherits the model just set, changed or cleared for all repos', async () => {
+        await openPanel();
+        showScope('global');
+        await pick('scan', 'claude-sonnet-5'); // set
+        await pick('triage', 'claude-opus-4-8'); // changed
+        showScope('repo');
+        expect(shown('scan')).toEqual({ text: 'claude-sonnet-5', tag: 'global', api: false });
+        expect(shown('triage')).toEqual({ text: 'claude-opus-4-8', tag: 'global', api: false });
+        await expectSameAfterReopening();
+
+        showScope('global');
+        await pick('triage', 'Inherit'); // cleared
+        showScope('repo');
+        expect(shown('triage')).toEqual({ text: 'claude-haiku-4-5', tag: 'default', api: false });
+        await expectSameAfterReopening();
+    });
+
+    it('leaves a row with its own model alone when the one for all repos changes', async () => {
+        await openPanel();
+        showScope('global');
+        await pick('run', 'gpt-5-codex');
+        showScope('repo');
+        expect(shown('run')).toEqual({ text: 'claude-opus-4-8', tag: '', api: false });
+        await expectSameAfterReopening();
+
+        // And once that row lets go of its own model, it lands on the new one.
+        await pick('run', 'Inherit');
+        expect(shown('run')).toEqual({ text: 'gpt-5-codex', tag: 'global', api: true });
+        await expectSameAfterReopening();
+    });
+
+    it('puts both views back when a save under a repo fails', async () => {
+        saveModelSetting.mockResolvedValue({ ok: false, reason: '403 Forbidden' });
+        await openPanel();
+        const before = bothViews();
+        await pick('run', 'Inherit');
+        expect(bothViews()).toEqual(before);
+        await pick('triage', 'claude-opus-4-8');
+        expect(bothViews()).toEqual(before);
+        expect(showInjectToast).toHaveBeenCalledTimes(2);
+    });
+
+    it('puts both views back when a save for all repos fails', async () => {
+        saveModelSetting.mockResolvedValue({ ok: false, reason: '403 Forbidden' });
+        await openPanel();
+        const before = bothViews();
+        const picks = [['triage', 'claude-opus-4-8'], ['triage', 'Inherit'], ['scan', 'claude-sonnet-5'], ['run', 'Inherit']];
+        for (const [surface, label] of picks) {
+            showScope('global');
+            await pick(surface, label);
+            expect(bothViews()).toEqual(before);
+        }
+        expect(showInjectToast).toHaveBeenCalledTimes(picks.length);
+    });
+
+    it('keeps a later Inherit when an earlier save for all repos fails', async () => {
+        let refuse;
+        await openPanel();
+        showScope('global');
+        saveModelSetting.mockReturnValueOnce(new Promise((resolve) => { refuse = resolve; }));
+        await pick('run', 'gpt-5-codex');
+        showScope('repo');
+        await pick('run', 'Inherit');
+        expect(shown('run').text).toBe('gpt-5-codex');
+
+        refuse({ ok: false, reason: '503 Server error' });
+        await flush();
+        // The repo no longer has its own model, and the one for all repos is the
+        // old one again.
+        expect(shown('run')).toEqual({ text: 'claude-sonnet-5', tag: 'global', api: false });
+        await expectSameAfterReopening();
+    });
+});

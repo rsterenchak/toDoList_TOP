@@ -112,7 +112,7 @@
         "modals.js:hasPendingUpdate": "b39e677d47799785.496eaf50e99c72fc",
         "modals.js:showConfirmModal": "e7529a05702e4815.4526eff50044b111",
         "modelsPanel.js": "753b51ca9a3a447d.e2b5fbae3af17409",
-        "modelsPanel.js:openModelsPanel": "1cc9f26080c8504c.4cba82907f447dd3",
+        "modelsPanel.js:openModelsPanel": "54e0fb83d944a1f9.4cba82907f447dd3",
         "modelsPanel.js:providerForModel": "3f1072b8ba41e083.504147a3a4fc6f99",
         "modelsPanel.js:resolveSurfaceChip": "17e91ce292331514.504147a3a4fc6f99",
         "music.js": "6096673c8cfe66d0.001856f83ffccfd3",
@@ -498,7 +498,7 @@
         "inject.js:chatWithWorker": "8f2f9945c78196b6.7e33e69da177e4fe",
         "inject.js:saveModelSetting": "10879cdd2f76fdfe.70531517e6a9577e",
         "layoutInspect.js:serializeLayout": "c1c0cbeb52969f14.504147a3a4fc6f99",
-        "modelsPanel.js:openModelsPanel": "1cc9f26080c8504c.4cba82907f447dd3",
+        "modelsPanel.js:openModelsPanel": "54e0fb83d944a1f9.4cba82907f447dd3",
         "structureView.js:ensureRegionsLoaded": "ef9a95cecfeeb1a5.da39a3ee5e6b4b0d",
         "structureView.js:renderStructureView": "cdf4c34ed693537a.c4a4248f7568c9e4"
       }
