@@ -2656,3 +2656,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/selfEchoExpiry.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 81b6123e-5180-45e9-ad35-d43bc6ec6bed -->
+
+- [ ] **[HIGH]** Keep every field when an export is dropped on the app, or offline projects move to an account
+  - Type: bug
+  - Description: Drop an export made while signed in onto the app, and each task loses when it shipped and whether it was reviewed, and each project loses its folder, its repo and whether dates are hidden. So finished work shows as never run. `projectsFromSupabaseRows` in `exportImport.js` copies only some of the columns. The first sign-in on a device that was used offline does the same: `migration.js` sends the tasks without their status, entry and ship time, and the projects without stages, folder and hidden dates. And the question before an import from the menu says "Your current 12 projects" with the number in the file, not the number on the device.
+  - Behavior:
+    1. Dropping an export keeps every field of a task or project that the app reads at a sync, as importing the same file from the menu does.
+    2. The first sign-in after offline use sends every field that an ordinary save of a task or project sends.
+    3. The question before an import gives the number of projects and tasks on the device now, and the number in the file.
+    4. An older file without some of these fields still imports, with the same defaults as now.
+  - Implementation notes: turn rows into tasks and projects with the code `hydrateFromSupabase` uses, and back with `toTodoRowPayload` and `toProjectRowPayload`, in place of the lists of fields kept by hand here. A repo link to a target that doesn't exist in the account stays empty. Change no column and no file format.
+  - Tests: in `exportImport.test.js`, a file with every field set comes back with every field. In `migration.test.js`, the rows sent equal what an ordinary save sends. In `jsonImportExport.test.js`, the question names both counts. A test that expects a shorter row expects the old rule; change it and say so in the pull request. The other existing tests pass unchanged.
+  - Out of scope: merging a file into what is there, and run rows, which no export holds.
+  - File: `toDoList_main/src/exportImport.js`, `toDoList_main/src/jsonImportExport.js`, `toDoList_main/src/migration.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/tests/exportImport.test.js`, `toDoList_main/tests/migration.test.js`, `toDoList_main/tests/jsonImportExport.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 315d2d32-3a6b-46fb-acae-d36d52cb7190 -->
