@@ -2537,3 +2537,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/mobileInlineExpandCreate.test.js`, `toDoList_main/tests/titleEnterKeepsDate.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 53f1242e-8fc3-425f-a526-64d4f5126844 -->
+
+- [ ] **[MEDIUM]** Let Works on a check that only the simulator passed count as the phone's pass
+  - Type: bug
+  - Description: A check that passed in the simulator is marked Works with "simulator" beside it. Try it on the phone and press Works: the mark is taken back instead, because `mark()` in `testingView.js` reads a press on the result a check already has as taking it back, without asking where it was tested. So a phone pass needs two presses, and one press leaves the check as not tried.
+  - Behavior:
+    1. Works on a check whose pass came from the simulator records a pass on the phone: now as its time, the build the card shows, and "phone" as where it was tested.
+    2. Works on a check that already passed on the phone takes the mark back, as now. So do Doesn't work on a failed one and Skip on a skipped one.
+    3. Undo on the toast puts the simulator's pass back whole: its build, time, note and place.
+    4. The repo standing then counts the check under phone and no longer under simulator.
+  - Implementation notes: `saveMark` in `testChecks.js` writes the build, time and place only when the result changes (`isNewResult`), so a pass that moves from the simulator to the phone must count as new there as well. Write no new column and change no other mark.
+  - Tests: in `testingView.test.js`, Works on a simulator pass saves a pass and not an empty result, and a second press takes it back. In `testChecks.test.js`, the saved row of that press holds `tested_on` "phone", a new time and the build, and undo restores the old row. The existing tests pass unchanged.
+  - Out of scope: how the simulator's passes are written, and the look of the card.
+  - File: `toDoList_main/src/testingView.js`, `toDoList_main/src/testChecks.js`, `toDoList_main/tests/testingView.test.js`, `toDoList_main/tests/testChecks.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: dd3534c5-2eff-4a3e-b788-cbea291a0401 -->
