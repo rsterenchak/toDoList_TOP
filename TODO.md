@@ -2446,7 +2446,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: af7625c3-de51-483b-9652-96412bf3edb9 -->
 
-- [ ] **[MEDIUM]** Keep a project's tasks when a new one is given the same name with a space after it
+- [x] **[MEDIUM]** Keep a project's tasks when a new one is given the same name with a space after it — Completed: 2027-01-01
   - Type: bug
   - Description: With a project "Groceries" in the list, make a new one with the "+" button and type "Groceries " with a space after it, as the phone's keyboard adds by itself. The new empty project takes the old one's place, and its tasks are gone from the screen until the next sync, or for good when not signed in. The Enter path of a new project's row in `main.js` compares the name as typed with the list, then saves it without the space. Leaving the field goes the same way, and so does renaming a project made in this visit. The same path adds the row's click listener again on every rename, so after one the first tap that opens that project also puts its name up for editing.
   - Behavior:
