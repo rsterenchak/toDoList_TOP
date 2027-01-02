@@ -7,7 +7,7 @@
 import { vi } from 'vitest';
 
 import { supabase } from '../src/supabaseClient.js';
-import { listLogic } from '../src/listLogic.js';
+import { listLogic, toProjectRowPayload, toTodoRowPayload } from '../src/listLogic.js';
 import {
     maybeMigrateLocalToSupabase,
     wipeLocalUserDataOnSignOut,
@@ -270,6 +270,52 @@ describe('maybeMigrateLocalToSupabase', () => {
 
         expect(mock.inserts.todos.length).toBe(1);
         expect(mock.inserts.todos[0].title).toBe('Real task');
+    });
+
+    describe('a project and a task with every field set', () => {
+        const PROJECT = {
+            id: 'proj-work', color: 'red', hideDates: true, folder: 'Home', target_id: 'target-1',
+            stages: [{ id: 's1', label: 'Why', body: 'Because' }], lifecycle: 'spec',
+        };
+        const TODO = {
+            id: 'todo-1', tit: 'Ship', desc: 'Notes', due: '5-30-2026', pri: 2, pos: 3, completed: true,
+            status: 'in_progress', recurrence: { pattern: 'daily' }, entryId: 'entry-1',
+            entryReviewedAt: '2026-12-03T00:00:00Z', draftSeenAt: '2026-12-01T00:00:00Z',
+            shippedAt: '2026-12-02T00:00:00Z',
+        };
+
+        // Signs in with the two on the device, and the given repos in the account.
+        async function migrate(targets) {
+            localStorage.setItem('allProjects', JSON.stringify({ Work: { ...PROJECT, items: [TODO] } }));
+            const mock = buildSupabaseMock();
+            fromSpy = vi.spyOn(supabase, 'from').mockImplementation(function(table) {
+                if (table !== 'inject_targets') return mock.fromMock(table);
+                return { select: () => ({ order: () => Promise.resolve({ data: targets, error: null }) }) };
+            });
+            await maybeMigrateLocalToSupabase(USER_ID);
+            return mock.inserts;
+        }
+
+        it('sends the rows an ordinary save sends', async () => {
+            const inserts = await migrate([{ id: 'target-1', repo: 'me/app' }]);
+
+            expect(inserts.projects).toEqual([
+                { ...toProjectRowPayload(PROJECT, 'Work', 0), user_id: USER_ID },
+            ]);
+            expect(inserts.todos).toEqual([toTodoRowPayload(TODO, 'proj-work')]);
+            expect(inserts.todos[0]).toMatchObject({
+                status: 'in_progress', entry_id: 'entry-1', shipped_at: TODO.shippedAt,
+            });
+            expect(inserts.projects[0]).toMatchObject({
+                stages: PROJECT.stages, lifecycle: 'spec', hide_dates: true, folder: 'Home', target_id: 'target-1',
+            });
+        });
+
+        it('leaves the repo link empty when the account has no such target', async () => {
+            const inserts = await migrate([]);
+            expect(inserts.projects[0]).toMatchObject({ name: 'Work', target_id: null });
+            expect(inserts.todos).toHaveLength(1);
+        });
     });
 });
 

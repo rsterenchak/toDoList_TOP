@@ -21,6 +21,8 @@ import { listLogic } from './listLogic.js';
 import { hasAccount } from './accessMode.js';
 import {
     buildExportPayload as buildSnapshotPayload,
+    countLabel,
+    describeCurrentState,
     importFromFile,
     importTodosFromString,
 } from './exportImport.js';
@@ -245,8 +247,8 @@ export function readAndValidateFile(file) {
 }
 
 // Read + validate a chosen file, show the destructive confirm modal with
-// the project/todo counts, and on confirm replace the user's Supabase
-// data with the imported rows. After all inserts succeed, kick
+// the project/todo counts of the device and of the file, and on confirm
+// replace the user's Supabase data with the imported rows. After all inserts succeed, kick
 // hydrateFromSupabase so the UI rebuilds against the freshly-imported
 // state.
 //
@@ -269,14 +271,13 @@ export async function importFromJson(file, onAfterImport) {
         return;
     }
 
-    const projectCount = parsed.projects.length;
-    const todoCount = parsed.todos.length;
-    const projectWord = projectCount === 1 ? 'project' : 'projects';
-    const todoWord = todoCount === 1 ? 'todo' : 'todos';
+    const before = describeCurrentState();
     const message = 'Replace all your data with the contents of this file? '
-        + 'Your current ' + projectCount + ' ' + projectWord + ' and '
-        + todoCount + ' ' + todoWord
-        + ' will be deleted and replaced.';
+        + 'Your current ' + countLabel(before.projectCount, 'project') + ' and '
+        + countLabel(before.todoCount, 'todo')
+        + ' will be deleted and replaced by the '
+        + countLabel(parsed.projects.length, 'project') + ' and '
+        + countLabel(parsed.todos.length, 'todo') + ' in the file.';
 
     showConfirmModal({
         message: message,

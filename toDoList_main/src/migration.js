@@ -25,7 +25,8 @@
 //   preserved — they're not user data.
 
 import { supabase } from './supabaseClient.js';
-import { listLogic } from './listLogic.js';
+import { listLogic, toProjectRowPayload, toTodoRowPayload } from './listLogic.js';
+import { findTargetById, loadInjectTargets } from './inject.js';
 import { isOnboardingComplete, setOnboardingComplete } from './prefs.js';
 
 const MIGRATION_MARKER_PREFIX = 'migrated_user_';
@@ -68,23 +69,6 @@ function generateUUID() {
             + '-' + hex.slice(10, 16).join('');
     }
     return null;
-}
-
-// In-memory date format ("M-D-YYYY") → Postgres ISO ("YYYY-MM-DD").
-// Duplicated from listLogic.js intentionally so this module can build
-// payloads independently of the listLogic IIFE evaluation order.
-function dueStringToISO(due) {
-    if (!due || typeof due !== 'string') return null;
-    if (due === '' || due === '--' || due === 'X-X-XXXX') return null;
-    const parts = due.split('-');
-    if (parts.length !== 3) return null;
-    const m = parseInt(parts[0], 10);
-    const d = parseInt(parts[1], 10);
-    const y = parseInt(parts[2], 10);
-    if (isNaN(m) || isNaN(d) || isNaN(y)) return null;
-    const mm = m < 10 ? '0' + m : '' + m;
-    const dd = d < 10 ? '0' + d : '' + d;
-    return y + '-' + mm + '-' + dd;
 }
 
 function readLocalProjects() {
@@ -227,6 +211,12 @@ export async function maybeMigrateLocalToSupabase(userId, opts) {
 
 async function uploadLocalToCloud(localProjects, names) {
     let allOk = true;
+    // A repo link goes up only when the account has its target: the server
+    // refuses a project that names a missing one.
+    const linked = names.some(function(name) {
+        return localProjects[name] && localProjects[name].target_id;
+    });
+    if (linked) await loadInjectTargets();
     for (let i = 0; i < names.length; i++) {
         const name = names[i];
         const entry = localProjects[name];
@@ -243,15 +233,12 @@ async function uploadLocalToCloud(localProjects, names) {
             entry.id = fresh;
         }
 
+        if (!findTargetById(entry.target_id)) entry.target_id = null;
+
         const projOk = await runInsert({
             op: 'insert',
             table: 'projects',
-            payload: {
-                id: entry.id,
-                name: name,
-                color: entry.color || null,
-                position: i,
-            },
+            payload: toProjectRowPayload(entry, name, i),
         });
         if (!projOk) {
             allOk = false;
@@ -279,20 +266,12 @@ async function uploadLocalToCloud(localProjects, names) {
                 item.id = fresh;
             }
 
+            const payload = toTodoRowPayload(item, entry.id);
+            if (payload.position == null) payload.position = j;
             const todoOk = await runInsert({
                 op: 'insert',
                 table: 'todos',
-                payload: {
-                    id: item.id,
-                    project_id: entry.id,
-                    title: item.tit,
-                    description: item.desc || null,
-                    due_date: dueStringToISO(item.due),
-                    priority: item.pri == null ? null : String(item.pri),
-                    position: item.pos == null ? j : item.pos,
-                    completed: !!item.completed,
-                    recurrence: item.recurrence || null,
-                },
+                payload: payload,
             });
             if (!todoOk) allOk = false;
         }

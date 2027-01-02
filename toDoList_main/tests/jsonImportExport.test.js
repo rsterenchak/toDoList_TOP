@@ -1,6 +1,7 @@
 // Tests for the pure pieces of jsonImportExport.js — payload shape and
-// the validator — and for the rows a signed-in export reads. importFromJson
-// requires a live session and a real backend; its wiring is verified at
+// the validator — for the rows a signed-in export reads, and for the question
+// importFromJson asks. The import itself requires a live session and a real
+// backend; its wiring is verified at
 // the source level via the settings-menu integration tests and exercised
 // manually. These tests focus on the data surface a malformed import
 // file would otherwise leak into the app and on the roundtrip integrity
@@ -9,9 +10,11 @@
 import { vi } from 'vitest';
 import { serveRows } from './answerInParts.js';
 import { supabase } from '../src/supabaseClient.js';
+import { listLogic } from '../src/listLogic.js';
 import {
     buildExportPayload,
     exportToJson,
+    importFromJson,
     LAST_EXPORT_KEY,
     validateImportShape,
 } from '../src/jsonImportExport.js';
@@ -265,5 +268,27 @@ describe('jsonImportExport — exportToJson past 1,000 rows', () => {
         expect(files).toEqual([]);
         expect(localStorage.getItem(LAST_EXPORT_KEY)).toBeNull();
         expect(document.getElementById('jsonImportExportToast').textContent).toBe('Export failed — try again');
+    });
+});
+
+
+describe('jsonImportExport — the question before an import', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+        listLogic._reset();
+    });
+
+    it('names the projects and tasks on the device, and those in the file', async () => {
+        listLogic._reset();
+        listLogic.addProject('Mine');
+        listLogic.addToDo('Mine', 'One');
+        listLogic.addToDo('Mine', 'Two');
+        const projects = ['a', 'b', 'c'].map((id) => ({ id, name: id }));
+        const todos = [{ id: 't1', project_id: 'a', title: 'In the file' }];
+        await importFromJson(new File([JSON.stringify({ version: 1, projects, todos })], 'export.json'));
+
+        const text = document.getElementById('confirmModalBackdrop').textContent;
+        expect(text).toContain('Your current 1 project and 2 todos will be deleted');
+        expect(text).toContain('replaced by the 3 projects and 1 todo in the file.');
     });
 });
