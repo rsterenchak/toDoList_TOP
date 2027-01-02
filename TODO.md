@@ -2491,3 +2491,19 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/tests/projectPickerDropdown.test.js`, `toDoList_main/tests/listLogic.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: f1a12e67-fba0-44a8-b776-e9c2dbb74b3e -->
+
+- [ ] **[HIGH]** Keep notes typed in the phone's task sheet when the app is closed with the sheet open
+  - Type: bug
+  - Description: On the phone, open a task, type notes, then leave the app with the sheet still open. When iOS closes the app in the background, which it does often, the notes are gone at the next opening. Each letter goes only to the task in memory; `persist()` in the sheet in `modals.js` saves and sends them when the sheet closes or another control in it is tapped. A title being edited in the list is already saved when the app goes to the background (`saveOpenTitle` in `toDoRow.js`).
+  - Behavior:
+    1. Leaving the app with the sheet open saves the notes as they stand and sends them, as closing the sheet does.
+    2. Coming back finds the sheet as it was, with the text and the cursor untouched, and typing goes on.
+    3. Notes that weren't changed write and send nothing.
+    4. Notes changed back to what they were after such a save are saved again when the sheet closes.
+    5. After the sheet is closed, leaving the app does nothing more for it.
+  - Implementation notes: call the sheet's own `persist()` on `pagehide`, and on `visibilitychange` when the page is hidden, and take both listeners off in `onDescEditorClose`. The sheet must not stay listening when it is replaced by another sheet.
+  - Tests: in `mobileDescEditorModal.test.js`: type, fire each event with the page hidden, and the stored task holds the notes and one update was sent; the sheet is still open with its text; the same event with nothing typed sends nothing; after closing, neither event saves. The existing tests pass unchanged.
+  - Out of scope: the notes field on the desktop, and the title in the sheet.
+  - File: `toDoList_main/src/modals.js`, `toDoList_main/tests/mobileDescEditorModal.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 3d5ae333-b168-4303-96c9-bc98e42418ef -->
