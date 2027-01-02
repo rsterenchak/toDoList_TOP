@@ -2699,3 +2699,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/jsonImportExport.js`, `toDoList_main/src/exportImport.js`, `toDoList_main/tests/jsonImportExport.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 6b04c8db-d846-46da-a4be-0a24f3b06928 -->
+
+- [ ] **[LOW]** Keep a project made while offline at the end of the list after it syncs
+  - Type: bug
+  - Description: Make a project while the connection is down. At the next sync it is sent, and it stays last on this device. At the sync after that, or on the other device, it can jump to the top: `hydrateFromSupabase` in `listLogic.js` sends a project that only this device has with place 0, which another project already holds.
+  - Behavior:
+    1. A project made offline keeps its place in the list, here and on other devices.
+    2. Several made offline keep the order they were made in.
+    3. The places of the other projects stay as they are.
+  - Implementation notes: send one past the highest place any project of the account holds, and count on from there for each further one. `addProject`, which sends the index in the list, stays as it is.
+  - Tests: in `listLogic.test.js`: two projects that only this device has are sent after the server's highest place, in order, and the next sync draws the list as it was. The existing tests pass unchanged.
+  - Out of scope: lists that already hold double places, which a drag puts right.
+  - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogic.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 5e414ee2-e50e-4bc8-9c43-13b156e7cbd1 -->
