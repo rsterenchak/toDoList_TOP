@@ -2700,7 +2700,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 6b04c8db-d846-46da-a4be-0a24f3b06928 -->
 
-- [ ] **[LOW]** Keep a project made while offline at the end of the list after it syncs
+- [x] **[LOW]** Keep a project made while offline at the end of the list after it syncs — Completed: 2027-01-02
   - Type: bug
   - Description: Make a project while the connection is down. At the next sync it is sent, and it stays last on this device. At the sync after that, or on the other device, it can jump to the top: `hydrateFromSupabase` in `listLogic.js` sends a project that only this device has with place 0, which another project already holds.
   - Behavior:
