@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T06:58:06.086Z",
-  "sha": "2e5efeda26435d766c957b2a89801ca5977fcc24",
+  "generatedAt": "2027-01-02T07:20:54.678Z",
+  "sha": "f990305f9e6c92f85fa49b07ea9cc1f19e019890",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -7034,11 +7034,11 @@
       "selector": "#streamProjectsBtn",
       "label": "Stream Projects Btn",
       "file": "main.js",
-      "line": 4495,
+      "line": 4489,
       "files": [
         {
           "file": "main.js",
-          "line": 4495
+          "line": 4489
         },
         {
           "file": "style.css",
@@ -7202,11 +7202,11 @@
       "selector": "#taskRefreshBtn",
       "label": "Task Refresh Btn",
       "file": "main.js",
-      "line": 4467,
+      "line": 4461,
       "files": [
         {
           "file": "main.js",
-          "line": 4467
+          "line": 4461
         },
         {
           "file": "style.css",
@@ -23330,11 +23330,11 @@
       "selector": ".projQuestionCount",
       "label": "Proj Question Count",
       "file": "main.js",
-      "line": 3866,
+      "line": 3859,
       "files": [
         {
           "file": "main.js",
-          "line": 3866
+          "line": 3859
         },
         {
           "file": "style.css",
@@ -24218,11 +24218,11 @@
       "selector": ".refreshSplashGlyph",
       "label": "Refresh Splash Glyph",
       "file": "main.js",
-      "line": 4369,
+      "line": 4363,
       "files": [
         {
           "file": "main.js",
-          "line": 4369
+          "line": 4363
         },
         {
           "file": "template.html",
@@ -29110,11 +29110,11 @@
       "selector": ".swipeCompleteFlash",
       "label": "Swipe Complete Flash",
       "file": "main.js",
-      "line": 3580,
+      "line": 3573,
       "files": [
         {
           "file": "main.js",
-          "line": 3580
+          "line": 3573
         },
         {
           "file": "style.css",
@@ -29126,11 +29126,11 @@
       "selector": ".swipeCompleteFlashCheck",
       "label": "Swipe Complete Flash Check",
       "file": "main.js",
-      "line": 3585,
+      "line": 3578,
       "files": [
         {
           "file": "main.js",
-          "line": 3585
+          "line": 3578
         },
         {
           "file": "style.css",
@@ -29142,11 +29142,11 @@
       "selector": ".swipeCompleteFlashRipple",
       "label": "Swipe Complete Flash Ripple",
       "file": "main.js",
-      "line": 3583,
+      "line": 3576,
       "files": [
         {
           "file": "main.js",
-          "line": 3583
+          "line": 3576
         },
         {
           "file": "style.css",
@@ -29546,11 +29546,11 @@
       "selector": ".taskRefreshBtnGlyph",
       "label": "Task Refresh Btn Glyph",
       "file": "main.js",
-      "line": 4472,
+      "line": 4466,
       "files": [
         {
           "file": "main.js",
-          "line": 4472
+          "line": 4466
         },
         {
           "file": "style.css",
@@ -34357,7 +34357,7 @@
     },
     {
       "path": "main.js",
-      "lines": 4936,
+      "lines": 4940,
       "imports": [
         "aboutVersionCue.js",
         "accessMode.js",
