@@ -329,13 +329,13 @@ describe('Enter', () => {
         expect(item('b').tit).toBe('Beta edited');
     });
 
-    it('still sends the due date it gives a task that has none', async () => {
+    it('gives a task that has no due date none, and sends nothing', async () => {
         item('b').due = '';
         const field = open('b');
         press(field, 'Enter');
         await settle();
-        expect(sentTitles()).toEqual(['update Beta']);
-        expect(server.requests[0].row.due_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(sentTitles()).toEqual([]);
+        expect(item('b').due).toBe('');
     });
 });
 

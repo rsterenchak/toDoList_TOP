@@ -4821,18 +4821,14 @@ export function buildToDoRow(item, toDoName) {
         const val = toDoInput.value.trim();
         if (!val) return;
 
-        // First-commit means the project has no blank placeholder above this
-        // row — so Enter must spawn one. Check the data model directly rather
-        // than savedTitle: the keyup handler mutates this row's item.tit as
-        // the user types, so after a blur-and-return, savedTitle is captured
-        // non-empty on the second focus and the old savedTitle === "" gate
-        // would miss the missing-blank case.
+        // Only the row's own mark says this is a new task; it stays when the
+        // field is left and entered again. Anything else is an edit of a
+        // committed title, which saveTitle sends.
+        const isNewTitle = toDoChild.dataset.originalBlank === "true";
+        // With no other blank placeholder in the project, Enter must spawn one.
         const siblingItems = (listLogic.listItems(toDoName) || []).filter(function(i) { return i !== item; });
         const hasBlankPlaceholder = siblingItems.some(function(i) { return !i.tit; });
-        const isFirstCommit = !hasBlankPlaceholder;
-        // Anything else is an edit of a committed title, which saveTitle sends.
-        const isNewTitle = isFirstCommit || toDoChild.dataset.originalBlank === "true";
-        const dueBefore = item.due;
+        const isFirstCommit = isNewTitle && !hasBlankPlaceholder;
 
         toDoInput.value = val;
         toDoInput.title = val;
@@ -4853,12 +4849,13 @@ export function buildToDoRow(item, toDoName) {
         // before the desktop fallback. The chip module no-ops on Custom
         // chip selection — the popover already wrote item.due in that
         // path, so parseItemDue catches it below and the fallback skips.
-        if (window.innerWidth < 1024 && !parseItemDue(item)) {
+        if (isNewTitle && window.innerWidth < 1024 && !parseItemDue(item)) {
             applyChosenDueToItem(item, toDoChild);
         }
-        // If no due date is set yet, default to today so the urgency
-        // classes and footer counter have something meaningful to key off.
-        if (!parseItemDue(item)) {
+        // If a new task has no due date yet, default to today so the urgency
+        // classes and footer counter have something meaningful to key off. A
+        // saved task without a date was left without one on purpose.
+        if (isNewTitle && !parseItemDue(item)) {
             const fallback = defaultDueParts();
             item.due = fallback.m + "-" + fallback.d + "-" + fallback.y;
         }
@@ -4876,7 +4873,6 @@ export function buildToDoRow(item, toDoName) {
             item.status = 'in_progress';
         }
 
-        if (isNewTitle) listLogic.rememberPastTitle(toDoName, item, titleBeforeEdit);
         // saveToStorage returns false (never throws) when localStorage is
         // full — the commit below proceeds regardless: the row still commits
         // visually and commitBlankPlaceholder still sends the Supabase insert,
@@ -4884,8 +4880,10 @@ export function buildToDoRow(item, toDoName) {
         listLogic.saveToStorage();
         if (isFirstCommit) {
             listLogic.commitBlankPlaceholder(toDoName, item);
-        } else if (isNewTitle || (!saveTitle() && item.due !== dueBefore)) {
+        } else if (isNewTitle) {
             listLogic.editToDoItem(toDoName, item);
+        } else {
+            saveTitle();
         }
         applyDueUrgency(toDoChild, item);
         updateDuePillLabel(duePill, item);
@@ -4969,7 +4967,7 @@ export function buildToDoRow(item, toDoName) {
         }
 
         toDoInput.blur();
-        if (isFirstCommit) {
+        if (!hasBlankPlaceholder) {
             appendNewToDoRow(toDoName);
         } else {
             focusBlankToDoInput();
