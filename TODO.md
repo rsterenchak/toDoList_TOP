@@ -2524,7 +2524,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 7d750080-68ad-4cad-b064-82872f7fa035 -->
 
-- [ ] **[MEDIUM]** Leave a task without a date alone when its title is edited with Enter
+- [x] **[MEDIUM]** Leave a task without a date alone when its title is edited with Enter — Completed: 2027-01-02
   - Type: bug
   - Description: Open the title of a task that has no due date, change a word and press Enter. The task now has today as its due date, so it turns up under Today and counts as overdue tomorrow. The Enter handler in `toDoRow.js` fills in a date for every row that has none, where only a new task should get one. Leaving the field instead of pressing Enter sets no date.
   - Behavior:
