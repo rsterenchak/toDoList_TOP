@@ -615,6 +615,11 @@ export const listLogic = (function () {
             return { array: [], string: '' };
         }
 
+        // A new project must not replace one that already has the name.
+        if (listProjectsArray().indexOf(projectName) !== -1) {
+            return { array: allProjects[projectName].items, string: projectName };
+        }
+
         const projectId = genId();
         allProjects[projectName] = { id: projectId, items: [listItem], color: null, sortByDue: false, hideDates: false, folder: null, target_id: null, stages: seedStages(), lifecycle: DEFAULT_LIFECYCLE };
 
@@ -1057,9 +1062,12 @@ export const listLogic = (function () {
 
         // Reject empty/whitespace renames — a '' key collides with the
         // blank-placeholder semantics in todos and breaks every name-keyed
-        // lookup in the UI (selection, render, color, length).
+        // lookup in the UI (selection, render, color, length). Reject another
+        // project's name too: the rename would replace that project.
         const trimmed = (newProperty || '').trim();
-        if (trimmed.length === 0) {
+        const keys = Object.keys(allProjects);
+        if (trimmed.length === 0
+            || (trimmed !== currentProperty && keys.indexOf(trimmed) !== -1)) {
             return {
                 array: allProjects[currentProperty] ? allProjects[currentProperty].items : undefined,
                 string: currentProperty
@@ -1069,14 +1077,12 @@ export const listLogic = (function () {
         // Project order is the key order of allProjects, so a plain
         // assign-then-delete would append the new key at the end and the
         // project would drop to the bottom of the sidebar. When the rename
-        // is an ordinary one (old key exists, new name is free), rebuild the
+        // is an ordinary one (old key exists, name has changed), rebuild the
         // keys in place — the same way reorderProject does — with the new
         // name in the old slot. Mutate in place: other modules hold a
         // reference to this same object.
-        const keys = Object.keys(allProjects);
         if (trimmed !== currentProperty
-            && keys.indexOf(currentProperty) !== -1
-            && keys.indexOf(trimmed) === -1) {
+            && keys.indexOf(currentProperty) !== -1) {
             const snapshot = {};
             keys.forEach(function(k) { snapshot[k] = allProjects[k]; });
             Object.keys(allProjects).forEach(function(k) { delete allProjects[k]; });

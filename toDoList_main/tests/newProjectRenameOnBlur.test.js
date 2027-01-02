@@ -5,6 +5,10 @@
 // project opened with no tasks and the old name returned at the next sync. Only
 // rows drawn when the app opens saved on leaving the field.
 //
+// A second one: a new project given another's name with a space after it was
+// compared as typed but saved without the space, so it took the other's place and
+// its tasks.
+//
 // The real page is mounted; rows are made with the real "+" button.
 
 import { vi } from 'vitest';
@@ -18,7 +22,7 @@ vi.mock('../src/supabaseClient.js', () => {
         get(_, method) {
             if (method === 'then') return (done, fail) => ok().then(done, fail);
             return (payload) => {
-                if (method === 'update') sent.push({ table, payload });
+                if (['insert', 'upsert', 'update', 'delete'].includes(method)) sent.push({ table, payload });
                 return query(table);
             };
         },
@@ -207,5 +211,127 @@ describe.each(['Enter', 'blur'])('a project made with %s, renamed in the sidebar
         field.blur();
         expect(storedNames()).toEqual(['Other', 'Shopping']);
         expect(titlesIn('Shopping')).toContain('Milk');
+    });
+});
+
+describe('a name another project has, with a space after it', () => {
+    let id;
+
+    beforeEach(async () => {
+        create('Groceries');
+        listLogic.addToDo('Groceries', 'Milk');
+        await settle();
+        id = listLogic.getProjectId('Groceries');
+        sent.length = 0;
+    });
+
+    function expectRefused(field, names) {
+        expect(field.style.color).toBe('red');
+        expect(storedNames()).toEqual(names);
+        expect(listLogic.getProjectId('Groceries')).toBe(id);
+        expect(titlesIn('Groceries')).toContain('Milk');
+        expect(sent).toEqual([]);
+    }
+
+    it.each(['Enter', 'blur'])('is refused for a new project left with %s', async (leave) => {
+        const field = create('Groceries ', leave);
+        await settle();
+        expectRefused(field, ['Other', 'Groceries']);
+
+        // The same field still makes the project once the name is free.
+        field.focus();
+        field.value = 'Groceries 2';
+        pressEnter(field);
+        expect(storedNames()).toEqual(['Other', 'Groceries', 'Groceries 2']);
+        expect(field.style.color).toBe('');
+    });
+
+    it('is refused for another new project renamed to it with Enter', async () => {
+        const field = create('Chores');
+        listLogic.addToDo('Chores', 'Vacuum');
+        await settle();
+        sent.length = 0;
+        retype(field, 'Groceries ');
+        pressEnter(field);
+        await settle();
+        expectRefused(field, ['Other', 'Groceries', 'Chores']);
+        expect(titlesIn('Chores')).toContain('Vacuum');
+    });
+
+    it('is not saved for another new project left with it', async () => {
+        const field = create('Chores');
+        listLogic.addToDo('Chores', 'Vacuum');
+        await settle();
+        sent.length = 0;
+        retype(field, 'Groceries ');
+        field.blur();
+        await settle();
+        expect(field.value).toBe('Chores');
+        expect(storedNames()).toEqual(['Other', 'Groceries', 'Chores']);
+        expect(listLogic.getProjectId('Groceries')).toBe(id);
+        expect(titlesIn('Groceries')).toContain('Milk');
+        expect(titlesIn('Chores')).toContain('Vacuum');
+        expect(sent).toEqual([]);
+    });
+});
+
+describe('a new project\'s field and Enter', () => {
+    it('makes no project from a name of spaces, and still takes a real one', async () => {
+        sent.length = 0;
+        const field = create('   ');
+        await settle();
+        expect(storedNames()).toEqual(['Other']);
+        expect(sent).toEqual([]);
+        // Empty again, so the placeholder shows.
+        expect(field.value).toBe('');
+        expect(rowOf(field).classList.contains('selectedProject')).toBe(false);
+
+        field.focus();
+        field.value = 'Groceries';
+        pressEnter(field);
+        expect(storedNames()).toEqual(['Other', 'Groceries']);
+    });
+
+    it('makes no project from a name of spaces on leaving the field', () => {
+        create('   ', 'blur');
+        expect(storedNames()).toEqual(['Other']);
+        expect(document.querySelectorAll('#projChild')).toHaveLength(1);
+    });
+
+    it.each(['Groceries', 'Groceries '])('changes nothing when a project is renamed to its own name, "%s"', async (own) => {
+        const field = create('Groceries');
+        listLogic.addToDo('Groceries', 'Milk');
+        await settle();
+        sent.length = 0;
+        retype(field, own);
+        pressEnter(field);
+        await settle();
+        expect(field.value).toBe('Groceries');
+        expect(field.style.color).toBe('');
+        expect(storedNames()).toEqual(['Other', 'Groceries']);
+        expect(titlesIn('Groceries')).toContain('Milk');
+        expect(editProject).not.toHaveBeenCalled();
+        expect(sent).toEqual([]);
+    });
+
+    it('opens the project with one tap after two renames, and edits its name with a second', async () => {
+        const other = document.querySelector('#projChild');
+        const field = create('Grocries');
+        listLogic.addToDo('Grocries', 'Milk');
+        for (const name of ['Groceries', 'Shopping']) {
+            retype(field, name);
+            pressEnter(field);
+        }
+        expect(storedNames()).toEqual(['Other', 'Shopping']);
+
+        other.click();
+        rowOf(field).click();
+        await settle();
+        expect(titlesOnScreen()).toContain('Milk');
+        expect(document.activeElement).not.toBe(field);
+        expect(field.style.pointerEvents).toBe('none');
+
+        rowOf(field).click();
+        expect(document.activeElement).toBe(field);
     });
 });

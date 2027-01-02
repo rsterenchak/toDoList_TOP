@@ -2594,7 +2594,7 @@
           "file": "main.js",
           "symbol": "component",
           "match": [
-            "if(projectsList[count] === enteredText){",
+            "if(projectsList[count] === trimmedText){",
             "titleInput.style.color = 'red';"
           ],
           "title": "Enter checks the name is new.",
