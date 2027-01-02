@@ -123,6 +123,14 @@ describe('build', () => {
         expect(fact).toMatchObject({ tail: '2 merged after it', tailTone: 'amber' });
     });
 
+    test('leaves out what only an older build holds', () => {
+        const builds = [build(68, 2 * HOUR), build(67, 9 * HOUR, ['e-Older'])];
+        const older = shipped('Older', HOUR);
+        expect(read({ builds, shipped: [older, shipped('Nowhere', HOUR)] }).build)
+            .toMatchObject({ figure: '68', tail: '1 merged after it', tailTone: 'amber' });
+        expect(read({ builds, shipped: [older] }).build).toMatchObject({ figure: '68', tail: 'holds every merge', tailTone: '' });
+    });
+
     test.each(['build-pipeline', 'served-from-source'])('is live after each merge for a %s repo without builds', (shape) => {
         expect(read({ shape }).build).toMatchObject({ label: 'Live', figure: 'Live after each merge', tail: '' });
         expect(read({ shape, builds: [build(3, HOUR)] }).build).toMatchObject({ label: 'Build', figure: '3' });

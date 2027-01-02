@@ -200,8 +200,8 @@ function rowKey(record) {
 //   getEntryRow(item)    — the agent_queue row of its entry's last run, null when it has none.
 //                          Without this dep no failed run is known
 //   getShippedItems(project) — its items that have shipped, accepted or not
-//   listWaiting(project) — its held and stuck entries, as { phase, endedAt }, the time the
-//                          entry's run ended
+//   listWaiting(project) — its held and stuck entries, as { phase, prNumber, endedAt }, the
+//                          last time the entry's row was written
 //   listRepoBuilds(repo) — the builds known of a repo
 //   listRepoChecks(repo) — the checks Testing lists for it
 //   onTestChecksChange(fn) — register for every change of those two. They never change
@@ -462,7 +462,9 @@ export function createPipelineView(deps) {
         return {
             runs: shownRuns.filter(function(row) { return projects.includes(row.project); }),
             ready: readyCount(target, projects),
-            waiting: projects.flatMap(deps.listWaiting),
+            waiting: projects.flatMap(deps.listWaiting).map(function(entry) {
+                return Object.assign({}, entry, { endedAt: readRunEnd(target.repo, entry.prNumber) || entry.endedAt });
+            }),
             heldWeek: readHeldWeek(target.repo),
             shipped: projects.flatMap(deps.getShippedItems),
             builds: deps.listRepoBuilds(target.repo),
@@ -526,6 +528,19 @@ export function createPipelineView(deps) {
     function readHeldWeek(repo) {
         const answer = histories.get(historyKey(repo));
         return answer ? summarizeHeld(answer, Date.now()) : null;
+    }
+
+    // When the last finished run on the repo's pull request ended, null when the history
+    // holds none. The entry's own row can't say: it is written again on later checks.
+    function readRunEnd(repo, prNumber) {
+        const answer = histories.get(historyKey(repo));
+        if (!answer || prNumber == null) return null;
+        return answer.runs.filter(function(run) {
+            return run.status === 'completed' && Number.isFinite(Date.parse(run.ended_at))
+                && (run.pulls || []).some(function(pull) { return pull.number === prNumber; });
+        }).reduce(function(latest, run) {
+            return latest && Date.parse(latest) >= Date.parse(run.ended_at) ? latest : run.ended_at;
+        }, null);
     }
 
     // One read at a time, since each costs the Worker many pages of GitHub: the selected
