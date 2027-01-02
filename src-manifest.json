@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T10:31:52.351Z",
-  "sha": "1dc17d89b21fe4627129115502a8d6a2b90437b0",
+  "generatedAt": "2027-01-02T11:09:19.820Z",
+  "sha": "bd63dd201a75165c6cd57e14dc452d0685cd8dee",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -81,6 +81,7 @@
     "projectPicker.js",
     "projectRow.js",
     "publishedBase.js",
+    "readAllRows.js",
     "refactorCard.js",
     "repoSetup.js",
     "repoStanding.js",
@@ -4398,11 +4399,11 @@
       "selector": "#jsonImportExportToast",
       "label": "Json Import Export Toast",
       "file": "jsonImportExport.js",
-      "line": 94,
+      "line": 95,
       "files": [
         {
           "file": "jsonImportExport.js",
-          "line": 94
+          "line": 95
         },
         {
           "file": "style.css",
@@ -33870,9 +33871,10 @@
     },
     {
       "path": "agentQueueStore.js",
-      "lines": 2306,
+      "lines": 2304,
       "imports": [
         "listLogic.js",
+        "readAllRows.js",
         "supabaseClient.js"
       ],
       "purpose": "Shared, project-scoped cache of `agent_queue` rows plus the live realtime subscription that keeps it current."
@@ -34320,12 +34322,13 @@
     },
     {
       "path": "jsonImportExport.js",
-      "lines": 361,
+      "lines": 366,
       "imports": [
         "accessMode.js",
         "exportImport.js",
         "listLogic.js",
         "modals.js",
+        "readAllRows.js",
         "supabaseClient.js"
       ],
       "purpose": "Direct-to-Supabase JSON export / import."
@@ -34338,9 +34341,10 @@
     },
     {
       "path": "listLogic.js",
-      "lines": 5791,
+      "lines": 5796,
       "imports": [
         "prefs.js",
+        "readAllRows.js",
         "storage.js",
         "supabaseClient.js",
         "toDo.js"
@@ -34703,6 +34707,12 @@
       "lines": 209,
       "imports": [],
       "purpose": "Fetches a repo's published files (src-manifest.json, src-book.json, src-tours.json, src-symbols.json) from wherever this network can reach…"
+    },
+    {
+      "path": "readAllRows.js",
+      "lines": 27,
+      "imports": [],
+      "purpose": "Reads every row of a Supabase query, however many there are."
     },
     {
       "path": "refactorCard.js",
@@ -35349,6 +35359,7 @@
       ],
       "files": [
         "supabaseClient.js",
+        "readAllRows.js",
         "auth.js",
         "accessMode.js",
         "migration.js",
