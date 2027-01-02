@@ -3359,8 +3359,6 @@ function openDescEditorForRow(toDoChild) {
     const item = toDoChild.__item;
     if (!item) return;
     const projectName = toDoChild.dataset.value || '';
-    // The modal only passes the new title, so keep the one it replaces.
-    let titleBeforeEdit = item.tit;
     showDescEditorModal(item, {
         projectName: projectName,
         findLive: function() { return findLiveTask(item, projectName); },
@@ -3369,23 +3367,27 @@ function openDescEditorForRow(toDoChild) {
             const live = findLiveTask(item, projectName);
             if (live.project) listLogic.editToDoItem(live.project, live.item);
         },
-        onTitleSave: function(newTitle) {
-            // Sync the row's visible title cells with the saved value so the
-            // rename shows up immediately on modal close, and route the
-            // mutation through listLogic so the Supabase persistMutation
-            // gate fires (saveToStorage in the modal only writes localStorage).
-            const toDoInput = toDoChild.querySelector('#toDoInput');
-            const toDoTitleDisplay = toDoChild.querySelector('#toDoTitleDisplay');
+        onTitleSave: function(newTitle, oldTitle) {
+            // Show the new title on the row on screen, which a sync may have
+            // drawn again, and send it (the modal only saves it locally).
+            const live = findLiveTask(item, projectName);
+            const row = findDrawnRow(live.item) || toDoChild;
+            const toDoInput = row.querySelector('[id="toDoInput"]');
+            const toDoTitleDisplay = row.querySelector('[id="toDoTitleDisplay"]');
             if (toDoInput) {
                 toDoInput.value = newTitle;
                 toDoInput.title = newTitle;
             }
             if (toDoTitleDisplay) toDoTitleDisplay.textContent = newTitle;
-            listLogic.rememberPastTitle(projectName, item, titleBeforeEdit);
-            titleBeforeEdit = newTitle;
-            if (projectName) listLogic.editToDoItem(projectName, item);
+            sendNewTitle(live.project, live.item, oldTitle);
         }
     });
+}
+// Send a task whose title was just changed. A repeating one keeps `oldTitle` for
+// its past completions.
+function sendNewTitle(projectName, item, oldTitle) {
+    listLogic.rememberPastTitle(projectName, item, oldTitle);
+    listLogic.editToDoItem(projectName, item);
 }
 // Open the mobile description-editor modal for a committed row identified by its
 // todo id — the entry point the on-row phase badges (ASKING / DRAFTED / STUCK /
