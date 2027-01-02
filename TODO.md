@@ -2613,7 +2613,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 52195b02-ce39-4c12-811e-4e22116ac862 -->
 
-- [ ] **[LOW]** Put an accepted proposal's task in the project it was accepted in, also when another one is opened meanwhile
+- [x] **[LOW]** Put an accepted proposal's task in the project it was accepted in, also when another one is opened meanwhile — Completed: 2027-01-02
   - Type: bug
   - Description: Accept a proposal and open another project while the run is being started. The run goes to the first project's repo, but the new task lands in the project now open, and the run is listed under that one too. `dispatchDraft` in `dispatchDraft.js` picks the repo at once, waits for the run slot, and only then asks which project is selected, and asks again after the start for the run's record.
   - Behavior:

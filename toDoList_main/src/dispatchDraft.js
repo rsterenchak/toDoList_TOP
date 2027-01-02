@@ -70,15 +70,19 @@ export function resolveDispatchTarget() {
 // While the repo has a run in flight it returns { ok:false, error } before a todo
 // is materialized or an entry injected.
 export async function dispatchDraft(row, draftText, existingEntryId, tail) {
+    // Read with the target, before anything is waited for: another project can be
+    // opened while the run is being started, and the todo, the repo and the run's
+    // record must all stay with the one selected at the press.
+    const projectName = getSelectedProjectName();
     const target = resolveDispatchTarget();
     const res = await withRunSlot(target, function () {
-        return dispatchDraftInSlot(row, draftText, existingEntryId, tail, target);
+        return dispatchDraftInSlot(row, draftText, existingEntryId, tail, target, projectName);
     });
     // Only withRunSlot's own refusal has a `reason`.
     return res.reason ? { ok: false, error: res.reason } : res;
 }
 
-async function dispatchDraftInSlot(row, draftText, existingEntryId, tail, target) {
+async function dispatchDraftInSlot(row, draftText, existingEntryId, tail, target, projectName) {
     const rowId = row.id;
 
     // A fresh derive proposal ships with no source todo — `row.todo_id` is null
@@ -86,7 +90,7 @@ async function dispatchDraftInSlot(row, draftText, existingEntryId, tail, target
     // Left as-is the run injects into TODO.md and dispatches, but no visible todo
     // ever appears in the sidebar, and stampEntryShipped (keyed by todo_id) has
     // nothing to stamp when the PR merges. So when there is no source todo,
-    // materialize a real one in the selected project from the proposal's context
+    // materialize a real one in `projectName` from the proposal's context
     // through the shared `materializeEntryTodo` (chat's Inject & run uses the same
     // helper) and ship against IT. Rows that already carry a todo_id (normal
     // flagged tasks) skip this entirely.
@@ -116,7 +120,6 @@ async function dispatchDraftInSlot(row, draftText, existingEntryId, tail, target
     let shipEntryId = existingEntryId;
     let createdProject = '';
     if (!todoId) {
-        const projectName = getSelectedProjectName();
         if (projectName && contextTitle) {
             const entryId = existingEntryId || mintEntryId();
             const createdId = await materializeEntryTodo(
@@ -196,7 +199,7 @@ async function dispatchDraftInSlot(row, draftText, existingEntryId, tail, target
             entryId: res.entryId,
             title: rowTitle,
             repo: target ? target.repo : null,
-            project: getSelectedProjectName(),
+            project: projectName,
             dispatchedAt: Date.now(),
         });
     } catch (e) { /* never let Runs-tab tracking fail a dispatch that shipped */ }
