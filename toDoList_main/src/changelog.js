@@ -7,11 +7,11 @@ export const changelog = [
         version: '1.1',
         date: '2027-01-02',
         fixed: [
-            'In the date picker, the arrow keys and Enter work on the Repeat box, list or button you are in, where they used to move and pick the day in the calendar.',
             'An accepted proposal puts its task and its run in the project you accepted it in, also when you open another project while the run is starting.',
             'Every task and every run loads and is part of an export once you have more than 1,000 of them, where the ones past that used to go missing.',
             'A change you make to a task or project on another device is taken in after the connection dropped for a moment, where this device could ignore it and write its old version back.',
             'Dropping an export on the app, or signing in after offline use, keeps every field of your tasks and projects, and the question before an import counts what is on the device and what is in the file.',
+            'Projects keep their order after you delete one, also when you then add, rename or recolor another, where two of them could swap places at the next sync or on another device.',
         ],
     },
 ];

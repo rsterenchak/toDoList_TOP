@@ -4651,3 +4651,118 @@ describe('listLogic — an added task keeps its place through a sync', () => {
         expect(titles(ll)).toEqual(expected);
     });
 });
+
+
+// Deleting a project left a gap in the stored positions of the others, while a
+// new or changed project is stored with its index in the list: a number another
+// project still held, so the two swapped places at the next sync. A stand-in
+// server holds the rows; it answers rows with the same position newest first,
+// so a tie shows.
+describe('listLogic — projects keep their order after one was deleted', () => {
+    let rows;
+    let sent;
+
+    function from(table) {
+        let change = null;
+        const builder = {
+            select: () => builder,
+            order: () => {
+                const data = table === 'projects' ? rows.slice().reverse() : [];
+                data.sort((a, b) => a.position - b.position);
+                return answerInParts(Promise.resolve({ data: JSON.parse(JSON.stringify(data)), error: null }));
+            },
+            insert: (r) => {
+                if (table === 'projects') rows.push(r);
+                return Promise.resolve({ data: null, error: null });
+            },
+            update: (r) => { change = { op: 'update', row: r }; return builder; },
+            delete: () => { change = { op: 'delete' }; return builder; },
+            eq: (_col, id) => {
+                if (!change) return builder;
+                if (table === 'projects') {
+                    sent.push({ op: change.op, id, position: change.row && change.row.position });
+                    if (change.op === 'delete') rows = rows.filter((r) => r.id !== id);
+                    else Object.assign(rows.find((r) => r.id === id), change.row);
+                }
+                return Promise.resolve({ data: null, error: null });
+            },
+        };
+        return builder;
+    }
+
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    // Load the data layer afresh with an empty store, as another device does.
+    async function startDevice() {
+        localStorage.clear();
+        vi.resetModules();
+        const client = (await import('../src/supabaseClient.js')).supabase;
+        vi.spyOn(client.auth, 'getSession').mockResolvedValue({
+            data: { session: { user: { id: 'user-1' } } }, error: null,
+        });
+        vi.spyOn(client, 'from').mockImplementation(from);
+        const device = (await import('../src/listLogic.js')).listLogic;
+        await device.hydrateFromSupabase();
+        await settle();
+        return device;
+    }
+
+    // The order on screen, after a sync here, and on a second device.
+    async function expectOrderEverywhere(ll, expected) {
+        expect(ll.listProjectsArray()).toEqual(expected);
+        await settle();
+        await ll.hydrateFromSupabase();
+        expect(ll.listProjectsArray()).toEqual(expected);
+        expect((await startDevice()).listProjectsArray()).toEqual(expected);
+    }
+
+    beforeEach(() => {
+        vi.spyOn(console, 'log').mockImplementation(() => {});
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        sent = [];
+        rows = ['One', 'Two', 'Three', 'Four', 'Five'].map((name, position) => (
+            { id: name.toLowerCase(), name, color: null, target_id: null, position }
+        ));
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.resetModules();
+        localStorage.clear();
+    });
+
+    it('a new and a renamed project stay where they are on screen', async () => {
+        const ll = await startDevice();
+        ll.removeProject('Two');
+        ll.addProject('Six');
+        ll.editProject('Four', 'Fourth');
+        await expectOrderEverywhere(ll, ['One', 'Three', 'Fourth', 'Five', 'Six']);
+    });
+
+    it('a recolored project stays where it is on screen', async () => {
+        const ll = await startDevice();
+        ll.removeProject('One');
+        ll.removeProject('Two');
+        ll.setProjectColor('Five', 'red');
+        await expectOrderEverywhere(ll, ['Three', 'Four', 'Five']);
+    });
+
+    it('sends the new place of the projects below the deleted one, and of no other', async () => {
+        const ll = await startDevice();
+        ll.removeProject('Three');
+        await settle();
+        expect(sent).toEqual([
+            { op: 'delete', id: 'three', position: undefined },
+            { op: 'update', id: 'four', position: 2 },
+            { op: 'update', id: 'five', position: 3 },
+        ]);
+    });
+
+    it('sends no places when the last project or an unknown one is deleted', async () => {
+        const ll = await startDevice();
+        ll.removeProject('Five');
+        ll.removeProject('Nowhere');
+        await settle();
+        expect(sent).toEqual([{ op: 'delete', id: 'five', position: undefined }]);
+    });
+});

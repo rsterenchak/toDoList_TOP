@@ -1384,7 +1384,7 @@
       "recap": [
         {
           "title": "Delete is local first",
-          "body": "removeProject drops the project from memory and storage, then sends one delete."
+          "body": "removeProject drops the project from memory and storage, then sends one delete and the new places of the projects below it."
         },
         {
           "title": "Open devices drop it live",
@@ -2686,7 +2686,7 @@
         },
         {
           "title": "One delete by id",
-          "body": "removeProject drops the key, saves, and sends one delete."
+          "body": "removeProject drops the key, saves, and sends one delete, then the new places of the projects below it."
         },
         {
           "title": "Offboard comes last",
@@ -2757,7 +2757,7 @@
             "payload: { id: doomed.id },"
           ],
           "title": "removeProject deletes the key and sends one delete.",
-          "why": "The key leaves memory, the cache is saved, and one delete by id goes to the server."
+          "why": "Memory and the cache change first. One delete by id goes to the server, then the new places of the projects below it."
         },
         {
           "file": "projectRow.js",
