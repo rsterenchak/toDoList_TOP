@@ -12,6 +12,7 @@
 // is taken fails with 23505.
 
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 const KEY = 'todoapp_unsentTodos';
 
@@ -93,7 +94,7 @@ function from(table) {
     const req = { table: table, op: 'select', row: null, ids: null };
     const builder = {
         select: function() { return builder; },
-        order: async function() {
+        order: () => answerInParts((async function() {
             if (!server.online) return { data: null, error: { message: 'TypeError: Failed to fetch' } };
             const data = JSON.parse(JSON.stringify(server[table]))
                 .sort(function(x, y) { return x.position - y.position; });
@@ -103,7 +104,7 @@ function from(table) {
                 await hook();
             }
             return { data: data, error: null };
-        },
+        })()),
         insert: function(r) { req.op = 'insert'; req.row = r; return answer(req); },
         update: function(r) { req.op = 'update'; req.row = r; return builder; },
         delete: function() { req.op = 'delete'; return builder; },

@@ -6,6 +6,7 @@ import './style.css';
 import { toDo } from './toDo.js';
 import { isSampleSeeded, setSampleSeeded } from './prefs.js';
 import { supabase } from './supabaseClient.js';
+import { readAllRows } from './readAllRows.js';
 import { reportStorageError, safeSetItem, setStorageErrorHandler } from './storage.js';
 
 
@@ -4724,11 +4725,13 @@ export const listLogic = (function () {
             _lastUserId = userId;
             _settledDuringSync.clear();
 
-            const projRes = await supabase
-                .from('projects')
-                .select('*')
-                .eq('user_id', userId)
-                .order('position', { ascending: true });
+            const projRes = await readAllRows(function() {
+                return supabase
+                    .from('projects')
+                    .select('*')
+                    .eq('user_id', userId)
+                    .order('position', { ascending: true });
+            });
 
             // DO NOT add user_id to todos queries or payloads — see
             // tests/listLogicSchema.test.js. The todos table has no
@@ -4736,10 +4739,12 @@ export const listLogic = (function () {
             // through a sub-select against the parent project, so
             // filtering server-side by user is automatic and the
             // client-side query stays scoped to project_id only.
-            const todoRes = await supabase
-                .from('todos')
-                .select('*')
-                .order('position', { ascending: true });
+            const todoRes = await readAllRows(function() {
+                return supabase
+                    .from('todos')
+                    .select('*')
+                    .order('position', { ascending: true });
+            });
 
             if (projRes && projRes.error) {
                 console.warn('[hydrateFromSupabase] projects error:', projRes.error);

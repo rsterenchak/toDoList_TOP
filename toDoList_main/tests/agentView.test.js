@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The AGENT view renders the per-project autonomous-agent work queue. It reads
 // the `agent_queue` table (scoped by project_id) via the shared Supabase
@@ -25,10 +26,10 @@ let updateError = null;
 vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
-            select: () => ({
+            select: () => Object.assign(answerInParts(Promise.resolve({ data: [], error: null })), {
                 eq: () => {
                     queueFetches += 1;
-                    return Promise.resolve({ data: queueRows, error: queueError });
+                    return answerInParts(Promise.resolve({ data: queueRows, error: queueError }));
                 },
             }),
             insert: (row) => {

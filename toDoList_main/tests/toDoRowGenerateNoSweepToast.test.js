@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression: tapping Generate when the triage sweep dispatches NOTHING must say
 // so. `fireTriageSweep` resolves to null — not `{ ok: false }` — on three paths:
@@ -13,7 +14,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: () => Promise.resolve({ data: [], error: null }),
+                eq: () => answerInParts(Promise.resolve({ data: [], error: null })),
             }),
             insert: (row) => { insertedRows.push(row); return Promise.resolve({ data: [row], error: null }); },
             update: (patch) => ({ eq: () => Promise.resolve({ data: [patch], error: null }) }),

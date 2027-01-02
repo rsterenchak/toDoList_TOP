@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression: a row flagged for the agent that never got a triage run behind it
 // must not sit at `triaging` (Generating…) forever.
@@ -32,9 +33,9 @@ vi.mock('../src/supabaseClient.js', () => ({
             select: (columns) => ({
                 eq: (col, val) => {
                     readColumns.push(columns);
-                    return Promise.resolve(readFails
+                    return answerInParts(Promise.resolve(readFails
                         ? { data: null, error: { message: 'Failed to fetch' } }
-                        : { data: rowsByProjectId[val] || [], error: null });
+                        : { data: rowsByProjectId[val] || [], error: null }));
                 },
             }),
             update: (patch) => ({

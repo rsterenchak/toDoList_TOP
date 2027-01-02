@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression: a triage run that is QUEUED behind claude-triage.yml's
 // `concurrency: { group: claude-triage, cancel-in-progress: false }` must never be
@@ -28,7 +29,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: (col, val) => Promise.resolve({ data: rowsByProjectId[val] || [], error: null }),
+                eq: (col, val) => answerInParts(Promise.resolve({ data: rowsByProjectId[val] || [], error: null })),
             }),
             update: (patch) => ({
                 eq: (col, id) => {

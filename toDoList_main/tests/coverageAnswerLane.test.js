@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The coverage detail modal's blocked-aspect answer lane. Tapping a blocked
 // (amber) aspect row used to call jumpToBlockedAspect, which closed the modal and
@@ -19,7 +20,7 @@ let queueRows = [];
 vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
-            select: () => ({ eq: () => Promise.resolve({ data: queueRows, error: null }) }),
+            select: () => ({ eq: () => answerInParts(Promise.resolve({ data: queueRows, error: null })) }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
             update: (patch) => ({ eq: () => Promise.resolve({ data: [patch], error: null }) }),
             upsert: (row) => Promise.resolve({ data: [row], error: null }),

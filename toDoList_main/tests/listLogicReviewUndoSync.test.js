@@ -9,6 +9,7 @@
 // merges each update into them, as Supabase does.
 
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 const STAMP = '2026-12-30T10:00:00+00:00';
 
@@ -33,9 +34,9 @@ function from(table) {
     let change = null;
     const builder = {
         select: function() { return builder; },
-        order: async function() {
+        order: () => answerInParts((async function() {
             return { data: JSON.parse(JSON.stringify(server[table])), error: null };
-        },
+        })()),
         update: function(r) { change = r; return builder; },
         eq: function(_col, id) {
             if (!change) return builder;

@@ -9,6 +9,7 @@
 // real field in the row's panel and the real sheet are both typed into.
 
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // jsdom decodes no images, so a picked file preps to a tiny PNG.
 vi.mock('../src/imagePrep.js', async (importOriginal) => ({
@@ -62,9 +63,9 @@ function from(table) {
         select: function() { return builder; },
         in: function() { return builder; },
         limit: function() { return builder; },
-        order: async function() {
+        order: () => answerInParts((async function() {
             return { data: JSON.parse(JSON.stringify(server[table] || [])), error: null };
-        },
+        })()),
         insert: function(r) { req.op = 'insert'; req.row = r; return answer(req); },
         update: function(r) { req.op = 'update'; req.row = r; return builder; },
         delete: function() { req.op = 'delete'; return builder; },

@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The triage-sweep and derive-run trackers were relocated out of the Agent board
 // (agentView.js) into the shared queue store (agentQueueStore.js), so they now track
@@ -25,7 +26,7 @@ vi.mock('../src/supabaseClient.js', () => ({
             select: () => ({
                 eq: (col, val) => {
                     selectEqProjectIds.push(val);
-                    return Promise.resolve({ data: rowsByProjectId[val] || [], error: null });
+                    return answerInParts(Promise.resolve({ data: rowsByProjectId[val] || [], error: null }));
                 },
             }),
             update: (patch) => ({

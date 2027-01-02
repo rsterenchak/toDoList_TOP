@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The AGENT view's bucket headers carry a fold/open caret that collapses the
 // bucket's card list. Collapsed state is persisted per bucket key in
@@ -14,7 +15,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: () => Promise.resolve({ data: queueRows, error: queueError }),
+                eq: () => answerInParts(Promise.resolve({ data: queueRows, error: queueError })),
             }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
             update: (patch) => ({ eq: () => Promise.resolve({ data: [patch], error: null }) }),

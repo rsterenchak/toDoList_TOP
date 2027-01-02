@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 import {
     markEntryPresentLocally,
@@ -486,7 +487,7 @@ describe('countReadyItems — how many of a project\'s items are ready to run', 
         markEntryPresentLocally('owner/elsewhere', 'elsewhere-id');
         const items = [{ id: 't-elsewhere', tit: 'Task', entryId: 'elsewhere-id' }];
         const load = async (rows) => {
-            const from = vi.spyOn(supabase, 'from').mockReturnValue({ select: async () => ({ data: rows, error: null }) });
+            const from = vi.spyOn(supabase, 'from').mockReturnValue({ select: () => answerInParts(Promise.resolve({ data: rows, error: null })) });
             await loadAllQueueRows();
             from.mockRestore();
         };
@@ -521,11 +522,11 @@ describe('listWaitingItems — a project\'s entries whose last run waits on the 
 
     it('finds the queue row of a project that is not open', async () => {
         const from = vi.spyOn(supabase, 'from').mockReturnValue({
-            select: async () => ({ data: [{ id: 'q1', todo_id: 't-far', state: 'failed' }], error: null }),
+            select: () => answerInParts(Promise.resolve({ data: [{ id: 'q1', todo_id: 't-far', state: 'failed' }], error: null })),
         });
         await loadAllQueueRows();
         expect(listWaitingItems([waitingItem('t-far')])).toHaveLength(1);
-        from.mockReturnValue({ select: async () => ({ data: [], error: null }) });
+        from.mockReturnValue({ select: () => answerInParts(Promise.resolve({ data: [], error: null })) });
         await loadAllQueueRows();
         from.mockRestore();
         expect(listWaitingItems([waitingItem('t-far')])).toEqual([]);
@@ -564,11 +565,11 @@ describe('listReviewItems — a project\'s shipped entries nobody has accepted',
 
     it('leaves out an entry that is running again in a project that is not open', async () => {
         const from = vi.spyOn(supabase, 'from').mockReturnValue({
-            select: async () => ({ data: [{ id: 'q1', todo_id: 'far', state: 'running' }], error: null }),
+            select: () => answerInParts(Promise.resolve({ data: [{ id: 'q1', todo_id: 'far', state: 'running' }], error: null })),
         });
         await loadAllQueueRows();
         expect(ids([shipped('far')])).toEqual([]);
-        from.mockReturnValue({ select: async () => ({ data: [], error: null }) });
+        from.mockReturnValue({ select: () => answerInParts(Promise.resolve({ data: [], error: null })) });
         await loadAllQueueRows();
         from.mockRestore();
         expect(ids([shipped('far')])).toEqual(['far']);

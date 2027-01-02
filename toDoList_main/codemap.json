@@ -167,6 +167,7 @@
       ],
       "files": [
         "supabaseClient.js",
+        "readAllRows.js",
         "auth.js",
         "accessMode.js",
         "migration.js",

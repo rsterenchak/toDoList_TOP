@@ -1,4 +1,5 @@
 import { vi, beforeEach, afterEach, describe, it, expect } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression coverage for the circular arming bug: the dispatch reconciler used to
 // arm ONLY from an `onQueueChange`, which fires only after a settle, which comes
@@ -18,8 +19,8 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => {
-                const result = Promise.resolve({ data: allRows, error: null });
-                result.eq = () => Promise.resolve({ data: allRows, error: null });
+                const result = answerInParts(Promise.resolve({ data: allRows, error: null }));
+                result.eq = () => answerInParts(Promise.resolve({ data: allRows, error: null }));
                 return result;
             },
         }),

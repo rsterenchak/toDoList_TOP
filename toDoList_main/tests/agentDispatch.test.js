@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The Agent view's Dispatch control ships a `drafted` card's entry through the
 // run pipeline: mint an id, embed the marker, inject the entry, dispatch
@@ -22,8 +23,8 @@ vi.mock('../src/supabaseClient.js', () => ({
             // project) — so the returned value is BOTH a thenable resolving to the
             // rows and an object carrying `.eq`.
             select: () => {
-                const result = Promise.resolve({ data: queueRows, error: queueError });
-                result.eq = () => Promise.resolve({ data: queueRows, error: queueError });
+                const result = answerInParts(Promise.resolve({ data: queueRows, error: queueError }));
+                result.eq = () => answerInParts(Promise.resolve({ data: queueRows, error: queueError }));
                 return result;
             },
             insert: (row) => Promise.resolve({ data: [row], error: null }),

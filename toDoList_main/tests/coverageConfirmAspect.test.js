@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Coverage confirmation — every aspect (not just the shipped commit lane and the
 // manual Git lane) carries a confirmation tick, so any aspect can be signed off
@@ -14,7 +15,7 @@ let submissionRows = [];
 
 function queueTable() {
     return {
-        select: () => ({ eq: () => Promise.resolve({ data: queueRows, error: null }) }),
+        select: () => ({ eq: () => answerInParts(Promise.resolve({ data: queueRows, error: null })) }),
         insert: (row) => Promise.resolve({ data: [row], error: null }),
         update: (patch) => ({ eq: () => Promise.resolve({ data: [patch], error: null }) }),
         delete: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),

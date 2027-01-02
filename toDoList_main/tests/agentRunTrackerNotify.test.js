@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression: the derive-run tracker announced its Working/Idle transitions ONLY
 // through the board's refreshStatusPill / paint callbacks. When the Agent board was
@@ -23,7 +24,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: (col, val) => Promise.resolve({ data: rowsByProjectId[val] || [], error: null }),
+                eq: (col, val) => answerInParts(Promise.resolve({ data: rowsByProjectId[val] || [], error: null })),
             }),
             update: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
         }),

@@ -18,6 +18,7 @@
 // branches, which already matched by id).
 
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 import { listLogic } from '../src/listLogic.js';
 import { supabase } from '../src/supabaseClient.js';
@@ -152,10 +153,10 @@ describe('listLogic — project rename reconciliation by stable id (regression f
                 select: function() { return builder; },
                 eq: function() { return builder; },
                 order: function() {
-                    return Promise.resolve({
+                    return answerInParts(Promise.resolve({
                         data: table === 'projects' ? remoteProjects : remoteTodos,
                         error: null,
-                    });
+                    }));
                 },
                 insert: function(row) {
                     inserts.push({ table: table, row: row });

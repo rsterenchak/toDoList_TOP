@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The coverage detail modal's rubric-section grouping. The flat "Rubric aspects"
 // group is replaced by one group per rubric section letter — in the order the
@@ -18,7 +19,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: () => Promise.resolve({ data: queueRows, error: queueError }),
+                eq: () => answerInParts(Promise.resolve({ data: queueRows, error: queueError })),
             }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
             update: (patch) => ({

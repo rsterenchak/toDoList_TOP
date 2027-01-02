@@ -1,13 +1,18 @@
 // Tests for the pure pieces of jsonImportExport.js — payload shape and
-// the validator. The Supabase orchestrators (exportToJson, importFromJson)
-// require a live session and a real backend; their wiring is verified at
+// the validator — and for the rows a signed-in export reads. importFromJson
+// requires a live session and a real backend; its wiring is verified at
 // the source level via the settings-menu integration tests and exercised
 // manually. These tests focus on the data surface a malformed import
 // file would otherwise leak into the app and on the roundtrip integrity
 // between export and re-import.
 
+import { vi } from 'vitest';
+import { serveRows } from './answerInParts.js';
+import { supabase } from '../src/supabaseClient.js';
 import {
     buildExportPayload,
+    exportToJson,
+    LAST_EXPORT_KEY,
     validateImportShape,
 } from '../src/jsonImportExport.js';
 
@@ -203,5 +208,62 @@ describe('jsonImportExport — roundtrip integrity', () => {
         // title, project_id all survive the serialise/parse hop.
         expect(parsed.projects).toEqual(original.projects);
         expect(parsed.todos).toEqual(original.todos);
+    });
+});
+
+
+describe('jsonImportExport — exportToJson past 1,000 rows', () => {
+    const projects = [{ id: 'p1', name: 'Demo' }];
+    const todos = Array.from({ length: 1201 }, (_, i) => ({ id: 't' + i, project_id: 'p1', title: 'Task ' + i }));
+    let todoQuery;
+    let files;
+
+    beforeEach(() => {
+        files = [];
+        todoQuery = serveRows(todos);
+        vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+            data: { session: { user: { id: 'user-1' } } }, error: null,
+        });
+        vi.spyOn(supabase, 'from').mockImplementation((table) => ({
+            select: () => (table === 'todos' ? todoQuery : { eq: () => serveRows(projects) }),
+        }));
+        URL.createObjectURL = (blob) => { files.push(blob); return 'blob:export'; };
+        URL.revokeObjectURL = () => {};
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        delete URL.createObjectURL;
+        delete URL.revokeObjectURL;
+        localStorage.removeItem(LAST_EXPORT_KEY);
+        document.body.innerHTML = '';
+    });
+
+    function readText(blob) {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsText(blob);
+        });
+    }
+
+    it('holds every project and every task', async () => {
+        await exportToJson();
+        expect(files).toHaveLength(1);
+        const exported = JSON.parse(await readText(files[0]));
+        expect(exported.projects).toEqual(projects);
+        expect(exported.todos).toEqual(todos);
+    });
+
+    it('fails, with no file, when the second part of the tasks fails', async () => {
+        const read = todoQuery.range;
+        todoQuery.range = (from, to) => (from === 0
+            ? read(from, to)
+            : Promise.resolve({ data: null, error: { message: 'Failed to fetch' } }));
+        await exportToJson();
+        expect(files).toEqual([]);
+        expect(localStorage.getItem(LAST_EXPORT_KEY)).toBeNull();
+        expect(document.getElementById('jsonImportExportToast').textContent).toBe('Export failed — try again');
     });
 });

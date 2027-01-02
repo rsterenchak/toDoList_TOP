@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // Regression: when a triage sweep finishes, the main section's task row must
 // repaint WITHOUT depending on the `public:agent_queue` realtime push.
@@ -29,7 +30,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: (col, val) => Promise.resolve({ data: rowsByProjectId[val] || [], error: null }),
+                eq: (col, val) => answerInParts(Promise.resolve({ data: rowsByProjectId[val] || [], error: null })),
             }),
             update: (patch) => ({ eq: () => Promise.resolve({ data: [patch], error: null }) }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),

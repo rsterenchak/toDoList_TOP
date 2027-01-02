@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 import { clearActiveRun, writeActiveRun } from '../src/runState.js';
 
 // The banner as main.js wires it: the real shell, the real project rows and the
@@ -29,12 +30,9 @@ const view = () => document.getElementById('mainBar').getAttribute('data-view');
 const selected = () => document.querySelector('.selectedProject #projInput').value;
 
 function query(rows) {
-    return {
-        data: rows,
-        error: null,
-        eq: (col, value) => Promise.resolve({ data: rows.filter((r) => r[col] === value), error: null }),
-        order: () => Promise.resolve({ data: rows, error: null }),
-    };
+    return Object.assign(answerInParts(Promise.resolve({ data: rows, error: null })), {
+        eq: (col, value) => answerInParts(Promise.resolve({ data: rows.filter((r) => r[col] === value), error: null })),
+    });
 }
 
 function row(project, over) {

@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The persistent agent-working watch (startAgentWorkingWatch) drives the nav
 // "● Agent" dot by toggling a body.agentWorking class. Unlike the board
@@ -20,7 +21,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: () => Promise.resolve({ data: queueRows, error: null }),
+                eq: () => answerInParts(Promise.resolve({ data: queueRows, error: null })),
             }),
         }),
         channel: () => ({

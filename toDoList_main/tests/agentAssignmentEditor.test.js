@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The AGENT board's assignment card is a tap-to-edit entry point for the routed
 // repo's assignment.md. Tapping it re-reads the file for fresh content + sha and
@@ -16,7 +17,7 @@ vi.mock('../src/supabaseClient.js', () => ({
     supabase: {
         from: () => ({
             select: () => ({
-                eq: () => Promise.resolve({ data: queueRows, error: queueError }),
+                eq: () => answerInParts(Promise.resolve({ data: queueRows, error: queueError })),
             }),
             insert: (row) => Promise.resolve({ data: [row], error: null }),
             update: (patch) => ({

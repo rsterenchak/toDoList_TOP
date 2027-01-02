@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 import { clearActiveRun } from '../src/runState.js';
 
 // The Pipeline view as main.js wires it: the real shell, rows, filter and run
@@ -283,7 +284,7 @@ describe('the Pipeline view in the app', () => {
         const itemOf = (project, title) => listLogic.listItems(project).find((i) => i.tit === title);
 
         async function load(rows) {
-            from.mockReturnValue({ select: async () => ({ data: rows, error: null }) });
+            from.mockReturnValue({ select: () => answerInParts(Promise.resolve({ data: rows, error: null })) });
             await store.loadAllQueueRows();
             store.setQueueRows(rows, 'Alpha'); // the selected project's own cache
             from.mockReturnValue({ select: () => ({ order: async () => ({ data, error: null }) }) });
@@ -399,17 +400,17 @@ describe('the Pipeline view in the app', () => {
             ship('Gamma', 'g1', 2);
             ship('Off', 'o1', 4);
             ship('Loose', 'l1', 5);
-            from.mockReturnValue({ select: async () => ({ error: null, data: [{
+            from.mockReturnValue({ select: () => answerInParts(Promise.resolve({ error: null, data: [{
                 id: 'q-b1', todo_id: itemOf('Beta', 'b1').id, entry_id: 'e-b1', state: 'shipped',
                 pr_url: 'https://github.com/me/Beta/pull/9', pr_number: 9, created_at: '2026-12-27T10:00:00Z',
-            }] }) });
+            }] })) });
             await store.loadAllQueueRows();
             store.notifyQueueChange();
         });
 
         afterEach(async () => {
             if ($('undoToast')) document.querySelector('.undoToastButton').click();
-            from.mockReturnValue({ select: async () => ({ data: [], error: null }) });
+            from.mockReturnValue({ select: () => answerInParts(Promise.resolve({ data: [], error: null })) });
             await store.loadAllQueueRows();
             from.mockRestore();
         });
@@ -492,7 +493,7 @@ describe('the Pipeline view in the app', () => {
             inject.initInjectConfig();
         };
         const loadRows = async (rows) => {
-            from.mockReturnValue({ select: async () => ({ data: rows, error: null }) });
+            from.mockReturnValue({ select: () => answerInParts(Promise.resolve({ data: rows, error: null })) });
             await store.loadAllQueueRows();
         };
         const hoursAgo = (n) => new Date(Date.now() - n * 60 * 60 * 1000).toISOString();
@@ -725,7 +726,7 @@ describe('the Pipeline view in the app', () => {
                 id: 'q-' + title, todo_id: itemOf('Alpha', title).id, entry_id: 'e-' + title, state: 'no_change', created_at: ago(300), updated_at: ago(190),
             }, over);
             const rows = [row('a2', { pr_url: 'https://github.com/me/Alpha/pull/4', pr_number: 4 }), row('a3', { state: 'failed' })];
-            from.mockReturnValue({ select: async () => ({ data: rows, error: null }) });
+            from.mockReturnValue({ select: () => answerInParts(Promise.resolve({ data: rows, error: null })) });
             await store.loadAllQueueRows();
             store.setQueueRows(rows, 'Alpha');
             store.notifyQueueChange();
@@ -734,7 +735,7 @@ describe('the Pipeline view in the app', () => {
         afterEach(async () => {
             localStorage.removeItem('todoapp_testChecks');
             store.setQueueRows([], 'Alpha');
-            from.mockReturnValue({ select: async () => ({ data: [], error: null }) });
+            from.mockReturnValue({ select: () => answerInParts(Promise.resolve({ data: [], error: null })) });
             await store.loadAllQueueRows();
             from.mockRestore();
         });

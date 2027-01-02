@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { answerInParts } from './answerInParts.js';
 
 // The COVERAGE tab's Derive action + proposal review modal. Derive dispatches a
 // claude-derive.yml run (once, disabling while in flight via the relocated derive
@@ -62,11 +63,11 @@ vi.mock('../src/supabaseClient.js', () => {
     function makeQuery() {
         const q = {
             select: () => q,
-            order: () => Promise.resolve({ data: [], error: null }),
+            order: () => answerInParts(Promise.resolve({ data: [], error: null })),
             insert: () => Promise.resolve({ data: null, error: null }),
             update: () => q,
             delete: () => q,
-            eq: () => Promise.resolve({ data: null, error: null }),
+            eq: () => answerInParts(Promise.resolve({ data: null, error: null })),
         };
         return q;
     }
