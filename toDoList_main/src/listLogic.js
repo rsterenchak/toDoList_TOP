@@ -4965,7 +4965,11 @@ export const listLogic = (function () {
             // Push local-only projects up to Supabase. Their todos go
             // through persistMutation one-by-one (blank placeholders
             // are filtered inside persistMutation, so the no-op cost
-            // is paid there).
+            // is paid there). Each is sent after the highest position the
+            // account holds, in list order, so none ties with another project.
+            let nextProjectPosition = remoteProjects.reduce(function(highest, p) {
+                return p.position == null ? highest : Math.max(highest, p.position);
+            }, -1) + 1;
             Object.keys(allProjects).forEach(function(name) {
                 if (remoteByName[name]) return;
                 const local = allProjects[name];
@@ -5000,7 +5004,7 @@ export const listLogic = (function () {
                 persistMutation({
                     op: 'insert',
                     table: 'projects',
-                    payload: toProjectRowPayload(merged[name], name, 0),
+                    payload: toProjectRowPayload(merged[name], name, nextProjectPosition++),
                 });
                 // A todo moved here before the server had this project: its row
                 // still names the old one. Keep it here only, and move the row.

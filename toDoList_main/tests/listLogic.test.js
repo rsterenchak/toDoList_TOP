@@ -4661,6 +4661,7 @@ describe('listLogic — an added task keeps its place through a sync', () => {
 describe('listLogic — projects keep their order after one was deleted', () => {
     let rows;
     let sent;
+    let offline;
 
     function from(table) {
         let change = null;
@@ -4672,6 +4673,7 @@ describe('listLogic — projects keep their order after one was deleted', () => 
                 return answerInParts(Promise.resolve({ data: JSON.parse(JSON.stringify(data)), error: null }));
             },
             insert: (r) => {
+                if (offline) return Promise.resolve({ data: null, error: { message: 'Failed to fetch' } });
                 if (table === 'projects') rows.push(r);
                 return Promise.resolve({ data: null, error: null });
             },
@@ -4720,6 +4722,7 @@ describe('listLogic — projects keep their order after one was deleted', () => 
         vi.spyOn(console, 'log').mockImplementation(() => {});
         vi.spyOn(console, 'warn').mockImplementation(() => {});
         sent = [];
+        offline = false;
         rows = ['One', 'Two', 'Three', 'Four', 'Five'].map((name, position) => (
             { id: name.toLowerCase(), name, color: null, target_id: null, position }
         ));
@@ -4764,5 +4767,42 @@ describe('listLogic — projects keep their order after one was deleted', () => 
         ll.removeProject('Nowhere');
         await settle();
         expect(sent).toEqual([{ op: 'delete', id: 'five', position: undefined }]);
+    });
+
+    // The sync sent every project only this device had with position 0, which
+    // the first project held, so the next sync could draw it on top.
+    it('projects made offline are sent after the highest place, in the order made', async () => {
+        rows[4].position = 9;
+        const ll = await startDevice();
+        offline = true;
+        ll.addProject('Six');
+        ll.addProject('Seven');
+        await settle();
+        expect(rows).toHaveLength(5);
+
+        offline = false;
+        await ll.hydrateFromSupabase();
+        await settle();
+        expect(rows.map((r) => [r.name, r.position])).toEqual([
+            ['One', 0], ['Two', 1], ['Three', 2], ['Four', 3], ['Five', 9],
+            ['Six', 10], ['Seven', 11],
+        ]);
+        expect(sent).toEqual([]);
+        await expectOrderEverywhere(ll, ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven']);
+    });
+
+    it('projects made offline on an account with none are sent from place 0', async () => {
+        rows = [];
+        const ll = await startDevice();
+        offline = true;
+        ll.addProject('Six');
+        ll.addProject('Seven');
+        await settle();
+
+        offline = false;
+        await ll.hydrateFromSupabase();
+        await settle();
+        expect(rows.map((r) => [r.name, r.position])).toEqual([['Six', 0], ['Seven', 1]]);
+        await expectOrderEverywhere(ll, ['Six', 'Seven']);
     });
 });
