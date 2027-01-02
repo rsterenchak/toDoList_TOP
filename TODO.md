@@ -2642,7 +2642,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 0e1d47c0-2479-4182-a14e-30fbd0214dae -->
 
-- [ ] **[HIGH]** Take in the other device's change to a task this device wrote earlier
+- [x] **[HIGH]** Take in the other device's change to a task this device wrote earlier — Completed: 2027-01-02
   - Type: bug
   - Description: Edit a task on the phone while the live updates are down for a moment, as after a lock or in a tunnel, and later change the same task on the desktop. The phone ignores the desktop's change, and its next edit of that task writes the old values back over it. Every write puts the task's id in `_selfEchoIds` in `listLogic.js`, and only the live update that answers it takes the id out. When that answer never comes, the id stays for as long as the app is open and swallows the next real change, whenever that is. Projects go the same way.
   - Behavior:
