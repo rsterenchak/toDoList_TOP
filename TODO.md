@@ -2460,3 +2460,19 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/main.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/tests/newProjectRenameOnBlur.test.js`, `toDoList_main/tests/listLogic.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 5e4882ce-ba9a-4d7b-b688-82d3ee530c0f -->
+
+- [ ] **[MEDIUM]** Save a title edited in the phone's task sheet on the task as it is now, not as it was when the sheet opened
+  - Type: bug
+  - Description: On the phone, open a task, let a sync come in while its sheet is open, then change the title with the pencil. The sync replaced every task object, and the sheet still holds the old one: `commitTitle()` in `modals.js` and `onTitleSave` in `openDescEditorForRow` in `toDoRow.js` put the new title on that copy and send the whole copy. So the list goes back to the old title at the next repaint, and the status, date, notes or tick another device changed meanwhile are sent back to their old values. The notes in the same sheet already go to the live task.
+  - Behavior:
+    1. A new title is saved on the task in the list, and every other field keeps the value it has there.
+    2. The row, the sheet and a reload all show the new title.
+    3. Closing the title field without a change writes nothing, also when another device changed the title meanwhile.
+    4. A title edit for a task that was deleted or whose project is gone saves nothing and shows no error. A project renamed meanwhile still gets it.
+    5. Without a sync in between, everything works as now, past titles included.
+  - Implementation notes: use the `findLive` the sheet already gets, and `findDrawnRow` from `liveTask.js` for the row on screen. Write the title to the live task before storage is saved.
+  - Tests: open the sheet, replace the task objects as a sync does with a changed status, date and tick, then edit the title: the live task has the new title and the changed values, and the one update sent carries them. The same with the task gone sends nothing. The existing tests pass unchanged.
+  - Out of scope: the notes, the title edited in the row on the desktop, and two devices changing the same title.
+  - File: `toDoList_main/src/modals.js`, `toDoList_main/src/toDoRow.js`, `toDoList_main/tests/liveTaskMenus.test.js`, `toDoList_main/tests/mobileDescEditorModal.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 248a4961-d550-4555-804e-5d3e5e68cadd -->
