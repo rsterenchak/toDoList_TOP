@@ -2685,3 +2685,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/listLogic.js`, `toDoList_main/tests/listLogic.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 203820a2-8020-4752-bed8-30d9b514a6b6 -->
+
+- [ ] **[MEDIUM]** Keep an import from the menu from failing halfway when the file names a repo that was removed
+  - Type: bug
+  - Description: Import an export from the menu while signed in, when one of its projects was linked to a repo that has since been removed from the app. `performImport` in `jsonImportExport.js` first deletes every project and task in the account and then sends the file's rows as they are. The server refuses the projects because one names a repo target that doesn't exist, so the import stops there with everything deleted. Dropping the same file on the app clears such a link first, since PR 1384.
+  - Behavior:
+    1. A project in the file whose repo target isn't in the account is imported without the link. Every other link stays.
+    2. This is settled before anything is deleted.
+    3. A file without links, and one whose links all exist, import as now.
+  - Implementation notes: use the check `exportImport.js` already has for a dropped file (`clearUnknownTargets`) on a copy of the file's project rows, before the delete.
+  - Tests: in `jsonImportExport.test.js`: a file with one removed and one existing target sends the first project without a link and the second with its own, and the check comes before the delete. The existing tests pass unchanged.
+  - Out of scope: bringing back what was there when an insert fails for another reason.
+  - File: `toDoList_main/src/jsonImportExport.js`, `toDoList_main/src/exportImport.js`, `toDoList_main/tests/jsonImportExport.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 6b04c8db-d846-46da-a4be-0a24f3b06928 -->
