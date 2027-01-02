@@ -1,14 +1,14 @@
 // Tests for the pure pieces of jsonImportExport.js — payload shape and
 // the validator — for the rows a signed-in export reads, and for the question
-// importFromJson asks. The import itself requires a live session and a real
-// backend; its wiring is verified at
-// the source level via the settings-menu integration tests and exercised
-// manually. These tests focus on the data surface a malformed import
+// importFromJson asks, and for the repo links a signed-in import sends. The rest
+// of the import requires a live session and a real backend; its wiring is
+// verified at the source level via the settings-menu integration tests and
+// exercised manually. These tests focus on the data surface a malformed import
 // file would otherwise leak into the app and on the roundtrip integrity
 // between export and re-import.
 
 import { vi } from 'vitest';
-import { serveRows } from './answerInParts.js';
+import { answerInParts, serveRows } from './answerInParts.js';
 import { supabase } from '../src/supabaseClient.js';
 import { listLogic } from '../src/listLogic.js';
 import {
@@ -290,5 +290,82 @@ describe('jsonImportExport — the question before an import', () => {
         const text = document.getElementById('confirmModalBackdrop').textContent;
         expect(text).toContain('Your current 1 project and 2 todos will be deleted');
         expect(text).toContain('replaced by the 3 projects and 1 todo in the file.');
+    });
+});
+
+
+describe('jsonImportExport — repo links in a signed-in import', () => {
+    const LINKED = { id: 'p1', name: 'Linked', position: 0, target_id: 'target-1' };
+    const REMOVED = { id: 'p2', name: 'Removed', position: 1, target_id: 'target-gone' };
+    const PLAIN = { id: 'p3', name: 'Plain', position: 2, target_id: null };
+    let calls;
+    let sent;
+
+    beforeEach(() => {
+        listLogic._reset();
+        localStorage.clear();
+        calls = [];
+        sent = {};
+        vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+            data: { session: { user: { id: 'user-1' } } }, error: null,
+        });
+        vi.spyOn(listLogic, 'hydrateFromSupabase').mockResolvedValue();
+        vi.spyOn(supabase, 'from').mockImplementation((table) => {
+            const rows = table === 'inject_targets' ? [{ id: 'target-1', repo: 'me/app', enabled: true }] : [];
+            // Each read and write is logged when it is answered, not when it is asked.
+            const answer = (name, data) => Promise.resolve().then(() => {
+                calls.push(name + ' ' + table);
+                return { data, error: null };
+            });
+            return {
+                select: () => {
+                    const query = answerInParts(answer('read', rows));
+                    query.eq = () => query;
+                    query.order = () => query;
+                    return query;
+                },
+                delete: () => ({ eq: () => answer('delete', null) }),
+                insert: (inserted) => {
+                    sent[table] = inserted;
+                    return answer('insert', null);
+                },
+            };
+        });
+    });
+
+    afterEach(() => {
+        document.body.innerHTML = '';
+        vi.restoreAllMocks();
+        listLogic._reset();
+        localStorage.clear();
+    });
+
+    async function importProjects(projects) {
+        const todos = [{ id: 't1', project_id: projects[0].id, title: 'One' }];
+        const file = new File([JSON.stringify({ version: 1, projects, todos })], 'export.json');
+        const done = vi.fn();
+        await importFromJson(file, done);
+        document.getElementById('confirmModalConfirm').click();
+        await vi.waitFor(() => expect(done).toHaveBeenCalled());
+        expect(sent.todos).toEqual(todos);
+    }
+
+    it('drops the link to a removed repo and keeps the other, before anything is deleted', async () => {
+        await importProjects([REMOVED, LINKED]);
+
+        expect(sent.projects).toEqual([{ ...REMOVED, target_id: null }, LINKED]);
+        expect(calls.indexOf('read inject_targets')).toBeGreaterThan(-1);
+        expect(calls.indexOf('read inject_targets')).toBeLessThan(calls.indexOf('delete projects'));
+    });
+
+    it('sends a file whose links all exist as it is', async () => {
+        await importProjects([LINKED, PLAIN]);
+        expect(sent.projects).toEqual([LINKED, PLAIN]);
+    });
+
+    it('sends a file without links as it is, and reads no targets for it', async () => {
+        await importProjects([PLAIN]);
+        expect(sent.projects).toEqual([PLAIN]);
+        expect(calls).toEqual(['delete projects', 'insert projects', 'insert todos']);
     });
 });

@@ -163,11 +163,17 @@ function showImportError(message) {
 }
 
 
+// Whether any of a file's projects has a repo link. Only such a file waits for the
+// targets.
+export function hasRepoLinks(projects) {
+    return projects.some(function(project) { return project && project.target_id; });
+}
+
 // Empty every repo link the account has no target for. The server refuses a
 // project that names a missing target, and its tasks with it. The targets are
 // read again first, since one may have been removed on another device; when that
 // read fails, the list this device last read decides.
-async function clearUnknownTargets(projects) {
+export async function clearUnknownTargets(projects) {
     if (hasAccount()) await loadInjectTargets();
     projects.forEach(function(project) {
         if (project && project.target_id && !findTargetById(project.target_id)) project.target_id = null;
@@ -188,10 +194,8 @@ function handleValidatedImport(projects, onAfterReplace, sourceLabel, flowOpts) 
         if (typeof onAfterReplace === 'function') onAfterReplace();
     };
 
-    // Only a file with a repo link waits for the targets.
     const startReplace = function() {
-        const linked = projects.some(function(project) { return project && project.target_id; });
-        if (linked) clearUnknownTargets(projects).then(applyReplace);
+        if (hasRepoLinks(projects)) clearUnknownTargets(projects).then(applyReplace);
         else applyReplace();
     };
 

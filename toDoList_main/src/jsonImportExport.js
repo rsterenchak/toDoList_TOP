@@ -21,8 +21,10 @@ import { listLogic } from './listLogic.js';
 import { hasAccount } from './accessMode.js';
 import {
     buildExportPayload as buildSnapshotPayload,
+    clearUnknownTargets,
     countLabel,
     describeCurrentState,
+    hasRepoLinks,
     importFromFile,
     importTodosFromString,
 } from './exportImport.js';
@@ -301,6 +303,11 @@ async function performImport(parsed, onAfterImport) {
         }
         const userId = session.user.id;
 
+        // The server refuses a project linked to a repo the account no longer has,
+        // so such links are emptied while the user's data is still intact.
+        const projects = parsed.projects.map(function(row) { return Object.assign({}, row); });
+        if (hasRepoLinks(projects)) await clearUnknownTargets(projects);
+
         // Delete all the user's projects — todos cascade via the FK's
         // ON DELETE CASCADE. If this fails the user's data is still
         // intact, so the softer error message applies.
@@ -315,10 +322,10 @@ async function performImport(parsed, onAfterImport) {
 
         // Bulk-insert projects then todos. After this point a failure
         // leaves the user in a half-empty state, so the message escalates.
-        if (parsed.projects.length > 0) {
+        if (projects.length > 0) {
             const projInsert = await supabase
                 .from('projects')
-                .insert(parsed.projects);
+                .insert(projects);
             if (projInsert && projInsert.error) {
                 showToast('Import failed — your data may be in an inconsistent state. Try importing again or contact support.');
                 return;
