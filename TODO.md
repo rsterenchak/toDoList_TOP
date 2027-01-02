@@ -2553,7 +2553,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: dd3534c5-2eff-4a3e-b788-cbea291a0401 -->
 
-- [ ] **[MEDIUM]** Show how long a pull request has really been held, and count as unbuilt only what no build holds
+- [x] **[MEDIUM]** Show how long a pull request has really been held, and count as unbuilt only what no build holds — Completed: 2027-01-02
   - Type: bug
   - Description: Two lines of the repo standing on Pipeline can be wrong. "Held, oldest 5 min" counts from the last time the run's row was written (`listWaiting` in `main.js` passes `updated_at` as `endedAt`), so a pull request held overnight starts again at a minute when the app next notices it. And "3 merged after it" beside the newest build asks only whether that newest build holds each merge (`readBuild` in `repoStanding.js`), so a merge recorded with an earlier build, but not listed with the newest, counts as not built.
   - Behavior:
