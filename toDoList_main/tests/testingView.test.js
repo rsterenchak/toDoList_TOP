@@ -64,6 +64,11 @@ describe('the Testing view against stub deps', () => {
     function undo() {
         document.querySelector('.undoToastButton').click();
     }
+    // Puts the first check of the first change on the card, from the list.
+    function openFirstCheck() {
+        all('.testingChangeLine')[0].click();
+        all('button.testingRow')[0].click();
+    }
     function seed(rows, builds = []) {
         setTestChecks({ rows, builds, waiting: {} });
     }
@@ -259,6 +264,35 @@ describe('the Testing view against stub deps', () => {
         });
     });
 
+    describe('the mark a check already has', () => {
+        it('is the phone\'s pass after Works on a simulator\'s pass, and a second press takes it back', () => {
+            seed([row('A1', 'a1 one', { result: 'works', tested_on: 'simulator', build: '49', marked_at: ago(1) })]);
+            show();
+            openFirstCheck();
+            press('Works');
+            expect(saved('a1 one')).toMatchObject({ result: 'works', tested_on: 'phone', marked_at: expect.any(String) });
+            expect(toast()).toBe('Works: a1 one');
+            expect(check()).toBe('a1 two');
+            all('button.testingRow')[0].click();
+            press('Works');
+            expect(saved('a1 one')).toMatchObject({ result: null, tested_on: null, marked_at: null, build: null });
+            expect(toast()).toBe('Mark taken back: a1 one');
+        });
+
+        it.each([
+            ['Works', 'works', 'phone'],
+            ["Doesn't work", 'fails', 'phone'],
+            ["Doesn't work", 'fails', 'simulator'],
+            ["Don't test", 'skipped', 'phone'],
+        ])('is taken back by %s on a check marked %s on the %s', (label, result, testedOn) => {
+            seed([row('A1', 'a1 one', { result, tested_on: testedOn, marked_at: ago(1) })]);
+            show();
+            openFirstCheck();
+            press(label);
+            expect(saved('a1 one')).toMatchObject({ result: null, tested_on: null, marked_at: null });
+        });
+    });
+
     describe('Doesn\'t work', () => {
         it('marks at once, then asks what went wrong in the place of the buttons', () => {
             show();
@@ -376,6 +410,18 @@ describe('the Testing view against stub deps', () => {
             expect(saved('a1 one')).toMatchObject({ result: 'works', note: '', handled_at: null });
             undo();
             expect(saved('a1 one')).toMatchObject(before);
+        });
+
+        it('puts a simulator\'s pass back whole after Works made it the phone\'s', () => {
+            const before = { result: 'works', note: 'simulator run', build: '49', marked_at: ago(1), tested_on: 'simulator', handled_at: null };
+            seed([row('A1', 'a1 one', before)], [build('me/Alpha', 51, 0.5)]);
+            show();
+            openFirstCheck();
+            press('Works');
+            expect(saved('a1 one')).toMatchObject({ result: 'works', note: '', build: '51', tested_on: 'phone' });
+            undo();
+            expect(saved('a1 one')).toMatchObject(before);
+            expect(check()).toBe('a1 one');
         });
 
         it('works after the view was left', () => {

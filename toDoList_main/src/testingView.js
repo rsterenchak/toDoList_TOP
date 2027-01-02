@@ -199,10 +199,12 @@ export function createTestingView(deps) {
         act(function() { deps.acceptTasks(finished.flatMap(taskIdsOf)); });
     }
 
-    // Pressing the mark a check has takes it back.
+    // Pressing the mark a check has takes it back, except Works on a pass from the simulator,
+    // which makes it the phone's.
     function mark(pressed) {
         const { change, check } = card;
-        const result = check.result === pressed ? null : pressed;
+        const isPhonePass = pressed === 'works' && check.testedOn === 'simulator';
+        const result = check.result === pressed && !isPhonePass ? null : pressed;
         const hasPassedNow = !!result && hasPassed(change.checks.map(function(other) {
             return other.key === check.key ? { result: result } : other;
         }));

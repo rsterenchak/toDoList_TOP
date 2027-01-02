@@ -214,13 +214,15 @@ function writeMark(change, check, values) {
 }
 
 // Mark `check` of `change`, both from listChanges. `fields` is `{ result, note }`: one left
-// out stays as it is, and a null result takes the mark back. Written on the device at once;
-// resolves once Supabase has been tried, and never rejects.
+// out stays as it is, and a null result takes the mark back. Works on a pass from the
+// simulator counts as a new result, the phone's. Written on the device at once; resolves
+// once Supabase has been tried, and never rejects.
 export function saveMark(change, check, fields) {
     const now = currentRows().get(check.key) || {};
     const { waiting } = getTestChecks();
     const { result, note } = Object.assign({ result: now.result || null, note: now.note || '' }, fields);
-    const isNewResult = result !== (now.result || null);
+    const isPhonePass = fields.result === 'works' && now.tested_on === 'simulator';
+    const isNewResult = isPhonePass || result !== (now.result || null);
     const made = isNewResult
         ? { build: result && change.build, marked_at: result && new Date().toISOString(), tested_on: result && 'phone' }
         : now;
