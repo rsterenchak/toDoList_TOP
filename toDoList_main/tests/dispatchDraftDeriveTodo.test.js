@@ -19,6 +19,8 @@ let shipResult = { ok: true, entryId: 'ent-new', correlationId: 'corr-9', runId:
 let runStateCalls = [];
 let addEntryCalls = [];
 let slotRefusal = null;
+// What happens while the run slot is being waited for, before the work starts.
+let duringSlotWait = null;
 
 vi.mock('../src/shipEntry.js', () => ({
     shipEntryForTodo: (opts) => {
@@ -28,7 +30,11 @@ vi.mock('../src/shipEntry.js', () => ({
 }));
 
 vi.mock('../src/inject.js', () => ({
-    withRunSlot: (target, work) => (slotRefusal ? Promise.resolve(slotRefusal) : work()),
+    withRunSlot: async (target, work) => {
+        if (slotRefusal) return slotRefusal;
+        if (duringSlotWait) await duringSlotWait();
+        return work();
+    },
     findTargetById: () => null,
     mintEntryId: () => 'ent-mint',
     embedEntryMarker: (t, id) => String(t == null ? '' : t).replace(/\s+$/, '') + '\n  <!-- id: ' + id + ' -->',
@@ -64,6 +70,7 @@ beforeEach(() => {
     runStateCalls = [];
     addEntryCalls = [];
     slotRefusal = null;
+    duringSlotWait = null;
     shipResult = { ok: true, entryId: 'ent-new', correlationId: 'corr-9', runId: 222 };
     document.body.innerHTML = '';
 });
@@ -110,6 +117,19 @@ describe('dispatchDraft creates a real todo for a derive proposal (no source tod
         expect(addEntryCalls).toEqual([]);
         expect(shipCalls).toEqual([]);
         expect(runStateCalls).toEqual([]);
+    });
+
+    it('makes the todo in the project selected at the press when another is opened during the slot wait', async () => {
+        selectProject('Inbox');
+        duringSlotWait = async () => { selectProject('Errands'); };
+        const row = { id: 'q9', todo_id: null, entry_id: null, context: { title: 'Add a widget' } };
+
+        const res = await dispatchDraft(row, 'entry body', row.entry_id);
+
+        expect(res).toEqual({ ok: true });
+        expect(addEntryCalls).toHaveLength(1);
+        expect(addEntryCalls[0].projectName).toBe('Inbox');
+        expect(shipCalls[0].todoId).toBe('created-id-1');
     });
 
     it('persists the created todo id back onto the queue row for later stamping', async () => {

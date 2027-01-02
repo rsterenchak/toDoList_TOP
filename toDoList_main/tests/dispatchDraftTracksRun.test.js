@@ -16,6 +16,8 @@ let shipResult = { ok: true, entryId: 'ent-new', correlationId: 'corr-9', runId:
 let runStateCalls = [];
 let trackCalls = [];
 let trackImpl = null;
+// What happens while the run slot is being waited for, before the work starts.
+let duringSlotWait = null;
 
 vi.mock('../src/shipEntry.js', () => ({
     shipEntryForTodo: (opts) => {
@@ -25,7 +27,10 @@ vi.mock('../src/shipEntry.js', () => ({
 }));
 
 vi.mock('../src/inject.js', () => ({
-    withRunSlot: (target, work) => work(),
+    withRunSlot: async (target, work) => {
+        if (duringSlotWait) await duringSlotWait();
+        return work();
+    },
     findTargetById: (id) => (id === 'tid-1' ? { id: 'tid-1', repo: 'acme/widgets' } : null),
     mintEntryId: () => 'ent-mint',
     embedEntryMarker: (t, id) => String(t == null ? '' : t).replace(/\s+$/, '') + '\n  <!-- id: ' + id + ' -->',
@@ -73,6 +78,7 @@ beforeEach(() => {
     runStateCalls = [];
     trackCalls = [];
     trackImpl = null;
+    duringSlotWait = null;
     projectTargetId = 'tid-1';
     shipResult = { ok: true, entryId: 'ent-new', correlationId: 'corr-9', runId: 222 };
     document.body.innerHTML = '';
@@ -125,6 +131,22 @@ describe('dispatchDraft registers a run record so the Runs tab shows the dispatc
         expect(runStateCalls).toHaveLength(1);
         expect(runStateCalls[0].patch.state).toBe('dispatched');
         expect(trackCalls).toHaveLength(1);
+    });
+
+    it.each([
+        ['a new proposal', { id: 'q9', todo_id: null, entry_id: null, context: { title: 'Add a widget' } }],
+        ['a task that exists already', { id: 'q1', todo_id: 't-existing', entry_id: 'ent-keep' }],
+    ])('lists the run of %s under the project selected at the press, not one opened meanwhile', async (_kind, row) => {
+        selectProject('Inbox');
+        duringSlotWait = async () => {
+            selectProject('Errands');
+            projectTargetId = null;
+        };
+
+        await dispatchDraft(row, ENTRY_TEXT, row.entry_id);
+
+        expect(trackCalls).toHaveLength(1);
+        expect(trackCalls[0]).toMatchObject({ project: 'Inbox', repo: 'acme/widgets' });
     });
 
     it('passes a null repo when the project has no linked target', async () => {
