@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T11:31:41.440Z",
-  "sha": "74997ad7f870b65a44a2d42f715b2b624c739a3b",
+  "generatedAt": "2027-01-02T11:57:08.709Z",
+  "sha": "d642d888e93283f1274ab7e465508ea9fabe61b2",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -3383,11 +3383,11 @@
       "selector": "#importDropOverlay",
       "label": "Import Drop Overlay",
       "file": "exportImport.js",
-      "line": 267,
+      "line": 287,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 267
+          "line": 287
         },
         {
           "file": "style.css",
@@ -3399,11 +3399,11 @@
       "selector": "#importDropOverlayIcon",
       "label": "Import Drop Overlay Icon",
       "file": "exportImport.js",
-      "line": 280,
+      "line": 300,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 280
+          "line": 300
         },
         {
           "file": "style.css",
@@ -3415,11 +3415,11 @@
       "selector": "#importDropOverlayInner",
       "label": "Import Drop Overlay Inner",
       "file": "exportImport.js",
-      "line": 273,
+      "line": 293,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 273
+          "line": 293
         },
         {
           "file": "style.css",
@@ -3431,11 +3431,11 @@
       "selector": "#importDropOverlayLabel",
       "label": "Import Drop Overlay Label",
       "file": "exportImport.js",
-      "line": 292,
+      "line": 312,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 292
+          "line": 312
         },
         {
           "file": "style.css",
@@ -3447,11 +3447,11 @@
       "selector": "#importDropOverlaySubline",
       "label": "Import Drop Overlay Subline",
       "file": "exportImport.js",
-      "line": 297,
+      "line": 317,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 297
+          "line": 317
         },
         {
           "file": "style.css",
@@ -3463,11 +3463,11 @@
       "selector": "#importErrorToast",
       "label": "Import Error Toast",
       "file": "exportImport.js",
-      "line": 156,
+      "line": 155,
       "files": [
         {
           "file": "exportImport.js",
-          "line": 156
+          "line": 155
         },
         {
           "file": "style.css",
@@ -4399,11 +4399,11 @@
       "selector": "#jsonImportExportToast",
       "label": "Json Import Export Toast",
       "file": "jsonImportExport.js",
-      "line": 95,
+      "line": 97,
       "files": [
         {
           "file": "jsonImportExport.js",
-          "line": 95
+          "line": 97
         },
         {
           "file": "style.css",
@@ -34224,8 +34224,10 @@
     },
     {
       "path": "exportImport.js",
-      "lines": 352,
+      "lines": 372,
       "imports": [
+        "accessMode.js",
+        "inject.js",
         "listLogic.js",
         "modals.js"
       ],
@@ -34322,7 +34324,7 @@
     },
     {
       "path": "jsonImportExport.js",
-      "lines": 366,
+      "lines": 367,
       "imports": [
         "accessMode.js",
         "exportImport.js",
@@ -34341,7 +34343,7 @@
     },
     {
       "path": "listLogic.js",
-      "lines": 5813,
+      "lines": 5815,
       "imports": [
         "prefs.js",
         "readAllRows.js",
@@ -34435,8 +34437,9 @@
     },
     {
       "path": "migration.js",
-      "lines": 345,
+      "lines": 324,
       "imports": [
+        "inject.js",
         "listLogic.js",
         "prefs.js",
         "supabaseClient.js"
