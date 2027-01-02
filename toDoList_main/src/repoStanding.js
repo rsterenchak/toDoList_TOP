@@ -119,7 +119,10 @@ function readBuild(input, now) {
             ? buildFact('Live', 'Live after each merge')
             : buildFact('Build', 'No build recorded');
     }
-    const later = input.shipped.filter(function(item) { return !isInBuild(newest, item.entryId, item.shippedAt); });
+    // An older build may name an entry that the newest one doesn't list.
+    const later = input.shipped.filter(function(item) {
+        return !input.builds.some(function(build) { return isInBuild(build, item.entryId, item.shippedAt); });
+    });
     return buildFact('Build', newest.build, {
         detail: describeMoment(newest.uploaded_at, now),
         tail: later.length ? later.length + ' merged after it' : 'holds every merge',

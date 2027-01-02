@@ -2486,6 +2486,32 @@ describe('how many runs were held first', () => {
         expect(sum()).toBe('7 days: 75% held first · 1 held now');
     });
 
+    it('counts a held pull request from the end of the last run on it, not from its row', async () => {
+        const on = (number, hoursAgo, over) => (
+            pastRun(NOW - hoursAgo * 60 * MINUTE, null, { pulls: [{ number, state: 'open', merged_at: null }], ...over }));
+        waitingIn = { Alpha: [{ phase: 'held', prNumber: 7, endedAt: iso(NOW - MINUTE) }] };
+        mountAt(390);
+        expect(held().textContent).toBe('Held 1 held · oldest 1 min');
+        await settle({
+            ok: true,
+            runs: [on(8, 40), on(7, 9), on(7, 5), on(7, 20), on(7, 1, { status: 'in_progress' }), on(7, 1, { ended_at: null })],
+        });
+        expect(held().textContent).toContain('Held 1 held · oldest 5 h');
+
+        waitingIn.Alpha[0].endedAt = iso(NOW); // the row was written again
+        queueListener();
+        expect(held().textContent).toContain('Held 1 held · oldest 5 h');
+    });
+
+    it.each([['another pull request', 9], ['no pull request', null], ['no number at all', undefined]])(
+        'keeps the time of a held row whose run is not in the history: %s', async (_, prNumber) => {
+            waitingIn = { Alpha: [{ phase: 'held', prNumber, endedAt: iso(NOW - 185 * MINUTE) }] };
+            mountAt(390);
+            await settle({ ok: true, runs: [pastRun(NOW - DAY, null), pastRun(NOW - DAY, null, { pulls: undefined })] });
+            expect(held().textContent).toContain('Held 1 held · oldest 3 h');
+        },
+    );
+
     it('says so for a repo with no run in 7 days, whose row shows nothing', async () => {
         mountAt(390);
         await settle({ ok: true, runs: [] });

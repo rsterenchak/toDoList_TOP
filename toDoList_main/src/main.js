@@ -1384,9 +1384,11 @@ function component() {
             },
             listWaiting: function(name) {
                 return listWaitingItems(listLogic.listItems(name)).map(function(item) {
+                    const row = getQueueRowForTodoAnywhere(item.id);
                     return {
                         phase: derivePhase(item, getQueueRowForTodoAnywhere),
-                        endedAt: getQueueRowForTodoAnywhere(item.id).updated_at,
+                        prNumber: row.pr_number,
+                        endedAt: row.updated_at,
                     };
                 });
             },

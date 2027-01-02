@@ -478,6 +478,58 @@ describe('the Pipeline view in the app', () => {
         });
     });
 
+    // Ahead of the test below, whose requests are never answered, and with a repo of its own,
+    // since runHistory.js keeps the answer for the rest of this file.
+    it('matches a held row to its run by the pull request number', async () => {
+        const store = await import('../src/agentQueueStore.js');
+        const { supabase } = await import('../src/supabaseClient.js');
+        const from = vi.spyOn(supabase, 'from').mockReturnValue({
+            select: () => ({ order: async () => ({ data: [{ id: 't8', repo: 'me/held', file_path: 'TODO.md' }], error: null }) }),
+        });
+        const setWorker = (url, secret) => {
+            localStorage.setItem('todoapp_injectWorkerUrl', url);
+            localStorage.setItem('todoapp_injectSharedSecret', secret);
+            inject.initInjectConfig();
+        };
+        const loadRows = async (rows) => {
+            from.mockReturnValue({ select: async () => ({ data: rows, error: null }) });
+            await store.loadAllQueueRows();
+        };
+        const hoursAgo = (n) => new Date(Date.now() - n * 60 * 60 * 1000).toISOString();
+        const pastRun = (number, endedAt) => ({
+            status: 'completed', conclusion: 'success', ended_at: endedAt, pulls: [{ number, state: 'open', merged_at: null }],
+        });
+        vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+            const answer = JSON.parse(init.body).run_history
+                ? { runs: [pastRun(3, hoursAgo(20)), pastRun(4, hoursAgo(9))] }
+                : { content: '- [ ] h1\n  <!-- id: e-h1 -->' };
+            return { ok: true, status: 200, json: async () => answer, text: async () => '' };
+        }));
+        try {
+            await inject.loadInjectTargets();
+            listLogic.addProject('Held');
+            listLogic.addToDo('Held', 'h1');
+            const item = listLogic.listItems('Held').find((i) => i.tit === 'h1');
+            item.entryId = 'e-h1';
+            listLogic.setProjectTargetId('Held', 't8');
+            await loadRows([{
+                id: 'q-h1', todo_id: item.id, entry_id: 'e-h1', state: 'no_change', created_at: hoursAgo(10), updated_at: hoursAgo(1),
+                pr_url: 'https://github.com/me/held/pull/4', pr_number: 4,
+            }]);
+            setWorker('https://worker.example.com', 'secret');
+            $('sideMa').replaceChildren();
+            $('mainList').replaceChildren();
+            main.restoreFromStorage({ selectProject: 'Held' });
+            await settle();
+            expect(document.querySelectorAll('.pipelineFactMain')[1].textContent).toContain('Held 1 held · oldest 9 h');
+        } finally {
+            setWorker('', '');
+            await loadRows([]);
+            vi.unstubAllGlobals();
+            from.mockRestore();
+        }
+    });
+
     it('says it is checking until TODO.md is read, and reads again by itself after a failure', async () => {
         const { supabase } = await import('../src/supabaseClient.js');
         const from = vi.spyOn(supabase, 'from').mockReturnValue({
