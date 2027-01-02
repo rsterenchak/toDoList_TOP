@@ -2612,3 +2612,17 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/dueDate.js`, `toDoList_main/tests/dueDateRepeatKeys.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 52195b02-ce39-4c12-811e-4e22116ac862 -->
+
+- [ ] **[LOW]** Put an accepted proposal's task in the project it was accepted in, also when another one is opened meanwhile
+  - Type: bug
+  - Description: Accept a proposal and open another project while the run is being started. The run goes to the first project's repo, but the new task lands in the project now open, and the run is listed under that one too. `dispatchDraft` in `dispatchDraft.js` picks the repo at once, waits for the run slot, and only then asks which project is selected, and asks again after the start for the run's record.
+  - Behavior:
+    1. The task, the repo and the run's record all belong to the project that was selected when Accept was pressed.
+    2. The same holds for Dispatch and Retry on a task that exists already: the run is listed under the project selected at the press.
+    3. Without a switch in between, everything works as now.
+  - Implementation notes: read the selected project once at the start of `dispatchDraft`, together with the repo, and hand it down. Change nothing about the order of the steps.
+  - Tests: in `dispatchDraftDeriveTodo.test.js`, change the selected project while the slot is being waited for: the task is made in the first project. In `dispatchDraftTracksRun.test.js`, the same switch leaves the record with the first project. The existing tests pass unchanged.
+  - Out of scope: a project renamed or deleted in between.
+  - File: `toDoList_main/src/dispatchDraft.js`, `toDoList_main/tests/dispatchDraftDeriveTodo.test.js`, `toDoList_main/tests/dispatchDraftTracksRun.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 0f9116d7-2a80-4013-a444-9cbcfedbdf38 -->
