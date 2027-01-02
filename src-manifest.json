@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T09:22:43.954Z",
-  "sha": "5a8908557f28f1fb758cdea051be9c3e0594e0cf",
+  "generatedAt": "2027-01-02T09:41:46.636Z",
+  "sha": "d0fefcd6f1269f1521c679421dc49624260a39b0",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -10846,11 +10846,11 @@
       "selector": ".changelogBullets",
       "label": "Changelog Bullets",
       "file": "changelog.js",
-      "line": 72,
+      "line": 66,
       "files": [
         {
           "file": "changelog.js",
-          "line": 72
+          "line": 66
         },
         {
           "file": "style.css",
@@ -10862,11 +10862,11 @@
       "selector": ".changelogEntry",
       "label": "Changelog Entry",
       "file": "changelog.js",
-      "line": 41,
+      "line": 35,
       "files": [
         {
           "file": "changelog.js",
-          "line": 41
+          "line": 35
         },
         {
           "file": "style.css",
@@ -10878,11 +10878,11 @@
       "selector": ".changelogEntryDate",
       "label": "Changelog Entry Date",
       "file": "changelog.js",
-      "line": 51,
+      "line": 45,
       "files": [
         {
           "file": "changelog.js",
-          "line": 51
+          "line": 45
         },
         {
           "file": "style.css",
@@ -10894,11 +10894,11 @@
       "selector": ".changelogEntryHeading",
       "label": "Changelog Entry Heading",
       "file": "changelog.js",
-      "line": 44,
+      "line": 38,
       "files": [
         {
           "file": "changelog.js",
-          "line": 44
+          "line": 38
         },
         {
           "file": "style.css",
@@ -10910,11 +10910,11 @@
       "selector": ".changelogEntryVersion",
       "label": "Changelog Entry Version",
       "file": "changelog.js",
-      "line": 47,
+      "line": 41,
       "files": [
         {
           "file": "changelog.js",
-          "line": 47
+          "line": 41
         },
         {
           "file": "style.css",
@@ -10926,11 +10926,11 @@
       "selector": ".changelogGroupLabel",
       "label": "Changelog Group Label",
       "file": "changelog.js",
-      "line": 68,
+      "line": 62,
       "files": [
         {
           "file": "changelog.js",
-          "line": 68
+          "line": 62
         },
         {
           "file": "style.css",
@@ -34003,7 +34003,7 @@
     },
     {
       "path": "changelog.js",
-      "lines": 86,
+      "lines": 80,
       "imports": [],
       "purpose": "Hardcoded changelog entries for the footer version modal."
     },
@@ -34281,7 +34281,7 @@
     },
     {
       "path": "index.js",
-      "lines": 660,
+      "lines": 677,
       "imports": [
         "accessMode.js",
         "addProj_button.svg",
