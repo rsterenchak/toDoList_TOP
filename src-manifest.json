@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T09:41:46.636Z",
-  "sha": "d0fefcd6f1269f1521c679421dc49624260a39b0",
+  "generatedAt": "2027-01-02T09:57:14.898Z",
+  "sha": "63e4784a6dbabca0ec7faf53e78a8d4fc017fd94",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -34534,7 +34534,7 @@
     },
     {
       "path": "modelsPanel.js",
-      "lines": 922,
+      "lines": 937,
       "imports": [
         "claudeSheet.js",
         "inject.js",
