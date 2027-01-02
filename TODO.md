@@ -2445,3 +2445,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
     - Results, Understanding and Structure each open from the project drawer on the phone
   - Unattended: yes
   <!-- id: af7625c3-de51-483b-9652-96412bf3edb9 -->
+
+- [ ] **[MEDIUM]** Keep a project's tasks when a new one is given the same name with a space after it
+  - Type: bug
+  - Description: With a project "Groceries" in the list, make a new one with the "+" button and type "Groceries " with a space after it, as the phone's keyboard adds by itself. The new empty project takes the old one's place, and its tasks are gone from the screen until the next sync, or for good when not signed in. The Enter path of a new project's row in `main.js` compares the name as typed with the list, then saves it without the space. Leaving the field goes the same way, and so does renaming a project made in this visit. The same path adds the row's click listener again on every rename, so after one the first tap that opens that project also puts its name up for editing.
+  - Behavior:
+    1. A name that matches another project's, outer spaces aside, is refused as a taken name is now: the field turns red and nothing is saved or sent.
+    2. A name of spaces only makes no project.
+    3. Renaming a project to its own name with a space after it changes nothing.
+    4. After any number of renames, one tap opens the project and a second tap edits its name.
+  - Implementation notes: trim once before the check, and use the trimmed name for the check, the save and `currentProperty`. Add the row's click listener once. As a second guard, `addProject` in `listLogic.js` must not replace a project that already has the name, and `editProject` must not rename onto another project; both then leave everything as it is. Rows drawn when the app opens already trim first.
+  - Tests: make "Groceries " with Enter and by leaving the field, and rename another new project to it: the first project keeps its tasks and id, and nothing is sent. After two renames with Enter, one tap on the project opens it without editing. `addProject` and `editProject` with a taken name change nothing. The existing tests pass unchanged.
+  - Out of scope: names that differ only in capitals, and the project menu's and the phone sheet's own fields.
+  - File: `toDoList_main/src/main.js`, `toDoList_main/src/listLogic.js`, `toDoList_main/tests/newProjectRenameOnBlur.test.js`, `toDoList_main/tests/listLogic.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: 5e4882ce-ba9a-4d7b-b688-82d3ee530c0f -->
