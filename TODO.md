@@ -2582,3 +2582,18 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - File: `toDoList_main/src/index.js`, `toDoList_main/tests/signInAfterSignOut.test.js`, `toDoList_main/src/changelog.js`
   - Unattended: yes
   <!-- id: 03a65041-c415-40d7-bbef-613c06865e7e -->
+
+- [ ] **[MEDIUM]** Name the model a repo really uses after Inherit, or after the model for all repos changed
+  - Type: bug
+  - Description: In the Models panel, set a model for all repos and another for this repo, then pick Inherit under this repo. The row names the built-in default, not the model set for all repos that the run will use. `applyPick` in `modelsPanel.js` stores an empty value with no source, and `resolveSurfaceChip` then falls back to the default. It is the same the other way: change or clear the model for all repos, switch to this repo, and a row that inherits still names the old one. The setting itself is saved correctly, and reopening the panel shows it right.
+  - Behavior:
+    1. After Inherit under a repo, the row names the model set for all repos with its "global" tag, or the built-in default with its "default" tag when none is set.
+    2. After a model for all repos is set, changed or cleared, every row of the repo that inherits names what it now falls back to. A row with its own model stays as it is.
+    3. A save that fails puts both views back exactly as they were.
+    4. After each change the panel shows what it shows when closed and opened again.
+  - Implementation notes: work out the resolved row from the layers the panel already holds (`readScopeLayer` and `defaults`) right after each pick, in one place for both scopes. Keep one read per opening.
+  - Tests: in `modelsPanel.test.js`: Inherit with and without a model for all repos, a change for all repos seen from a repo that inherits and from one that doesn't, and a failed save of each. The existing tests pass unchanged.
+  - Out of scope: the auto-merge switch, the picker's look, and what the Worker answers.
+  - File: `toDoList_main/src/modelsPanel.js`, `toDoList_main/tests/modelsPanel.test.js`, `toDoList_main/src/changelog.js`
+  - Unattended: yes
+  <!-- id: d8f4d03f-1f14-4130-ba3a-2e9e32a3df93 -->
