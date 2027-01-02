@@ -2477,7 +2477,7 @@ Reading this as: on mobile the API-spend control should be hidden everywhere exc
   - Unattended: yes
   <!-- id: 248a4961-d550-4555-804e-5d3e5e68cadd -->
 
-- [ ] **[MEDIUM]** Let the side bar know a project's new name after the project menu renamed it
+- [x] **[MEDIUM]** Let the side bar know a project's new name after the project menu renamed it — Completed: 2027-01-01
   - Type: bug
   - Description: On the desktop, rename a project that isn't open in the project menu (right-click, Rename). Its side bar row shows the new name but still remembers the old one as `currentProperty` in `restoreFromStorage` in `main.js`. Open that project, tap its name and leave the field without a change: the row sees a taken name and puts the old name back, and the next tap on it opens an empty list. Typing another name there is worse: `editProject` in `listLogic.js` finds no project under the old name and stores an entry with nothing in it, the rename is lost, and syncing fails until the page is loaded again.
   - Behavior:
