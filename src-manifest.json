@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T10:15:14.328Z",
-  "sha": "320cec917d8a88375dfc4ca2e32b10e50279637f",
+  "generatedAt": "2027-01-02T10:31:52.351Z",
+  "sha": "1dc17d89b21fe4627129115502a8d6a2b90437b0",
   "files": [
     "aboutVersionCue.js",
     "accessMode.js",
@@ -34151,7 +34151,7 @@
     },
     {
       "path": "dispatchDraft.js",
-      "lines": 474,
+      "lines": 477,
       "imports": [
         "agentQueueStore.js",
         "claudeSheet.js",
